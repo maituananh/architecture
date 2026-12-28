@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
  *   <li>Vì sao không đặt trong {@link Order}: đơn hàng không nên biết cửa hàng đang có những chương trình
  *       nào.
  *   <li>Khác Application Service: class này chứa quy tắc, không biết database, transaction hay port.
+ *   <li>Without-ddd: không có khuyến mãi. Cách thường gặp là tính giảm giá ngay trong {@code
+ *       OrderService}, lẫn với đọc và lưu dữ liệu.
  * </ul>
  */
 public class DiscountService {

@@ -18,7 +18,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Nền cho test chạy trên ứng dụng thật của riêng project này, cho những gì contract test dùng chung
- * không có (khuyến mãi, email).
+ * không có (khuyến mãi, email). Mỗi class test khởi động một ứng dụng và database riêng.
  */
 abstract class ShopApplicationTest {
 
@@ -78,9 +78,11 @@ abstract class ShopApplicationTest {
     }
 
     String createOrder(String promotionCode) {
-        return (String)
-                expect(201, post("/api/orders", newOrderBody(promotionCode), Map.of()))
-                        .get("orderNumber");
+        return createOrderWith(newOrderBody(promotionCode));
+    }
+
+    String createOrderWith(Map<String, Object> body) {
+        return (String) expect(201, post("/api/orders", body, Map.of())).get("orderNumber");
     }
 
     Map<String, Object> addLine(String order, String sku, int quantity) {

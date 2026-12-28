@@ -36,6 +36,8 @@ public final class Order {
     private final List<OrderLine> lines;
     // null khi khách không nhập mã.
     private final PromotionCode promotionCode;
+    // Sự kiện chưa ai lấy đi. Không lưu xuống database.
+    private final List<OrderEvent> events = new ArrayList<>();
     // Lưu lại thay vì tính mỗi lần: đơn đã thu tiền không đổi giá khi chương trình khuyến mãi đổi.
     private Money discount;
     private OrderStatus status;
@@ -178,6 +180,14 @@ public final class Order {
         ensureCanBeConfirmed();
         status = OrderStatus.CONFIRMED;
         paymentReference = newPaymentReference;
+        events.add(new OrderConfirmed(number, customerEmail, total()));
+    }
+
+    /** Lấy các sự kiện đã ghi nhận và xoá khỏi đơn, để mỗi sự kiện chỉ được phát một lần. */
+    public List<OrderEvent> pullEvents() {
+        List<OrderEvent> pulled = List.copyOf(events);
+        events.clear();
+        return pulled;
     }
 
     /**

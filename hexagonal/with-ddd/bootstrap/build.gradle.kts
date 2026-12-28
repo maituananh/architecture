@@ -6,6 +6,8 @@ plugins {
 dependencies {
     implementation(project(":hexagonal:with-ddd:application"))
     implementation(project(":hexagonal:with-ddd:adapter-in-web"))
+    implementation(project(":hexagonal:with-ddd:adapter-in-event"))
+    implementation(project(":hexagonal:with-ddd:adapter-out-email"))
     implementation(project(":hexagonal:with-ddd:adapter-out-persistence"))
     implementation(project(":hexagonal:with-ddd:adapter-out-payment"))
     implementation(libs.spring.boot.starter)

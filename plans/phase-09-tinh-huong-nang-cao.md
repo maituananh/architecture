@@ -17,10 +17,10 @@ Mỗi case dùng skill `/ddd-case Dn`. Sau mỗi case, 67 contract test cũ vẫ
   đúng bằng tổng sau giảm; mã không tồn tại thì 400.
 - [x] **9.2 D25 Specification**: `MinimumSubtotal`, `MinimumQuantity`, ghép bằng `and` cho mã `GIAM10`.
   Test: đủ tiền nhưng thiếu số lượng thì không giảm, và ngược lại.
-- [ ] **9.3 D16 Domain Event**: `Order.confirm` ghi nhận `OrderConfirmed`; xử lý sau commit; module
+- [x] **9.3 D16 Domain Event**: `Order.confirm` ghi nhận `OrderConfirmed`; xử lý sau commit; module
   `adapter-in-event`, `adapter-out-email`. Test: rollback thì không có email; gửi email lỗi thì đơn vẫn
   CONFIRMED; gửi lại cùng Idempotency-Key không gửi email lần hai.
-- [ ] **9.4 D26 Integration Event**: `OrderConfirmedNotice` trong `ordering.api`, chỉ có kiểu cơ bản. Test
+- [x] **9.4 D26 Integration Event**: `OrderConfirmedNotice` trong `ordering.api`, chỉ có kiểu cơ bản. Test
   ArchUnit: phần gửi email không thấy `ordering.domain`.
 - [ ] **9.5 D27 Mỗi transaction một aggregate** (minh hoạ trong sách): chỉ ra `ConfirmOrderService` đang sửa
   nhiều aggregate trong một transaction; vẽ bản dùng event; so sánh cái được, cái mất.

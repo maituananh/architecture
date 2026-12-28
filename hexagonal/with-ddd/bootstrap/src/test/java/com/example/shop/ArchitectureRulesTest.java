@@ -3,6 +3,7 @@ package com.example.shop;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -24,6 +25,7 @@ class ArchitectureRulesTest {
         "com.example.shop.sharedkernel..",
         "com.example.shop.ordering..",
         "com.example.shop.inventory..",
+        "com.example.shop.notification..",
         "com.example.shop.application.."
     };
 
@@ -93,31 +95,42 @@ class ArchitectureRulesTest {
                             "com.example.shop.adapter..", "com.example.shop.bootstrap..");
 
     @ArchTest
-    static final ArchRule web_adapter_stands_alone =
-            noClasses()
-                    .that()
-                    .resideInAPackage("..adapter.web..")
-                    .should()
-                    .dependOnClassesThat()
-                    .resideInAnyPackage("..adapter.persistence..", "..adapter.payment..");
+    static final ArchRule adapters_do_not_see_each_other =
+            slices().matching("com.example.shop.adapter.(*)..").should().notDependOnEachOther();
+
+    // ----- Gửi email chỉ biết bản công khai của sự kiện (case D26) -----
 
     @ArchTest
-    static final ArchRule persistence_adapter_stands_alone =
+    static final ArchRule ordering_does_not_know_who_listens =
             noClasses()
                     .that()
-                    .resideInAPackage("..adapter.persistence..")
+                    .resideInAPackage("com.example.shop.ordering..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAnyPackage("..adapter.web..", "..adapter.payment..");
+                    .resideInAPackage("com.example.shop.notification..");
 
     @ArchTest
-    static final ArchRule payment_adapter_stands_alone =
+    static final ArchRule email_side_does_not_see_the_ordering_model =
             noClasses()
                     .that()
-                    .resideInAPackage("..adapter.payment..")
+                    .resideInAnyPackage(
+                            "com.example.shop.notification..",
+                            "com.example.shop.adapter.event..",
+                            "com.example.shop.adapter.email..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAnyPackage("..adapter.web..", "..adapter.persistence..");
+                    .resideInAnyPackage(
+                            "com.example.shop.ordering.domain..",
+                            "com.example.shop.ordering.application..");
+
+    @ArchTest
+    static final ArchRule integration_events_carry_only_plain_values =
+            classes()
+                    .that()
+                    .resideInAPackage("com.example.shop.ordering.api..")
+                    .should()
+                    .onlyDependOnClassesThat()
+                    .resideInAnyPackage("java..", "com.example.shop.ordering.api..");
 
     @ArchTest
     static final ArchRule jpa_entities_stay_in_persistence =

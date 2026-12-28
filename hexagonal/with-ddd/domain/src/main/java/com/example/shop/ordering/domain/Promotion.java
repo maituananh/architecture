@@ -11,6 +11,7 @@ import com.example.shop.sharedkernel.Money;
  *   <li>Là gì: một quy tắc kinh doanh đóng thành object, thay được mà không đụng tới phần còn lại.
  *   <li>Vì sao cần: khuyến mãi đổi theo mùa. Thêm một chương trình là thêm một {@code Promotion}, không
  *       sửa {@link Order}.
+ *   <li>Without-ddd: không có khuyến mãi. Cách thường gặp là một {@code switch} theo mã trong service.
  * </ul>
  */
 public record Promotion(PromotionCode code, OrderSpecification condition, Discount discount) {

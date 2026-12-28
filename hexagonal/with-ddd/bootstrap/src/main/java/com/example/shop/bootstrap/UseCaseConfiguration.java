@@ -3,6 +3,10 @@ package com.example.shop.bootstrap;
 import com.example.shop.inventory.application.service.InventoryService;
 import com.example.shop.inventory.application.port.out.StockItemRepository;
 import com.example.shop.inventory.api.InventoryApi;
+import com.example.shop.notification.application.port.in.SendOrderConfirmationUseCase;
+import com.example.shop.notification.application.port.out.EmailSender;
+import com.example.shop.notification.application.service.SendOrderConfirmationService;
+import com.example.shop.ordering.application.port.out.OrderNoticePublisher;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase;
 import com.example.shop.ordering.application.port.in.CancelOrderUseCase;
 import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase;
@@ -74,6 +78,13 @@ class UseCaseConfiguration {
         return new ManageStockService(stockItems, transaction);
     }
 
+    // ----- Context Notification -----
+
+    @Bean
+    SendOrderConfirmationUseCase sendOrderConfirmation(EmailSender emails) {
+        return new SendOrderConfirmationService(emails);
+    }
+
     // ----- Context Ordering: chỉ biết InventoryApi, không biết gì khác của Inventory -----
 
     /** Domain Service cũng là class thuần Java, nên cũng được tạo tay ở đây. */
@@ -113,8 +124,10 @@ class UseCaseConfiguration {
             PaymentAttemptRepository attempts,
             InventoryApi inventory,
             PaymentPort payment,
+            OrderNoticePublisher notices,
             TransactionRunner transaction) {
-        return new ConfirmOrderService(orders, attempts, inventory, payment, transaction);
+        return new ConfirmOrderService(
+                orders, attempts, inventory, payment, notices, transaction);
     }
 
     @Bean

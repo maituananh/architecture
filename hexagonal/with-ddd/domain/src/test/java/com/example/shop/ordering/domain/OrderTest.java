@@ -96,6 +96,20 @@ class OrderTest {
     }
 
     @Test
+    @DisplayName("D16: Xác nhận đơn thì ghi nhận OrderConfirmed, lấy ra một lần là hết")
+    void recordsAnEventWhenConfirmed() {
+        order.addLine(shirt, new Quantity(2));
+
+        order.confirm("PAY-1");
+
+        assertThat(order.pullEvents())
+                .containsExactly(
+                        new OrderConfirmed(
+                                order.number(), order.customerEmail(), new Money(400_000)));
+        assertThat(order.pullEvents()).isEmpty();
+    }
+
+    @Test
     @DisplayName("D7: restore dựng lại đúng trạng thái đã lưu")
     void restoresAsStored() {
         Order restored =
@@ -112,6 +126,8 @@ class OrderTest {
                         3L);
 
         assertThat(restored.status()).isEqualTo(OrderStatus.SHIPPED);
+        // D16: đọc lại từ database không phải là một việc vừa xảy ra.
+        assertThat(restored.pullEvents()).isEmpty();
         // D6: cùng mã là cùng một đơn, dù nội dung khác.
         assertThat(restored).isEqualTo(order);
     }
