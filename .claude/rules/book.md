@@ -1,0 +1,20 @@
+---
+paths:
+  - "docs/**/*.md"
+---
+
+# Viết sách
+
+Người đọc biết Java, Spring Boot cơ bản, N-Layer. Đang học, không phải tra cứu.
+
+- Mỗi chương theo thứ tự: mục tiêu, sơ đồ Mermaid, nội dung kèm code, lỗi hay gặp, ít nhất 3 bài
+  tập, 5 câu tự kiểm tra. Đáp án để ở `docs/phu-luc-dap-an.md`.
+- Mỗi mục chỉ đưa ra một khái niệm mới. Thuật ngữ xuất hiện lần đầu được giải thích ngay bằng một
+  câu. Không dùng khái niệm chưa học để giải thích; thứ tự học ở PLAN.md mục 9 và 10.
+- Mỗi khái niệm: định nghĩa đơn giản, ví dụ đời thường, code, khi nào dùng, lỗi hay gặp.
+- Code trích phải có thật trong repo, ghi đường dẫn. Code chỉ để minh hoạ thì ghi rõ "minh hoạ".
+- So sánh thì nêu cả cái mất. Mỗi lợi ích ghi rõ nguồn: kiến trúc, rich domain model, hay phần
+  riêng của DDD.
+- `onion/without-ddd` và `clean/without-ddd` lệch bản gốc có chủ ý, luôn nói rõ điều này.
+- Ý lấy từ sách thì ghi nguồn, diễn đạt bằng lời của mình. Chưa chắc thì nói là chưa chắc.
+- Thêm khái niệm hoặc class mẫu thì cập nhật `docs/concept-map.md`.
