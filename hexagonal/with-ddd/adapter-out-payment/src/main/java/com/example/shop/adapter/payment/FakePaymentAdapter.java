@@ -1,9 +1,9 @@
 package com.example.shop.adapter.payment;
 
-import com.example.shop.application.port.out.PaymentPort;
-import com.example.shop.application.port.out.PaymentPort.ChargeResult.Approved;
-import com.example.shop.application.port.out.PaymentPort.ChargeResult.Declined;
-import com.example.shop.application.port.out.PaymentUnavailableException;
+import com.example.shop.ordering.application.port.out.PaymentPort;
+import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult.Approved;
+import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult.Declined;
+import com.example.shop.ordering.application.port.out.PaymentUnavailableException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

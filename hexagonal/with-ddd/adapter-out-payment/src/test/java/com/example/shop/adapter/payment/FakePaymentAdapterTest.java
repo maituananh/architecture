@@ -1,12 +1,12 @@
 package com.example.shop.adapter.payment;
 
+import com.example.shop.ordering.application.port.out.PaymentUnavailableException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.example.shop.application.port.out.PaymentPort.ChargeResult;
-import com.example.shop.application.port.out.PaymentPort.ChargeResult.Approved;
-import com.example.shop.application.port.out.PaymentPort.ChargeResult.Declined;
-import com.example.shop.application.port.out.PaymentUnavailableException;
+import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult;
+import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult.Approved;
+import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult.Declined;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

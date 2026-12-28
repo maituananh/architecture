@@ -1,20 +1,22 @@
 package com.example.shop.adapter.persistence;
 
+import com.example.shop.application.ConcurrentModificationException;
+import com.example.shop.inventory.application.port.out.ProductRepository;
+import com.example.shop.inventory.domain.Product;
+import com.example.shop.inventory.domain.ProductAlreadyExistsException;
+import com.example.shop.ordering.application.PaymentAttempt;
+import com.example.shop.ordering.application.port.out.OrderNumberGenerator;
+import com.example.shop.ordering.application.port.out.OrderRepository;
+import com.example.shop.ordering.application.port.out.OrderSummaryQuery;
+import com.example.shop.ordering.application.port.out.PaymentAttemptRepository;
+import com.example.shop.ordering.domain.Order;
+import com.example.shop.ordering.domain.OrderLine;
+import com.example.shop.ordering.domain.ShippingAddress;
+import com.example.shop.sharedkernel.Money;
+import com.example.shop.sharedkernel.Sku;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.example.shop.application.port.out.ConcurrentModificationException;
-import com.example.shop.application.port.out.OrderNumberGenerator;
-import com.example.shop.application.port.out.OrderRepository;
-import com.example.shop.application.port.out.OrderSummaryQuery;
-import com.example.shop.application.port.out.PaymentAttemptRepository;
-import com.example.shop.application.port.out.ProductRepository;
-import com.example.shop.domain.Order;
-import com.example.shop.domain.OrderLine;
-import com.example.shop.domain.PaymentAttempt;
-import com.example.shop.domain.Product;
-import com.example.shop.domain.ShippingAddress;
-import com.example.shop.domain.exception.ProductAlreadyExistsException;
 import jakarta.persistence.EntityManagerFactory;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -194,7 +196,7 @@ class JpaPersistenceAdapterTest {
                         () ->
                                 inTransaction(
                                         () -> {
-                                            products.add(new Product(sku, "Áo", 1));
+                                            products.add(Product.createNew(new Sku(sku), "Áo", new Money(1)));
                                             return null;
                                         }))
                 .isInstanceOf(ProductAlreadyExistsException.class);
@@ -206,7 +208,7 @@ class JpaPersistenceAdapterTest {
         String sku = "SKU-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
         return inTransaction(
                 () -> {
-                    products.add(new Product(sku, "Áo", 1_000));
+                    products.add(Product.createNew(new Sku(sku), "Áo", new Money(1_000)));
                     return sku;
                 });
     }

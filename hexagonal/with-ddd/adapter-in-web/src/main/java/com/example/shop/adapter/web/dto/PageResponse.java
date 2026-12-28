@@ -1,6 +1,6 @@
 package com.example.shop.adapter.web.dto;
 
-import com.example.shop.application.view.PageResult;
+import com.example.shop.application.PageResult;
 import java.util.List;
 
 /**

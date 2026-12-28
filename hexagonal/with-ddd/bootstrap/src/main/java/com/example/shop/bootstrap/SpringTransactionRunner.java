@@ -1,7 +1,7 @@
 package com.example.shop.bootstrap;
 
-import com.example.shop.application.port.out.ConcurrentModificationException;
-import com.example.shop.application.port.out.TransactionRunner;
+import com.example.shop.application.ConcurrentModificationException;
+import com.example.shop.application.TransactionRunner;
 import java.util.function.Supplier;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;

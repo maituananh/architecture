@@ -19,11 +19,50 @@ import com.tngtech.archunit.lang.ArchRule;
         importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureRulesTest {
 
+    private static final String[] CORE = {
+        "com.example.shop.sharedkernel..",
+        "com.example.shop.ordering..",
+        "com.example.shop.inventory..",
+        "com.example.shop.application.."
+    };
+
+    // ----- Ranh giới giữa các bounded context (case D4) -----
+
+    @ArchTest
+    static final ArchRule ordering_uses_inventory_only_through_its_api =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.example.shop.ordering..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.inventory.domain..",
+                            "com.example.shop.inventory.application..");
+
+    @ArchTest
+    static final ArchRule inventory_does_not_know_ordering =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.example.shop.inventory..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.example.shop.ordering..");
+
+    @ArchTest
+    static final ArchRule shared_kernel_depends_on_no_context =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.example.shop.sharedkernel..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.ordering..", "com.example.shop.inventory..");
+
     @ArchTest
     static final ArchRule core_does_not_use_frameworks =
             noClasses()
                     .that()
-                    .resideInAnyPackage("com.example.shop.domain..", "com.example.shop.application..")
+                    .resideInAnyPackage(CORE)
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage("org.springframework..", "jakarta..", "tools.jackson..");
@@ -32,7 +71,7 @@ class ArchitectureRulesTest {
     static final ArchRule core_does_not_know_adapters =
             noClasses()
                     .that()
-                    .resideInAnyPackage("com.example.shop.domain..", "com.example.shop.application..")
+                    .resideInAnyPackage(CORE)
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(

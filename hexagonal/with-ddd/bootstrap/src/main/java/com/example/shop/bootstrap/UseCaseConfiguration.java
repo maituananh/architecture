@@ -1,36 +1,37 @@
 package com.example.shop.bootstrap;
 
-import com.example.shop.application.port.in.AddOrderLineUseCase;
-import com.example.shop.application.port.in.CancelOrderUseCase;
-import com.example.shop.application.port.in.ConfirmOrderUseCase;
-import com.example.shop.application.port.in.CreateOrderUseCase;
-import com.example.shop.application.port.in.DeliverOrderUseCase;
-import com.example.shop.application.port.in.GetOrderUseCase;
-import com.example.shop.application.port.in.ListOrdersUseCase;
-import com.example.shop.application.port.in.ManageProductsUseCase;
-import com.example.shop.application.port.in.ManageStockUseCase;
-import com.example.shop.application.port.in.RemoveOrderLineUseCase;
-import com.example.shop.application.port.in.ShipOrderUseCase;
-import com.example.shop.application.port.out.OrderNumberGenerator;
-import com.example.shop.application.port.out.OrderRepository;
-import com.example.shop.application.port.out.OrderSummaryQuery;
-import com.example.shop.application.port.out.PaymentAttemptRepository;
-import com.example.shop.application.port.out.PaymentPort;
-import com.example.shop.application.port.out.ProductRepository;
-import com.example.shop.application.port.out.StockRepository;
-import com.example.shop.application.port.out.TransactionRunner;
-import com.example.shop.application.service.AddOrderLineService;
-import com.example.shop.application.service.CancelOrderService;
-import com.example.shop.application.service.ConfirmOrderService;
-import com.example.shop.application.service.CreateOrderService;
-import com.example.shop.application.service.DeliverOrderService;
-import com.example.shop.application.service.GetOrderService;
-import com.example.shop.application.service.ListOrdersService;
-import com.example.shop.application.service.ManageProductsService;
-import com.example.shop.application.service.ManageStockService;
-import com.example.shop.application.service.RemoveOrderLineService;
-import com.example.shop.application.service.ShipOrderService;
-import com.example.shop.application.service.StockOperations;
+import com.example.shop.inventory.application.service.InventoryService;
+import com.example.shop.inventory.application.port.out.StockItemRepository;
+import com.example.shop.inventory.api.InventoryApi;
+import com.example.shop.ordering.application.port.in.AddOrderLineUseCase;
+import com.example.shop.ordering.application.port.in.CancelOrderUseCase;
+import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase;
+import com.example.shop.ordering.application.port.in.CreateOrderUseCase;
+import com.example.shop.ordering.application.port.in.DeliverOrderUseCase;
+import com.example.shop.ordering.application.port.in.GetOrderUseCase;
+import com.example.shop.ordering.application.port.in.ListOrdersUseCase;
+import com.example.shop.inventory.application.port.in.ManageProductsUseCase;
+import com.example.shop.inventory.application.port.in.ManageStockUseCase;
+import com.example.shop.ordering.application.port.in.RemoveOrderLineUseCase;
+import com.example.shop.ordering.application.port.in.ShipOrderUseCase;
+import com.example.shop.ordering.application.port.out.OrderNumberGenerator;
+import com.example.shop.ordering.application.port.out.OrderRepository;
+import com.example.shop.ordering.application.port.out.OrderSummaryQuery;
+import com.example.shop.ordering.application.port.out.PaymentAttemptRepository;
+import com.example.shop.ordering.application.port.out.PaymentPort;
+import com.example.shop.inventory.application.port.out.ProductRepository;
+import com.example.shop.application.TransactionRunner;
+import com.example.shop.ordering.application.service.AddOrderLineService;
+import com.example.shop.ordering.application.service.CancelOrderService;
+import com.example.shop.ordering.application.service.ConfirmOrderService;
+import com.example.shop.ordering.application.service.CreateOrderService;
+import com.example.shop.ordering.application.service.DeliverOrderService;
+import com.example.shop.ordering.application.service.GetOrderService;
+import com.example.shop.ordering.application.service.ListOrdersService;
+import com.example.shop.inventory.application.service.ManageProductsService;
+import com.example.shop.inventory.application.service.ManageStockService;
+import com.example.shop.ordering.application.service.RemoveOrderLineService;
+import com.example.shop.ordering.application.service.ShipOrderService;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
@@ -51,22 +52,28 @@ class UseCaseConfiguration {
         return Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
     }
 
+    // ----- Context Inventory -----
+
     @Bean
-    StockOperations stockOperations(StockRepository stocks) {
-        return new StockOperations(stocks);
+    InventoryApi inventory(ProductRepository products, StockItemRepository stockItems) {
+        return new InventoryService(products, stockItems);
     }
 
     @Bean
     ManageProductsUseCase manageProducts(
-            ProductRepository products, StockRepository stocks, TransactionRunner transaction) {
-        return new ManageProductsService(products, stocks, transaction);
+            ProductRepository products,
+            StockItemRepository stockItems,
+            TransactionRunner transaction) {
+        return new ManageProductsService(products, stockItems, transaction);
     }
 
     @Bean
     ManageStockUseCase manageStock(
-            StockRepository stocks, StockOperations operations, TransactionRunner transaction) {
-        return new ManageStockService(stocks, operations, transaction);
+            StockItemRepository stockItems, TransactionRunner transaction) {
+        return new ManageStockService(stockItems, transaction);
     }
+
+    // ----- Context Ordering: chỉ biết InventoryApi, không biết gì khác của Inventory -----
 
     @Bean
     CreateOrderUseCase createOrder(
@@ -79,8 +86,8 @@ class UseCaseConfiguration {
 
     @Bean
     AddOrderLineUseCase addOrderLine(
-            OrderRepository orders, ProductRepository products, TransactionRunner transaction) {
-        return new AddOrderLineService(orders, products, transaction);
+            OrderRepository orders, InventoryApi inventory, TransactionRunner transaction) {
+        return new AddOrderLineService(orders, inventory, transaction);
     }
 
     @Bean
@@ -93,16 +100,16 @@ class UseCaseConfiguration {
     ConfirmOrderUseCase confirmOrder(
             OrderRepository orders,
             PaymentAttemptRepository attempts,
-            StockOperations stock,
+            InventoryApi inventory,
             PaymentPort payment,
             TransactionRunner transaction) {
-        return new ConfirmOrderService(orders, attempts, stock, payment, transaction);
+        return new ConfirmOrderService(orders, attempts, inventory, payment, transaction);
     }
 
     @Bean
     ShipOrderUseCase shipOrder(
-            OrderRepository orders, StockOperations stock, TransactionRunner transaction) {
-        return new ShipOrderService(orders, stock, transaction);
+            OrderRepository orders, InventoryApi inventory, TransactionRunner transaction) {
+        return new ShipOrderService(orders, inventory, transaction);
     }
 
     @Bean
@@ -113,10 +120,10 @@ class UseCaseConfiguration {
     @Bean
     CancelOrderUseCase cancelOrder(
             OrderRepository orders,
-            StockOperations stock,
+            InventoryApi inventory,
             PaymentPort payment,
             TransactionRunner transaction) {
-        return new CancelOrderService(orders, stock, payment, transaction);
+        return new CancelOrderService(orders, inventory, payment, transaction);
     }
 
     @Bean

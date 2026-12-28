@@ -1,19 +1,21 @@
 package com.example.shop.adapter.web;
 
-import com.example.shop.application.port.out.ConcurrentModificationException;
-import com.example.shop.application.port.out.PaymentUnavailableException;
-import com.example.shop.domain.exception.IdempotencyKeyReusedException;
-import com.example.shop.domain.exception.InsufficientStockException;
-import com.example.shop.domain.exception.InvalidOrderStateException;
-import com.example.shop.domain.exception.OrderEmptyException;
-import com.example.shop.domain.exception.OrderLineNotFoundException;
-import com.example.shop.domain.exception.OrderNotEditableException;
-import com.example.shop.domain.exception.OrderNotFoundException;
-import com.example.shop.domain.exception.ProductAlreadyExistsException;
-import com.example.shop.domain.exception.ProductDiscontinuedException;
-import com.example.shop.domain.exception.ProductNotFoundException;
-import com.example.shop.domain.exception.QuantityLimitExceededException;
-import com.example.shop.domain.exception.ShopException;
+import com.example.shop.sharedkernel.InvalidValueException;
+import com.example.shop.ordering.domain.OrderingException;
+import com.example.shop.inventory.domain.InventoryException;
+import com.example.shop.application.ConcurrentModificationException;
+import com.example.shop.ordering.application.port.out.PaymentUnavailableException;
+import com.example.shop.ordering.application.IdempotencyKeyReusedException;
+import com.example.shop.inventory.domain.InsufficientStockException;
+import com.example.shop.ordering.domain.InvalidOrderStateException;
+import com.example.shop.ordering.domain.OrderEmptyException;
+import com.example.shop.ordering.domain.OrderLineNotFoundException;
+import com.example.shop.ordering.domain.OrderNotEditableException;
+import com.example.shop.ordering.domain.OrderNotFoundException;
+import com.example.shop.inventory.domain.ProductAlreadyExistsException;
+import com.example.shop.inventory.domain.ProductDiscontinuedException;
+import com.example.shop.inventory.domain.ProductNotFoundException;
+import com.example.shop.ordering.domain.QuantityLimitExceededException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,9 +48,25 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     /** Một trường sai trong request. */
     public record InvalidField(String field, String message) {}
 
-    @ExceptionHandler(ShopException.class)
-    public ProblemDetail handleBusinessRule(ShopException e) {
+    @ExceptionHandler(OrderingException.class)
+    public ProblemDetail handleOrderingRule(OrderingException e) {
         return problem(codeOf(e), e.getMessage());
+    }
+
+    @ExceptionHandler(InventoryException.class)
+    public ProblemDetail handleInventoryRule(InventoryException e) {
+        return problem(codeOf(e), e.getMessage());
+    }
+
+    @ExceptionHandler(IdempotencyKeyReusedException.class)
+    public ProblemDetail handleReusedKey(IdempotencyKeyReusedException e) {
+        return problem(ErrorCode.IDEMPOTENCY_KEY_REUSED, e.getMessage());
+    }
+
+    /** Value Object từ chối giá trị: dữ liệu gửi lên không hợp lệ. */
+    @ExceptionHandler(InvalidValueException.class)
+    public ProblemDetail handleInvalidValue(InvalidValueException e) {
+        return problem(ErrorCode.VALIDATION_FAILED, e.getMessage());
     }
 
     @ExceptionHandler(PaymentDeclinedException.class)
@@ -80,22 +98,26 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * Cố ý không có nhánh default. {@link ShopException} là sealed, nên thêm lỗi nghiệp vụ mới mà quên
-     * chọn mã thì không biên dịch được.
+     * Cố ý không có nhánh default: các họ lỗi là sealed, nên thêm lỗi mới mà quên chọn mã thì không biên
+     * dịch được.
      */
-    private static ErrorCode codeOf(ShopException exception) {
+    private static ErrorCode codeOf(OrderingException exception) {
         return switch (exception) {
-            case IdempotencyKeyReusedException e -> ErrorCode.IDEMPOTENCY_KEY_REUSED;
-            case InsufficientStockException e -> ErrorCode.INSUFFICIENT_STOCK;
             case InvalidOrderStateException e -> ErrorCode.INVALID_ORDER_STATE;
             case OrderEmptyException e -> ErrorCode.ORDER_EMPTY;
             case OrderLineNotFoundException e -> ErrorCode.ORDER_LINE_NOT_FOUND;
             case OrderNotEditableException e -> ErrorCode.ORDER_NOT_EDITABLE;
             case OrderNotFoundException e -> ErrorCode.ORDER_NOT_FOUND;
+            case QuantityLimitExceededException e -> ErrorCode.QUANTITY_LIMIT_EXCEEDED;
+        };
+    }
+
+    private static ErrorCode codeOf(InventoryException exception) {
+        return switch (exception) {
+            case InsufficientStockException e -> ErrorCode.INSUFFICIENT_STOCK;
             case ProductAlreadyExistsException e -> ErrorCode.PRODUCT_ALREADY_EXISTS;
             case ProductDiscontinuedException e -> ErrorCode.PRODUCT_DISCONTINUED;
             case ProductNotFoundException e -> ErrorCode.PRODUCT_NOT_FOUND;
-            case QuantityLimitExceededException e -> ErrorCode.QUANTITY_LIMIT_EXCEEDED;
         };
     }
 

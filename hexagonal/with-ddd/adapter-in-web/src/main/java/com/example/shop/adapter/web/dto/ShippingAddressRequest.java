@@ -1,6 +1,6 @@
 package com.example.shop.adapter.web.dto;
 
-import com.example.shop.domain.ShippingAddress;
+import com.example.shop.ordering.domain.ShippingAddress;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
