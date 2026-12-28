@@ -14,7 +14,11 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * <p>AFTER_COMMIT (case D16): chỉ gửi khi đơn đã thật sự được lưu. Transaction rollback thì method này
  * không chạy.
  *
- * <p>Đơn đã lưu xong rồi, nên lỗi gửi email không được làm hỏng request: bắt lại và ghi log.
+ * <p>Đơn đã lưu xong rồi, nên lỗi gửi email không làm hỏng đơn. Với listener AFTER_COMMIT, Spring cũng tự
+ * nuốt exception và chỉ ghi một dòng log chung chung (đã thử với Spring 7.1.1). Vẫn bắt ở đây để log nói
+ * rõ đơn nào chưa được báo cho khách.
+ *
+ * <p>Email được gửi ngay trên thread của request, nên client phải chờ gửi xong mới nhận được phản hồi.
  *
  * <p>Lỗ hổng còn lại: ứng dụng tắt giữa lúc commit và lúc gửi thì email mất luôn. Muốn chắc chắn phải
  * ghi sự kiện vào database trong cùng transaction rồi gửi sau (mẫu Transactional Outbox, ngoài phạm vi
