@@ -3,12 +3,13 @@
 | Phase | Trạng thái |
 |-------|------------|
 | 0 Lên kế hoạch | Đã duyệt ngày 28/12/2026, tag `phase-0` |
-| 1 Nền tảng, contract test, N-Layer | Làm xong ngày 28/12/2026, chờ duyệt |
-| 2 đến 10 | Chưa bắt đầu |
+| 1 Nền tảng, contract test, N-Layer | Đã duyệt ngày 28/12/2026, tag `phase-1` |
+| 2 hexagonal/without-ddd | Đang làm |
+| 3 đến 10 | Chưa bắt đầu |
 
-**Đang làm:** không có. Phase 1 đã xong việc, chờ người dùng duyệt.
+**Đang làm:** Phase 2.
 
-**Bước tiếp theo:** được duyệt thì gắn tag `phase-1`; bắt đầu Phase 2 khi được yêu cầu.
+**Bước tiếp theo:** việc 2.1 trong `plans/phase-02-hexagonal-without-ddd.md`.
 
 ## Đã xong
 - Chốt ba điểm nghiệp vụ Q1-Q3 (PLAN.md mục 1).
@@ -17,6 +18,5 @@
 - `PLAN.md`, `plans/phase-01` đến `phase-10`, `CLAUDE.md`, `.claude/`.
 - Phase 1: build, 67 contract test, n-layer, chương 00 và 01, ADR 001, 002, 003, 006.
 
-## Chờ người dùng quyết định
-- `page` quá lớn (ví dụ 2147483647) đang trả 500. Đề xuất: giới hạn `page` tối đa 1.000.000, vượt thì 400.
-- Giá có phần thập phân (10.5): n-layer trả 400, chưa có contract test. Đề xuất thêm vào nhóm E.
+## Giới hạn đã biết, người dùng chọn không xử lý
+- `page` quá lớn (ví dụ 2147483647) trả 500. Không thêm quy tắc hay contract test cho việc này.
