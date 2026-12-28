@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,6 +27,10 @@ import org.springframework.stereotype.Component;
  * không thu tiền lần hai. Chỉ nhớ trong bộ nhớ, khởi động lại là mất.
  */
 @Component
+@ConditionalOnProperty(
+        name = "shop.payment.provider",
+        havingValue = "fake",
+        matchIfMissing = true)
 class FakePaymentAdapter implements PaymentPort {
 
     private static final Logger log = LoggerFactory.getLogger(FakePaymentAdapter.class);

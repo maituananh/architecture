@@ -24,7 +24,7 @@ Mỗi case dùng skill `/ddd-case Dn`. Sau mỗi case, 67 contract test cũ vẫ
   ArchUnit: phần gửi email không thấy `ordering.domain`.
 - [ ] **9.5 D27 Mỗi transaction một aggregate** (minh hoạ trong sách): chỉ ra `ConfirmOrderService` đang sửa
   nhiều aggregate trong một transaction; vẽ bản dùng event; so sánh cái được, cái mất.
-- [ ] **9.6 D18 ACL**: cổng `LegacyPay` giả lập và `LegacyPaymentTranslator` trong `adapter-out-payment`, bật
+- [x] **9.6 D18 ACL**: cổng `LegacyPay` giả lập và `LegacyPaymentTranslator` trong `adapter-out-payment`, bật
   bằng `shop.payment.provider=legacy`. Test: 67 contract test pass với cả hai cổng; ArchUnit: không từ
   ngữ nào của LegacyPay lọt ra ngoài package của nó. So sánh với Conformist.
 - [ ] **9.7 D19 Read model**: `GET /api/reports/sales?from=&to=`. Test: chỉ tính đơn đã xác nhận trở đi, không

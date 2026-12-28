@@ -132,6 +132,17 @@ class ArchitectureRulesTest {
                     .onlyDependOnClassesThat()
                     .resideInAnyPackage("java..", "com.example.shop.ordering.api..");
 
+    // ----- Lớp chống nhiễm (case D18) -----
+
+    @ArchTest
+    static final ArchRule legacy_pay_words_stay_in_their_package =
+            classes()
+                    .that()
+                    .resideInAPackage("com.example.shop.adapter.payment.legacy..")
+                    .should()
+                    .onlyHaveDependentClassesThat()
+                    .resideInAPackage("com.example.shop.adapter.payment.legacy..");
+
     @ArchTest
     static final ArchRule jpa_entities_stay_in_persistence =
             classes()

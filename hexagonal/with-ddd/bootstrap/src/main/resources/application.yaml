@@ -1,6 +1,11 @@
 server:
   port: 8082
 
+shop:
+  payment:
+    # fake, hoặc legacy: cổng có API khó dùng, đi qua lớp chống nhiễm (case D18).
+    provider: fake
+
 spring:
   application:
     name: hexagonal-with-ddd
