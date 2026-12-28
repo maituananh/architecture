@@ -7,7 +7,9 @@ plugins {
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 
-group = "com.example.shop"
+// Nhiều project có module trùng tên (domain, application, bootstrap...). Gradle nhận diện module bằng
+// group và tên, nên group phải khác nhau. Ví dụ: com.example.shop.hexagonal.without-ddd
+group = "com.example.shop" + path.substringBeforeLast(':').replace(':', '.')
 
 java {
     toolchain {

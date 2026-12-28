@@ -22,3 +22,10 @@ rootProject.name = "architecture"
 
 include("contract-tests")
 include("n-layer")
+
+include("hexagonal:without-ddd:domain")
+include("hexagonal:without-ddd:application")
+include("hexagonal:without-ddd:adapter-in-web")
+include("hexagonal:without-ddd:adapter-out-persistence")
+include("hexagonal:without-ddd:adapter-out-payment")
+include("hexagonal:without-ddd:bootstrap")
