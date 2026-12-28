@@ -11,7 +11,7 @@ Phase này dài nhất nên chia ba chặng. Hết mỗi chặng đều build đ
 
 ## Chặng A: nền tảng
 
-- [ ] **1.1 Gradle**
+- [x] **1.1 Gradle**
   - `gradle wrapper --gradle-version 9.9.4`; `settings.gradle.kts` (foojay-resolver-convention
     1.0.0), `gradle.properties`, `gradle/libs.versions.toml`, `build-logic/`.
   - `gradle.properties`: bật parallel, caching, configuration-cache; `org.gradle.workers.max=4`.
