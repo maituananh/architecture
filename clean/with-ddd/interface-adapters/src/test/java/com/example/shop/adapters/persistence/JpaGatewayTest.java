@@ -1,0 +1,254 @@
+package com.example.shop.adapters.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.example.shop.usecases.gateway.ConcurrentModificationException;
+import com.example.shop.usecases.gateway.OrderNumberGenerator;
+import com.example.shop.usecases.gateway.OrderGateway;
+import com.example.shop.usecases.gateway.OrderSummaryGateway;
+import com.example.shop.usecases.gateway.PaymentAttemptGateway;
+import com.example.shop.usecases.gateway.ProductGateway;
+import com.example.shop.entities.Order;
+import com.example.shop.entities.OrderLine;
+import com.example.shop.entities.PaymentAttempt;
+import com.example.shop.entities.Product;
+import com.example.shop.entities.ShippingAddress;
+import com.example.shop.entities.exception.ProductAlreadyExistsException;
+import jakarta.persistence.EntityManagerFactory;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@SpringBootTest(
+        classes = PersistenceTestApplication.class,
+        webEnvironment = SpringBootTest.WebEnvironment.NONE,
+        properties = {
+            "spring.jpa.hibernate.ddl-auto=validate",
+            "spring.jpa.properties.hibernate.generate_statistics=true"
+        })
+@DisplayName("Gateway lưu dữ liệu bằng JPA")
+class JpaGatewayTest {
+
+    private static final PostgreSQLContainer DATABASE =
+            new PostgreSQLContainer("postgres:18-alpine");
+
+    static {
+        DATABASE.start();
+    }
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", DATABASE::getJdbcUrl);
+        registry.add("spring.datasource.username", DATABASE::getUsername);
+        registry.add("spring.datasource.password", DATABASE::getPassword);
+    }
+
+    @Autowired private OrderGateway orders;
+    @Autowired private OrderNumberGenerator orderNumbers;
+    @Autowired private OrderSummaryGateway summaries;
+    @Autowired private ProductGateway products;
+    @Autowired private PaymentAttemptGateway attempts;
+    @Autowired private TransactionTemplate transaction;
+    @Autowired private EntityManagerFactory entityManagerFactory;
+
+    @Test
+    @DisplayName("Chỉ thêm một dòng đơn thì version của đơn vẫn tăng")
+    void bumpsVersionWhenOnlyALineIsAdded() {
+        String sku = newProduct();
+        String orderNumber = newOrder();
+        Order order = read(orderNumber);
+        long versionBefore = order.getVersion();
+
+        order.getLines().add(new OrderLine(sku, "Áo", 1_000, 1));
+        save(order);
+
+        assertThat(read(orderNumber).getVersion()).isGreaterThan(versionBefore);
+        assertThat(read(orderNumber).getLines()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Lưu bản đơn đã cũ thì nhận ConcurrentModificationException")
+    void rejectsStaleOrder() {
+        String orderNumber = newOrder();
+        Order first = read(orderNumber);
+        Order second = read(orderNumber);
+        first.setTotal(1);
+        save(first);
+
+        second.setTotal(2);
+
+        assertThatThrownBy(() -> save(second)).isInstanceOf(ConcurrentModificationException.class);
+        assertThat(read(orderNumber).getTotal()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("findByNumberForUpdate chờ khoá xong thì thấy dòng đơn mới nhất")
+    void seesLatestLinesAfterWaitingForTheLock() throws Exception {
+        String sku = newProduct();
+        String orderNumber = newOrder();
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Future<?> first =
+                    executor.submit(
+                            () ->
+                                    inTransaction(
+                                            () -> {
+                                                Order order =
+                                                        orders.findByNumberForUpdate(orderNumber)
+                                                                .orElseThrow();
+                                                order.getLines()
+                                                        .add(new OrderLine(sku, "Áo", 1_000, 3));
+                                                orders.save(order);
+                                                locked.countDown();
+                                                await(release);
+                                                return null;
+                                            }));
+            await(locked);
+            Future<Order> second =
+                    executor.submit(
+                            () ->
+                                    inTransaction(
+                                            () ->
+                                                    orders.findByNumberForUpdate(orderNumber)
+                                                            .orElseThrow()));
+
+            assertThatThrownBy(() -> second.get(500, TimeUnit.MILLISECONDS))
+                    .as("người thứ hai phải đang chờ khoá")
+                    .isInstanceOf(TimeoutException.class);
+            release.countDown();
+            first.get(10, TimeUnit.SECONDS);
+
+            assertThat(second.get(10, TimeUnit.SECONDS).getLines())
+                    .extracting(OrderLine::getQuantity)
+                    .containsExactly(3);
+        }
+    }
+
+    @Test
+    @DisplayName("Danh sách đơn không tải từng đơn: chỉ một câu đọc và một câu đếm")
+    void listsWithoutLoadingEveryOrder() {
+        for (int i = 0; i < 3; i++) {
+            newOrder();
+        }
+        Statistics statistics =
+                entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+
+        assertThat(summaries.find(null, 0, 2).items()).hasSize(2);
+
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(2);
+        assertThat(statistics.getEntityLoadCount()).isZero();
+    }
+
+    @Test
+    @DisplayName("Kết quả của một Idempotency-Key không bao giờ bị ghi đè")
+    void neverOverwritesPaymentAttempt() {
+        String firstOrder = newOrder();
+        String secondOrder = newOrder();
+        String key = UUID.randomUUID().toString();
+        inTransaction(
+                () -> {
+                    attempts.save(PaymentAttempt.approved(key, firstOrder, "PAY-1"));
+                    return null;
+                });
+
+        assertThatThrownBy(
+                        () ->
+                                inTransaction(
+                                        () -> {
+                                            attempts.save(
+                                                    PaymentAttempt.approved(
+                                                            key, secondOrder, "PAY-1"));
+                                            return null;
+                                        }))
+                .isInstanceOf(ConcurrentModificationException.class);
+        assertThat(attempts.findByKey(key).orElseThrow().orderNumber()).isEqualTo(firstOrder);
+    }
+
+    @Test
+    @DisplayName("Thêm sản phẩm trùng SKU thì báo ProductAlreadyExistsException")
+    void rejectsDuplicateSku() {
+        String sku = newProduct();
+
+        assertThatThrownBy(
+                        () ->
+                                inTransaction(
+                                        () -> {
+                                            products.add(new Product(sku, "Áo", 1));
+                                            return null;
+                                        }))
+                .isInstanceOf(ProductAlreadyExistsException.class);
+    }
+
+    // ----- Phần dùng chung -----
+
+    private String newProduct() {
+        String sku = "SKU-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
+        return inTransaction(
+                () -> {
+                    products.add(new Product(sku, "Áo", 1_000));
+                    return sku;
+                });
+    }
+
+    private String newOrder() {
+        return inTransaction(
+                () -> {
+                    Order order =
+                            new Order(
+                                    orderNumbers.next(),
+                                    "an@example.com",
+                                    new ShippingAddress("An", "0901234567", "12 Lý", "Hà Nội"),
+                                    Instant.now().truncatedTo(ChronoUnit.MICROS));
+                    orders.save(order);
+                    return order.getOrderNumber();
+                });
+    }
+
+    private Order read(String orderNumber) {
+        return inTransaction(() -> orders.findByNumber(orderNumber).orElseThrow());
+    }
+
+    private void save(Order order) {
+        inTransaction(
+                () -> {
+                    orders.save(order);
+                    return null;
+                });
+    }
+
+    private <T> T inTransaction(Supplier<T> work) {
+        return transaction.execute(status -> work.get());
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            if (!latch.await(10, TimeUnit.SECONDS)) {
+                throw new AssertionError("Chờ quá lâu");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(e);
+        }
+    }
+}
