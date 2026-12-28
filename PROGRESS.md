@@ -6,12 +6,13 @@
 | 1 Nền tảng, contract test, N-Layer | Đã duyệt ngày 28/12/2026, tag `phase-1` |
 | 2 hexagonal/without-ddd | Xong code; sách (việc 2.7) để sau |
 | 3 đến 5 | Hoãn |
-| 6 hexagonal/with-ddd | Đang làm, chỉ code |
+| 6 hexagonal/with-ddd | Xong code, chờ duyệt; sách (6.19) để sau |
 | 7 đến 10 | Chưa bắt đầu |
 
-**Đang làm:** Phase 6, phần code.
+**Đang làm:** chờ người dùng xem code `hexagonal/with-ddd`.
 
-**Bước tiếp theo:** chia hai context trong `hexagonal/with-ddd` (case D3, D4, D23).
+**Bước tiếp theo:** người dùng chọn: Domain Event và Domain Service (phần code của Phase 9), hoặc
+Onion/Clean.
 
 ## Hướng làm từ ngày 28/12/2026 (người dùng yêu cầu)
 - Tập trung viết code, đi vào các khái niệm DDD cốt lõi.
