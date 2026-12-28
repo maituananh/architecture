@@ -5,7 +5,8 @@
 | 0 Lên kế hoạch | Đã duyệt ngày 28/12/2026, tag `phase-0` |
 | 1 Nền tảng, contract test, N-Layer | Đã duyệt ngày 28/12/2026, tag `phase-1` |
 | 2 hexagonal/without-ddd | Xong code; sách (việc 2.7) để sau |
-| 3 đến 5 | Hoãn |
+| 3 onion/without-ddd | Xong code, chờ duyệt; sách (3.4) để sau |
+| 4, 5 | Hoãn |
 | 6 hexagonal/with-ddd | Xong code, chờ duyệt; sách (6.19) để sau |
 | 7, 8 | Chưa bắt đầu |
 | 9 Tình huống nâng cao | Xong code D16-D19, D25, D26, chờ duyệt; D20, D21, D27 (minh hoạ trong sách) và sách chưa làm |

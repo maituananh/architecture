@@ -1,0 +1,20 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: onion-without-ddd
+  datasource:
+    url: jdbc:postgresql://localhost:5432/onion_without_ddd
+    username: shop
+    password: shop
+  jpa:
+    # Tắt để không lỡ tay đọc database ở ngoài transaction.
+    open-in-view: false
+    hibernate:
+      # Flyway tạo bảng. Hibernate chỉ kiểm tra entity có khớp với bảng hay không.
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      # Mặc định Jackson lặng lẽ cắt 10.5 thành 10. Với tiền và số lượng, thà báo lỗi.
+      accept-float-as-int: false
