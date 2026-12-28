@@ -63,9 +63,9 @@ Package `com.example.shop`: `controller`, `service`, `repository`, `entity`, `dt
 Viết theo cách một dự án N-Layer tử tế vẫn làm: service dùng thẳng JPA entity, `@Service`,
 `@Transactional`.
 
-- [ ] **1.4 Khung và sản phẩm, tồn kho**: `ShopApplication`, Flyway `V1__init.sql`, `ProductService`,
+- [x] **1.4 Khung và sản phẩm, tồn kho**: `ShopApplication`, Flyway `V1__init.sql`, `ProductService`,
   `InventoryService`, `GlobalExceptionHandler`. Lớp test `NLayerApiTest extends ShopApiContract`.
-  Pass nhóm P, I, E.
+  Pass nhóm P, I và E1, E4 (E2, E3 gọi API đơn hàng nên pass cùng việc 1.5, 1.6).
   - P11 cần so sánh không phân biệt hoa thường có dấu; P12 cần escape `%` và `_` khi dùng LIKE.
 - [ ] **1.5 Đơn nháp**: `OrderController`, `OrderService` (tạo, thêm, xoá dòng, xem, danh sách), mã
   đơn từ sequence. Pass nhóm O.

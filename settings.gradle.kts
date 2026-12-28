@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 rootProject.name = "architecture"
 
 include("contract-tests")
+include("n-layer")

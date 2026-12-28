@@ -8,7 +8,7 @@
 
 **Đang làm:** Phase 1, chặng C (chặng A và B đã xong).
 
-**Bước tiếp theo:** việc 1.4 trong `plans/phase-01-nen-tang-n-layer.md`.
+**Bước tiếp theo:** việc 1.5 trong `plans/phase-01-nen-tang-n-layer.md`.
 
 ## Đã xong
 - Chốt ba điểm nghiệp vụ Q1-Q3 (PLAN.md mục 1).

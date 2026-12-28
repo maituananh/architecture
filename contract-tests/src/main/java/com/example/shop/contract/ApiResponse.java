@@ -17,6 +17,7 @@ record ApiResponse(int status, String contentType, String location, JsonNode bod
         expectStatus(expectedStatus);
         assertThat(text("code")).as("mã lỗi, body: %s", body).isEqualTo(expectedCode);
         assertThat(contentType).startsWith("application/problem+json");
+        assertThat(text("type")).as("trường type").isNotBlank();
         assertThat(number("status")).isEqualTo(expectedStatus);
         assertThat(text("title")).isNotBlank();
         assertThat(text("detail")).isNotBlank();
