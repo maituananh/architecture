@@ -1,0 +1,25 @@
+# Một PostgreSQL cho cả repo, mỗi project dùng một database riêng.
+name: architecture
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+    ports:
+      # Chỉ mở cho máy này, vì mật khẩu ở trên chỉ dành cho việc học.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Từ bản 18, dữ liệu nằm trong /var/lib/postgresql, không phải .../data như các bản trước.
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1: lúc chạy script khởi tạo, server chưa nghe qua mạng nên chưa được coi là sẵn sàng.
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 --username shop"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  postgres-data:

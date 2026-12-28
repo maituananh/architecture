@@ -28,7 +28,7 @@ Phase này dài nhất nên chia ba chặng. Hết mỗi chặng đều build đ
     thông báo nêu tên thư viện và module.
   - Kiểm tra: `./gradlew --version` ra 9.9.4; `git check-ignore gradle/wrapper/gradle-wrapper.jar`
     không in gì; thêm tạm một module lõi có Spring thì `check` hỏng đúng thông báo, rồi gỡ ra.
-- [ ] **1.2 PostgreSQL**
+- [x] **1.2 PostgreSQL**
   - `compose.yaml`: `postgres:18-alpine`, healthcheck `pg_isready`, volume gắn vào
     `/var/lib/postgresql` (bản 18 khác các bản trước, không phải `.../data`).
   - `docker/postgres/init/01-databases.sql`: tạo 7 database ở PLAN.md mục 2.
