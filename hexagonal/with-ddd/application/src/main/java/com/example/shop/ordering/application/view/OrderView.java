@@ -1,11 +1,12 @@
 package com.example.shop.ordering.application.view;
 
+import com.example.shop.ordering.domain.Address;
 import com.example.shop.ordering.domain.Order;
 import com.example.shop.ordering.domain.OrderLine;
 import com.example.shop.ordering.domain.OrderStatus;
-import com.example.shop.ordering.domain.ShippingAddress;
 import java.time.Instant;
 import java.util.List;
+
 
 /**
  * Đơn hàng để xem.
@@ -17,7 +18,7 @@ public record OrderView(
         String orderNumber,
         OrderStatus status,
         String customerEmail,
-        ShippingAddress shippingAddress,
+        Address shippingAddress,
         List<Line> lines,
         long total,
         String paymentReference,
@@ -28,24 +29,25 @@ public record OrderView(
 
         private static Line from(OrderLine line) {
             return new Line(
-                    line.getSku(),
-                    line.getProductName(),
-                    line.getUnitPrice(),
-                    line.getQuantity(),
-                    line.getUnitPrice() * line.getQuantity());
+                    line.sku().value(),
+                    line.productName(),
+                    line.unitPrice().amount(),
+                    Math.toIntExact(line.quantity().value()),
+                    line.lineTotal().amount());
         }
     }
 
+    /** Chỉ dùng cho đơn đã lưu, tức là đã có version. */
     public static OrderView from(Order order) {
         return new OrderView(
-                order.getOrderNumber(),
-                order.getStatus(),
-                order.getCustomerEmail(),
-                order.getShippingAddress(),
-                order.getLines().stream().map(Line::from).toList(),
-                order.getTotal(),
-                order.getPaymentReference(),
-                order.getVersion(),
-                order.getCreatedAt());
+                order.number().value(),
+                order.status(),
+                order.customerEmail().value(),
+                order.shippingAddress(),
+                order.lines().stream().map(Line::from).toList(),
+                order.total().amount(),
+                order.paymentReference(),
+                order.version(),
+                order.createdAt());
     }
 }

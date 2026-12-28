@@ -1,37 +1,25 @@
 package com.example.shop.ordering.domain;
 
-/** Một sản phẩm trong đơn. Tên và giá được chép lại lúc thêm, nên không đổi theo sản phẩm. */
-public class OrderLine {
+import com.example.shop.sharedkernel.Money;
+import com.example.shop.sharedkernel.Quantity;
+import com.example.shop.sharedkernel.Sku;
 
-    private final String sku;
-    private final String productName;
-    private final long unitPrice;
-    private int quantity;
+/**
+ * Một dòng trong đơn. Trong một đơn, dòng được nhận ra bằng SKU.
+ *
+ * <p>Case D10, THAM CHIẾU BẰNG ID: dòng đơn giữ {@link Sku}, không giữ object {@code StockItem} hay
+ * {@code Product} của Inventory. Nhờ vậy sửa đơn không thể lỡ tay sửa kho.
+ *
+ * <p>Không đổi được: muốn đổi số lượng thì {@link Order} thay dòng khác. Ở ngoài package không có cách
+ * nào sửa đơn mà không đi qua {@link Order} (case D8).
+ */
+public record OrderLine(Sku sku, String productName, Money unitPrice, Quantity quantity) {
 
-    public OrderLine(String sku, String productName, long unitPrice, int quantity) {
-        this.sku = sku;
-        this.productName = productName;
-        this.unitPrice = unitPrice;
-        this.quantity = quantity;
+    public Money lineTotal() {
+        return unitPrice.times(quantity);
     }
 
-    public String getSku() {
-        return sku;
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public long getUnitPrice() {
-        return unitPrice;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
+    OrderLine withQuantity(Quantity newQuantity) {
+        return new OrderLine(sku, productName, unitPrice, newQuantity);
     }
 }

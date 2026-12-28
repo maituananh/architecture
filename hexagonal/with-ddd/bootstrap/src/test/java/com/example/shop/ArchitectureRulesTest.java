@@ -2,6 +2,7 @@ package com.example.shop;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -47,6 +48,20 @@ class ArchitectureRulesTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAPackage("com.example.shop.ordering..");
+
+    // ----- Domain không có setter: chỉ có hành động nghiệp vụ (case D1) -----
+
+    @ArchTest
+    static final ArchRule domain_has_no_setters =
+            noMethods()
+                    .that()
+                    .areDeclaredInClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.sharedkernel..",
+                            "com.example.shop.ordering.domain..",
+                            "com.example.shop.inventory.domain..")
+                    .should()
+                    .haveNameStartingWith("set");
 
     @ArchTest
     static final ArchRule shared_kernel_depends_on_no_context =

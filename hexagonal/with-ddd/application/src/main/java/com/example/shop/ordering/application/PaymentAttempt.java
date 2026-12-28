@@ -1,5 +1,7 @@
 package com.example.shop.ordering.application;
 
+import com.example.shop.ordering.domain.OrderNumber;
+
 /**
  * Kết quả của một lần thử thanh toán, lưu theo Idempotency-Key.
  *
@@ -7,15 +9,18 @@ package com.example.shop.ordering.application;
  * @param declineReason có giá trị khi bị từ chối
  */
 public record PaymentAttempt(
-        String idempotencyKey, String orderNumber, String paymentReference, String declineReason) {
+        String idempotencyKey,
+        OrderNumber orderNumber,
+        String paymentReference,
+        String declineReason) {
 
     public static PaymentAttempt approved(
-            String idempotencyKey, String orderNumber, String paymentReference) {
+            String idempotencyKey, OrderNumber orderNumber, String paymentReference) {
         return new PaymentAttempt(idempotencyKey, orderNumber, paymentReference, null);
     }
 
     public static PaymentAttempt declined(
-            String idempotencyKey, String orderNumber, String declineReason) {
+            String idempotencyKey, OrderNumber orderNumber, String declineReason) {
         return new PaymentAttempt(idempotencyKey, orderNumber, null, declineReason);
     }
 

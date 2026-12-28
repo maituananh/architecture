@@ -1,10 +1,11 @@
 package com.example.shop.ordering.application.service;
 
+import com.example.shop.application.TransactionRunner;
 import com.example.shop.ordering.application.port.in.CreateOrderUseCase;
 import com.example.shop.ordering.application.port.out.OrderNumberGenerator;
 import com.example.shop.ordering.application.port.out.OrderRepository;
-import com.example.shop.application.TransactionRunner;
 import com.example.shop.ordering.application.view.OrderView;
+import com.example.shop.ordering.domain.EmailAddress;
 import com.example.shop.ordering.domain.Order;
 import java.time.Clock;
 
@@ -31,13 +32,12 @@ public class CreateOrderService implements CreateOrderUseCase {
         return transaction.call(
                 () -> {
                     Order order =
-                            new Order(
+                            Order.createDraft(
                                     orderNumbers.next(),
-                                    command.customerEmail(),
+                                    new EmailAddress(command.customerEmail()),
                                     command.shippingAddress(),
                                     clock.instant());
-                    orders.save(order);
-                    return OrderView.from(order);
+                    return OrderView.from(orders.save(order));
                 });
     }
 }

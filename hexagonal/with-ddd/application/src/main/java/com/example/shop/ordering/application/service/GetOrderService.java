@@ -1,10 +1,9 @@
 package com.example.shop.ordering.application.service;
 
+import com.example.shop.application.TransactionRunner;
 import com.example.shop.ordering.application.port.in.GetOrderUseCase;
 import com.example.shop.ordering.application.port.out.OrderRepository;
-import com.example.shop.application.TransactionRunner;
 import com.example.shop.ordering.application.view.OrderView;
-import com.example.shop.ordering.domain.OrderNotFoundException;
 
 public class GetOrderService implements GetOrderUseCase {
 
@@ -18,11 +17,6 @@ public class GetOrderService implements GetOrderUseCase {
 
     @Override
     public OrderView getOrder(GetOrderQuery query) {
-        return transaction.call(
-                () ->
-                        orders.findByNumber(query.orderNumber())
-                                .map(OrderView::from)
-                                .orElseThrow(
-                                        () -> new OrderNotFoundException(query.orderNumber())));
+        return transaction.call(() -> OrderView.from(Orders.find(orders, query.orderNumber())));
     }
 }

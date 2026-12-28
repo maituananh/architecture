@@ -1,16 +1,22 @@
 package com.example.shop.adapter.persistence.ordering;
 
+import com.example.shop.ordering.domain.Address;
+import com.example.shop.ordering.domain.EmailAddress;
 import com.example.shop.ordering.domain.Order;
 import com.example.shop.ordering.domain.OrderLine;
-import com.example.shop.ordering.domain.ShippingAddress;
+import com.example.shop.ordering.domain.OrderNumber;
+import com.example.shop.sharedkernel.Money;
+import com.example.shop.sharedkernel.Quantity;
+import com.example.shop.sharedkernel.Sku;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Đổi qua lại giữa {@link Order} của lõi và {@link OrderJpaEntity} của database.
+ * Đổi qua lại giữa aggregate {@link Order} và {@link OrderJpaEntity}.
  *
- * <p>Viết tay để thấy rõ dữ liệu đổi hình ở đâu. Đây là cái giá của việc tách hai class.
+ * <p>Class mẫu của khái niệm PERSISTENCE IGNORANCE (case D11): domain không biết mình được lưu thế nào.
+ * Cái giá là phải viết mapper này.
  */
 final class OrderMapper {
 
@@ -23,20 +29,19 @@ final class OrderMapper {
                         .map(
                                 line ->
                                         new OrderLine(
-                                                line.sku,
+                                                new Sku(line.sku),
                                                 line.productName,
-                                                line.unitPrice,
-                                                line.quantity))
+                                                new Money(line.unitPrice),
+                                                new Quantity(line.quantity)))
                         .toList();
-        return new Order(
-                entity.orderNumber,
-                entity.customerEmail,
-                new ShippingAddress(
+        return Order.restore(
+                new OrderNumber(entity.orderNumber),
+                new EmailAddress(entity.customerEmail),
+                new Address(
                         address.recipientName(), address.phone(), address.street(), address.city()),
                 entity.createdAt,
                 lines,
                 entity.status,
-                entity.total,
                 entity.paymentReference,
                 entity.version);
     }
@@ -47,16 +52,17 @@ final class OrderMapper {
      * @return true nếu có dòng được thêm, xoá hoặc đổi số lượng
      */
     static boolean copy(Order order, OrderJpaEntity entity) {
-        ShippingAddress address = order.getShippingAddress();
-        entity.orderNumber = order.getOrderNumber();
-        entity.status = order.getStatus();
-        entity.customerEmail = order.getCustomerEmail();
+        Address address = order.shippingAddress();
+        entity.orderNumber = order.number().value();
+        entity.status = order.status();
+        entity.customerEmail = order.customerEmail().value();
         entity.shippingAddress =
                 new ShippingAddressJpaEmbeddable(
                         address.recipientName(), address.phone(), address.street(), address.city());
-        entity.total = order.getTotal();
-        entity.paymentReference = order.getPaymentReference();
-        entity.createdAt = order.getCreatedAt();
+        // Cột total chỉ để đường đọc danh sách dùng. Domain luôn tự tính lại.
+        entity.total = order.total().amount();
+        entity.paymentReference = order.paymentReference();
+        entity.createdAt = order.createdAt();
         return copyLines(order, entity);
     }
 
@@ -66,16 +72,16 @@ final class OrderMapper {
      */
     private static boolean copyLines(Order order, OrderJpaEntity entity) {
         Map<String, OrderLine> wanted = new HashMap<>();
-        order.getLines().forEach(line -> wanted.put(line.getSku(), line));
+        order.lines().forEach(line -> wanted.put(line.sku().value(), line));
 
         boolean changed = entity.lines.removeIf(existing -> !wanted.containsKey(existing.sku));
         for (OrderLineJpaEntity existing : entity.lines) {
-            int quantity = wanted.remove(existing.sku).getQuantity();
+            int quantity = Math.toIntExact(wanted.remove(existing.sku).quantity().value());
             changed |= existing.quantity != quantity;
             existing.quantity = quantity;
         }
-        for (OrderLine line : order.getLines()) {
-            if (wanted.containsKey(line.getSku())) {
+        for (OrderLine line : order.lines()) {
+            if (wanted.containsKey(line.sku().value())) {
                 entity.lines.add(newLine(entity, line));
                 changed = true;
             }
@@ -86,10 +92,10 @@ final class OrderMapper {
     private static OrderLineJpaEntity newLine(OrderJpaEntity order, OrderLine line) {
         OrderLineJpaEntity entity = new OrderLineJpaEntity();
         entity.order = order;
-        entity.sku = line.getSku();
-        entity.productName = line.getProductName();
-        entity.unitPrice = line.getUnitPrice();
-        entity.quantity = line.getQuantity();
+        entity.sku = line.sku().value();
+        entity.productName = line.productName();
+        entity.unitPrice = line.unitPrice().amount();
+        entity.quantity = Math.toIntExact(line.quantity().value());
         return entity;
     }
 }

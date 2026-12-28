@@ -1,5 +1,7 @@
 package com.example.shop.ordering.application.port.out;
 
+import com.example.shop.sharedkernel.Money;
+
 /**
  * Class mẫu của khái niệm DEPENDENCY INVERSION (đảo chiều phụ thuộc).
  *
@@ -17,14 +19,14 @@ public interface PaymentPort {
      *
      * @throws PaymentUnavailableException nếu cổng thanh toán hỏng, không biết thu được hay chưa
      */
-    ChargeResult charge(String idempotencyKey, long amount, String paymentToken);
+    ChargeResult charge(String idempotencyKey, Money amount, String paymentToken);
 
     /**
      * Hoàn tiền.
      *
      * @throws PaymentUnavailableException nếu cổng thanh toán hỏng
      */
-    void refund(String paymentReference, long amount);
+    void refund(String paymentReference, Money amount);
 
     /** Câu trả lời của cổng thanh toán: thu được tiền, hoặc từ chối. */
     sealed interface ChargeResult {

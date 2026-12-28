@@ -1,5 +1,6 @@
 package com.example.shop.adapter.persistence.ordering;
 
+import com.example.shop.ordering.domain.OrderNumber;
 import com.example.shop.application.ConcurrentModificationException;
 import com.example.shop.ordering.application.port.out.OrderRepository;
 import com.example.shop.ordering.domain.Order;
@@ -35,30 +36,30 @@ class JpaOrderPersistenceAdapter implements OrderRepository {
     }
 
     @Override
-    public Optional<Order> findByNumber(String orderNumber) {
-        return orders.findById(orderNumber).map(OrderMapper::toDomain);
+    public Optional<Order> findByNumber(OrderNumber number) {
+        return orders.findById(number.value()).map(OrderMapper::toDomain);
     }
 
     @Override
-    public Optional<Order> findByNumberForUpdate(String orderNumber) {
+    public Optional<Order> findByNumberForUpdate(OrderNumber number) {
         // map() chạy sau khi đã có khoá, nên các dòng đơn được đọc lúc này mới là bản mới nhất.
-        return orders.findForUpdate(orderNumber).map(OrderMapper::toDomain);
+        return orders.findForUpdate(number.value()).map(OrderMapper::toDomain);
     }
 
     @Override
-    public void save(Order order) {
+    public Order save(Order order) {
         OrderJpaEntity entity =
-                orders.findById(order.getOrderNumber()).orElseGet(OrderJpaEntity::new);
+                orders.findById(order.number().value()).orElseGet(OrderJpaEntity::new);
         // Đơn đã đổi kể từ lúc lõi đọc nó thì version không còn khớp.
-        if (!Objects.equals(entity.version, order.getVersion())) {
+        if (!Objects.equals(entity.version, order.version())) {
             throw new ConcurrentModificationException(
-                    "Đơn " + order.getOrderNumber() + " đã bị người khác sửa.", null);
+                    "Đơn " + order.number() + " đã bị người khác sửa.", null);
         }
         boolean isStored = entity.version != null;
         boolean columnsUnchanged =
-                entity.total == order.getTotal()
-                        && entity.status == order.getStatus()
-                        && Objects.equals(entity.paymentReference, order.getPaymentReference());
+                entity.total == order.total().amount()
+                        && entity.status == order.status()
+                        && Objects.equals(entity.paymentReference, order.paymentReference());
         boolean linesChanged = OrderMapper.copy(order, entity);
         try {
             // Hibernate chỉ tăng version khi cột của bảng orders đổi. Nếu chỉ các dòng đổi thì phải tự
@@ -67,12 +68,12 @@ class JpaOrderPersistenceAdapter implements OrderRepository {
                 entityManager.lock(entity, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
             }
             // flush ngay, để lỗi xảy ra ở đây và để biết version mới.
-            order.setVersion(orders.saveAndFlush(entity).version);
+            return OrderMapper.toDomain(orders.saveAndFlush(entity));
         } catch (ConcurrencyFailureException
                 | DataIntegrityViolationException
                 | OptimisticLockException e) {
             throw new ConcurrentModificationException(
-                    "Đơn " + order.getOrderNumber() + " vừa bị người khác sửa.", e);
+                    "Đơn " + order.number() + " vừa bị người khác sửa.", e);
         }
     }
 }

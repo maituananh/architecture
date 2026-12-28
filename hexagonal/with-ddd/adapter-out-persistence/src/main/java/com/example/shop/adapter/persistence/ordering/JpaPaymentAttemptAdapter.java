@@ -1,5 +1,6 @@
 package com.example.shop.adapter.persistence.ordering;
 
+import com.example.shop.ordering.domain.OrderNumber;
 import com.example.shop.application.ConcurrentModificationException;
 import com.example.shop.ordering.application.port.out.PaymentAttemptRepository;
 import com.example.shop.ordering.application.PaymentAttempt;
@@ -23,7 +24,7 @@ class JpaPaymentAttemptAdapter implements PaymentAttemptRepository {
                         entity ->
                                 new PaymentAttempt(
                                         entity.idempotencyKey,
-                                        entity.orderNumber,
+                                        new OrderNumber(entity.orderNumber),
                                         entity.paymentReference,
                                         entity.declineReason));
     }
@@ -32,7 +33,7 @@ class JpaPaymentAttemptAdapter implements PaymentAttemptRepository {
     public void save(PaymentAttempt attempt) {
         PaymentAttemptJpaEntity entity = new PaymentAttemptJpaEntity();
         entity.idempotencyKey = attempt.idempotencyKey();
-        entity.orderNumber = attempt.orderNumber();
+        entity.orderNumber = attempt.orderNumber().value();
         entity.paymentReference = attempt.paymentReference();
         entity.declineReason = attempt.declineReason();
         try {

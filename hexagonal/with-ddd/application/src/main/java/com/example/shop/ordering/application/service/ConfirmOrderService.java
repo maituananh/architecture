@@ -1,32 +1,34 @@
 package com.example.shop.ordering.application.service;
 
+import com.example.shop.application.TransactionRunner;
 import com.example.shop.inventory.api.InventoryApi;
+import com.example.shop.inventory.api.StockRequest;
+import com.example.shop.ordering.application.IdempotencyKeyReusedException;
+import com.example.shop.ordering.application.PaymentAttempt;
 import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase;
 import com.example.shop.ordering.application.port.out.OrderRepository;
 import com.example.shop.ordering.application.port.out.PaymentAttemptRepository;
 import com.example.shop.ordering.application.port.out.PaymentPort;
 import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult;
-import com.example.shop.application.TransactionRunner;
 import com.example.shop.ordering.application.view.OrderView;
 import com.example.shop.ordering.domain.Order;
-import com.example.shop.ordering.domain.OrderStatus;
-import com.example.shop.ordering.application.PaymentAttempt;
-import com.example.shop.ordering.application.IdempotencyKeyReusedException;
-import com.example.shop.ordering.domain.InvalidOrderStateException;
-import com.example.shop.ordering.domain.OrderEmptyException;
-import com.example.shop.ordering.domain.OrderNotFoundException;
+import java.util.List;
 import java.util.Optional;
 
 /**
- * Class mẫu của khái niệm TRANSACTION SCRIPT trong kiến trúc Hexagonal.
+ * Class mẫu của khái niệm APPLICATION SERVICE (case D12).
  *
  * <ul>
- *   <li>Là gì: cả use case là một kịch bản chạy từ trên xuống. {@link Order} chỉ chứa dữ liệu.
- *   <li>Vì sao viết vậy: bản without-ddd chỉ đổi kiến trúc, giữ nguyên cách viết quy tắc của N-Layer.
- *       So với {@code OrderService.confirm} của N-Layer, các bước y hệt; khác ở chỗ mọi thứ bên ngoài
- *       đều đi qua port.
- *   <li>Đọc thêm: docs/03-hexagonal.md.
+ *   <li>Là gì: người điều phối. Lấy aggregate, bảo nó làm, gọi ra ngoài, lưu lại. Không chứa quy tắc
+ *       nghiệp vụ.
+ *   <li>Vì sao cần: thứ tự các bước, transaction và việc chống thu tiền hai lần là chuyện của ứng dụng,
+ *       không phải của đơn hàng.
+ *   <li>Without-ddd: cùng method này còn tự kiểm tra trạng thái đơn, tự đếm dòng và gọi
+ *       {@code setStatus}.
  * </ul>
+ *
+ * <p>Sửa đơn và tồn kho (hai aggregate, hai context) trong một transaction. Điều này cố ý lệch lời
+ * khuyên "mỗi transaction một aggregate" để giữ bài toán đơn giản; xem case D27.
  */
 public class ConfirmOrderService implements ConfirmOrderUseCase {
 
@@ -55,67 +57,50 @@ public class ConfirmOrderService implements ConfirmOrderUseCase {
     }
 
     private ConfirmOrderResult confirmInTransaction(ConfirmOrderCommand command) {
-        // 1. Khoá đơn trước tiên. Hai yêu cầu cho cùng một đơn sẽ lần lượt đi qua, không chen nhau.
-        Order order =
-                orders.findByNumberForUpdate(command.orderNumber())
-                        .orElseThrow(() -> new OrderNotFoundException(command.orderNumber()));
+        Order order = Orders.lock(orders, command.orderNumber());
 
-        // 2. Yêu cầu này đã xử lý rồi thì trả lại kết quả cũ.
+        // Yêu cầu này đã xử lý rồi thì trả lại kết quả cũ (R12).
         Optional<PaymentAttempt> earlierAttempt =
                 paymentAttempts.findByKey(command.idempotencyKey());
         if (earlierAttempt.isPresent()) {
             return earlierResult(order, earlierAttempt.get());
         }
 
-        // 3. Đơn có xác nhận được không?
-        if (order.getStatus() != OrderStatus.DRAFT
-                && order.getStatus() != OrderStatus.PAYMENT_FAILED) {
-            throw new InvalidOrderStateException(
-                    "xác nhận", order.getOrderNumber(), order.getStatus());
-        }
-        if (order.getLines().isEmpty()) {
-            throw new OrderEmptyException(order.getOrderNumber());
-        }
+        // Hỏi đơn trước, rồi mới giữ hàng, rồi mới thu tiền.
+        order.ensureCanBeConfirmed();
+        List<StockRequest> goods = StockRequests.from(order);
+        inventory.reserve(goods);
 
-        // 4. Giữ hàng trước khi thu tiền, để không thu tiền của đơn không có hàng.
-        inventory.reserve(StockRequests.from(order));
-
-        // 5. Thu tiền. Cổng thanh toán hỏng thì exception làm rollback mọi thứ ở trên.
         ChargeResult chargeResult =
-                payment.charge(command.idempotencyKey(), order.getTotal(), command.paymentToken());
+                payment.charge(command.idempotencyKey(), order.total(), command.paymentToken());
 
-        // 6 và 7. Ghi lại kết quả.
         return switch (chargeResult) {
             case ChargeResult.Approved(String paymentReference) -> {
-                order.setStatus(OrderStatus.CONFIRMED);
-                order.setPaymentReference(paymentReference);
+                order.confirm(paymentReference);
                 paymentAttempts.save(
                         PaymentAttempt.approved(
-                                command.idempotencyKey(),
-                                order.getOrderNumber(),
-                                paymentReference));
-                orders.save(order);
-                yield new ConfirmOrderResult.Confirmed(OrderView.from(order));
+                                command.idempotencyKey(), order.number(), paymentReference));
+                yield new ConfirmOrderResult.Confirmed(OrderView.from(orders.save(order)));
             }
             case ChargeResult.Declined(String reason) -> {
-                inventory.release(StockRequests.from(order));
-                order.setStatus(OrderStatus.PAYMENT_FAILED);
+                inventory.release(goods);
+                order.markPaymentFailed();
                 paymentAttempts.save(
                         PaymentAttempt.declined(
-                                command.idempotencyKey(), order.getOrderNumber(), reason));
+                                command.idempotencyKey(), order.number(), reason));
                 orders.save(order);
-                yield new ConfirmOrderResult.PaymentDeclined(order.getOrderNumber(), reason);
+                yield new ConfirmOrderResult.PaymentDeclined(order.number().value(), reason);
             }
         };
     }
 
     private static ConfirmOrderResult earlierResult(Order order, PaymentAttempt attempt) {
-        if (!attempt.orderNumber().equals(order.getOrderNumber())) {
+        if (!attempt.orderNumber().equals(order.number())) {
             throw new IdempotencyKeyReusedException();
         }
         if (attempt.isDeclined()) {
             return new ConfirmOrderResult.PaymentDeclined(
-                    order.getOrderNumber(), attempt.declineReason());
+                    order.number().value(), attempt.declineReason());
         }
         return new ConfirmOrderResult.Confirmed(OrderView.from(order));
     }
