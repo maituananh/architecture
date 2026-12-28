@@ -4,12 +4,21 @@
 |-------|------------|
 | 0 Lên kế hoạch | Đã duyệt ngày 28/12/2026, tag `phase-0` |
 | 1 Nền tảng, contract test, N-Layer | Đã duyệt ngày 28/12/2026, tag `phase-1` |
-| 2 hexagonal/without-ddd | Đang làm |
-| 3 đến 10 | Chưa bắt đầu |
+| 2 hexagonal/without-ddd | Xong code; sách (việc 2.7) để sau |
+| 3 đến 5 | Hoãn |
+| 6 hexagonal/with-ddd | Đang làm, chỉ code |
+| 7 đến 10 | Chưa bắt đầu |
 
-**Đang làm:** Phase 2.
+**Đang làm:** Phase 6, phần code.
 
-**Bước tiếp theo:** việc 2.7 trong `plans/phase-02-hexagonal-without-ddd.md`.
+**Bước tiếp theo:** chia hai context trong `hexagonal/with-ddd` (case D3, D4, D23).
+
+## Hướng làm từ ngày 28/12/2026 (người dùng yêu cầu)
+- Tập trung viết code, đi vào các khái niệm DDD cốt lõi.
+- Test vừa đủ để biết code chạy đúng, không cần quá kỹ. 67 contract test vẫn phải pass.
+- Tạm bỏ phần viết tài liệu (sách, ADR, concept-map); làm riêng sau khi code xong.
+- Sang thẳng hexagonal/with-ddd; Onion và Clean làm sau.
+- Phase 5 không viết tài liệu; dùng phương án mặc định: Inventory sở hữu sản phẩm và giá.
 
 ## Đã xong
 - Chốt ba điểm nghiệp vụ Q1-Q3 (PLAN.md mục 1).

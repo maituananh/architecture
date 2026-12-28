@@ -56,11 +56,20 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
 - [x] **2.6 `adapter-in-web` và `bootstrap`**: controller, DTO, `ApiExceptionHandler` là nơi duy nhất đổi
   exception sang HTTP; test hai mã lỗi cuối PLAN.md mục 6. `UseCaseConfiguration` tạo bean cho lõi,
   `SpringTransactionRunner` dùng `TransactionTemplate`. Pass 67 contract test.
-- [ ] **2.7 Sách**: chương 02-05, ADR 004, 005, 007.
+- [ ] **2.7 Sách** (hoãn theo yêu cầu ngày 28/12/2026): chương 02-05, ADR 004, 005, 007.
   - 02: đảo chiều phụ thuộc, bắt đầu từ đúng chỗ đau ở chương 01.
   - 03: sơ đồ module, sơ đồ luồng, bảng layer, bảng class, bảng thư viện.
   - 04: so sánh `@Bean` với `@Service`; ba cách đặt transaction (annotation, decorator, port).
   - 05: validate, phân loại lỗi, read model, phân trang, xoá mềm, idempotency, khoá.
+
+Kết quả thử phá đã chạy ngày 28/12/2026, dùng khi viết sách:
+- `ConfirmOrderService` bỏ `transaction.call`: 1/35 unit test fail, 27 contract test fail
+  (`TransactionRequiredException` từ câu khoá).
+- `PaymentAttemptJpaEntity.isNew()` trả false, hoặc bỏ `PESSIMISTIC_FORCE_INCREMENT`: chỉ 1 test
+  persistence fail, 67 contract test vẫn pass.
+- Bỏ lệnh `save` ở nhánh thu được tiền: n-layer vẫn pass 78/78; hexagonal fail 22 test.
+- Lõi thêm `@Transactional`: lỗi "package ... does not exist"; thêm luôn `spring-tx` thì
+  `verifyCoreIsPure` fail và liệt kê 5 thư viện.
 
 ## Xong khi
 - `./gradlew -p hexagonal/without-ddd check` pass, đủ 67 contract test.
