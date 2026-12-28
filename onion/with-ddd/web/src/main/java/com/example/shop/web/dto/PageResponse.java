@@ -1,6 +1,6 @@
 package com.example.shop.web.dto;
 
-import com.example.shop.domain.service.PageResult;
+import com.example.shop.domainservice.PageResult;
 import java.util.List;
 
 /**

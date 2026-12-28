@@ -2,9 +2,9 @@ package com.example.shop.web;
 
 import com.example.shop.web.dto.ReceiveStockRequest;
 import com.example.shop.web.dto.ReceiveStockResponse;
-import com.example.shop.application.InventoryApplicationService;
-import com.example.shop.application.InventoryApplicationService.ReceiveStockCommand;
-import com.example.shop.application.view.StockView;
+import com.example.shop.inventory.application.InventoryApplicationService;
+import com.example.shop.inventory.application.InventoryApplicationService.ReceiveStockCommand;
+import com.example.shop.inventory.application.view.StockView;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

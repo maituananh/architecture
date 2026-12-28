@@ -1,20 +1,21 @@
 package com.example.shop.bootstrap;
 
-import com.example.shop.application.DefaultInventoryApplicationService;
-import com.example.shop.application.DefaultOrderApplicationService;
-import com.example.shop.application.DefaultProductApplicationService;
-import com.example.shop.application.InventoryApplicationService;
-import com.example.shop.application.OrderApplicationService;
-import com.example.shop.application.OrderSummaryQuery;
-import com.example.shop.application.PaymentService;
-import com.example.shop.application.ProductApplicationService;
-import com.example.shop.application.StockOperations;
 import com.example.shop.application.TransactionRunner;
-import com.example.shop.domain.service.OrderNumberGenerator;
-import com.example.shop.domain.service.OrderRepository;
-import com.example.shop.domain.service.PaymentAttemptRepository;
-import com.example.shop.domain.service.ProductRepository;
-import com.example.shop.domain.service.StockRepository;
+import com.example.shop.inventory.api.InventoryApi;
+import com.example.shop.inventory.application.DefaultInventoryApplicationService;
+import com.example.shop.inventory.application.DefaultProductApplicationService;
+import com.example.shop.inventory.application.InventoryApplicationService;
+import com.example.shop.inventory.application.InventoryService;
+import com.example.shop.inventory.application.ProductApplicationService;
+import com.example.shop.inventory.domainservice.ProductRepository;
+import com.example.shop.inventory.domainservice.StockItemRepository;
+import com.example.shop.ordering.application.DefaultOrderApplicationService;
+import com.example.shop.ordering.application.OrderApplicationService;
+import com.example.shop.ordering.application.OrderSummaryQuery;
+import com.example.shop.ordering.application.PaymentAttemptRepository;
+import com.example.shop.ordering.application.PaymentService;
+import com.example.shop.ordering.domainservice.OrderNumberGenerator;
+import com.example.shop.ordering.domainservice.OrderRepository;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
@@ -30,41 +31,45 @@ class ApplicationServiceConfiguration {
         return Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
     }
 
+    // ----- Context Inventory -----
+
     @Bean
-    StockOperations stockOperations(StockRepository stocks) {
-        return new StockOperations(stocks);
+    InventoryApi inventory(ProductRepository products, StockItemRepository stockItems) {
+        return new InventoryService(products, stockItems);
     }
 
     @Bean
     ProductApplicationService productService(
-            ProductRepository products, StockRepository stocks, TransactionRunner transaction) {
-        return new DefaultProductApplicationService(products, stocks, transaction);
+            ProductRepository products,
+            StockItemRepository stockItems,
+            TransactionRunner transaction) {
+        return new DefaultProductApplicationService(products, stockItems, transaction);
     }
 
     @Bean
     InventoryApplicationService inventoryService(
-            StockRepository stocks, StockOperations operations, TransactionRunner transaction) {
-        return new DefaultInventoryApplicationService(stocks, operations, transaction);
+            StockItemRepository stockItems, TransactionRunner transaction) {
+        return new DefaultInventoryApplicationService(stockItems, transaction);
     }
+
+    // ----- Context Ordering: chỉ biết InventoryApi, không biết gì khác của Inventory -----
 
     @Bean
     OrderApplicationService orderService(
             OrderRepository orders,
-            ProductRepository products,
-            PaymentAttemptRepository attempts,
             OrderNumberGenerator orderNumbers,
+            PaymentAttemptRepository attempts,
             OrderSummaryQuery summaries,
-            StockOperations stock,
+            InventoryApi inventory,
             PaymentService payment,
             TransactionRunner transaction,
             Clock clock) {
         return new DefaultOrderApplicationService(
                 orders,
-                products,
-                attempts,
                 orderNumbers,
+                attempts,
                 summaries,
-                stock,
+                inventory,
                 payment,
                 transaction,
                 clock);

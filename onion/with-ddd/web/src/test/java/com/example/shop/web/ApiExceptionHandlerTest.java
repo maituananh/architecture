@@ -1,11 +1,11 @@
 package com.example.shop.web;
 
+import com.example.shop.domainservice.ConcurrentModificationException;
+import com.example.shop.inventory.application.ProductApplicationService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.example.shop.application.ProductApplicationService;
-import com.example.shop.domain.service.ConcurrentModificationException;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

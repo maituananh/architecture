@@ -1,6 +1,6 @@
 package com.example.shop.bootstrap;
 
-import com.example.shop.domain.service.ConcurrentModificationException;
+import com.example.shop.domainservice.ConcurrentModificationException;
 import com.example.shop.application.TransactionRunner;
 import java.util.function.Supplier;
 import org.springframework.dao.ConcurrencyFailureException;

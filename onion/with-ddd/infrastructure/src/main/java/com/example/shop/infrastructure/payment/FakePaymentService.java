@@ -1,9 +1,10 @@
 package com.example.shop.infrastructure.payment;
 
-import com.example.shop.application.PaymentService;
-import com.example.shop.application.PaymentService.ChargeResult.Approved;
-import com.example.shop.application.PaymentService.ChargeResult.Declined;
-import com.example.shop.application.PaymentUnavailableException;
+import com.example.shop.sharedkernel.Money;
+import com.example.shop.ordering.application.PaymentService;
+import com.example.shop.ordering.application.PaymentService.ChargeResult.Approved;
+import com.example.shop.ordering.application.PaymentService.ChargeResult.Declined;
+import com.example.shop.ordering.application.PaymentUnavailableException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,7 +35,7 @@ class FakePaymentService implements PaymentService {
     private final Map<String, ChargeResult> resultsByKey = new ConcurrentHashMap<>();
 
     @Override
-    public ChargeResult charge(String idempotencyKey, long amount, String paymentToken) {
+    public ChargeResult charge(String idempotencyKey, Money amount, String paymentToken) {
         if (paymentToken.equals("tok_error")) {
             throw new PaymentUnavailableException("Cổng thanh toán không trả lời.");
         }
@@ -42,14 +43,14 @@ class FakePaymentService implements PaymentService {
     }
 
     @Override
-    public void refund(String paymentReference, long amount) {
+    public void refund(String paymentReference, Money amount) {
         if (paymentReference.startsWith(NOT_REFUNDABLE_PREFIX)) {
             throw new PaymentUnavailableException("Cổng thanh toán không hoàn được tiền.");
         }
-        log.info("Hoàn {} đồng của giao dịch {}", amount, paymentReference);
+        log.info("Hoàn {} đồng của giao dịch {}", amount.amount(), paymentReference);
     }
 
-    private static ChargeResult decide(long amount, String paymentToken) {
+    private static ChargeResult decide(Money amount, String paymentToken) {
         return switch (paymentToken) {
             case "tok_ok" -> approve("PAY-", amount);
             case "tok_refund_fails" -> approve(NOT_REFUNDABLE_PREFIX, amount);
@@ -57,9 +58,9 @@ class FakePaymentService implements PaymentService {
         };
     }
 
-    private static Approved approve(String prefix, long amount) {
+    private static Approved approve(String prefix, Money amount) {
         String paymentReference = prefix + UUID.randomUUID();
-        log.info("Thu {} đồng, giao dịch {}", amount, paymentReference);
+        log.info("Thu {} đồng, giao dịch {}", amount.amount(), paymentReference);
         return new Approved(paymentReference);
     }
 }

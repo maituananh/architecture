@@ -1,4 +1,4 @@
-// Vòng thứ hai: nghiệp vụ cần lưu và tìm những gì. Bản without-ddd gần như chỉ có interface.
+// Vòng thứ hai: nghiệp vụ cần lưu và tìm những gì. Ở đây là interface repository của từng aggregate.
 plugins {
     id("shop.core")
 }

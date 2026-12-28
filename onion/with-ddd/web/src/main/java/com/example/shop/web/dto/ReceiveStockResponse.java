@@ -1,6 +1,6 @@
 package com.example.shop.web.dto;
 
-import com.example.shop.application.view.StockView;
+import com.example.shop.inventory.application.view.StockView;
 import java.util.List;
 
 /** Tồn kho mới của từng sản phẩm trong phiếu nhập. */
