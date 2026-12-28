@@ -37,7 +37,7 @@ Phase này dài nhất nên chia ba chặng. Hết mỗi chặng đều build đ
 
 ## Chặng B: contract test
 
-- [ ] **1.3 `contract-tests/`**, package `com.example.shop.contract`
+- [x] **1.3 `contract-tests/`**, package `com.example.shop.contract`
   - `ShopApiContract`: lớp trừu tượng công khai, có `protected abstract URI baseUri()`, mỗi nhóm là
     một `@Nested` kế thừa lớp nhóm tương ứng. Cách này đã thử và chạy được.
   - Mỗi nhóm một file để dễ đọc:
