@@ -4,6 +4,7 @@ import com.example.shop.ordering.domain.Address;
 import com.example.shop.ordering.domain.Order;
 import com.example.shop.ordering.domain.OrderLine;
 import com.example.shop.ordering.domain.OrderStatus;
+import com.example.shop.ordering.domain.PromotionCode;
 import java.time.Instant;
 import java.util.List;
 
@@ -20,6 +21,9 @@ public record OrderView(
         String customerEmail,
         Address shippingAddress,
         List<Line> lines,
+        String promotionCode,
+        long subtotal,
+        long discount,
         long total,
         String paymentReference,
         long version,
@@ -45,6 +49,9 @@ public record OrderView(
                 order.customerEmail().value(),
                 order.shippingAddress(),
                 order.lines().stream().map(Line::from).toList(),
+                order.promotionCode().map(PromotionCode::value).orElse(null),
+                order.subtotal().amount(),
+                order.discount().amount(),
                 order.total().amount(),
                 order.paymentReference(),
                 order.version(),

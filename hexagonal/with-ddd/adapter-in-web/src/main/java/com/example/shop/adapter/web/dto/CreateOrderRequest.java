@@ -8,4 +8,5 @@ import jakarta.validation.constraints.Size;
 
 public record CreateOrderRequest(
         @NotBlank @Email @Size(max = 254) String customerEmail,
-        @NotNull @Valid ShippingAddressRequest shippingAddress) {}
+        @NotNull @Valid ShippingAddressRequest shippingAddress,
+        @Size(max = 20) String promotionCode) {}

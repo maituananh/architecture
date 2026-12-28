@@ -8,5 +8,7 @@ public interface CreateOrderUseCase {
 
     OrderView createOrder(CreateOrderCommand command);
 
-    record CreateOrderCommand(String customerEmail, Address shippingAddress) {}
+    /** promotionCode là null nếu khách không nhập mã. */
+    record CreateOrderCommand(
+            String customerEmail, Address shippingAddress, String promotionCode) {}
 }

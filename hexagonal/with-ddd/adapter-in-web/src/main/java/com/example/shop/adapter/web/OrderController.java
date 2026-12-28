@@ -3,6 +3,7 @@ package com.example.shop.adapter.web;
 import com.example.shop.adapter.web.dto.AddLineRequest;
 import com.example.shop.adapter.web.dto.ConfirmOrderRequest;
 import com.example.shop.adapter.web.dto.CreateOrderRequest;
+import com.example.shop.adapter.web.dto.OrderResponse;
 import com.example.shop.adapter.web.dto.PageResponse;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase.AddOrderLineCommand;
@@ -84,13 +85,15 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderView> create(@Valid @RequestBody CreateOrderRequest request) {
+    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
         OrderView order =
                 createOrder.createOrder(
                         new CreateOrderCommand(
-                                request.customerEmail(), request.shippingAddress().toDomain()));
+                                request.customerEmail(),
+                                request.shippingAddress().toDomain(),
+                                request.promotionCode()));
         return ResponseEntity.created(URI.create("/api/orders/" + order.orderNumber()))
-                .body(order);
+                .body(OrderResponse.from(order));
     }
 
     @GetMapping
@@ -102,48 +105,52 @@ public class OrderController {
     }
 
     @GetMapping("/{orderNumber}")
-    public OrderView get(@PathVariable String orderNumber) {
-        return getOrder.getOrder(new GetOrderQuery(orderNumber));
+    public OrderResponse get(@PathVariable String orderNumber) {
+        return OrderResponse.from(getOrder.getOrder(new GetOrderQuery(orderNumber)));
     }
 
     @PostMapping("/{orderNumber}/lines")
-    public OrderView addLine(
+    public OrderResponse addLine(
             @PathVariable String orderNumber, @Valid @RequestBody AddLineRequest request) {
-        return addOrderLine.addLine(
-                new AddOrderLineCommand(orderNumber, request.sku(), request.quantity()));
+        return OrderResponse.from(
+                addOrderLine.addLine(
+                        new AddOrderLineCommand(
+                                orderNumber, request.sku(), request.quantity())));
     }
 
     @DeleteMapping("/{orderNumber}/lines/{sku}")
-    public OrderView removeLine(@PathVariable String orderNumber, @PathVariable String sku) {
-        return removeOrderLine.removeLine(new RemoveOrderLineCommand(orderNumber, sku));
+    public OrderResponse removeLine(
+            @PathVariable String orderNumber, @PathVariable String sku) {
+        return OrderResponse.from(
+                removeOrderLine.removeLine(new RemoveOrderLineCommand(orderNumber, sku)));
     }
 
     @PostMapping("/{orderNumber}/confirm")
-    public OrderView confirm(
+    public OrderResponse confirm(
             @PathVariable String orderNumber,
             @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 100) String idempotencyKey,
             @Valid @RequestBody ConfirmOrderRequest request) {
         ConfirmOrderCommand command =
                 new ConfirmOrderCommand(orderNumber, idempotencyKey, request.paymentToken());
         return switch (confirmOrder.confirm(command)) {
-            case Confirmed(OrderView order) -> order;
+            case Confirmed(OrderView order) -> OrderResponse.from(order);
             case PaymentDeclined(String number, String reason) ->
                     throw new PaymentDeclinedException(number, reason);
         };
     }
 
     @PostMapping("/{orderNumber}/ship")
-    public OrderView ship(@PathVariable String orderNumber) {
-        return shipOrder.ship(new ShipOrderCommand(orderNumber));
+    public OrderResponse ship(@PathVariable String orderNumber) {
+        return OrderResponse.from(shipOrder.ship(new ShipOrderCommand(orderNumber)));
     }
 
     @PostMapping("/{orderNumber}/deliver")
-    public OrderView deliver(@PathVariable String orderNumber) {
-        return deliverOrder.deliver(new DeliverOrderCommand(orderNumber));
+    public OrderResponse deliver(@PathVariable String orderNumber) {
+        return OrderResponse.from(deliverOrder.deliver(new DeliverOrderCommand(orderNumber)));
     }
 
     @PostMapping("/{orderNumber}/cancel")
-    public OrderView cancel(@PathVariable String orderNumber) {
-        return cancelOrder.cancel(new CancelOrderCommand(orderNumber));
+    public OrderResponse cancel(@PathVariable String orderNumber) {
+        return OrderResponse.from(cancelOrder.cancel(new CancelOrderCommand(orderNumber)));
     }
 }

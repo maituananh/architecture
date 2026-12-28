@@ -6,6 +6,7 @@ import com.example.shop.sharedkernel.Sku;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Đơn hàng. Aggregate Root của context Ordering.
@@ -33,6 +34,10 @@ public final class Order {
     private final Address shippingAddress;
     private final Instant createdAt;
     private final List<OrderLine> lines;
+    // null khi khách không nhập mã.
+    private final PromotionCode promotionCode;
+    // Lưu lại thay vì tính mỗi lần: đơn đã thu tiền không đổi giá khi chương trình khuyến mãi đổi.
+    private Money discount;
     private OrderStatus status;
     private String paymentReference;
     // Chi tiết của việc lưu (khoá lạc quan) lọt vào domain. Thoả hiệp có chủ ý.
@@ -44,6 +49,8 @@ public final class Order {
             Address shippingAddress,
             Instant createdAt,
             List<OrderLine> lines,
+            PromotionCode promotionCode,
+            Money discount,
             OrderStatus status,
             String paymentReference,
             Long version) {
@@ -52,6 +59,8 @@ public final class Order {
         this.shippingAddress = shippingAddress;
         this.createdAt = createdAt;
         this.lines = new ArrayList<>(lines);
+        this.promotionCode = promotionCode;
+        this.discount = discount;
         this.status = status;
         this.paymentReference = paymentReference;
         this.version = version;
@@ -59,18 +68,25 @@ public final class Order {
 
     // ----- Factory (case D7): chỉ có hai đường tạo ra một đơn -----
 
-    /** Đơn mới của khách: luôn là nháp và chưa có dòng nào. */
+    /**
+     * Đơn mới của khách: luôn là nháp và chưa có dòng nào.
+     *
+     * @param promotionCode null nếu khách không nhập mã
+     */
     public static Order createDraft(
             OrderNumber number,
             EmailAddress customerEmail,
             Address shippingAddress,
-            Instant createdAt) {
+            Instant createdAt,
+            PromotionCode promotionCode) {
         return new Order(
                 number,
                 customerEmail,
                 shippingAddress,
                 createdAt,
                 List.of(),
+                promotionCode,
+                Money.ZERO,
                 OrderStatus.DRAFT,
                 null,
                 null);
@@ -83,6 +99,8 @@ public final class Order {
             Address shippingAddress,
             Instant createdAt,
             List<OrderLine> lines,
+            PromotionCode promotionCode,
+            Money discount,
             OrderStatus status,
             String paymentReference,
             Long version) {
@@ -92,6 +110,8 @@ public final class Order {
                 shippingAddress,
                 createdAt,
                 lines,
+                promotionCode,
+                discount,
                 status,
                 paymentReference,
                 version);
@@ -120,6 +140,8 @@ public final class Order {
             requireWithinLimit(total);
             lines.set(index, existing.withQuantity(total));
         }
+        // Các dòng đã đổi nên phần giảm cũ không còn đúng. DiscountService sẽ tính lại.
+        discount = Money.ZERO;
     }
 
     public void removeLine(Sku sku) {
@@ -127,6 +149,16 @@ public final class Order {
         if (!lines.removeIf(line -> line.sku().equals(sku))) {
             throw new OrderLineNotFoundException(number.value(), sku.value());
         }
+        discount = Money.ZERO;
+    }
+
+    /** Ghi phần giảm do {@link DiscountService} tính. Đơn vẫn tự giữ luật của mình. */
+    public void applyDiscount(Money newDiscount) {
+        ensureEditable();
+        if (subtotal().isLessThan(newDiscount)) {
+            throw new IllegalStateException("Giảm giá không được lớn hơn tiền hàng.");
+        }
+        discount = newDiscount;
     }
 
     // ----- Vòng đời (R3): mọi chuyển trạng thái của đơn nằm ở đây -----
@@ -186,14 +218,27 @@ public final class Order {
 
     // ----- Đọc -----
 
-    /** Luôn tính từ các dòng, nên không bao giờ lệch (R8). */
+    /** Số tiền khách trả. */
     public Money total() {
+        return subtotal().minus(discount);
+    }
+
+    /** Tiền hàng trước khi giảm. Luôn tính từ các dòng, nên không bao giờ lệch (R8). */
+    public Money subtotal() {
         return lines.stream().map(OrderLine::lineTotal).reduce(Money.ZERO, Money::add);
     }
 
     /** Bản chép không sửa được. */
     public List<OrderLine> lines() {
         return List.copyOf(lines);
+    }
+
+    public Money discount() {
+        return discount;
+    }
+
+    public Optional<PromotionCode> promotionCode() {
+        return Optional.ofNullable(promotionCode);
     }
 
     public OrderNumber number() {

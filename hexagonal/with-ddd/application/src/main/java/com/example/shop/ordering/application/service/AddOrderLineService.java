@@ -6,6 +6,7 @@ import com.example.shop.inventory.api.SellableProduct;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase;
 import com.example.shop.ordering.application.port.out.OrderRepository;
 import com.example.shop.ordering.application.view.OrderView;
+import com.example.shop.ordering.domain.DiscountService;
 import com.example.shop.ordering.domain.Order;
 import com.example.shop.ordering.domain.ProductSnapshot;
 import com.example.shop.sharedkernel.Quantity;
@@ -15,12 +16,17 @@ public class AddOrderLineService implements AddOrderLineUseCase {
 
     private final OrderRepository orders;
     private final InventoryApi inventory;
+    private final DiscountService discounts;
     private final TransactionRunner transaction;
 
     public AddOrderLineService(
-            OrderRepository orders, InventoryApi inventory, TransactionRunner transaction) {
+            OrderRepository orders,
+            InventoryApi inventory,
+            DiscountService discounts,
+            TransactionRunner transaction) {
         this.orders = orders;
         this.inventory = inventory;
+        this.discounts = discounts;
         this.transaction = transaction;
     }
 
@@ -36,6 +42,7 @@ public class AddOrderLineService implements AddOrderLineUseCase {
                     order.addLine(
                             new ProductSnapshot(product.sku(), product.name(), product.price()),
                             new Quantity(command.quantity()));
+                    discounts.reprice(order);
                     return OrderView.from(orders.save(order));
                 });
     }

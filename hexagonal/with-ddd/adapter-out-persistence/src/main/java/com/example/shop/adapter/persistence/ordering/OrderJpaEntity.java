@@ -32,6 +32,10 @@ class OrderJpaEntity {
     @OrderBy("id")
     List<OrderLineJpaEntity> lines = new ArrayList<>();
 
+    String promotionCode;
+
+    long discount;
+
     long total;
 
     String paymentReference;

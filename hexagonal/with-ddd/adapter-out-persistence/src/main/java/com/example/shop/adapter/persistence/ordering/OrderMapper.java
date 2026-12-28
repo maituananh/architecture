@@ -5,6 +5,7 @@ import com.example.shop.ordering.domain.EmailAddress;
 import com.example.shop.ordering.domain.Order;
 import com.example.shop.ordering.domain.OrderLine;
 import com.example.shop.ordering.domain.OrderNumber;
+import com.example.shop.ordering.domain.PromotionCode;
 import com.example.shop.sharedkernel.Money;
 import com.example.shop.sharedkernel.Quantity;
 import com.example.shop.sharedkernel.Sku;
@@ -41,6 +42,8 @@ final class OrderMapper {
                         address.recipientName(), address.phone(), address.street(), address.city()),
                 entity.createdAt,
                 lines,
+                entity.promotionCode == null ? null : new PromotionCode(entity.promotionCode),
+                new Money(entity.discount),
                 entity.status,
                 entity.paymentReference,
                 entity.version);
@@ -59,6 +62,8 @@ final class OrderMapper {
         entity.shippingAddress =
                 new ShippingAddressJpaEmbeddable(
                         address.recipientName(), address.phone(), address.street(), address.city());
+        entity.promotionCode = order.promotionCode().map(PromotionCode::value).orElse(null);
+        entity.discount = order.discount().amount();
         // Cột total chỉ để đường đọc danh sách dùng. Domain luôn tự tính lại.
         entity.total = order.total().amount();
         entity.paymentReference = order.paymentReference();

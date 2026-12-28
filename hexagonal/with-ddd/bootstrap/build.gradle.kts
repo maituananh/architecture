@@ -13,6 +13,7 @@ dependencies {
 
     testImplementation(project(":contract-tests"))
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.starter.webmvc) // RestClient cho test HTTP
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.archunit.junit)
 }

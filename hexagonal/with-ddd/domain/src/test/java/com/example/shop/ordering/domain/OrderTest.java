@@ -24,7 +24,8 @@ class OrderTest {
                     new OrderNumber("ORD-00000001"),
                     new EmailAddress("an@example.com"),
                     new Address("An", "0901234567", "12 Lý Thường Kiệt", "Hà Nội"),
-                    Instant.parse("2026-12-28T10:00:00Z"));
+                    Instant.parse("2026-12-28T10:00:00Z"),
+                    null);
 
     @Test
     @DisplayName("D9, R7, R8: Thêm lại cùng sản phẩm thì cộng số lượng, giữ giá cũ, tổng tính lại")
@@ -104,6 +105,8 @@ class OrderTest {
                         order.shippingAddress(),
                         order.createdAt(),
                         List.of(),
+                        null,
+                        Money.ZERO,
                         OrderStatus.SHIPPED,
                         "PAY-1",
                         3L);

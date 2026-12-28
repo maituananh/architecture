@@ -11,11 +11,11 @@ chỉ ra chỗ tương ứng ở Onion và Clean.
 
 Mỗi case dùng skill `/ddd-case Dn`. Sau mỗi case, 67 contract test cũ vẫn pass.
 
-- [ ] **9.1 D17 Domain Service, Policy**: `DiscountService`, `Promotion`; `promotionCode` tuỳ chọn khi tạo đơn.
+- [x] **9.1 D17 Domain Service, Policy**: `DiscountService`, `Promotion`; `promotionCode` tuỳ chọn khi tạo đơn.
   Test: tổng 499.999 không giảm, 500.000 có giảm; `GIAM10` với 3 món giá 185.185 (tổng 555.555)
   giảm 55.555, tức làm tròn xuống; tiền thu
   đúng bằng tổng sau giảm; mã không tồn tại thì 400.
-- [ ] **9.2 D25 Specification**: `MinimumSubtotal`, `MinimumQuantity`, ghép bằng `and` cho mã `GIAM10`.
+- [x] **9.2 D25 Specification**: `MinimumSubtotal`, `MinimumQuantity`, ghép bằng `and` cho mã `GIAM10`.
   Test: đủ tiền nhưng thiếu số lượng thì không giảm, và ngược lại.
 - [ ] **9.3 D16 Domain Event**: `Order.confirm` ghi nhận `OrderConfirmed`; xử lý sau commit; module
   `adapter-in-event`, `adapter-out-email`. Test: rollback thì không có email; gửi email lỗi thì đơn vẫn

@@ -230,7 +230,8 @@ class JpaPersistenceAdapterTest {
                                                 orderNumbers.next(),
                                                 new EmailAddress("an@example.com"),
                                                 new Address("An", "0901234567", "12 Lý", "Hà Nội"),
-                                                Instant.now().truncatedTo(ChronoUnit.MICROS)))
+                                                Instant.now().truncatedTo(ChronoUnit.MICROS),
+                                                null))
                                 .number());
     }
 

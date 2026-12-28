@@ -32,6 +32,7 @@ import com.example.shop.inventory.application.service.ManageProductsService;
 import com.example.shop.inventory.application.service.ManageStockService;
 import com.example.shop.ordering.application.service.RemoveOrderLineService;
 import com.example.shop.ordering.application.service.ShipOrderService;
+import com.example.shop.ordering.domain.DiscountService;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
@@ -75,25 +76,35 @@ class UseCaseConfiguration {
 
     // ----- Context Ordering: chỉ biết InventoryApi, không biết gì khác của Inventory -----
 
+    /** Domain Service cũng là class thuần Java, nên cũng được tạo tay ở đây. */
+    @Bean
+    DiscountService discountService() {
+        return DiscountService.standard();
+    }
+
     @Bean
     CreateOrderUseCase createOrder(
             OrderRepository orders,
             OrderNumberGenerator orderNumbers,
+            DiscountService discounts,
             TransactionRunner transaction,
             Clock clock) {
-        return new CreateOrderService(orders, orderNumbers, transaction, clock);
+        return new CreateOrderService(orders, orderNumbers, discounts, transaction, clock);
     }
 
     @Bean
     AddOrderLineUseCase addOrderLine(
-            OrderRepository orders, InventoryApi inventory, TransactionRunner transaction) {
-        return new AddOrderLineService(orders, inventory, transaction);
+            OrderRepository orders,
+            InventoryApi inventory,
+            DiscountService discounts,
+            TransactionRunner transaction) {
+        return new AddOrderLineService(orders, inventory, discounts, transaction);
     }
 
     @Bean
     RemoveOrderLineUseCase removeOrderLine(
-            OrderRepository orders, TransactionRunner transaction) {
-        return new RemoveOrderLineService(orders, transaction);
+            OrderRepository orders, DiscountService discounts, TransactionRunner transaction) {
+        return new RemoveOrderLineService(orders, discounts, transaction);
     }
 
     @Bean

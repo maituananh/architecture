@@ -27,6 +27,19 @@ public record Money(long amount) {
         return new Money(Math.addExact(amount, other.amount));
     }
 
+    public Money minus(Money other) {
+        return new Money(amount - other.amount);
+    }
+
+    /** Làm tròn xuống đến đồng. */
+    public Money percent(int percent) {
+        return new Money(Math.multiplyExact(amount, percent) / 100);
+    }
+
+    public boolean isLessThan(Money other) {
+        return amount < other.amount;
+    }
+
     public Money times(Quantity quantity) {
         return new Money(Math.multiplyExact(amount, quantity.value()));
     }
