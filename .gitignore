@@ -33,6 +33,10 @@ build/
 *.iml
 out/
 bin/
+# out, bin, build cũng có thể là tên package (ví dụ port/out). Trong src thì không được bỏ qua.
+!**/src/**/out/
+!**/src/**/bin/
+!**/src/**/build/
 
 # Claude Code, phần cá nhân
 .claude/settings.local.json
