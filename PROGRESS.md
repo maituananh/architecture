@@ -7,11 +7,13 @@
 | 2 hexagonal/without-ddd | Xong code; sách (việc 2.7) để sau |
 | 3 đến 5 | Hoãn |
 | 6 hexagonal/with-ddd | Xong code, chờ duyệt; sách (6.19) để sau |
-| 7 đến 10 | Chưa bắt đầu |
+| 7, 8 | Chưa bắt đầu |
+| 9 Tình huống nâng cao | Xong code D16, D17, D25, D26, chờ duyệt; D18-D21, D27 và sách chưa làm |
+| 10 | Chưa bắt đầu |
 
-**Đang làm:** chờ người dùng xem code `hexagonal/with-ddd`.
+**Đang làm:** chờ người dùng xem code khuyến mãi và sự kiện trong `hexagonal/with-ddd`.
 
-**Bước tiếp theo:** người dùng chọn: Domain Event và Domain Service (phần code của Phase 9), hoặc
+**Bước tiếp theo:** người dùng chọn: case còn lại của Phase 9 (D18 ACL, D19 read model), hoặc
 Onion/Clean.
 
 ## Hướng làm từ ngày 28/12/2026 (người dùng yêu cầu)
@@ -19,6 +21,7 @@ Onion/Clean.
 - Test vừa đủ để biết code chạy đúng, không cần quá kỹ. 67 contract test vẫn phải pass.
 - Tạm bỏ phần viết tài liệu (sách, ADR, concept-map); làm riêng sau khi code xong.
 - Sang thẳng hexagonal/with-ddd; Onion và Clean làm sau.
+- Làm Domain Event và Domain Service trước Phase 7, 8.
 - Phase 5 không viết tài liệu; dùng phương án mặc định: Inventory sở hữu sản phẩm và giá.
 
 ## Đã xong
