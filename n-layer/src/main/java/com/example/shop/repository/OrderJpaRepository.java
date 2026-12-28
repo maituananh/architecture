@@ -19,9 +19,8 @@ public interface OrderJpaRepository extends JpaRepository<Order, String> {
     /**
      * Khoá đơn cho đến hết transaction. Request khác muốn khoá cùng đơn phải chờ.
      *
-     * <p>Cố ý KHÔNG đọc kèm các dòng đơn (join fetch). Nếu đọc chung một câu, sau khi chờ khoá xong
-     * ta có thể nhận các dòng cũ, là các dòng của lúc bắt đầu chờ. Các dòng được đọc bằng câu truy
-     * vấn sau, khi đã giữ khoá.
+     * <p>Cố ý KHÔNG đọc kèm các dòng đơn (join fetch). Đọc kèm thì ta có thể nhận các dòng cũ, của
+     * lúc còn đang chờ khoá. Phải giữ được khoá rồi mới đọc các dòng, bằng một câu truy vấn riêng.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from Order o where o.orderNumber = :orderNumber")

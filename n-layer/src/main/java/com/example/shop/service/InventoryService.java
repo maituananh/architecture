@@ -70,6 +70,16 @@ public class InventoryService {
         }
     }
 
+    /** Hàng rời kho: trừ tồn thật, đồng thời thôi giữ. */
+    @Transactional
+    public void deduct(Map<String, Long> quantityBySku) {
+        for (Stock stock : lockStocks(quantityBySku)) {
+            long quantity = quantityBySku.get(stock.getSku());
+            stock.setOnHand(stock.getOnHand() - quantity);
+            stock.setReserved(stock.getReserved() - quantity);
+        }
+    }
+
     /** Khoá tồn của mọi SKU. Thiếu một SKU thì báo lỗi ngay, trước khi thay đổi bất cứ gì. */
     private List<Stock> lockStocks(Map<String, Long> quantityBySku) {
         List<Stock> found = stocks.findAllForUpdate(quantityBySku.keySet());

@@ -192,10 +192,39 @@ public class OrderService {
     // ----- Vòng đời đơn -----
 
     @Transactional
+    public OrderResponse ship(String orderNumber) {
+        Order order = findOrderForUpdate(orderNumber);
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw invalidState(order, "xuất giao");
+        }
+        inventoryService.deduct(quantityBySku(order));
+        order.setStatus(OrderStatus.SHIPPED);
+        return save(order);
+    }
+
+    @Transactional
+    public OrderResponse deliver(String orderNumber) {
+        Order order = findOrderForUpdate(orderNumber);
+        if (order.getStatus() != OrderStatus.SHIPPED) {
+            throw invalidState(order, "giao xong");
+        }
+        order.setStatus(OrderStatus.DELIVERED);
+        return save(order);
+    }
+
+    @Transactional
     public OrderResponse cancel(String orderNumber) {
         Order order = findOrderForUpdate(orderNumber);
-        if (order.getStatus() != OrderStatus.DRAFT) {
-            throw invalidState(order, "huỷ");
+        switch (order.getStatus()) {
+            case DRAFT, PAYMENT_FAILED -> {
+                // Chưa giữ hàng, chưa thu tiền, nên không có gì phải trả lại.
+            }
+            case CONFIRMED -> {
+                inventoryService.release(quantityBySku(order));
+                // Hoàn tiền lỗi thì exception làm rollback cả việc trả hàng: đơn vẫn CONFIRMED.
+                paymentClient.refund(order.getPaymentReference(), order.getTotal());
+            }
+            case SHIPPED, DELIVERED, CANCELLED -> throw invalidState(order, "huỷ");
         }
         order.setStatus(OrderStatus.CANCELLED);
         return save(order);

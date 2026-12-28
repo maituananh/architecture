@@ -84,6 +84,16 @@ public class OrderController {
         };
     }
 
+    @PostMapping("/{orderNumber}/ship")
+    public OrderResponse ship(@PathVariable String orderNumber) {
+        return orderService.ship(orderNumber);
+    }
+
+    @PostMapping("/{orderNumber}/deliver")
+    public OrderResponse deliver(@PathVariable String orderNumber) {
+        return orderService.deliver(orderNumber);
+    }
+
     @PostMapping("/{orderNumber}/cancel")
     public OrderResponse cancel(@PathVariable String orderNumber) {
         return orderService.cancel(orderNumber);

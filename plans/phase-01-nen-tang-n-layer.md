@@ -71,7 +71,7 @@ Viết theo cách một dự án N-Layer tử tế vẫn làm: service dùng th�
   đơn từ sequence. Pass nhóm O.
 - [x] **1.6 Xác nhận đơn**: `FakePaymentClient`, bảng `payment_attempts`, đúng 7 bước ở PLAN.md mục 5.
   Pass nhóm C (C8 cần API huỷ nên pass cùng việc 1.7).
-- [ ] **1.7 Vòng đời và đồng thời**: xuất giao, giao xong, huỷ và hoàn tiền. Pass nhóm L, X.
+- [x] **1.7 Vòng đời và đồng thời**: xuất giao, giao xong, huỷ và hoàn tiền. Pass nhóm L, X.
   - Chạy nhóm X 5 lần liền đều pass (`--rerun`).
   - Test riêng: `CONCURRENT_MODIFICATION` và `INTERNAL_ERROR` đúng status, code, không lộ stack trace.
   - ArchUnit: controller không gọi repository; service không biết HTTP.
