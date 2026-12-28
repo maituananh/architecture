@@ -67,7 +67,7 @@ Viết theo cách một dự án N-Layer tử tế vẫn làm: service dùng th�
   `InventoryService`, `GlobalExceptionHandler`. Lớp test `NLayerApiTest extends ShopApiContract`.
   Pass nhóm P, I và E1, E4 (E2, E3 gọi API đơn hàng nên pass cùng việc 1.5, 1.6).
   - P11 cần so sánh không phân biệt hoa thường có dấu; P12 cần escape `%` và `_` khi dùng LIKE.
-- [ ] **1.5 Đơn nháp**: `OrderController`, `OrderService` (tạo, thêm, xoá dòng, xem, danh sách), mã
+- [x] **1.5 Đơn nháp**: `OrderController`, `OrderService` (tạo, thêm, xoá dòng, xem, danh sách), mã
   đơn từ sequence. Pass nhóm O.
 - [ ] **1.6 Xác nhận đơn**: `FakePaymentClient`, bảng `payment_attempts`, đúng 7 bước ở PLAN.md mục 5.
   Pass nhóm C.
