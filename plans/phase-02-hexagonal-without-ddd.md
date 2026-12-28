@@ -45,7 +45,7 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
   - Unit test cho R1-R14 bằng in-memory fake: mỗi quy tắc ít nhất một test đúng và một test vi phạm.
   - Riêng xác nhận đơn: bị từ chối thì trả `PaymentDeclined` và đơn đã lưu `PAYMENT_FAILED`; cổng hỏng
     thì ném lỗi ra khỏi `TransactionRunner`; gửi lại cùng key thì không gọi `PaymentPort` lần hai.
-- [ ] **2.4 `adapter-out-persistence`**: `*JpaEntity`, mapper viết tay, `JpaOrderPersistenceAdapter`,
+- [x] **2.4 `adapter-out-persistence`**: `*JpaEntity`, mapper viết tay, `JpaOrderPersistenceAdapter`,
   Flyway. Test bằng Testcontainers:
   - chỉ thêm một dòng đơn thì `version` của đơn vẫn tăng;
   - lưu bản đã cũ thì nhận `ConcurrentModificationException`;
