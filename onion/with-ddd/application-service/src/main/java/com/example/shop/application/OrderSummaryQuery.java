@@ -1,0 +1,20 @@
+package com.example.shop.application;
+
+import com.example.shop.domain.service.PageResult;
+import com.example.shop.application.view.OrderSummary;
+import com.example.shop.domain.model.OrderStatus;
+
+/**
+ * Đường đọc riêng cho danh sách đơn (read model).
+ *
+ * <p>Danh sách chỉ cần vài cột, nên không đi qua {@link OrderRepository} để tải cả đơn lẫn các dòng.
+ */
+public interface OrderSummaryQuery {
+
+    /**
+     * Mới nhất đứng trước.
+     *
+     * @param status null thì lấy đơn ở mọi trạng thái
+     */
+    PageResult<OrderSummary> find(OrderStatus status, int page, int size);
+}
