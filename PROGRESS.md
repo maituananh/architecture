@@ -9,7 +9,7 @@
 
 **Đang làm:** Phase 2.
 
-**Bước tiếp theo:** việc 2.5 trong `plans/phase-02-hexagonal-without-ddd.md`.
+**Bước tiếp theo:** việc 2.6 trong `plans/phase-02-hexagonal-without-ddd.md`.
 
 ## Đã xong
 - Chốt ba điểm nghiệp vụ Q1-Q3 (PLAN.md mục 1).

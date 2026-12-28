@@ -51,7 +51,7 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
   - lưu bản đã cũ thì nhận `ConcurrentModificationException`;
   - `findByNumberForUpdate` chờ khoá xong thì thấy dòng đơn mới nhất;
   - danh sách đơn dùng một câu truy vấn, không tải từng đơn.
-- [ ] **2.5 `adapter-out-payment`**: `FakePaymentAdapter`. Test đủ 4 token; cùng key gọi hai lần trả
+- [x] **2.5 `adapter-out-payment`**: `FakePaymentAdapter`. Test đủ 4 token; cùng key gọi hai lần trả
   cùng một giao dịch.
 - [ ] **2.6 `adapter-in-web` và `bootstrap`**: controller, DTO, `ApiExceptionHandler` là nơi duy nhất đổi
   exception sang HTTP; test hai mã lỗi cuối PLAN.md mục 6. `UseCaseConfiguration` tạo bean cho lõi,
