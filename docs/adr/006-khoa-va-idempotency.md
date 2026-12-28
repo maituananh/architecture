@@ -21,6 +21,8 @@ cùng một đơn.
 - Tất cả nằm trong một transaction, theo thứ tự: khoá đơn, tra key, đọc các dòng và kiểm tra, giữ hàng,
   thu tiền, lưu.
 - Các dòng đơn được đọc bằng câu truy vấn riêng, *sau* khi có khoá.
+- Kết quả của một key chỉ được thêm, không bao giờ được ghi đè. Hai đơn gửi cùng một key đúng lúc thì cả hai
+  đều thấy "key chưa dùng"; khoá chính của bảng `payment_attempts` chặn đơn lưu sau.
 - Tổng tiền lưu ngay trên đơn, nên sửa dòng luôn làm tăng `version` của đơn.
 
 Điểm thứ hai đã được thử ngày 28/12/2026:
