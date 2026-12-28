@@ -9,7 +9,7 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
 
 ## Việc
 
-- [ ] **2.1 Sáu module** `domain`, `application`, `adapter-in-web`, `adapter-out-persistence`,
+- [x] **2.1 Sáu module** `domain`, `application`, `adapter-in-web`, `adapter-out-persistence`,
   `adapter-out-payment`, `bootstrap`. Hai module đầu dùng `shop.core`.
   - ArchUnit trong bootstrap: adapter không thấy nhau; JPA entity không ra khỏi persistence.
   - Thử cho `domain` phụ thuộc adapter, lưu nguyên văn lỗi nhận được cho chương 03, rồi gỡ ra.
@@ -18,7 +18,7 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
   `OrderNotFound`, `OrderLineNotFound`, `ProductNotFound`, `OrderEmpty`, `OrderNotEditable`,
   `InvalidOrderState`, `QuantityLimitExceeded`, `ProductAlreadyExists`, `ProductDiscontinued`,
   `InsufficientStock`, `IdempotencyKeyReused` + `Exception`.
-- [ ] **2.3 `application`**
+- [x] **2.3 `application`**
   - Port in: 11 interface ở PLAN.md mục 7, mỗi cái kèm record command hoặc query của nó.
   - Port out:
 
