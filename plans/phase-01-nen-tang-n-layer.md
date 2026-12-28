@@ -75,7 +75,7 @@ Viết theo cách một dự án N-Layer tử tế vẫn làm: service dùng th�
   - Chạy nhóm X 5 lần liền đều pass (`--rerun`).
   - Test riêng: `CONCURRENT_MODIFICATION` và `INTERNAL_ERROR` đúng status, code, không lộ stack trace.
   - ArchUnit: controller không gọi repository; service không biết HTTP.
-- [ ] **1.8 Sách**: `docs/00-doc-the-nao.md`, `docs/01-n-layer.md`, `docs/concept-map.md` (khung),
+- [x] **1.8 Sách**: `docs/00-doc-the-nao.md`, `docs/01-n-layer.md`, `docs/concept-map.md` (khung),
   ADR 001, 002, 003, 006.
   - Chương 01 chỉ ra 4 chỗ đau bằng code thật của n-layer: service dính JPA; test nghiệp vụ phải bật
     Spring và database; một quy tắc nằm ở nhiều method; đổi database phải sửa service.

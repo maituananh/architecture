@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 
 /**
- * Bộ contract test mà MỌI project phải pass (PLAN.md mục 6).
+ * Bộ contract test mà MỌI project phải pass (docs/adr/002-contract-test-qua-http.md).
  *
  * <p>Mỗi project viết một lớp con: khởi động ứng dụng thật rồi trả về địa chỉ qua {@link #baseUri}.
  * Vì chỉ nói chuyện qua HTTP, bộ test này chứng minh các project giống nhau về hành vi, nên mọi

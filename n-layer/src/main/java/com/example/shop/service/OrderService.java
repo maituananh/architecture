@@ -26,6 +26,17 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Class mẫu của khái niệm TRANSACTION SCRIPT.
+ *
+ * <ul>
+ *   <li>Là gì: mỗi thao tác (thêm dòng, xác nhận, huỷ...) là một method chạy từ trên xuống như một
+ *       kịch bản: đọc dữ liệu, kiểm tra quy tắc, sửa, lưu. {@link Order} chỉ chứa dữ liệu.
+ *   <li>Vì sao cần: là cách viết quen thuộc và thẳng nhất, rất hợp khi quy tắc còn ít.
+ *   <li>Bản without-ddd xử lý ở đâu: cũng viết đúng kiểu này, chỉ khác chỗ đặt class.
+ *   <li>Đọc thêm: docs/01-n-layer.md, mục 3 và 6.
+ * </ul>
+ */
 @Service
 public class OrderService {
 
@@ -163,6 +174,7 @@ public class OrderService {
                 inventoryService.release(quantityBySku(order));
                 order.setStatus(OrderStatus.PAYMENT_FAILED);
                 paymentAttempts.save(PaymentAttempt.declined(idempotencyKey, orderNumber, reason));
+                save(order);
                 yield new ConfirmOrderResult.PaymentDeclined(orderNumber, reason);
             }
         };
