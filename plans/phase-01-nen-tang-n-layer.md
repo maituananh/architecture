@@ -69,8 +69,8 @@ Viết theo cách một dự án N-Layer tử tế vẫn làm: service dùng th�
   - P11 cần so sánh không phân biệt hoa thường có dấu; P12 cần escape `%` và `_` khi dùng LIKE.
 - [x] **1.5 Đơn nháp**: `OrderController`, `OrderService` (tạo, thêm, xoá dòng, xem, danh sách), mã
   đơn từ sequence. Pass nhóm O.
-- [ ] **1.6 Xác nhận đơn**: `FakePaymentClient`, bảng `payment_attempts`, đúng 7 bước ở PLAN.md mục 5.
-  Pass nhóm C.
+- [x] **1.6 Xác nhận đơn**: `FakePaymentClient`, bảng `payment_attempts`, đúng 7 bước ở PLAN.md mục 5.
+  Pass nhóm C (C8 cần API huỷ nên pass cùng việc 1.7).
 - [ ] **1.7 Vòng đời và đồng thời**: xuất giao, giao xong, huỷ và hoàn tiền. Pass nhóm L, X.
   - Chạy nhóm X 5 lần liền đều pass (`--rerun`).
   - Test riêng: `CONCURRENT_MODIFICATION` và `INTERNAL_ERROR` đúng status, code, không lộ stack trace.

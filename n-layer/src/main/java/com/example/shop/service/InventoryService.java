@@ -43,6 +43,33 @@ public class InventoryService {
         return new ReceiveStockResponse(lockedStocks.stream().map(StockResponse::from).toList());
     }
 
+    /** Giữ hàng cho cả đơn, hoặc không giữ gì nếu có một sản phẩm không đủ. */
+    @Transactional
+    public void reserve(Map<String, Long> quantityBySku) {
+        List<Stock> lockedStocks = lockStocks(quantityBySku);
+        for (Stock stock : lockedStocks) {
+            long available = stock.getOnHand() - stock.getReserved();
+            long needed = quantityBySku.get(stock.getSku());
+            if (needed > available) {
+                throw new BusinessException(
+                        ErrorCode.INSUFFICIENT_STOCK,
+                        "Sản phẩm %s cần %d nhưng chỉ còn %d."
+                                .formatted(stock.getSku(), needed, available));
+            }
+        }
+        for (Stock stock : lockedStocks) {
+            stock.setReserved(stock.getReserved() + quantityBySku.get(stock.getSku()));
+        }
+    }
+
+    /** Trả lại phần đã giữ. */
+    @Transactional
+    public void release(Map<String, Long> quantityBySku) {
+        for (Stock stock : lockStocks(quantityBySku)) {
+            stock.setReserved(stock.getReserved() - quantityBySku.get(stock.getSku()));
+        }
+    }
+
     /** Khoá tồn của mọi SKU. Thiếu một SKU thì báo lỗi ngay, trước khi thay đổi bất cứ gì. */
     private List<Stock> lockStocks(Map<String, Long> quantityBySku) {
         List<Stock> found = stocks.findAllForUpdate(quantityBySku.keySet());
