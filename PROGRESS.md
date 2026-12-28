@@ -10,13 +10,14 @@
 | 5 | Hoãn |
 | 6 hexagonal/with-ddd | Xong code, chờ duyệt; sách (6.19) để sau |
 | 7 onion/with-ddd | Xong code, chờ duyệt; sách (7.5) để sau |
-| 8 | Chưa bắt đầu |
+| 8 clean/with-ddd | Xong code (chặng A), chờ duyệt; sách (8.3) và thử nghiệm (chặng B) để sau |
 | 9 Tình huống nâng cao | Xong code D16-D19, D25, D26, chờ duyệt; D20, D21, D27 (minh hoạ trong sách) và sách chưa làm |
 | 10 | Chưa bắt đầu |
 
-**Đang làm:** chờ người dùng xem code `onion/without-ddd` và `onion/with-ddd`.
+**Đang làm:** chờ người dùng xem code bốn project `onion/*` và `clean/*`.
 
-**Bước tiếp theo:** Clean (Phase 4 rồi 8), khi người dùng yêu cầu.
+**Bước tiếp theo:** code của bảy project đã xong. Còn phần sách, thử nghiệm chặng B của Phase 4 và 8,
+và Phase 10; làm khi người dùng yêu cầu.
 
 ## Hướng làm từ ngày 28/12/2026 (người dùng yêu cầu)
 - Tập trung viết code, đi vào các khái niệm DDD cốt lõi.

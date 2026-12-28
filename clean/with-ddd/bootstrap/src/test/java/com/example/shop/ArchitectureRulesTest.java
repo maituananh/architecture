@@ -2,55 +2,127 @@ package com.example.shop;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 /**
- * Dependency Rule của Clean: mã nguồn chỉ được phụ thuộc vào vòng trong.
+ * Những gì ranh giới module không tự chặn được.
  *
- * <p>Ranh giới module đã chặn phần lớn. Các luật ở đây chặn nốt những gì nằm chung một module.
+ * <p>Ở đây có hai cách chia chồng lên nhau: theo vòng của Clean, và theo bounded context của DDD.
  */
 @AnalyzeClasses(
         packages = "com.example.shop",
         importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureRulesTest {
 
-    @ArchTest
-    static final ArchRule entities_depend_on_no_outer_ring =
-            noClasses()
-                    .that()
-                    .resideInAPackage("com.example.shop.entities..")
-                    .should()
-                    .dependOnClassesThat()
-                    .resideInAnyPackage(
-                            "com.example.shop.usecases..", "com.example.shop.adapters..");
+    private static final String[] ENTITIES = {
+        "com.example.shop.sharedkernel..",
+        "com.example.shop.ordering.domain..",
+        "com.example.shop.inventory.domain.."
+    };
+
+    private static final String[] USE_CASES = {
+        "com.example.shop.application..",
+        "com.example.shop.ordering.application..",
+        "com.example.shop.inventory.application..",
+        "com.example.shop.inventory.api.."
+    };
+
+    private static final String[] OUTER_RINGS = {
+        "com.example.shop.adapters..", "com.example.shop.bootstrap.."
+    };
+
+    // ----- Theo vòng của Clean -----
 
     @ArchTest
-    static final ArchRule use_cases_do_not_know_adapters =
+    static final ArchRule entities_know_no_outer_ring =
             noClasses()
                     .that()
-                    .resideInAPackage("com.example.shop.usecases..")
+                    .resideInAnyPackage(ENTITIES)
                     .should()
                     .dependOnClassesThat()
-                    .resideInAnyPackage(
-                            "com.example.shop.adapters..", "com.example.shop.bootstrap..");
+                    .resideInAnyPackage(USE_CASES)
+                    .orShould()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(OUTER_RINGS);
 
     @ArchTest
-    static final ArchRule core_does_not_use_frameworks =
+    static final ArchRule use_cases_know_no_outer_ring =
             noClasses()
                     .that()
-                    .resideInAnyPackage(
-                            "com.example.shop.entities..", "com.example.shop.usecases..")
+                    .resideInAnyPackage(USE_CASES)
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(OUTER_RINGS);
+
+    @ArchTest
+    static final ArchRule entities_do_not_use_frameworks =
+            noClasses()
+                    .that()
+                    .resideInAnyPackage(ENTITIES)
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage("org.springframework..", "jakarta..", "tools.jackson..");
 
-    /** Controller chỉ đi qua input boundary, không gọi thẳng gateway. */
     @ArchTest
-    static final ArchRule controllers_do_not_call_gateways =
+    static final ArchRule use_cases_do_not_use_frameworks =
+            noClasses()
+                    .that()
+                    .resideInAnyPackage(USE_CASES)
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage("org.springframework..", "jakarta..", "tools.jackson..");
+
+    // ----- Theo bounded context (case D4) -----
+
+    @ArchTest
+    static final ArchRule ordering_uses_inventory_only_through_its_api =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.example.shop.ordering..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.inventory.domain..",
+                            "com.example.shop.inventory.application..");
+
+    @ArchTest
+    static final ArchRule inventory_does_not_know_ordering =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.example.shop.inventory..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("com.example.shop.ordering..");
+
+    @ArchTest
+    static final ArchRule shared_kernel_depends_on_no_context =
+            noClasses()
+                    .that()
+                    .resideInAPackage("com.example.shop.sharedkernel..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.ordering..", "com.example.shop.inventory..");
+
+    // ----- Entity không có setter: chỉ có hành động nghiệp vụ (case D1) -----
+
+    @ArchTest
+    static final ArchRule entities_have_no_setters =
+            noMethods()
+                    .that()
+                    .areDeclaredInClassesThat()
+                    .resideInAnyPackage(ENTITIES)
+                    .should()
+                    .haveNameStartingWith("set");
+
+    // ----- Phần web -----
+
+    @ArchTest
+    static final ArchRule web_does_not_call_gateways =
             noClasses()
                     .that()
                     .resideInAPackage("com.example.shop.adapters.web..")
@@ -59,7 +131,7 @@ class ArchitectureRulesTest {
                     .haveSimpleNameEndingWith("Gateway");
 
     @ArchTest
-    static final ArchRule web_and_persistence_do_not_see_each_other =
+    static final ArchRule web_does_not_know_other_adapters =
             noClasses()
                     .that()
                     .resideInAPackage("com.example.shop.adapters.web..")

@@ -3,9 +3,8 @@ package com.example.shop.adapters.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
-import com.example.shop.usecases.boundary.ManageProductsInputBoundary;
-import com.example.shop.usecases.gateway.ConcurrentModificationException;
+import com.example.shop.application.ConcurrentModificationException;
+import com.example.shop.inventory.application.boundary.ManageProductsInputBoundary;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

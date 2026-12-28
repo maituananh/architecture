@@ -1,13 +1,12 @@
 package com.example.shop.adapters.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-
 import com.example.shop.adapters.web.dto.OrderResponse;
-import com.example.shop.entities.OrderStatus;
-import com.example.shop.entities.ShippingAddress;
-import com.example.shop.usecases.boundary.GetOrderInputBoundary;
-import com.example.shop.usecases.boundary.GetOrderOutputBoundary;
-import com.example.shop.usecases.model.OrderOutput;
+import com.example.shop.ordering.application.boundary.GetOrderInputBoundary;
+import com.example.shop.ordering.application.boundary.GetOrderOutputBoundary;
+import com.example.shop.ordering.application.model.OrderOutput;
+import com.example.shop.ordering.domain.Address;
+import com.example.shop.ordering.domain.OrderStatus;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -53,7 +52,7 @@ class PresenterPerRequestTest {
                 number,
                 OrderStatus.DRAFT,
                 "an@example.com",
-                new ShippingAddress("An", "0901234567", "12 Lý", "Hà Nội"),
+                new Address("An", "0901234567", "12 Lý", "Hà Nội"),
                 List.of(),
                 0,
                 null,

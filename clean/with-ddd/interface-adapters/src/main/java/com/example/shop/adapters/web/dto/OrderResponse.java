@@ -1,8 +1,8 @@
 package com.example.shop.adapters.web.dto;
 
-import com.example.shop.entities.OrderStatus;
-import com.example.shop.entities.ShippingAddress;
-import com.example.shop.usecases.model.OrderOutput;
+import com.example.shop.ordering.application.model.OrderOutput;
+import com.example.shop.ordering.domain.Address;
+import com.example.shop.ordering.domain.OrderStatus;
 import java.time.Instant;
 import java.util.List;
 
@@ -16,7 +16,7 @@ public record OrderResponse(
         String orderNumber,
         OrderStatus status,
         String customerEmail,
-        ShippingAddress shippingAddress,
+        Address shippingAddress,
         List<OrderOutput.Line> lines,
         long total,
         String paymentReference,

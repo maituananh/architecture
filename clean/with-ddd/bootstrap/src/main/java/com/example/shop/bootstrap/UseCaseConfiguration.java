@@ -1,36 +1,37 @@
 package com.example.shop.bootstrap;
 
-import com.example.shop.usecases.boundary.AddOrderLineInputBoundary;
-import com.example.shop.usecases.boundary.CancelOrderInputBoundary;
-import com.example.shop.usecases.boundary.ConfirmOrderInputBoundary;
-import com.example.shop.usecases.boundary.CreateOrderInputBoundary;
-import com.example.shop.usecases.boundary.DeliverOrderInputBoundary;
-import com.example.shop.usecases.boundary.GetOrderInputBoundary;
-import com.example.shop.usecases.boundary.ListOrdersInputBoundary;
-import com.example.shop.usecases.boundary.ManageProductsInputBoundary;
-import com.example.shop.usecases.boundary.ManageStockInputBoundary;
-import com.example.shop.usecases.boundary.RemoveOrderLineInputBoundary;
-import com.example.shop.usecases.boundary.ShipOrderInputBoundary;
-import com.example.shop.usecases.gateway.OrderNumberGenerator;
-import com.example.shop.usecases.gateway.OrderGateway;
-import com.example.shop.usecases.gateway.OrderSummaryGateway;
-import com.example.shop.usecases.gateway.PaymentAttemptGateway;
-import com.example.shop.usecases.gateway.PaymentGateway;
-import com.example.shop.usecases.gateway.ProductGateway;
-import com.example.shop.usecases.gateway.StockGateway;
-import com.example.shop.usecases.gateway.TransactionRunner;
-import com.example.shop.usecases.interactor.AddOrderLineInteractor;
-import com.example.shop.usecases.interactor.CancelOrderInteractor;
-import com.example.shop.usecases.interactor.ConfirmOrderInteractor;
-import com.example.shop.usecases.interactor.CreateOrderInteractor;
-import com.example.shop.usecases.interactor.DeliverOrderInteractor;
-import com.example.shop.usecases.interactor.GetOrderInteractor;
-import com.example.shop.usecases.interactor.ListOrdersInteractor;
-import com.example.shop.usecases.interactor.ManageProductsInteractor;
-import com.example.shop.usecases.interactor.ManageStockInteractor;
-import com.example.shop.usecases.interactor.RemoveOrderLineInteractor;
-import com.example.shop.usecases.interactor.ShipOrderInteractor;
-import com.example.shop.usecases.interactor.StockOperations;
+import com.example.shop.application.TransactionRunner;
+import com.example.shop.inventory.api.InventoryApi;
+import com.example.shop.inventory.application.boundary.ManageProductsInputBoundary;
+import com.example.shop.inventory.application.boundary.ManageStockInputBoundary;
+import com.example.shop.inventory.application.gateway.ProductGateway;
+import com.example.shop.inventory.application.gateway.StockItemGateway;
+import com.example.shop.inventory.application.interactor.InventoryService;
+import com.example.shop.inventory.application.interactor.ManageProductsInteractor;
+import com.example.shop.inventory.application.interactor.ManageStockInteractor;
+import com.example.shop.ordering.application.boundary.AddOrderLineInputBoundary;
+import com.example.shop.ordering.application.boundary.CancelOrderInputBoundary;
+import com.example.shop.ordering.application.boundary.ConfirmOrderInputBoundary;
+import com.example.shop.ordering.application.boundary.CreateOrderInputBoundary;
+import com.example.shop.ordering.application.boundary.DeliverOrderInputBoundary;
+import com.example.shop.ordering.application.boundary.GetOrderInputBoundary;
+import com.example.shop.ordering.application.boundary.ListOrdersInputBoundary;
+import com.example.shop.ordering.application.boundary.RemoveOrderLineInputBoundary;
+import com.example.shop.ordering.application.boundary.ShipOrderInputBoundary;
+import com.example.shop.ordering.application.gateway.OrderGateway;
+import com.example.shop.ordering.application.gateway.OrderNumberGenerator;
+import com.example.shop.ordering.application.gateway.OrderSummaryGateway;
+import com.example.shop.ordering.application.gateway.PaymentAttemptGateway;
+import com.example.shop.ordering.application.gateway.PaymentGateway;
+import com.example.shop.ordering.application.interactor.AddOrderLineInteractor;
+import com.example.shop.ordering.application.interactor.CancelOrderInteractor;
+import com.example.shop.ordering.application.interactor.ConfirmOrderInteractor;
+import com.example.shop.ordering.application.interactor.CreateOrderInteractor;
+import com.example.shop.ordering.application.interactor.DeliverOrderInteractor;
+import com.example.shop.ordering.application.interactor.GetOrderInteractor;
+import com.example.shop.ordering.application.interactor.ListOrdersInteractor;
+import com.example.shop.ordering.application.interactor.RemoveOrderLineInteractor;
+import com.example.shop.ordering.application.interactor.ShipOrderInteractor;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
@@ -51,22 +52,28 @@ class UseCaseConfiguration {
         return Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
     }
 
+    // ----- Context Inventory -----
+
     @Bean
-    StockOperations stockOperations(StockGateway stocks) {
-        return new StockOperations(stocks);
+    InventoryApi inventory(ProductGateway products, StockItemGateway stockItems) {
+        return new InventoryService(products, stockItems);
     }
 
     @Bean
     ManageProductsInputBoundary manageProducts(
-            ProductGateway products, StockGateway stocks, TransactionRunner transaction) {
-        return new ManageProductsInteractor(products, stocks, transaction);
+            ProductGateway products,
+            StockItemGateway stockItems,
+            TransactionRunner transaction) {
+        return new ManageProductsInteractor(products, stockItems, transaction);
     }
 
     @Bean
     ManageStockInputBoundary manageStock(
-            StockGateway stocks, StockOperations operations, TransactionRunner transaction) {
-        return new ManageStockInteractor(stocks, operations, transaction);
+            StockItemGateway stockItems, TransactionRunner transaction) {
+        return new ManageStockInteractor(stockItems, transaction);
     }
+
+    // ----- Context Ordering: chỉ biết InventoryApi, không biết gì khác của Inventory -----
 
     @Bean
     CreateOrderInputBoundary createOrder(
@@ -79,8 +86,8 @@ class UseCaseConfiguration {
 
     @Bean
     AddOrderLineInputBoundary addOrderLine(
-            OrderGateway orders, ProductGateway products, TransactionRunner transaction) {
-        return new AddOrderLineInteractor(orders, products, transaction);
+            OrderGateway orders, InventoryApi inventory, TransactionRunner transaction) {
+        return new AddOrderLineInteractor(orders, inventory, transaction);
     }
 
     @Bean
@@ -93,16 +100,16 @@ class UseCaseConfiguration {
     ConfirmOrderInputBoundary confirmOrder(
             OrderGateway orders,
             PaymentAttemptGateway attempts,
-            StockOperations stock,
+            InventoryApi inventory,
             PaymentGateway payment,
             TransactionRunner transaction) {
-        return new ConfirmOrderInteractor(orders, attempts, stock, payment, transaction);
+        return new ConfirmOrderInteractor(orders, attempts, inventory, payment, transaction);
     }
 
     @Bean
     ShipOrderInputBoundary shipOrder(
-            OrderGateway orders, StockOperations stock, TransactionRunner transaction) {
-        return new ShipOrderInteractor(orders, stock, transaction);
+            OrderGateway orders, InventoryApi inventory, TransactionRunner transaction) {
+        return new ShipOrderInteractor(orders, inventory, transaction);
     }
 
     @Bean
@@ -113,10 +120,10 @@ class UseCaseConfiguration {
     @Bean
     CancelOrderInputBoundary cancelOrder(
             OrderGateway orders,
-            StockOperations stock,
+            InventoryApi inventory,
             PaymentGateway payment,
             TransactionRunner transaction) {
-        return new CancelOrderInteractor(orders, stock, payment, transaction);
+        return new CancelOrderInteractor(orders, inventory, payment, transaction);
     }
 
     @Bean

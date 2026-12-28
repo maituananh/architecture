@@ -8,12 +8,15 @@
 
 ## Chặng A: clean/with-ddd
 
-- [ ] **8.1 Điểm xuất phát**: chép clean/without-ddd, 67 contract test pass.
-- [ ] **8.2 Refactor** theo thứ tự 6.2 đến 6.18, mỗi nhóm khái niệm một commit.
+- [x] **8.1 Điểm xuất phát**: chép clean/without-ddd, 67 contract test pass.
+- [x] **8.2 Refactor** theo thứ tự 6.2 đến 6.18, mỗi nhóm khái niệm một commit.
 - [ ] **8.3 Chương 14**: Entity của Clean, của DDD và của JPA đặt cạnh nhau; bổ sung đường dẫn bản Clean vào
   từng mục case; bảng thay đổi / giữ nguyên.
+  (Để sau, theo yêu cầu hoãn tài liệu.)
 
 ## Chặng B: thử nghiệm trục DDD
+
+Để sau cùng phần sách: các nhánh này chỉ để lấy số liệu cho chương 15.
 
 Làm trên ba cặp, tức sáu project. Tất cả nhánh tách từ cùng một commit, không merge vào main.
 
@@ -31,3 +34,13 @@ Làm trên ba cặp, tức sáu project. Tất cả nhánh tách từ cùng mộ
 - `./gradlew -p clean/with-ddd check` pass, đủ 67 contract test.
 - Đủ 12 nhánh `exp/`, mỗi nhánh contract test pass.
 - Điều kiện chung ở PLAN.md mục 11.
+
+## Ghi lại cho chương 14
+
+- `clean/with-ddd/entities` giống hệt từng byte với `domain` của `hexagonal/with-ddd` ở cuối Phase 6:
+  domain model của DDD chuyển sang kiến trúc khác mà không phải sửa dòng nào.
+- Entity của Clean ở bản without-ddd chỉ có dữ liệu; ở bản này có hành vi và chia theo context
+  (`ordering.domain`, `inventory.domain`, `sharedkernel`), cả hai context nằm chung một module
+  `entities`, ranh giới giữa chúng do ArchUnit giữ.
+- Khác Hexagonal with-ddd: tên gọi (boundary, interactor, gateway), và xác nhận đơn, xem đơn trả kết
+  quả qua presenter.

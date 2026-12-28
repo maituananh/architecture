@@ -2,19 +2,24 @@ package com.example.shop.adapters.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import com.example.shop.usecases.gateway.ConcurrentModificationException;
-import com.example.shop.usecases.gateway.OrderNumberGenerator;
-import com.example.shop.usecases.gateway.OrderGateway;
-import com.example.shop.usecases.gateway.OrderSummaryGateway;
-import com.example.shop.usecases.gateway.PaymentAttemptGateway;
-import com.example.shop.usecases.gateway.ProductGateway;
-import com.example.shop.entities.Order;
-import com.example.shop.entities.OrderLine;
-import com.example.shop.entities.PaymentAttempt;
-import com.example.shop.entities.Product;
-import com.example.shop.entities.ShippingAddress;
-import com.example.shop.entities.exception.ProductAlreadyExistsException;
+import com.example.shop.application.ConcurrentModificationException;
+import com.example.shop.inventory.application.gateway.ProductGateway;
+import com.example.shop.inventory.domain.Product;
+import com.example.shop.inventory.domain.ProductAlreadyExistsException;
+import com.example.shop.ordering.application.PaymentAttempt;
+import com.example.shop.ordering.application.gateway.OrderGateway;
+import com.example.shop.ordering.application.gateway.OrderNumberGenerator;
+import com.example.shop.ordering.application.gateway.OrderSummaryGateway;
+import com.example.shop.ordering.application.gateway.PaymentAttemptGateway;
+import com.example.shop.ordering.domain.Address;
+import com.example.shop.ordering.domain.EmailAddress;
+import com.example.shop.ordering.domain.Order;
+import com.example.shop.ordering.domain.OrderLine;
+import com.example.shop.ordering.domain.OrderNumber;
+import com.example.shop.ordering.domain.ProductSnapshot;
+import com.example.shop.sharedkernel.Money;
+import com.example.shop.sharedkernel.Quantity;
+import com.example.shop.sharedkernel.Sku;
 import jakarta.persistence.EntityManagerFactory;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -70,40 +75,42 @@ class JpaGatewayTest {
     @Autowired private EntityManagerFactory entityManagerFactory;
 
     @Test
-    @DisplayName("Chỉ thêm một dòng đơn thì version của đơn vẫn tăng")
-    void bumpsVersionWhenOnlyALineIsAdded() {
-        String sku = newProduct();
-        String orderNumber = newOrder();
-        Order order = read(orderNumber);
-        long versionBefore = order.getVersion();
+    @DisplayName("D13: Đổi dòng này lấy dòng khác cùng giá, tổng không đổi, version vẫn tăng")
+    void bumpsVersionWhenOnlyLinesChange() {
+        ProductSnapshot shirt = snapshot(newProduct());
+        ProductSnapshot trousers = snapshot(newProduct());
+        OrderNumber number = newOrder();
+        Order order = read(number);
+        order.addLine(shirt, new Quantity(1));
+        Order saved = save(order);
 
-        order.getLines().add(new OrderLine(sku, "Áo", 1_000, 1));
-        save(order);
+        saved.removeLine(shirt.sku());
+        saved.addLine(trousers, new Quantity(1));
+        save(saved);
 
-        assertThat(read(orderNumber).getVersion()).isGreaterThan(versionBefore);
-        assertThat(read(orderNumber).getLines()).hasSize(1);
+        assertThat(read(number).version()).isGreaterThan(saved.version());
     }
 
     @Test
-    @DisplayName("Lưu bản đơn đã cũ thì nhận ConcurrentModificationException")
+    @DisplayName("D13: Lưu bản đơn đã cũ thì nhận ConcurrentModificationException")
     void rejectsStaleOrder() {
-        String orderNumber = newOrder();
-        Order first = read(orderNumber);
-        Order second = read(orderNumber);
-        first.setTotal(1);
+        OrderNumber number = newOrder();
+        Order first = read(number);
+        Order second = read(number);
+        first.addLine(snapshot(newProduct()), new Quantity(1));
         save(first);
 
-        second.setTotal(2);
+        second.addLine(snapshot(newProduct()), new Quantity(2));
 
         assertThatThrownBy(() -> save(second)).isInstanceOf(ConcurrentModificationException.class);
-        assertThat(read(orderNumber).getTotal()).isEqualTo(1);
+        assertThat(read(number).total()).isEqualTo(new Money(1_000));
     }
 
     @Test
     @DisplayName("findByNumberForUpdate chờ khoá xong thì thấy dòng đơn mới nhất")
     void seesLatestLinesAfterWaitingForTheLock() throws Exception {
-        String sku = newProduct();
-        String orderNumber = newOrder();
+        ProductSnapshot product = snapshot(newProduct());
+        OrderNumber orderNumber = newOrder();
         CountDownLatch locked = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
 
@@ -116,8 +123,7 @@ class JpaGatewayTest {
                                                 Order order =
                                                         orders.findByNumberForUpdate(orderNumber)
                                                                 .orElseThrow();
-                                                order.getLines()
-                                                        .add(new OrderLine(sku, "Áo", 1_000, 3));
+                                                order.addLine(product, new Quantity(3));
                                                 orders.save(order);
                                                 locked.countDown();
                                                 await(release);
@@ -138,9 +144,9 @@ class JpaGatewayTest {
             release.countDown();
             first.get(10, TimeUnit.SECONDS);
 
-            assertThat(second.get(10, TimeUnit.SECONDS).getLines())
-                    .extracting(OrderLine::getQuantity)
-                    .containsExactly(3);
+            assertThat(second.get(10, TimeUnit.SECONDS).lines())
+                    .extracting(OrderLine::quantity)
+                    .containsExactly(new Quantity(3));
         }
     }
 
@@ -163,8 +169,8 @@ class JpaGatewayTest {
     @Test
     @DisplayName("Kết quả của một Idempotency-Key không bao giờ bị ghi đè")
     void neverOverwritesPaymentAttempt() {
-        String firstOrder = newOrder();
-        String secondOrder = newOrder();
+        OrderNumber firstOrder = newOrder();
+        OrderNumber secondOrder = newOrder();
         String key = UUID.randomUUID().toString();
         inTransaction(
                 () -> {
@@ -188,13 +194,13 @@ class JpaGatewayTest {
     @Test
     @DisplayName("Thêm sản phẩm trùng SKU thì báo ProductAlreadyExistsException")
     void rejectsDuplicateSku() {
-        String sku = newProduct();
+        Sku sku = newProduct();
 
         assertThatThrownBy(
                         () ->
                                 inTransaction(
                                         () -> {
-                                            products.add(new Product(sku, "Áo", 1));
+                                            products.add(Product.createNew(sku, "Áo", new Money(1)));
                                             return null;
                                         }))
                 .isInstanceOf(ProductAlreadyExistsException.class);
@@ -202,39 +208,37 @@ class JpaGatewayTest {
 
     // ----- Phần dùng chung -----
 
-    private String newProduct() {
-        String sku = "SKU-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
+    private Sku newProduct() {
+        Sku sku = new Sku("SKU-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase());
         return inTransaction(
                 () -> {
-                    products.add(new Product(sku, "Áo", 1_000));
+                    products.add(Product.createNew(sku, "Áo", new Money(1_000)));
                     return sku;
                 });
     }
 
-    private String newOrder() {
+    private static ProductSnapshot snapshot(Sku sku) {
+        return new ProductSnapshot(sku, "Áo", new Money(1_000));
+    }
+
+    private OrderNumber newOrder() {
         return inTransaction(
-                () -> {
-                    Order order =
-                            new Order(
-                                    orderNumbers.next(),
-                                    "an@example.com",
-                                    new ShippingAddress("An", "0901234567", "12 Lý", "Hà Nội"),
-                                    Instant.now().truncatedTo(ChronoUnit.MICROS));
-                    orders.save(order);
-                    return order.getOrderNumber();
-                });
+                () ->
+                        orders.save(
+                                        Order.createDraft(
+                                                orderNumbers.next(),
+                                                new EmailAddress("an@example.com"),
+                                                new Address("An", "0901234567", "12 Lý", "Hà Nội"),
+                                                Instant.now().truncatedTo(ChronoUnit.MICROS)))
+                                .number());
     }
 
-    private Order read(String orderNumber) {
-        return inTransaction(() -> orders.findByNumber(orderNumber).orElseThrow());
+    private Order read(OrderNumber number) {
+        return inTransaction(() -> orders.findByNumber(number).orElseThrow());
     }
 
-    private void save(Order order) {
-        inTransaction(
-                () -> {
-                    orders.save(order);
-                    return null;
-                });
+    private Order save(Order order) {
+        return inTransaction(() -> orders.save(order));
     }
 
     private <T> T inTransaction(Supplier<T> work) {

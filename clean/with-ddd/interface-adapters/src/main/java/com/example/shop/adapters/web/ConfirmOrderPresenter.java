@@ -1,8 +1,8 @@
 package com.example.shop.adapters.web;
 
 import com.example.shop.adapters.web.dto.OrderResponse;
-import com.example.shop.usecases.boundary.ConfirmOrderOutputBoundary;
-import com.example.shop.usecases.model.OrderOutput;
+import com.example.shop.ordering.application.boundary.ConfirmOrderOutputBoundary;
+import com.example.shop.ordering.application.model.OrderOutput;
 
 /**
  * Class mẫu của khái niệm PRESENTER.

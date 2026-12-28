@@ -1,0 +1,34 @@
+package com.example.shop.adapters.persistence.ordering;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(schema = "ordering", name = "order_lines")
+class OrderLineJpaEntity {
+
+    /** Số thứ tự do database cấp. Lõi không cần biết tới nó. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_number")
+    OrderJpaEntity order;
+
+    String sku;
+
+    String productName;
+
+    long unitPrice;
+
+    int quantity;
+
+    OrderLineJpaEntity() {}
+}
