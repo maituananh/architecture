@@ -13,7 +13,7 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
   `adapter-out-payment`, `bootstrap`. Hai module đầu dùng `shop.core`.
   - ArchUnit trong bootstrap: adapter không thấy nhau; JPA entity không ra khỏi persistence.
   - Thử cho `domain` phụ thuộc adapter, lưu nguyên văn lỗi nhận được cho chương 03, rồi gỡ ra.
-- [ ] **2.2 `domain`**: `Order`, `OrderLine`, `OrderStatus`, `ShippingAddress`, `Product`, `Stock`,
+- [x] **2.2 `domain`**: `Order`, `OrderLine`, `OrderStatus`, `ShippingAddress`, `Product`, `Stock`,
   `PaymentAttempt` chỉ chứa dữ liệu. Mỗi lỗi nghiệp vụ một exception, cùng kế thừa `ShopException`:
   `OrderNotFound`, `OrderLineNotFound`, `ProductNotFound`, `OrderEmpty`, `OrderNotEditable`,
   `InvalidOrderState`, `QuantityLimitExceeded`, `ProductAlreadyExists`, `ProductDiscontinued`,
