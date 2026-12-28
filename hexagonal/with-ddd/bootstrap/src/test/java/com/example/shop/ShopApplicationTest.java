@@ -18,7 +18,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Nền cho test chạy trên ứng dụng thật của riêng project này, cho những gì contract test dùng chung
- * không có (khuyến mãi, email). Mỗi class test khởi động một ứng dụng và database riêng.
+ * không có (khuyến mãi, email, báo cáo). Mỗi class test khởi động một ứng dụng và database riêng.
  */
 abstract class ShopApplicationTest {
 
@@ -104,6 +104,18 @@ abstract class ShopApplicationTest {
 
     Map<String, Object> get(String path) {
         return expect(200, send(HttpMethod.GET, path, null, Map.of()));
+    }
+
+    Reply tryGet(String path) {
+        return send(HttpMethod.GET, path, null, Map.of());
+    }
+
+    Reply put(String path, Object body) {
+        return send(HttpMethod.PUT, path, body, Map.of());
+    }
+
+    static Map<String, Object> expectOk(Reply reply) {
+        return expect(200, reply);
     }
 
     Map<String, Object> delete(String path) {

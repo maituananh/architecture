@@ -26,6 +26,7 @@ class ArchitectureRulesTest {
         "com.example.shop.ordering..",
         "com.example.shop.inventory..",
         "com.example.shop.notification..",
+        "com.example.shop.reporting..",
         "com.example.shop.application.."
     };
 
@@ -132,7 +133,7 @@ class ArchitectureRulesTest {
                     .onlyDependOnClassesThat()
                     .resideInAnyPackage("java..", "com.example.shop.ordering.api..");
 
-    // ----- Lớp chống nhiễm (case D18) -----
+    // ----- Lớp chống nhiễm (case D18) và đường đọc riêng (case D19) -----
 
     @ArchTest
     static final ArchRule legacy_pay_words_stay_in_their_package =
@@ -142,6 +143,18 @@ class ArchitectureRulesTest {
                     .should()
                     .onlyHaveDependentClassesThat()
                     .resideInAPackage("com.example.shop.adapter.payment.legacy..");
+
+    @ArchTest
+    static final ArchRule reporting_uses_no_domain_model =
+            noClasses()
+                    .that()
+                    .resideInAnyPackage(
+                            "com.example.shop.reporting..",
+                            "com.example.shop.adapter.persistence.reporting..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.ordering..", "com.example.shop.inventory..");
 
     @ArchTest
     static final ArchRule jpa_entities_stay_in_persistence =

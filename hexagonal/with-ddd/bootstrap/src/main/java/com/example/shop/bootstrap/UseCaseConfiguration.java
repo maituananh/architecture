@@ -7,6 +7,9 @@ import com.example.shop.notification.application.port.in.SendOrderConfirmationUs
 import com.example.shop.notification.application.port.out.EmailSender;
 import com.example.shop.notification.application.service.SendOrderConfirmationService;
 import com.example.shop.ordering.application.port.out.OrderNoticePublisher;
+import com.example.shop.reporting.application.port.in.GetSalesReportUseCase;
+import com.example.shop.reporting.application.port.out.SalesReportQuery;
+import com.example.shop.reporting.application.service.GetSalesReportService;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase;
 import com.example.shop.ordering.application.port.in.CancelOrderUseCase;
 import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase;
@@ -83,6 +86,13 @@ class UseCaseConfiguration {
     @Bean
     SendOrderConfirmationUseCase sendOrderConfirmation(EmailSender emails) {
         return new SendOrderConfirmationService(emails);
+    }
+
+    // ----- Báo cáo: đường đọc riêng -----
+
+    @Bean
+    GetSalesReportUseCase getSalesReport(SalesReportQuery report) {
+        return new GetSalesReportService(report);
     }
 
     // ----- Context Ordering: chỉ biết InventoryApi, không biết gì khác của Inventory -----

@@ -27,7 +27,7 @@ Mỗi case dùng skill `/ddd-case Dn`. Sau mỗi case, 67 contract test cũ vẫ
 - [x] **9.6 D18 ACL**: cổng `LegacyPay` giả lập và `LegacyPaymentTranslator` trong `adapter-out-payment`, bật
   bằng `shop.payment.provider=legacy`. Test: 67 contract test pass với cả hai cổng; ArchUnit: không từ
   ngữ nào của LegacyPay lọt ra ngoài package của nó. So sánh với Conformist.
-- [ ] **9.7 D19 Read model**: `GET /api/reports/sales?from=&to=`. Test: chỉ tính đơn đã xác nhận trở đi, không
+- [x] **9.7 D19 Read model**: `GET /api/reports/sales?from=&to=`. Test: chỉ tính đơn đã xác nhận trở đi, không
   tính đơn huỷ; đúng khi đổi tên sản phẩm; một câu truy vấn.
 - [ ] **9.8 D20, D21** (minh hoạ trong sách): `Order` ôm cả khách hàng, giao hàng, thanh toán thì hỏng ở đâu,
   tách thế nào; dấu hiệu nên tách context thành module riêng.
