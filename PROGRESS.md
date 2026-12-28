@@ -6,7 +6,8 @@
 | 1 Nền tảng, contract test, N-Layer | Đã duyệt ngày 28/12/2026, tag `phase-1` |
 | 2 hexagonal/without-ddd | Xong code; sách (việc 2.7) để sau |
 | 3 onion/without-ddd | Xong code, chờ duyệt; sách (3.4) để sau |
-| 4, 5 | Hoãn |
+| 4 clean/without-ddd | Xong code (chặng A), chờ duyệt; sách (4.4) và thử nghiệm (chặng B) để sau |
+| 5 | Hoãn |
 | 6 hexagonal/with-ddd | Xong code, chờ duyệt; sách (6.19) để sau |
 | 7 onion/with-ddd | Xong code, chờ duyệt; sách (7.5) để sau |
 | 8 | Chưa bắt đầu |

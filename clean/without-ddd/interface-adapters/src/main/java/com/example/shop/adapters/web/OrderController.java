@@ -1,0 +1,148 @@
+package com.example.shop.adapters.web;
+
+import com.example.shop.adapters.web.dto.AddLineRequest;
+import com.example.shop.adapters.web.dto.ConfirmOrderRequest;
+import com.example.shop.adapters.web.dto.CreateOrderRequest;
+import com.example.shop.adapters.web.dto.OrderResponse;
+import com.example.shop.adapters.web.dto.PageResponse;
+import com.example.shop.usecases.boundary.AddOrderLineInputBoundary;
+import com.example.shop.usecases.boundary.AddOrderLineInputBoundary.AddOrderLineInput;
+import com.example.shop.usecases.boundary.CancelOrderInputBoundary;
+import com.example.shop.usecases.boundary.CancelOrderInputBoundary.CancelOrderInput;
+import com.example.shop.usecases.boundary.ConfirmOrderInputBoundary;
+import com.example.shop.usecases.boundary.ConfirmOrderInputBoundary.ConfirmOrderInput;
+import com.example.shop.usecases.boundary.CreateOrderInputBoundary;
+import com.example.shop.usecases.boundary.CreateOrderInputBoundary.CreateOrderInput;
+import com.example.shop.usecases.boundary.DeliverOrderInputBoundary;
+import com.example.shop.usecases.boundary.DeliverOrderInputBoundary.DeliverOrderInput;
+import com.example.shop.usecases.boundary.GetOrderInputBoundary;
+import com.example.shop.usecases.boundary.GetOrderInputBoundary.GetOrderInput;
+import com.example.shop.usecases.boundary.ListOrdersInputBoundary;
+import com.example.shop.usecases.boundary.ListOrdersInputBoundary.ListOrdersInput;
+import com.example.shop.usecases.boundary.RemoveOrderLineInputBoundary;
+import com.example.shop.usecases.boundary.RemoveOrderLineInputBoundary.RemoveOrderLineInput;
+import com.example.shop.usecases.boundary.ShipOrderInputBoundary;
+import com.example.shop.usecases.boundary.ShipOrderInputBoundary.ShipOrderInput;
+import com.example.shop.usecases.model.OrderSummaryOutput;
+import com.example.shop.usecases.model.OrderOutput;
+import com.example.shop.entities.OrderStatus;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.net.URI;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Mỗi use case một input boundary riêng, nên danh sách phụ thuộc ở đây khá dài. Đổi lại, nhìn vào constructor
+ * là thấy hết những việc controller này làm được.
+ */
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final CreateOrderInputBoundary createOrder;
+    private final AddOrderLineInputBoundary addOrderLine;
+    private final RemoveOrderLineInputBoundary removeOrderLine;
+    private final ConfirmOrderInputBoundary confirmOrder;
+    private final ShipOrderInputBoundary shipOrder;
+    private final DeliverOrderInputBoundary deliverOrder;
+    private final CancelOrderInputBoundary cancelOrder;
+    private final GetOrderInputBoundary getOrder;
+    private final ListOrdersInputBoundary listOrders;
+
+    public OrderController(
+            CreateOrderInputBoundary createOrder,
+            AddOrderLineInputBoundary addOrderLine,
+            RemoveOrderLineInputBoundary removeOrderLine,
+            ConfirmOrderInputBoundary confirmOrder,
+            ShipOrderInputBoundary shipOrder,
+            DeliverOrderInputBoundary deliverOrder,
+            CancelOrderInputBoundary cancelOrder,
+            GetOrderInputBoundary getOrder,
+            ListOrdersInputBoundary listOrders) {
+        this.createOrder = createOrder;
+        this.addOrderLine = addOrderLine;
+        this.removeOrderLine = removeOrderLine;
+        this.confirmOrder = confirmOrder;
+        this.shipOrder = shipOrder;
+        this.deliverOrder = deliverOrder;
+        this.cancelOrder = cancelOrder;
+        this.getOrder = getOrder;
+        this.listOrders = listOrders;
+    }
+
+    @PostMapping
+    public ResponseEntity<OrderOutput> create(@Valid @RequestBody CreateOrderRequest request) {
+        OrderOutput order =
+                createOrder.createOrder(
+                        new CreateOrderInput(
+                                request.customerEmail(), request.shippingAddress().toDomain()));
+        return ResponseEntity.created(URI.create("/api/orders/" + order.orderNumber()))
+                .body(order);
+    }
+
+    @GetMapping
+    public PageResponse<OrderSummaryOutput> list(
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return PageResponse.from(listOrders.listOrders(new ListOrdersInput(status, page, size)));
+    }
+
+    @GetMapping("/{orderNumber}")
+    public OrderResponse get(@PathVariable String orderNumber) {
+        GetOrderPresenter presenter = new GetOrderPresenter();
+        getOrder.getOrder(new GetOrderInput(orderNumber), presenter);
+        return presenter.response();
+    }
+
+    @PostMapping("/{orderNumber}/lines")
+    public OrderOutput addLine(
+            @PathVariable String orderNumber, @Valid @RequestBody AddLineRequest request) {
+        return addOrderLine.addLine(
+                new AddOrderLineInput(orderNumber, request.sku(), request.quantity()));
+    }
+
+    @DeleteMapping("/{orderNumber}/lines/{sku}")
+    public OrderOutput removeLine(@PathVariable String orderNumber, @PathVariable String sku) {
+        return removeOrderLine.removeLine(new RemoveOrderLineInput(orderNumber, sku));
+    }
+
+    @PostMapping("/{orderNumber}/confirm")
+    public OrderResponse confirm(
+            @PathVariable String orderNumber,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 100) String idempotencyKey,
+            @Valid @RequestBody ConfirmOrderRequest request) {
+        ConfirmOrderPresenter presenter = new ConfirmOrderPresenter();
+        confirmOrder.confirm(
+                new ConfirmOrderInput(orderNumber, idempotencyKey, request.paymentToken()),
+                presenter);
+        return presenter.response();
+    }
+
+    @PostMapping("/{orderNumber}/ship")
+    public OrderOutput ship(@PathVariable String orderNumber) {
+        return shipOrder.ship(new ShipOrderInput(orderNumber));
+    }
+
+    @PostMapping("/{orderNumber}/deliver")
+    public OrderOutput deliver(@PathVariable String orderNumber) {
+        return deliverOrder.deliver(new DeliverOrderInput(orderNumber));
+    }
+
+    @PostMapping("/{orderNumber}/cancel")
+    public OrderOutput cancel(@PathVariable String orderNumber) {
+        return cancelOrder.cancel(new CancelOrderInput(orderNumber));
+    }
+}

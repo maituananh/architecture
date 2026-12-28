@@ -51,3 +51,8 @@ include("onion:with-ddd:application-service")
 include("onion:with-ddd:infrastructure")
 include("onion:with-ddd:web")
 include("onion:with-ddd:bootstrap")
+
+include("clean:without-ddd:entities")
+include("clean:without-ddd:use-cases")
+include("clean:without-ddd:interface-adapters")
+include("clean:without-ddd:bootstrap")
