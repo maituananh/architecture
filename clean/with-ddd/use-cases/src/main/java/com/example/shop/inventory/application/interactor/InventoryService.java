@@ -6,7 +6,6 @@ import com.example.shop.inventory.api.StockRequest;
 import com.example.shop.inventory.application.gateway.ProductGateway;
 import com.example.shop.inventory.application.gateway.StockItemGateway;
 import com.example.shop.inventory.domain.Product;
-import com.example.shop.inventory.domain.ProductDiscontinuedException;
 import com.example.shop.inventory.domain.ProductNotFoundException;
 import com.example.shop.inventory.domain.StockItem;
 import com.example.shop.sharedkernel.Quantity;
@@ -35,9 +34,7 @@ public class InventoryService implements InventoryApi {
         Product product =
                 products.findBySku(sku)
                         .orElseThrow(() -> new ProductNotFoundException(sku.value()));
-        if (product.discontinued()) {
-            throw new ProductDiscontinuedException(sku.value());
-        }
+        product.ensureAvailable();
         return new SellableProduct(product.sku(), product.name(), product.price());
     }
 

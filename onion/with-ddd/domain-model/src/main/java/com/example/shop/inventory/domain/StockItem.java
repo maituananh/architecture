@@ -88,4 +88,15 @@ public class StockItem {
     public long available() {
         return onHand - reserved;
     }
+
+    /** ENTITY (case D6): nhận ra bằng SKU. Số tồn đổi liên tục nhưng vẫn là mặt hàng đó. */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof StockItem item && item.sku.equals(sku);
+    }
+
+    @Override
+    public int hashCode() {
+        return sku.hashCode();
+    }
 }

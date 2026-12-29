@@ -33,4 +33,14 @@ class StockItemTest {
         assertThat(item.onHand()).isEqualTo(8);
         assertThat(item.available()).isEqualTo(8);
     }
+
+    @Test
+    @DisplayName("D6: Cùng SKU là cùng một mặt hàng trong kho, dù số liệu khác nhau")
+    void identifiedBySku() {
+        StockItem full = StockItem.restore(new Sku("AO"), 10, 0);
+        StockItem empty = StockItem.createEmpty(new Sku("AO"));
+
+        assertThat(full).isEqualTo(empty).hasSameHashCodeAs(empty);
+        assertThat(full).isNotEqualTo(StockItem.createEmpty(new Sku("QUAN")));
+    }
 }

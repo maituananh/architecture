@@ -7,7 +7,6 @@ import com.example.shop.inventory.application.gateway.ProductGateway;
 import com.example.shop.inventory.application.gateway.StockItemGateway;
 import com.example.shop.inventory.application.model.ProductOutput;
 import com.example.shop.inventory.domain.Product;
-import com.example.shop.inventory.domain.ProductDiscontinuedException;
 import com.example.shop.inventory.domain.ProductNotFoundException;
 import com.example.shop.inventory.domain.StockItem;
 import com.example.shop.sharedkernel.Money;
@@ -47,9 +46,7 @@ public class ManageProductsInteractor implements ManageProductsInputBoundary {
         return transaction.call(
                 () -> {
                     Product product = find(command.sku());
-                    if (product.discontinued()) {
-                        throw new ProductDiscontinuedException(command.sku());
-                    }
+                    product.ensureAvailable();
                     Product updated =
                             product.withDetails(command.name(), new Money(command.price()));
                     products.save(updated);
