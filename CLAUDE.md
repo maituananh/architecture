@@ -11,7 +11,9 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - `prompt.md`: yêu cầu gốc của người dùng.
 - `PLAN.md`: quyết định đã chốt. Đọc đúng mục cần: 3 nghiệp vụ, 4 API, 5 transaction và khoá,
   6 contract test, 7 cấu trúc và tên class, 8 khái niệm, 9 case DDD.
-- `plans/phase-NN-*.md`: việc phải làm của từng phase.
+- `plans/phase-NN-*.md`: việc phải làm của từng phase code (đã xong phần code).
+- `plans/ebook/README.md`: bảng theo dõi phase viết sách B01-B42, quy trình viết một chương.
+- `plans/ebook.md`: nội dung từng chương của sách. Đọc đúng chương đang viết.
 
 ## Quy tắc luôn áp dụng
 - Mỗi lần chỉ làm một phase. Hết phase thì dừng, báo cáo, chờ duyệt. Không tự sang phase sau.
@@ -23,7 +25,7 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - Không dùng Lombok, MapStruct, message broker, Outbox, Saga, Event Sourcing.
 - Viết test trước, thấy nó fail đúng lý do, rồi mới viết code.
 - Chỉ báo xong khi đã chạy thật và thấy pass. Không chạy được thì nói rõ.
-- Commit nhỏ, bắt đầu bằng mã việc hoặc mã case: `1.4: ...`, `D9: ...`. Không push khi chưa
+- Commit nhỏ, bắt đầu bằng mã việc hoặc mã case: `B06.2: ...`, `D9: ...`. Không push khi chưa
   được yêu cầu.
 
 ## Lệnh (dùng được từ khi xong việc 1.1, 1.2)

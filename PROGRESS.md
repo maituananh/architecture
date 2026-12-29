@@ -14,12 +14,19 @@
 | 9 Tình huống nâng cao | Xong code D16-D19, D25, D26, chờ duyệt; D20, D21, D27 (minh hoạ trong sách) và sách chưa làm |
 | 10 | Chưa bắt đầu |
 
-**Đang làm:** chờ người dùng xem code bốn project `onion/*` và `clean/*`.
+**Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 42 phase nhỏ B01-B42.
+Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Bước tiếp theo:** code của bảy project đã xong. Còn phần sách, thử nghiệm chặng B của Phase 4 và 8,
-và Phase 10; làm khi người dùng yêu cầu.
+**Đang làm:** chờ người dùng duyệt cách chia phase của ebook. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 
-## Hướng làm từ ngày 28/12/2026 (người dùng yêu cầu)
+**Bước tiếp theo:** B01, một lệnh ra PDF, EPUB, HTML.
+
+## Hướng làm từ ngày 29/12/2026 (người dùng yêu cầu)
+- Chuyển sang viết ebook: 36 chương, viết đầy đủ cho người mới, phần DDD thật kỹ, ưu nhược điểm rõ ràng.
+- Đề cương mới thay đề cương 18 file; invariant dạy trước aggregate; thêm bài phòng khám và chương các kiến trúc khác.
+- Chia nhỏ thành từng phase để dễ làm và dễ theo dõi.
+
+## Hướng làm ngày 28/12/2026, giai đoạn viết code (đã xong)
 - Tập trung viết code, đi vào các khái niệm DDD cốt lõi.
 - Test vừa đủ để biết code chạy đúng, không cần quá kỹ. 67 contract test vẫn phải pass.
 - Tạm bỏ phần viết tài liệu (sách, ADR, concept-map); làm riêng sau khi code xong.

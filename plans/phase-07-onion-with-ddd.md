@@ -14,7 +14,7 @@
 - [x] **7.3 Ranh giới và điều phối**: theo thứ tự 6.13 đến 6.18. `OrderApplicationService` chỉ còn điều phối.
 - [x] **7.4 Vòng `domain-service`**: giờ chứa gì, còn thiếu gì. Đặt cạnh nhau Domain Service của Onion (một
   vòng) và Domain Service của DDD (một loại object).
-- [ ] **7.5 Sách** (để sau, theo yêu cầu hoãn tài liệu): chương 13; bổ sung đường dẫn bản Onion vào từng mục case đã viết; bảng thay đổi / giữ
+- [ ] **7.5 Sách** (chuyển sang [B30](ebook/B30-chuong-28-29.md)): chương 13; bổ sung đường dẫn bản Onion vào từng mục case đã viết; bảng thay đổi / giữ
   nguyên so với onion/without-ddd và so với hexagonal/with-ddd.
 
 ## Xong khi

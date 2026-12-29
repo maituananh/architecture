@@ -1,5 +1,7 @@
 # Phase 10: tổng kết
 
+> Chuyển sang [B38-B42](ebook/README.md) ngày 29/12/2026.
+
 **Mục tiêu:** người đọc trả lời được: ba kiến trúc khác nhau thế nào, DDD thay đổi gì, và dự án của mình
 nên chọn gì.
 

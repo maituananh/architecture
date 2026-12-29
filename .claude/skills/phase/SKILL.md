@@ -1,12 +1,17 @@
 ---
 name: phase
-description: Bắt đầu hoặc làm tiếp một phase của dự án theo file trong plans/. Dùng khi người dùng gõ /phase, hoặc nói "làm phase 2", "bắt đầu phase", "làm tiếp".
-argument-hint: "[số phase, bỏ trống để làm tiếp]"
+description: Bắt đầu hoặc làm tiếp một phase của dự án theo file trong plans/. Dùng khi người dùng gõ /phase, hoặc nói "làm phase 2", "làm B06", "bắt đầu phase", "làm tiếp".
+argument-hint: "[mã phase, ví dụ B06; bỏ trống để làm tiếp]"
 ---
 
 Phase được yêu cầu: $ARGUMENTS (trống thì lấy phase đang dở trong `PROGRESS.md`).
 
-1. Đọc `PROGRESS.md`, file `plans/phase-NN-*.md` tương ứng, và các mục `PLAN.md` mà file đó liệt
+Phase viết sách có mã `B01` đến `B42`: file ở `plans/ebook/Bxx-*.md`, trạng thái ở bảng trong
+`plans/ebook/README.md`. Phase viết chương thì ở bước 4 làm theo "Quy trình viết một chương" trong file
+README đó thay cho viết test và code. Người dùng yêu cầu cả một chặng thì làm liền các phase của chặng,
+báo cáo một lần ở cuối.
+
+1. Đọc `PROGRESS.md`, file phase tương ứng (`plans/ebook/Bxx-*.md` hoặc `plans/phase-NN-*.md`), và các mục `PLAN.md` mà file đó liệt
    kê ở "Đọc trước".
 2. Phase trước chưa được người dùng duyệt thì dừng và hỏi. Không tự coi là đã duyệt.
 3. Chạy `git status`. Có thay đổi chưa commit mà không phải của phase này thì hỏi trước khi làm.
@@ -19,5 +24,6 @@ Phase được yêu cầu: $ARGUMENTS (trống thì lấy phase đang dở trong
    phương án đề xuất, hỏi người dùng.
 6. Hết việc thì làm theo skill `check-phase`, rồi dừng chờ duyệt.
 
-Khi người dùng duyệt phase: gắn tag `phase-N`, cập nhật `PROGRESS.md`. Chỉ bắt đầu phase sau khi
+Khi người dùng duyệt phase: phase viết sách thì đổi trạng thái trong bảng thành ✅ kèm ngày, không gắn tag;
+phase code thì gắn tag `phase-N`. Cập nhật `PROGRESS.md`. Chỉ bắt đầu phase sau khi
 được yêu cầu.

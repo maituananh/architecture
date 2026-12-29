@@ -1,12 +1,12 @@
 ---
 name: ddd-case
-description: Làm trọn một case DDD (D1 đến D27) gồm code, test "thử phá" và mục sách theo khuôn 7 phần. Dùng khi người dùng gõ /ddd-case D9, hoặc khi phase 6 và 9 đến lượt một case.
+description: Làm trọn một case DDD (D1 đến D28) gồm code, test "thử phá" và mục sách theo khuôn 7 phần. Dùng khi người dùng gõ /ddd-case D9, hoặc khi phase 6 và 9 đến lượt một case.
 argument-hint: "[mã case, ví dụ D9]"
 ---
 
 Case: $ARGUMENTS
 
-1. Đọc dòng của case trong bảng ở `prompt.md` (D1-D21) hoặc PLAN.md mục 9 (D22-D27), và phần tương
+1. Đọc dòng của case trong bảng ở `prompt.md` (D1-D21) hoặc PLAN.md mục 9 (D22-D28), và phần tương
    ứng trong `plans/phase-06-*.md` hoặc `plans/phase-09-*.md`.
 2. Đọc code hiện tại của quy tắc đó trong `hexagonal/without-ddd` để có phần "trước".
 3. Viết test "thử phá" trước: cố làm sai quy tắc, `@DisplayName` bắt đầu bằng mã case. Với case chỉ
