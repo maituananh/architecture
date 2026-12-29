@@ -20,7 +20,20 @@ import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Composition root: nơi duy nhất biết application service nào được lắp từ những gì. */
+/**
+ * COMPOSITION ROOT: nơi duy nhất biết application service nào được lắp từ những gì.
+ *
+ * <ul>
+ *   <li>Dependency Inversion: lõi khai interface nó cần, lớp ngoài viết bản hiện thực.
+ *   <li>Dependency Injection: mỗi class nhận thứ nó cần qua constructor, không tự {@code new}.
+ *   <li>Inversion of Control: không ai gọi các method {@code @Bean} dưới đây; Spring gọi và tự truyền tham
+ *       số vào.
+ * </ul>
+ *
+ * <p>Các class của lõi không có {@code @Service}, vì thế chúng được tạo tay ở đây. Còn bản hiện thực của
+ * repository và các interface khác của vòng trong thì không khai ở đây: Spring tự tìm thấy (component scan) nhờ
+ * {@code @Repository} hoặc {@code @Component} trên chúng. Đọc thêm: docs/khai-niem/1-nen-tang.md.
+ */
 @Configuration
 class ApplicationServiceConfiguration {
 

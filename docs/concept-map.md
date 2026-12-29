@@ -48,6 +48,8 @@ mục trong phụ lục đó.
 
 | Khái niệm | Mã | Class mẫu | Test |
 |-----------|----|-----------|------|
+| Subdomain | S2 | [ordering](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/package-info.java), [inventory](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/package-info.java) | Không có test |
+| Context Map, Event Storming | S7, S12 | [package-info](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) | Không có test |
 | Ubiquitous Language | S4 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Bounded Context | S6 | [ProductSnapshot](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/ProductSnapshot.java), [StockItem](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
 | Context Map, Open Host Service | S7, S11 | [InventoryApi](../hexagonal/with-ddd/application/src/main/java/com/example/shop/inventory/api/InventoryApi.java) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |

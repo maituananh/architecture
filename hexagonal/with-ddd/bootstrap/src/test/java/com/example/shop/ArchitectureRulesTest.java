@@ -15,6 +15,10 @@ import com.tngtech.archunit.lang.ArchRule;
  *
  * <p>Bootstrap thấy mọi module, nên đặt test ở đây. Các module khác được nạp dưới dạng jar, vì vậy
  * không được loại jar khỏi việc phân tích.
+ *
+ * <p>Mỗi luật dưới đây giữ cho COUPLING (độ dính giữa các phần) thấp và đi một chiều. COHESION (những thứ
+ * thay đổi cùng nhau thì ở cùng chỗ) đến từ việc chia package theo context trước, theo lớp sau: đó là
+ * SEPARATION OF CONCERNS.
  */
 @AnalyzeClasses(
         packages = "com.example.shop",

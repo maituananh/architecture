@@ -5,8 +5,8 @@ import com.example.shop.ordering.domain.Order;
 import java.util.Optional;
 
 /**
- * Class mẫu của khái niệm PORT OUT (cửa ra) và REPOSITORY (case D11): một repository cho mỗi Aggregate
- * Root, lấy và lưu cả khối.
+ * Class mẫu của khái niệm REPOSITORY (case D11): một repository cho mỗi Aggregate Root, lấy và lưu cả
+ * khối. Interface nằm ở vòng trong, bản hiện thực ở vòng ngoài (Hexagonal gọi thứ này là port ra).
  *
  * <ul>
  *   <li>Là gì: một interface do lõi định nghĩa, nói lõi cần gì ở bên ngoài.

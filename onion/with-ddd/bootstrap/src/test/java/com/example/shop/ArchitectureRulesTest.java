@@ -16,6 +16,10 @@ import com.tngtech.archunit.lang.ArchRule;
  * Những gì ranh giới module không tự chặn được.
  *
  * <p>Ở đây có hai cách chia chồng lên nhau: theo vòng của Onion, và theo bounded context của DDD.
+ *
+ * <p>Mỗi luật dưới đây giữ cho COUPLING (độ dính giữa các phần) thấp và đi một chiều. COHESION (những thứ
+ * thay đổi cùng nhau thì ở cùng chỗ) đến từ việc chia package theo context trước, theo lớp sau: đó là
+ * SEPARATION OF CONCERNS.
  */
 @AnalyzeClasses(
         packages = "com.example.shop",

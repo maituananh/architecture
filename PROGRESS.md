@@ -36,5 +36,10 @@ và Phase 10; làm khi người dùng yêu cầu.
 - Ngày 29/12/2026: phụ lục khái niệm `docs/khai-niem/` và bảng khái niệm trong `docs/concept-map.md`
   (người dùng yêu cầu, làm ngoài thứ tự phase).
 
+- Ngày 29/12/2026: làm rõ khái niệm trong code (người dùng yêu cầu): test use case bằng fake cho ba bản
+  `with-ddd`; `package-info` ghi subdomain, context map, bảng Event Storming; chú thích Composition Root ở sáu
+  project; D28 (điểm thưởng, eventual consistency) và README đọc code ở `hexagonal/with-ddd`.
+- Chưa có test cho khoá tài khoản điểm thưởng khi tin "xác nhận" và "huỷ" của cùng một đơn chạy đua.
+
 ## Giới hạn đã biết, người dùng chọn không xử lý
 - `page` quá lớn (ví dụ 2147483647) trả 500. Không thêm quy tắc hay contract test cho việc này.

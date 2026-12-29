@@ -44,6 +44,9 @@ tạo khác biệt. *Generic*: ai cũng cần giống nhau, nên mua hoặc dùn
 | Nền tảng phim | Gợi ý phim | Quản lý kho phim | Thu phí |
 | Ngân hàng | Chấm điểm tín dụng | Quản lý chi nhánh | Kế toán |
 
+Trong repo, mỗi context ghi loại subdomain của nó ở `package-info`, ví dụ
+[`ordering`](../../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/package-info.java).
+
 **Lỗi hay gặp.** Phần nào khó về kỹ thuật thì gọi là core. Core là phần tạo giá trị kinh doanh. Cùng một
 thứ (thanh toán) là generic với shop nhưng là core với công ty cổng thanh toán.
 
@@ -121,6 +124,9 @@ hưởng.
 
 **Ví dụ:** Inventory là upstream của Ordering. Cổng thanh toán là upstream của shop. Phòng nhân sự (dữ liệu
 nhân viên) là upstream của phần tính lương.
+
+Trong repo, context map và bảng Event Storming viết bằng chữ ở
+[`package-info`](../../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java).
 
 ## S8. Các kiểu quan hệ giữa context
 

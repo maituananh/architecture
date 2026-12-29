@@ -143,7 +143,9 @@ hữu interface**; DI là **cách đưa bản hiện thực vào**.
    InventoryApi inventory(ProductRepository products, StockItemRepository stockItems) {
    return new InventoryService(products, stockItems);
    ```
-3. `@Bean` ở bootstrap thay cho `@Service` trên class lõi: tốn vài dòng khai báo, đổi lại lõi không import
+3. Chỉ use case được lắp bằng tay. Adapter được Spring tự tìm (component scan) nhờ `@Repository`,
+   `@Component`, `@RestController` trên class, nên trong file trên không thấy chúng.
+4. `@Bean` ở bootstrap thay cho `@Service` trên class lõi: tốn vài dòng khai báo, đổi lại lõi không import
    Spring.
 
 **Lỗi hay gặp.** Để mỗi module tự tạo phụ thuộc của nó, không còn chỗ nào nhìn thấy cả hệ thống được lắp ra
