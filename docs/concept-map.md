@@ -69,6 +69,8 @@ mục trong phụ lục đó.
 | Application Service | T15 | [ConfirmOrderService](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/ConfirmOrderService.java) | [HexagonalApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/HexagonalApiTest.java) |
 | Domain Event | T17 | [OrderConfirmed](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/OrderConfirmed.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Integration Event | M4 | [OrderConfirmedNotice](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/api/OrderConfirmedNotice.java) | [OrderConfirmationEmailTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/OrderConfirmationEmailTest.java) |
+| Eventual Consistency (D28) | M3 | [LoyaltyPointsListener](../hexagonal/with-ddd/adapter-in-event/src/main/java/com/example/shop/adapter/event/LoyaltyPointsListener.java) | [LoyaltyPointsTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/LoyaltyPointsTest.java) |
+| Aggregate nhỏ, sửa riêng một transaction (D28) | T9, M7 | [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) | [LoyaltyAccountTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/loyalty/domain/LoyaltyAccountTest.java) |
 | Read Model | M2 | [JpaSalesReportQuery](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/reporting/JpaSalesReportQuery.java) | [SalesReportApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/SalesReportApiTest.java) |
 
 ## Từ code tới khái niệm
@@ -106,4 +108,6 @@ mục trong phụ lục đó.
 | `ConfirmOrderService` | Application Service |
 | `OrderConfirmed` | Domain Event |
 | `OrderConfirmedNotice` | Integration Event |
+| `LoyaltyPointsListener` | Eventual Consistency |
+| `LoyaltyAccount` | Aggregate, Idempotency |
 | `JpaSalesReportQuery` | Read Model |

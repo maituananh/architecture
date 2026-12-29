@@ -224,6 +224,7 @@ public final class Order {
             throw invalidState("huỷ");
         }
         status = OrderStatus.CANCELLED;
+        events.add(new OrderCancelled(number, customerEmail));
     }
 
     // ----- Đọc -----

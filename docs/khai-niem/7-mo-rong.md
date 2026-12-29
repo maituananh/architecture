@@ -45,6 +45,26 @@ liên ngân hàng báo "đang xử lý"; số lượt thích hiện khác nhau g
 
 Câu hỏi để quyết định: *chậm 5 giây thì ai bị thiệt?* Không ai thì trễ được.
 
+**Trong repo (D28).** Đơn xác nhận và điểm thưởng nằm ở hai transaction. Trích
+[`LoyaltyPointsListener.java`](../../hexagonal/with-ddd/adapter-in-event/src/main/java/com/example/shop/adapter/event/LoyaltyPointsListener.java):
+```java
+@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+void on(OrderConfirmedNotice notice) {
+inNewTransaction(notice.orderNumber(), () -> updatePoints.orderConfirmed(notice));
+}
+```
+
+Vì đến sau và đến bằng thông báo, bên nhận phải chịu được tin lặp và tin sai thứ tự. Trích
+[`LoyaltyAccount.java`](../../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java):
+```java
+public void earn(OrderReference order, Money paid) {
+pointsByOrder.putIfAbsent(order, paid.amount() / MONEY_PER_POINT);
+}
+```
+
+**Cái giá.** Cộng điểm lỗi thì đơn vẫn thành công nhưng điểm mất; muốn chắc cần M6. Tồn kho không làm
+theo cách này, vì bán quá số hàng thì không sửa lại được bằng cách chờ.
+
 ## M4. Domain Event khác Integration Event
 
 **Là gì.** *Domain event*: nội bộ một context, dùng kiểu của model, đổi tự do. *Integration event*: lời hứa với
@@ -52,7 +72,8 @@ bên ngoài, kiểu cơ bản, đổi phải cẩn thận.
 
 Trích [`OrderConfirmedNotice.java`](../../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/api/OrderConfirmedNotice.java):
 ```java
-public record OrderConfirmedNotice(String orderNumber, String customerEmail, long total) {}
+public record OrderConfirmedNotice(String orderNumber, String customerEmail, long total)
+        implements OrderNotice {}
 ```
 
 | | `OrderConfirmed` | `OrderConfirmedNotice` |

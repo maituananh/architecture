@@ -399,7 +399,7 @@ phase chưa xong.
 | Persistence Ignorance | Model không biết mình được lưu thế nào | Code | D11: `OrderJpaEntity` tách riêng |
 | Application Service | Người điều phối, không chứa quy tắc | Code | D12: `ConfirmOrderService` |
 | Consistency Boundary | Phạm vi phải đúng ngay trong một transaction | Code | D24: `StockItem` |
-| Eventual Consistency | Đúng sau một lúc, không cần đúng ngay | Minh hoạ | D27 |
+| Eventual Consistency | Đúng sau một lúc, không cần đúng ngay | Code | D27, D28: `LoyaltyPointsListener` |
 | Optimistic locking ở Aggregate Root | Hai người sửa cùng lúc thì người lưu sau được báo để làm lại | Code | D13: version của `Order` |
 | Trạng thái trong model | Thất bại cũng là một trạng thái có tên và có luật | Code | D14: `Order.markPaymentFailed` |
 | Read model | Đường đọc riêng, không đi qua aggregate | Code | D19: báo cáo; danh sách đơn từ Phase 2 |
@@ -441,13 +441,14 @@ D1-D21 giữ nguyên như prompt.md, kể cả khuôn 7 phần. Sáu case thêm:
 | D25 | "Đơn từ 500.000đ và mua từ 3 món cùng loại" mới được giảm | Specification | `MinimumSubtotal`, `MinimumQuantity`, ghép bằng `and` | 9 | Có trong sách Evans, tự nhiên khi khuyến mãi có hai điều kiện |
 | D26 | Bộ phận gửi email có nên nhận thẳng object của Ordering | Domain Event khác Integration Event | `OrderConfirmed`, `OrderConfirmedNotice` | 9 | Hai loại event hay bị dùng lẫn |
 | D27 | Xác nhận đơn đang sửa cả đơn và tồn trong một transaction, có đúng DDD không | Mỗi transaction một aggregate, Eventual Consistency | code hiện có, bản dùng event minh hoạ trong sách | 9 | Q1 cố ý lệch lời khuyên của Vernon, phải nói thật |
+| D28 | Đơn xác nhận xong khách được điểm thưởng, huỷ thì mất điểm | Eventual Consistency giữa hai aggregate, consumer idempotent | `LoyaltyAccount`, `LoyaltyPointsListener`, chỉ ở `hexagonal/with-ddd` | 9 | Thêm ngày 29/12/2026: D27 chỉ minh hoạ, người mới cần thấy code thật |
 
 Thứ tự học, không dùng khái niệm chưa học:
 - Chương 9 (chia bài toán): D2 → D1 → D3 → D4
 - Chương 10 (viên gạch): D5 → D6 → D7
 - Chương 11 (aggregate): D8 → D9 → D22 → D10 → D11 → D13 → D24
 - Chương 12 (phối hợp): D12 → D14 → D23 → D15
-- Chương 16 (nâng cao): D17 → D25 → D16 → D26 → D27 → D18 → D19 → D20 → D21
+- Chương 16 (nâng cao): D17 → D25 → D16 → D26 → D27 → D28 → D18 → D19 → D20 → D21
 
 Chi tiết các case thêm code ở Phase 9:
 - D17, D25: `promotionCode` tuỳ chọn khi tạo đơn. `GIAM10`: giảm 10%, làm tròn xuống đến

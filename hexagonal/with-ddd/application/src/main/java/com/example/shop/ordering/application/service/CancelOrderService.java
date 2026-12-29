@@ -3,6 +3,7 @@ package com.example.shop.ordering.application.service;
 import com.example.shop.application.TransactionRunner;
 import com.example.shop.inventory.api.InventoryApi;
 import com.example.shop.ordering.application.port.in.CancelOrderUseCase;
+import com.example.shop.ordering.application.port.out.OrderNoticePublisher;
 import com.example.shop.ordering.application.port.out.OrderRepository;
 import com.example.shop.ordering.application.port.out.PaymentPort;
 import com.example.shop.ordering.application.view.OrderView;
@@ -13,16 +14,19 @@ public class CancelOrderService implements CancelOrderUseCase {
     private final OrderRepository orders;
     private final InventoryApi inventory;
     private final PaymentPort payment;
+    private final OrderNoticePublisher notices;
     private final TransactionRunner transaction;
 
     public CancelOrderService(
             OrderRepository orders,
             InventoryApi inventory,
             PaymentPort payment,
+            OrderNoticePublisher notices,
             TransactionRunner transaction) {
         this.orders = orders;
         this.inventory = inventory;
         this.payment = payment;
+        this.notices = notices;
         this.transaction = transaction;
     }
 
@@ -37,7 +41,9 @@ public class CancelOrderService implements CancelOrderUseCase {
                         payment.refund(order.paymentReference(), order.total());
                     }
                     order.cancel();
-                    return OrderView.from(orders.save(order));
+                    Order saved = orders.save(order);
+                    OrderNotices.publishEventsOf(order, notices);
+                    return OrderView.from(saved);
                 });
     }
 }

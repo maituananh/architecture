@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.shop.fake.InMemoryShop;
 import com.example.shop.inventory.domain.InsufficientStockException;
+import com.example.shop.ordering.api.OrderCancelledNotice;
+import com.example.shop.ordering.api.OrderConfirmedNotice;
 import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase.ConfirmOrderResult;
 import com.example.shop.ordering.application.port.out.PaymentUnavailableException;
 import com.example.shop.ordering.domain.OrderStatus;
@@ -135,7 +137,18 @@ class OrderUseCaseTest {
         shop.confirm(orderNumber, "key-1");
 
         assertThat(shop.notices)
-                .singleElement()
-                .satisfies(notice -> assertThat(notice.total()).isEqualTo(400_000));
+                .containsExactly(
+                        new OrderConfirmedNotice(orderNumber, "an@example.com", 400_000));
+    }
+
+    @Test
+    @DisplayName("D28: Huỷ đơn thì phát thông báo đơn đã huỷ")
+    void publishesACancellationNotice() {
+        String orderNumber = shop.draftOrderWith("AO", 2);
+
+        shop.cancel(orderNumber);
+
+        assertThat(shop.notices)
+                .containsExactly(new OrderCancelledNotice(orderNumber, "an@example.com"));
     }
 }

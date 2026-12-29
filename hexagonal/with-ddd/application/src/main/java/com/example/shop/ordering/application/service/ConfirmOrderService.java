@@ -3,7 +3,6 @@ package com.example.shop.ordering.application.service;
 import com.example.shop.application.TransactionRunner;
 import com.example.shop.inventory.api.InventoryApi;
 import com.example.shop.inventory.api.StockRequest;
-import com.example.shop.ordering.api.OrderConfirmedNotice;
 import com.example.shop.ordering.application.IdempotencyKeyReusedException;
 import com.example.shop.ordering.application.PaymentAttempt;
 import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase;
@@ -14,8 +13,6 @@ import com.example.shop.ordering.application.port.out.PaymentPort;
 import com.example.shop.ordering.application.port.out.PaymentPort.ChargeResult;
 import com.example.shop.ordering.application.view.OrderView;
 import com.example.shop.ordering.domain.Order;
-import com.example.shop.ordering.domain.OrderConfirmed;
-import com.example.shop.ordering.domain.OrderEvent;
 import java.util.List;
 import java.util.Optional;
 
@@ -88,7 +85,7 @@ public class ConfirmOrderService implements ConfirmOrderUseCase {
                         PaymentAttempt.approved(
                                 command.idempotencyKey(), order.number(), paymentReference));
                 Order saved = orders.save(order);
-                publishNotices(order);
+                OrderNotices.publishEventsOf(order, notices);
                 yield new ConfirmOrderResult.Confirmed(OrderView.from(saved));
             }
             case ChargeResult.Declined(String reason) -> {
@@ -101,23 +98,6 @@ public class ConfirmOrderService implements ConfirmOrderUseCase {
                 yield new ConfirmOrderResult.PaymentDeclined(order.number().value(), reason);
             }
         };
-    }
-
-    /**
-     * Đổi Domain Event (của riêng Ordering) thành Integration Event (cho bên ngoài). Gọi ngay trong
-     * transaction; bên nhận tự chờ commit xong mới làm.
-     */
-    private void publishNotices(Order order) {
-        for (OrderEvent event : order.pullEvents()) {
-            switch (event) {
-                case OrderConfirmed confirmed ->
-                        notices.publish(
-                                new OrderConfirmedNotice(
-                                        confirmed.orderNumber().value(),
-                                        confirmed.customerEmail().value(),
-                                        confirmed.total().amount()));
-            }
-        }
     }
 
     private static ConfirmOrderResult earlierResult(Order order, PaymentAttempt attempt) {

@@ -9,7 +9,7 @@ import com.example.shop.inventory.application.service.InventoryService;
 import com.example.shop.inventory.application.service.ManageProductsService;
 import com.example.shop.inventory.application.service.ManageStockService;
 import com.example.shop.inventory.application.view.StockView;
-import com.example.shop.ordering.api.OrderConfirmedNotice;
+import com.example.shop.ordering.api.OrderNotice;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase.AddOrderLineCommand;
 import com.example.shop.ordering.application.port.in.AddOrderLineUseCase;
 import com.example.shop.ordering.application.port.in.CancelOrderUseCase.CancelOrderCommand;
@@ -70,7 +70,7 @@ public class InMemoryShop {
     // ----- Lõi thật -----
 
     /** Ghi lại những thông báo lõi phát ra ngoài. */
-    public final List<OrderConfirmedNotice> notices = new ArrayList<>();
+    public final List<OrderNotice> notices = new ArrayList<>();
 
     private final DiscountService discounts = DiscountService.standard();
     private final InventoryApi inventory = new InventoryService(products, stockItems);
@@ -87,7 +87,7 @@ public class InMemoryShop {
     private final ShipOrderUseCase shipOrder =
             new ShipOrderService(orders, inventory, transaction);
     private final CancelOrderUseCase cancelOrder =
-            new CancelOrderService(orders, inventory, payment, transaction);
+            new CancelOrderService(orders, inventory, payment, notices::add, transaction);
     private final GetOrderUseCase getOrder = new GetOrderService(orders, transaction);
 
     public void productInStock(String sku, long price, int quantity) {

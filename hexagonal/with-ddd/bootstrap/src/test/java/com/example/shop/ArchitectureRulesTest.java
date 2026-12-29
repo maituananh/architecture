@@ -25,6 +25,7 @@ class ArchitectureRulesTest {
         "com.example.shop.sharedkernel..",
         "com.example.shop.ordering..",
         "com.example.shop.inventory..",
+        "com.example.shop.loyalty..",
         "com.example.shop.notification..",
         "com.example.shop.reporting..",
         "com.example.shop.application.."
@@ -62,7 +63,8 @@ class ArchitectureRulesTest {
                     .resideInAnyPackage(
                             "com.example.shop.sharedkernel..",
                             "com.example.shop.ordering.domain..",
-                            "com.example.shop.inventory.domain..")
+                            "com.example.shop.inventory.domain..",
+                            "com.example.shop.loyalty.domain..")
                     .should()
                     .haveNameStartingWith("set");
 
@@ -74,7 +76,9 @@ class ArchitectureRulesTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(
-                            "com.example.shop.ordering..", "com.example.shop.inventory..");
+                            "com.example.shop.ordering..",
+                            "com.example.shop.inventory..",
+                            "com.example.shop.loyalty..");
 
     @ArchTest
     static final ArchRule core_does_not_use_frameworks =
@@ -108,7 +112,24 @@ class ArchitectureRulesTest {
                     .resideInAPackage("com.example.shop.ordering..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAPackage("com.example.shop.notification..");
+                    .resideInAnyPackage(
+                            "com.example.shop.notification..", "com.example.shop.loyalty..");
+
+    // ----- Điểm thưởng nghe Ordering, không nhìn vào bên trong (case D28) -----
+
+    @ArchTest
+    static final ArchRule loyalty_knows_ordering_only_through_its_notices =
+            noClasses()
+                    .that()
+                    .resideInAnyPackage(
+                            "com.example.shop.loyalty..",
+                            "com.example.shop.adapter.persistence.loyalty..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage(
+                            "com.example.shop.ordering.domain..",
+                            "com.example.shop.ordering.application..",
+                            "com.example.shop.inventory..");
 
     @ArchTest
     static final ArchRule email_side_does_not_see_the_ordering_model =

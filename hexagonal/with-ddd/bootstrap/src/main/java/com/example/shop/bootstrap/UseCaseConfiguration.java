@@ -1,6 +1,11 @@
 package com.example.shop.bootstrap;
 
 import com.example.shop.inventory.application.service.InventoryService;
+import com.example.shop.loyalty.application.port.in.GetLoyaltyPointsUseCase;
+import com.example.shop.loyalty.application.port.in.UpdateLoyaltyPointsUseCase;
+import com.example.shop.loyalty.application.port.out.LoyaltyAccountRepository;
+import com.example.shop.loyalty.application.service.GetLoyaltyPointsService;
+import com.example.shop.loyalty.application.service.UpdateLoyaltyPointsService;
 import com.example.shop.inventory.application.port.out.StockItemRepository;
 import com.example.shop.inventory.api.InventoryApi;
 import com.example.shop.notification.application.port.in.SendOrderConfirmationUseCase;
@@ -81,6 +86,20 @@ class UseCaseConfiguration {
         return new ManageStockService(stockItems, transaction);
     }
 
+    // ----- Context Loyalty: chỉ nghe thông báo của Ordering -----
+
+    @Bean
+    UpdateLoyaltyPointsUseCase updateLoyaltyPoints(
+            LoyaltyAccountRepository accounts, TransactionRunner transaction) {
+        return new UpdateLoyaltyPointsService(accounts, transaction);
+    }
+
+    @Bean
+    GetLoyaltyPointsUseCase getLoyaltyPoints(
+            LoyaltyAccountRepository accounts, TransactionRunner transaction) {
+        return new GetLoyaltyPointsService(accounts, transaction);
+    }
+
     // ----- Context Notification -----
 
     @Bean
@@ -156,8 +175,9 @@ class UseCaseConfiguration {
             OrderRepository orders,
             InventoryApi inventory,
             PaymentPort payment,
+            OrderNoticePublisher notices,
             TransactionRunner transaction) {
-        return new CancelOrderService(orders, inventory, payment, transaction);
+        return new CancelOrderService(orders, inventory, payment, notices, transaction);
     }
 
     @Bean

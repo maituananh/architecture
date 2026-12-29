@@ -14,4 +14,5 @@ package com.example.shop.ordering.api;
  *
  * <p>Ở đây nó đi trong bộ nhớ. Nếu hai bên là hai ứng dụng, đây chính là nội dung message gửi đi.
  */
-public record OrderConfirmedNotice(String orderNumber, String customerEmail, long total) {}
+public record OrderConfirmedNotice(String orderNumber, String customerEmail, long total)
+        implements OrderNotice {}

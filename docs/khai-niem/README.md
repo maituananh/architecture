@@ -130,7 +130,7 @@ thêm mới so với bảng khái niệm ban đầu (`PLAN.md` mục 8).
 |----|---------|------------|
 | M1 | CQS, CQRS ★ | Có code (mức nhẹ) |
 | M2 | Read Model, Projection | Có code |
-| M3 | Eventual Consistency | Minh hoạ |
+| M3 | Eventual Consistency | Có code |
 | M4 | Domain Event, Integration Event | Có code |
 | M5 | Phát sự kiện sau commit ★ | Có code |
 | M6 | Outbox, Inbox ★ | Minh hoạ |

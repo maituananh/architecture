@@ -181,7 +181,11 @@ Theo Vaughn Vernon, *Implementing Domain-Driven Design* (2013), diễn lại:
 | Tham chiếu aggregate khác bằng **ID** | `OrderLine` giữ `Sku` | `OrderLine` giữ `StockItem` |
 | Ngoài ranh giới dùng nhất quán trễ | Email sau khi xác nhận | Một transaction cho mọi thứ |
 
-**Dự án cố ý lệch lời cuối:** xác nhận đơn sửa `Order` và `StockItem` trong một transaction cho đơn giản.
+**Dự án cố ý lệch lời cuối ở một chỗ:** xác nhận đơn sửa `Order` và `StockItem` trong một transaction, vì tồn kho
+phải đúng ngay và cho đơn giản.
+
+**Chỗ làm đúng lời khuyên (D28):** điểm thưởng là aggregate `LoyaltyAccount`, sửa trong transaction riêng sau
+khi đơn đã commit. Xem M3.
 
 **God Aggregate** (aggregate ôm hết): `Customer` chứa mọi đơn, mọi đánh giá. Đổi số điện thoại phải nạp cả
 nghìn đơn, và hai người sửa hai thứ khác nhau vẫn đụng nhau.
@@ -288,7 +292,9 @@ if (order.isPaidAndNotShipped()) {
 inventory.release(StockRequests.from(order));
 payment.refund(order.paymentReference(), order.total());
 order.cancel();
-return OrderView.from(orders.save(order));
+Order saved = orders.save(order);
+OrderNotices.publishEventsOf(order, notices);
+return OrderView.from(saved);
 ```
 
 | Câu hỏi | Application Service | Domain Service |

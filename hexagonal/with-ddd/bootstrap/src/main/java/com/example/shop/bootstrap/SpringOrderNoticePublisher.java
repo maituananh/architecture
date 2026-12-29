@@ -1,6 +1,6 @@
 package com.example.shop.bootstrap;
 
-import com.example.shop.ordering.api.OrderConfirmedNotice;
+import com.example.shop.ordering.api.OrderNotice;
 import com.example.shop.ordering.application.port.out.OrderNoticePublisher;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ class SpringOrderNoticePublisher implements OrderNoticePublisher {
     }
 
     @Override
-    public void publish(OrderConfirmedNotice notice) {
+    public void publish(OrderNotice notice) {
         events.publishEvent(notice);
     }
 }
