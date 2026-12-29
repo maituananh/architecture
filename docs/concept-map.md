@@ -27,13 +27,49 @@ Không thuộc riêng kiến trúc nào, cả 7 bản đều dùng.
 | Kết quả nghiệp vụ khác lỗi kỹ thuật | Kết quả thì trả về và được lưu, lỗi thì ném ra và rollback | [ConfirmOrderResult](../n-layer/src/main/java/com/example/shop/service/ConfirmOrderResult.java) | C5, C9 ở [OrderConfirmationContract](../contract-tests/src/main/java/com/example/shop/contract/OrderConfirmationContract.java) | [1](01-n-layer.md#44-bị-từ-chối-khác-với-cổng-hỏng) |
 | Một định dạng lỗi | Mọi lỗi đổi sang HTTP ở một nơi, theo cùng một khuôn | [GlobalExceptionHandler](../n-layer/src/main/java/com/example/shop/controller/GlobalExceptionHandler.java) | [GlobalExceptionHandlerTest](../n-layer/src/test/java/com/example/shop/controller/GlobalExceptionHandlerTest.java) | [1](01-n-layer.md#5-bộ-test-đang-bảo-vệ-ta-điều-gì) |
 
-### Sẽ có ở các chương sau
+Định nghĩa và nhiều ví dụ cho từng khái niệm ở [phụ lục khái niệm](khai-niem/README.md); cột "Mã" là mã
+mục trong phụ lục đó.
 
-| Nhóm | Khái niệm |
-|------|-----------|
-| Kiến trúc | Dependency Rule, DIP, Port, Adapter, Use Case Interactor, Boundary, Presenter, Gateway |
-| DDD: chia bài toán | Domain, Subdomain, Ubiquitous Language, Bounded Context, Context Map, Shared Kernel... |
-| DDD: viết model | Value Object, Entity, Factory, Aggregate, Invariant, Repository, Domain Event... |
+### Kiến trúc
+
+| Khái niệm | Mã | Class mẫu | Test |
+|-----------|----|-----------|------|
+| Dependency Rule | N4 | [shop.core.gradle.kts](../build-logic/src/main/kotlin/shop.core.gradle.kts) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |
+| Dependency Inversion | N5 | [PaymentPort](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/out/PaymentPort.java) | [FakePaymentAdapterTest](../hexagonal/with-ddd/adapter-out-payment/src/test/java/com/example/shop/adapter/payment/FakePaymentAdapterTest.java) |
+| Composition Root | N7 | [UseCaseConfiguration](../hexagonal/with-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/UseCaseConfiguration.java) | [ShopApplicationTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ShopApplicationTest.java) |
+| Port | H2 | [OrderRepository](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/out/OrderRepository.java) | [JpaPersistenceAdapterTest](../hexagonal/with-ddd/adapter-out-persistence/src/test/java/com/example/shop/adapter/persistence/JpaPersistenceAdapterTest.java) |
+| Adapter | H4 | [JpaOrderPersistenceAdapter](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/ordering/JpaOrderPersistenceAdapter.java) | [JpaPersistenceAdapterTest](../hexagonal/with-ddd/adapter-out-persistence/src/test/java/com/example/shop/adapter/persistence/JpaPersistenceAdapterTest.java) |
+| Use Case Interactor | C4 | [ConfirmOrderInteractor](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/ConfirmOrderInteractor.java) | [CleanApiTest](../clean/with-ddd/bootstrap/src/test/java/com/example/shop/CleanApiTest.java) |
+| Boundary | C5 | [ConfirmOrderInputBoundary](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderInputBoundary.java), [ConfirmOrderOutputBoundary](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderOutputBoundary.java) | [CleanApiTest](../clean/with-ddd/bootstrap/src/test/java/com/example/shop/CleanApiTest.java) |
+| Presenter | C8 | [ConfirmOrderPresenter](../clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/web/ConfirmOrderPresenter.java) | [PresenterPerRequestTest](../clean/with-ddd/interface-adapters/src/test/java/com/example/shop/adapters/web/PresenterPerRequestTest.java) |
+| Gateway | C9 | [OrderGateway](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/gateway/OrderGateway.java) | [JpaGatewayTest](../clean/with-ddd/interface-adapters/src/test/java/com/example/shop/adapters/persistence/JpaGatewayTest.java) |
+
+### DDD: chia bài toán
+
+| Khái niệm | Mã | Class mẫu | Test |
+|-----------|----|-----------|------|
+| Ubiquitous Language | S4 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
+| Bounded Context | S6 | [ProductSnapshot](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/ProductSnapshot.java), [StockItem](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
+| Context Map, Open Host Service | S7, S11 | [InventoryApi](../hexagonal/with-ddd/application/src/main/java/com/example/shop/inventory/api/InventoryApi.java) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |
+| Shared Kernel | S9 | [Sku](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Sku.java) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |
+| Anticorruption Layer | S10 | [LegacyPaymentTranslator](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentTranslator.java) | [LegacyPaymentAdapterTest](../hexagonal/with-ddd/adapter-out-payment/src/test/java/com/example/shop/adapter/payment/legacy/LegacyPaymentAdapterTest.java) |
+
+### DDD: viết model
+
+| Khái niệm | Mã | Class mẫu | Test |
+|-----------|----|-----------|------|
+| Value Object | T2 | [Money](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Money.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
+| Entity, Factory | T5, T10 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
+| Aggregate, Invariant | T6, T8 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
+| Consistency Boundary | T20 | [StockItem](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
+| Domain Service, Policy | T11, T12 | [DiscountService](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/DiscountService.java), [Promotion](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Promotion.java) | [DiscountServiceTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/DiscountServiceTest.java) |
+| Specification | T12 | [OrderSpecification](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/OrderSpecification.java) | [DiscountServiceTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/DiscountServiceTest.java) |
+| Repository | T13 | [OrderRepository](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/out/OrderRepository.java) | [JpaPersistenceAdapterTest](../hexagonal/with-ddd/adapter-out-persistence/src/test/java/com/example/shop/adapter/persistence/JpaPersistenceAdapterTest.java) |
+| Persistence Ignorance | T14 | [OrderMapper](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/ordering/OrderMapper.java) | [JpaPersistenceAdapterTest](../hexagonal/with-ddd/adapter-out-persistence/src/test/java/com/example/shop/adapter/persistence/JpaPersistenceAdapterTest.java) |
+| Application Service | T15 | [ConfirmOrderService](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/ConfirmOrderService.java) | [HexagonalApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/HexagonalApiTest.java) |
+| Domain Event | T17 | [OrderConfirmed](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/OrderConfirmed.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
+| Integration Event | M4 | [OrderConfirmedNotice](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/api/OrderConfirmedNotice.java) | [OrderConfirmationEmailTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/OrderConfirmationEmailTest.java) |
+| Read Model | M2 | [JpaSalesReportQuery](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/reporting/JpaSalesReportQuery.java) | [SalesReportApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/SalesReportApiTest.java) |
 
 ## Từ code tới khái niệm
 
@@ -46,3 +82,28 @@ Không thuộc riêng kiến trúc nào, cả 7 bản đều dùng.
 | `ConfirmOrderResult` | Kết quả nghiệp vụ khác lỗi kỹ thuật |
 | `GlobalExceptionHandler`, `ErrorCode` | Một định dạng lỗi |
 | `ShopApiContract` và các lớp `*Contract` | Contract test |
+| `shop.core.gradle.kts` | Dependency Rule |
+| `PaymentPort` | Dependency Inversion |
+| `UseCaseConfiguration` | Composition Root |
+| `OrderRepository` | Port, Repository |
+| `JpaOrderPersistenceAdapter` | Adapter |
+| `ConfirmOrderInteractor` | Use Case Interactor |
+| `ConfirmOrderInputBoundary` | Boundary |
+| `ConfirmOrderOutputBoundary` | Boundary |
+| `ConfirmOrderPresenter` | Presenter |
+| `OrderGateway` | Gateway |
+| `Order` | Ubiquitous Language, Entity, Factory, Aggregate, Invariant |
+| `ProductSnapshot` | Bounded Context |
+| `StockItem` | Bounded Context, Consistency Boundary |
+| `InventoryApi` | Context Map, Open Host Service |
+| `Sku` | Shared Kernel |
+| `LegacyPaymentTranslator` | Anticorruption Layer |
+| `Money` | Value Object |
+| `DiscountService` | Domain Service, Policy |
+| `Promotion` | Domain Service, Policy |
+| `OrderSpecification` | Specification |
+| `OrderMapper` | Persistence Ignorance |
+| `ConfirmOrderService` | Application Service |
+| `OrderConfirmed` | Domain Event |
+| `OrderConfirmedNotice` | Integration Event |
+| `JpaSalesReportQuery` | Read Model |

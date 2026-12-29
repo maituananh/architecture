@@ -33,6 +33,8 @@ và Phase 10; làm khi người dùng yêu cầu.
   dùng chung, tách theo nhóm, chạy được qua HTTP.
 - `PLAN.md`, `plans/phase-01` đến `phase-10`, `CLAUDE.md`, `.claude/`.
 - Phase 1: build, 67 contract test, n-layer, chương 00 và 01, ADR 001, 002, 003, 006.
+- Ngày 29/12/2026: phụ lục khái niệm `docs/khai-niem/` và bảng khái niệm trong `docs/concept-map.md`
+  (người dùng yêu cầu, làm ngoài thứ tự phase).
 
 ## Giới hạn đã biết, người dùng chọn không xử lý
 - `page` quá lớn (ví dụ 2147483647) trả 500. Không thêm quy tắc hay contract test cho việc này.
