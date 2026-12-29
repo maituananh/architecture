@@ -20,7 +20,7 @@ import org.springframework.stereotype.Repository;
  *   <li>Vì sao cần: mọi chuyện riêng của JPA và database dừng lại ở đây. Lõi chỉ thấy {@link Order}.
  *   <li>N-Layer xử lý ở đâu: {@code OrderService} dùng thẳng entity, {@code save} và
  *       {@code DataIntegrityViolationException}.
- *   <li>Đọc thêm: docs/03-hexagonal.md.
+ *   <li>Đọc thêm: docs/khai-niem/2-hexagonal.md.
  * </ul>
  */
 @Repository

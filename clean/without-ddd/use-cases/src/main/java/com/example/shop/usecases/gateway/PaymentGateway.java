@@ -7,7 +7,7 @@ package com.example.shop.usecases.gateway;
  *   <li>Là gì: bên cần dùng tự định nghĩa interface, bên cung cấp phải làm theo.
  *   <li>Vì sao cần: đổi nhà cung cấp thanh toán thì chỉ viết thêm một class ở vòng ngoài.
  *   <li>Hexagonal xử lý ở đâu: {@code PaymentPort}, cùng các method.
- *   <li>Đọc thêm: chương 07.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
  */
 public interface PaymentGateway {

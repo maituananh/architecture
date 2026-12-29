@@ -49,7 +49,7 @@ import org.springframework.context.annotation.Configuration;
  * Composition root: nơi duy nhất biết use case nào được lắp từ những gì.
  *
  * <p>Các class của lõi không có {@code @Service}, vì thế chúng được tạo tay ở đây. Đọc thêm:
- * docs/04-di-va-transaction.md.
+ * docs/khai-niem/1-nen-tang.md.
  */
 @Configuration
 class UseCaseConfiguration {

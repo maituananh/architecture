@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  *   <li>Là gì: class thực hiện đúng một việc người dùng muốn làm.
  *   <li>Vì sao cần: mở thư mục {@code interactor} là thấy hệ thống làm được những việc gì.
  *   <li>Hexagonal xử lý ở đâu: {@code ConfirmOrderService}, cùng các bước.
- *   <li>Đọc thêm: chương 07.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
  *
  * <p>Vẫn là Transaction Script: {@link Order} chỉ chứa dữ liệu. Entities của Martin vốn chứa quy tắc

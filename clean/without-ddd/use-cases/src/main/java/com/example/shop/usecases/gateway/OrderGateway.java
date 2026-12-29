@@ -10,7 +10,7 @@ import java.util.Optional;
  *   <li>Là gì: cửa ra dữ liệu và hệ thống ngoài, do use case định nghĩa, vòng ngoài hiện thực.
  *   <li>Vì sao cần: interactor không phải biết database là gì.
  *   <li>Hexagonal xử lý ở đâu: port out {@code OrderRepository}. Cùng ý, khác tên gọi.
- *   <li>Đọc thêm: chương 07.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
  */
 public interface OrderGateway {

@@ -10,7 +10,7 @@ import com.example.shop.usecases.model.OrderOutput;
  *   <li>Vì sao cần: use case đẩy kết quả ra ngoài mà không phụ thuộc vào ai hiển thị nó.
  *   <li>Hexagonal xử lý ở đâu: {@code sealed interface ConfirmOrderResult}. Ở đây mỗi kết quả là một
  *       method.
- *   <li>Đọc thêm: chương 07.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
  *
  * <p>Interactor gọi đúng một trong hai method, đúng một lần.

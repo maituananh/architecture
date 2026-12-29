@@ -8,7 +8,7 @@ package com.example.shop.usecases.boundary;
  *   <li>Vì sao cần: controller không thấy interactor, chỉ thấy lời hứa này.
  *   <li>Hexagonal xử lý ở đâu: port in {@code ConfirmOrderUseCase}. Khác một chỗ: ở đó method TRẢ VỀ kết
  *       quả; ở đây kết quả đi ra qua {@link ConfirmOrderOutputBoundary}.
- *   <li>Đọc thêm: chương 07.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
  */
 public interface ConfirmOrderInputBoundary {

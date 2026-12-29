@@ -13,7 +13,7 @@ import java.util.Optional;
  *   <li>Vì sao cần: interactor không phải biết database là gì, và không ai lưu được một nửa đơn hàng.
  *   <li>Without-ddd: {@code OrderGateway} cùng tên, nhưng còn {@code StockGateway} sửa thẳng tồn kho từ
  *       phía đơn hàng.
- *   <li>Đọc thêm: chương 07 và 14.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md, docs/khai-niem/6-ddd-chien-thuat.md.
  * </ul>
  */
 public interface OrderGateway {

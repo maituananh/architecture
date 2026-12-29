@@ -27,7 +27,7 @@ import java.util.function.Consumer;
  *       không phải của đơn hàng.
  *   <li>Without-ddd: cùng method này còn tự kiểm tra trạng thái đơn, tự đếm dòng và gọi
  *       {@code setStatus}.
- *   <li>Đọc thêm: chương 07 và 14.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md, docs/khai-niem/6-ddd-chien-thuat.md.
  * </ul>
  *
  * <p>Sửa đơn và tồn kho (hai aggregate, hai context) trong một transaction. Điều này cố ý lệch lời

@@ -24,7 +24,7 @@ import java.util.Optional;
  *   <li>Vì sao viết vậy: bản without-ddd chỉ đổi kiến trúc, giữ nguyên cách viết quy tắc của N-Layer.
  *       So với {@code OrderService.confirm} của N-Layer, các bước y hệt; khác ở chỗ mọi thứ bên ngoài
  *       đều đi qua port.
- *   <li>Đọc thêm: docs/03-hexagonal.md.
+ *   <li>Đọc thêm: docs/khai-niem/2-hexagonal.md.
  * </ul>
  */
 public class ConfirmOrderService implements ConfirmOrderUseCase {

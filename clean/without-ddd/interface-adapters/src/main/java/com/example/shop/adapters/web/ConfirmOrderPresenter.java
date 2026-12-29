@@ -12,7 +12,7 @@ import com.example.shop.usecases.model.OrderOutput;
  *   <li>Vì sao cần: use case không phải biết HTTP. Ở đây "bị từ chối" thành một lỗi 402.
  *   <li>Hexagonal xử lý ở đâu: {@code switch} trên {@code ConfirmOrderResult} ngay trong controller.
  *       Ngắn hơn; Presenter đáng công khi cách hiển thị phức tạp hoặc cần test riêng.
- *   <li>Đọc thêm: chương 07.
+ *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
  *
  * <p>Giữ kết quả trong field, nên MỖI REQUEST MỘT PRESENTER. Không được biến nó thành bean.

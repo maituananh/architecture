@@ -9,7 +9,7 @@ import com.example.shop.sharedkernel.Money;
  *   <li>Là gì: bên cần dùng tự định nghĩa interface, bên cung cấp phải làm theo.
  *   <li>Vì sao cần: đổi nhà cung cấp thanh toán thì chỉ viết thêm một adapter, không sửa use case.
  *   <li>N-Layer xử lý ở đâu: {@code OrderService} gọi thẳng class {@code FakePaymentClient}.
- *   <li>Đọc thêm: docs/02-dao-chieu-phu-thuoc.md.
+ *   <li>Đọc thêm: docs/khai-niem/1-nen-tang.md.
  * </ul>
  */
 public interface PaymentPort {

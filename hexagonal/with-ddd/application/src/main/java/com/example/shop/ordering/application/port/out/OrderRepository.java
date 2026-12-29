@@ -13,7 +13,7 @@ import java.util.Optional;
  *   <li>Vì sao cần: lõi không phải biết database là gì. Bên ngoài phải làm theo interface của lõi, không
  *       phải ngược lại.
  *   <li>N-Layer xử lý ở đâu: service gọi thẳng {@code OrderJpaRepository} của Spring Data.
- *   <li>Đọc thêm: docs/02-dao-chieu-phu-thuoc.md, docs/03-hexagonal.md.
+ *   <li>Đọc thêm: docs/khai-niem/1-nen-tang.md, docs/khai-niem/2-hexagonal.md.
  * </ul>
  */
 public interface OrderRepository {
