@@ -1,5 +1,9 @@
 // Không kéo giãn chữ cho đều hai lề: tên method dài làm chữ trong dòng cách nhau rất xa.
 #show par: set par(justify: false)
+#show table.cell: set par(justify: false)
+#show list: set par(justify: false)
+#show enum: set par(justify: false)
+#show quote: set par(justify: false)
 
 // Cấp 1 là tên phần, cấp 2 là chương, cấp 3 là mục trong chương.
 #show heading.where(level: 1): it => {
@@ -46,9 +50,13 @@
 }
 
 // Khối code: có nền, để thấy ngay đâu là code đâu là lời. Khối ngắn không bị cắt đôi giữa hai trang.
-#show raw.where(block: true): set text(size: 8pt)
-#show raw.where(block: true): it => block(
-  fill: luma(246), inset: 8pt, radius: 3pt, width: 100%, breakable: it.text.split("\n").len() > 30, it)
+// Dòng dài hơn 92 chữ thì cả khối thu nhỏ lại cho vừa, nhỏ nhất 7pt: một dấu ngoặc rơi xuống dòng dưới rất khó đọc.
+#show raw.where(block: true): it => {
+  let lines = it.text.split("\n")
+  let longest = calc.max(..lines.map(line => line.clusters().len()))
+  set text(size: calc.max(7pt, calc.min(8pt, 8pt * 92 / longest)))
+  block(fill: luma(246), inset: 8pt, radius: 3pt, width: 100%, breakable: lines.len() > 30, it)
+}
 // Dòng nhỏ ngay trên khối code trích: tên file.
 #let nguon(name) = block(above: 1.3em, below: 0.5em, sticky: true, text(size: 8.5pt, fill: luma(100), name))
 
