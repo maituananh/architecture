@@ -50,7 +50,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt
 
 ## Việc
 
-- [ ] **B01.1 Tải công cụ.** Test trước:
+- [x] **B01.1 Tải công cụ.** Test trước:
   - `test_wrong_checksum_is_rejected`: tải từ `file://` một gói có sha256 sai → `ToolError`, thư mục `book/.tools/`
     không còn gì của gói đó;
   - `test_second_call_does_not_download`: gọi `ensure` lần hai khi đã có → không gọi hàm tải;

@@ -41,3 +41,8 @@ bin/
 # Claude Code, phần cá nhân
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Dựng sách
+book/.tools/
+node_modules/
+__pycache__/

@@ -17,7 +17,7 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** kế hoạch sách 39 chương, 46 phase đã cập nhật; chờ người dùng cho bắt đầu B01. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
+**Đang làm:** B01, từ ngày 30/12/2026. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 
 **Bước tiếp theo:** B01, một lệnh ra PDF, EPUB, HTML.
 
