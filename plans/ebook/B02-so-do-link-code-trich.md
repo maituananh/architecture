@@ -75,7 +75,7 @@ def check(md: Path, text: str, repo: Path) -> list[Problem]
   - `test_elided_lines_are_allowed`: có `// ...` ở giữa → không lỗi;
   - `test_wrong_order_is_reported`: hai dòng đảo chỗ → `Problem`;
   - `test_block_without_marker_is_reported`: thiếu cả hai dòng → `Problem`.
-- [ ] **B02.4 Lệnh kiểm tra.** `python3 book/build.py --check` chỉ kiểm tra, in mọi lỗi dạng `file:dòng: nội dung`,
+- [x] **B02.4 Lệnh kiểm tra.** `python3 book/build.py --check` chỉ kiểm tra, in mọi lỗi dạng `file:dòng: nội dung`,
   mã thoát 1 nếu có lỗi. Dựng sách luôn kiểm tra trước. File trong `docs/` theo mẫu `NN-*.md` mà không có trong
   `book.toml` thì in cảnh báo.
 - [x] **B02.5 Đánh dấu tài liệu đang có.** Mọi khối `java`, `kotlin`, `sql` trong `docs/` đã có dòng đánh dấu, đã so
@@ -86,7 +86,7 @@ def check(md: Path, text: str, repo: Path) -> list[Problem]
 
 ```bash
 python3 -m unittest discover -s book/tests -t book
-python3 book/build.py --check        # không in lỗi nào
+python3 book/build.py --check        # in "không có lỗi"
 python3 book/build.py                # chạy lần hai không vẽ lại hình
 ```
 

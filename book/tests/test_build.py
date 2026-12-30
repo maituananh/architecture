@@ -65,6 +65,31 @@ chapters = ["docs/mot.md"]
         self.assertEqual(1, code)
         self.assertIn("docs/mot.md", err)
 
+    def test_check_only_reads_and_reports(self):
+        code, out, err = self.run_build("--check")
+
+        self.assertEqual((0, ""), (code, err))
+        self.assertIn("không có lỗi", out)
+        self.assertEqual([], list(self.out.glob("kien-truc.*")))
+
+    def test_check_prints_every_mistake_and_exits_with_1(self):
+        (self.root / "docs/mot.md").write_text("# Chương một\n\n[a](mat.md)\n\n[b](#khong-co)\n")
+
+        code, out, err = self.run_build("--check")
+
+        self.assertEqual((1, ""), (code, out))
+        self.assertEqual(["docs/mot.md:3", "docs/mot.md:5"], [line.split(": ")[0] for line in err.splitlines()])
+
+    def test_chapter_missing_from_the_book_is_only_a_warning(self):
+        (self.root / "docs/02-hai.md").write_text("# Chương hai\n")
+        (self.root / "docs/ghi-chu.md").write_text("# Không phải chương\n")
+
+        code, _, err = self.run_build("--check")
+
+        self.assertEqual(0, code)
+        self.assertIn("docs/02-hai.md", err)
+        self.assertNotIn("ghi-chu", err)
+
     def test_tool_error_exits_with_2(self):
         with mock.patch.object(tools, "ensure", side_effect=ToolError("không có mạng")):
             code, _, err = self.run_build("html")

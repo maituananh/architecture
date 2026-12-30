@@ -54,3 +54,10 @@ def check_chapters(book: Book) -> None:
             if chapter in seen:
                 raise ManifestError(f"book.toml ghi {name} hai lần.")
             seen.add(chapter)
+
+
+def unlisted_chapters(book: Book) -> list[Path]:
+    """File chương (docs/NN-*.md) đã viết mà quên ghi vào book.toml."""
+    listed = {chapter for part in book.parts for chapter in part.chapters}
+    return [file.relative_to(book.root) for file in sorted((book.root / "docs").glob("[0-9][0-9]-*.md"))
+            if file not in listed]
