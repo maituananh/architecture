@@ -339,8 +339,8 @@ curl -X POST $API/orders/$DON/cancel
 ```
 
 Mọi lỗi đều có dạng này, theo một chuẩn chung tên là [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html). Bạn chỉ
-cần để ý ba trường: `status` là số HTTP, `detail` viết cho người đọc, `code` viết cho chương trình đọc. Lỗi 400 có
-thêm `errors`, chỉ ra từng trường bị sai.
+cần để ý ba trường: `status` là số HTTP, `detail` viết cho người đọc, `code` viết cho chương trình đọc. Lỗi 400 vì vài
+trường sai thì có thêm `errors`, chỉ ra từng trường đó.
 
 | HTTP | Nghĩa là | Ví dụ `code` |
 |------|----------|--------------|
@@ -519,8 +519,8 @@ xem_kho QUAN-JEAN
 {"sku":"QUAN-JEAN","onHand":1,"reserved":1,"available":0}
 ```
 
-Đúng một người mua được. Người kia nhận 409, đơn vẫn là `DRAFT` và không mất tiền, vì ứng dụng giữ hàng **trước** rồi
-mới thu tiền (R9). Muốn thử lại thì nhập thêm 1 quần, rồi chạy lại với hai key mới. Người thắng có thể đổi, nhưng luôn
+Đúng một người mua được (R9). Người kia nhận 409, đơn vẫn là `DRAFT` và không mất tiền, vì ứng dụng giữ hàng **trước**
+rồi mới thu tiền. Muốn thử lại thì nhập thêm 1 quần, rồi chạy lại với hai key mới. Người thắng có thể đổi, nhưng luôn
 chỉ có một người.
 
 Tình huống này chỉ hỏng khi hai yêu cầu chen vào nhau đúng lúc. Bấm thử bằng tay cả trăm lần có thể vẫn không thấy
@@ -532,7 +532,7 @@ lỗi. Vì vậy repo có test gửi hai yêu cầu song song: X1 trong
 | Tình huống | Đơn ra sao | Kho | Điều phải giữ đúng |
 |------------|------------|-----|--------------------|
 | Thẻ bị từ chối | `PAYMENT_FAILED` | Thôi giữ | Nhớ lại việc đã bị từ chối |
-| Cổng thanh toán hỏng | Vẫn `DRAFT` | Không đổi | Như chưa từng bấm |
+| Cổng thanh toán hỏng | Vẫn `DRAFT` | Không đổi | Đơn và kho không đổi, gửi lại bằng key cũ |
 | Bấm hai lần | `CONFIRMED` | Giữ một lần | Không thu tiền hai lần |
 | Giành món cuối | Một `CONFIRMED`, một `DRAFT` | Giữ đúng 1 | Không bán thứ không có |
 
@@ -569,7 +569,8 @@ Sau đó bật lại ứng dụng và tạo lại `AO-THUN` như ở chương 1.
    khi hoàn thì lỗi. Ghi lại số đang giữ của kho, rồi huỷ đơn bằng `curl -X POST $API/orders/$DON/cancel` để thấy trọn
    câu trả lời. Đơn ở trạng thái nào? Số đang giữ có giảm không? Đó là quy tắc nào?
 3. **Làm cho ứng dụng nói không.** Gọi API để nhận được đủ ba mã lỗi `ORDER_EMPTY`, `ORDER_NOT_EDITABLE` và
-   `QUANTITY_LIMIT_EXCEEDED`. Mỗi mã ứng với quy tắc nào?
+   `QUANTITY_LIMIT_EXCEEDED`. Mỗi mã ứng với quy tắc nào? Ở bài này hãy gọi `curl` trực tiếp như đầu mục 5, vì lệnh tắt
+   `tao_don` giấu câu trả lời của bước thêm dòng.
 4. **Quy tắc nằm ở đâu?** Mở [OrderService.java](../n-layer/src/main/java/com/example/shop/service/OrderService.java)
    và tìm chỗ giữ ba quy tắc R2, R4, R8. Code của `n-layer` không ghi mã quy tắc, nên hãy tìm theo nội dung. Chỉ cần
    tên method, chưa cần hiểu hết.

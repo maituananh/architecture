@@ -87,11 +87,12 @@ Bạn sẽ thấy `HTTP/1.1 201`. **SKU** là mã riêng của một mặt hàng
 Dừng ứng dụng bằng `Ctrl+C`. PostgreSQL vẫn chạy; tắt nó bằng `docker compose stop`. Dữ liệu
 đã tạo vẫn còn cho lần sau.
 
-Mỗi bản trong bảy bản là một project riêng của Gradle. Chạy test của bản `n-layer`, thấy `BUILD SUCCESSFUL` là đạt:
+Mỗi bản trong bảy bản là một project riêng của Gradle. Lệnh thứ nhất dưới đây chạy toàn bộ test của bản `n-layer`, lệnh
+thứ hai chỉ chạy một nhóm. Thấy `BUILD SUCCESSFUL` là đạt:
 
 ```bash
-./gradlew -p n-layer check                                    # toàn bộ test của một project
-./gradlew :n-layer:test --tests '*OrderConfirmation*'         # một nhóm test
+./gradlew -p n-layer check
+./gradlew :n-layer:test --tests '*OrderConfirmation*'
 ```
 
 Mỗi test có một mã, ví dụ C7. Chữ cái cho biết nhóm:
@@ -191,12 +192,13 @@ Dù chọn lộ trình nào, hãy đọc kỹ chương 2 và 3: hầu hết ví 
 | `failed to connect to the docker API`, `Cannot connect to the Docker daemon`, hoặc khi chạy test là `Could not find a valid Docker environment` | Docker chưa chạy, hoặc tài khoản của bạn chưa có quyền dùng Docker |
 | `port is already allocated` hoặc `address already in use` khi chạy ứng dụng | Máy đã có một PostgreSQL ở cổng 5432. Tắt nó trước |
 | `Port 8080 was already in use` | Ứng dụng lần trước còn chạy. Tắt nó trước |
+| `curl` báo `Failed to connect to localhost port 8080` | Ứng dụng chưa chạy, hoặc chưa bật xong |
 
 ## Bài tập
 
-1. Bạn đã tạo sản phẩm `AO-THUN` ở mục 3. Tạo nó thêm một lần nữa. Dòng đầu tiên của câu trả lời ghi số mấy? Trường
-   `code` trong JSON ghi gì?
-2. Chạy riêng nhóm `Products`. Có bao nhiêu test? Kết quả chi tiết nằm ở
+1. Bật lại ứng dụng như ở mục 3, rồi tạo sản phẩm `AO-THUN` thêm một lần nữa. Dòng đầu tiên của câu trả lời ghi số mấy?
+   Trường `code` trong JSON ghi gì?
+2. Chạy riêng nhóm `OrderLifecycle`. Có bao nhiêu test? Kết quả chi tiết nằm ở
    `n-layer/build/reports/tests/test/index.html`.
 3. Mở [ProductContract.java](../contract-tests/src/main/java/com/example/shop/contract/ProductContract.java),
    tìm test P8. Nó nói quy tắc nghiệp vụ nào?

@@ -7,7 +7,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 **Bài tập**
 
 1. Dòng đầu tiên là `HTTP/1.1 409`, `code` là `PRODUCT_ALREADY_EXISTS`.
-2. 13 test, từ P1 đến P13.
+2. 9 test, từ L1 đến L9.
 3. SKU không bao giờ được dùng lại, kể cả khi sản phẩm cũ đã ngừng bán.
 
 **Tự kiểm tra**
@@ -47,7 +47,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 **Tự kiểm tra**
 
 1. Tồn thật 9, đang giữ 2, khả dụng 7.
-2. `DRAFT`, `PAYMENT_FAILED`, `CONFIRMED`. Chỉ `CONFIRMED` phải hoàn tiền, vì chỉ lúc đó tiền mới đã thu.
+2. `DRAFT`, `PAYMENT_FAILED`, `CONFIRMED`. Trong ba trạng thái này, chỉ `CONFIRMED` là ứng dụng biết chắc đã thu tiền,
+   nên chỉ nó phải hoàn. Có một kẽ hở: cổng hỏng, đơn còn `DRAFT`, rồi An huỷ luôn thay vì gửi lại. Chương 3 nói về
+   kẽ hở này.
 3. Bị từ chối là cổng thanh toán đã trả lời "không": đó là một kết quả, đơn phải nhớ bằng `PAYMENT_FAILED`. Cổng hỏng
    là không có câu trả lời: không có kết quả nào để nhớ, nên đơn giữ nguyên. Ứng dụng cũng không biết tiền đã bị thu
    chưa, nên phải gửi lại với key cũ.
