@@ -56,7 +56,7 @@ Transaction Script, để chỉ có kiến trúc thay đổi.
 - [x] **2.6 `adapter-in-web` và `bootstrap`**: controller, DTO, `ApiExceptionHandler` là nơi duy nhất đổi
   exception sang HTTP; test hai mã lỗi cuối PLAN.md mục 6. `UseCaseConfiguration` tạo bean cho lõi,
   `SpringTransactionRunner` dùng `TransactionTemplate`. Pass 67 contract test.
-- [ ] **2.7 Sách** (chuyển sang [B07-B10](ebook/README.md)): chương 02-05, ADR 004, 005, 007.
+- [ ] **2.7 Sách** (chuyển sang [B07, B08, B31, B35](ebook/README.md#việc-cũ-được-chuyển-sang-đây)): chương 02-05, ADR 004, 005, 007.
   - 02: đảo chiều phụ thuộc, bắt đầu từ đúng chỗ đau ở chương 01.
   - 03: sơ đồ module, sơ đồ luồng, bảng layer, bảng class, bảng thư viện.
   - 04: so sánh `@Bean` với `@Service`; ba cách đặt transaction (annotation, decorator, port).

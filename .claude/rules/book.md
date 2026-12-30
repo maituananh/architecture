@@ -12,7 +12,9 @@ Người đọc biết Java, Spring Boot cơ bản, N-Layer. Đang học, không
 - Mỗi mục chỉ đưa ra một khái niệm mới. Thuật ngữ xuất hiện lần đầu được giải thích ngay bằng một
   câu. Không dùng khái niệm chưa học để giải thích; thứ tự học ở PLAN.md mục 9; nội dung và khuôn từng
   chương ở `plans/ebook.md`; quy trình viết ở `plans/ebook/README.md`.
-- Mỗi khái niệm: định nghĩa đơn giản, ví dụ đời thường, code, khi nào dùng, lỗi hay gặp.
+- Mỗi khái niệm: vì sao nó ra đời, định nghĩa đơn giản, ví dụ đời thường, code, được gì, mất gì, khi nào dùng, khi
+  nào thừa, lỗi hay gặp. Khuôn đầy đủ ở `plans/ebook.md` mục 3.
+- Thứ tự ba kiến trúc luôn là Clean, Hexagonal, Onion.
 - Code trích phải có thật trong repo, ghi đường dẫn. Code chỉ để minh hoạ thì ghi rõ "minh hoạ".
 - So sánh thì nêu cả cái mất. Mỗi lợi ích ghi rõ nguồn: kiến trúc, rich domain model, hay phần
   riêng của DDD.

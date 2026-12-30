@@ -1,22 +1,29 @@
-# B05. Chương 3 Những từ cần biết trước
+# B05. Chương 3 N-Layer
 
-- **Kết quả:** `docs/03-tu-can-biet-truoc.md`: 7 nhóm từ, tất cả lấy ví dụ từ N-Layer.
+- **Kết quả:** `docs/03-n-layer.md` đủ khuôn 12 mục. Mọi khái niệm sau đó đều quay về đây để hỏi "vì sao cần".
 - **Cần xong trước:** B04.
-- **Đọc trước:** ebook.md chương 3; `docs/khai-niem/1-nen-tang.md` (N1, N6, N9, N11); `n-layer/`.
+- **Đọc trước:** ebook.md mục 3.2 và chương 3; bản chương hiện có; `n-layer/`.
 
 ## Việc
 
-- [ ] **B05.1 Phụ thuộc, độ dính, độ gắn kết.** Đếm `import` của `OrderService`, tô ba nhóm: nghiệp vụ, Spring,
-  JPA. Ví dụ độ dính: đổi tên cột `status` thì phải sửa những file nào.
-- [ ] **B05.2 Interface, Dependency Injection.** Tự `new FakePaymentClient()` so với nhận qua constructor. Một ví
-  dụ interface thừa.
-- [ ] **B05.3 Transaction.** Vẽ từng bước xác nhận đơn: bước nào rollback trả lại được, bước nào không (tiền đã
-  thu).
-- [ ] **B05.4 Test double.** Một bảng fake, stub, mock, cùng một bài test viết ba kiểu (minh hoạ). Vì sao sách này
-  thích fake.
-- [ ] **B05.5 DTO.** Trả thẳng entity ra JSON thì lộ gì và hỏng gì (minh hoạ).
+- [ ] **B05.1 Bổ sung cho đủ khuôn:** vì sao nó ra đời, một hình, cây thư mục, bảng class, bảng thư viện.
+- [ ] **B05.2 Sơ đồ luồng xác nhận đơn** (Mermaid `sequenceDiagram`). Đây là **sơ đồ mẫu**: chương 25, 27, 29 vẽ
+  lại cùng các bước, cùng tên bước, chỉ đổi tên người tham gia.
+- [ ] **B05.3 Bốn chỗ đau:** mỗi chỗ dẫn tới chương dạy khái niệm chữa nó, theo bảng trong ebook.md. Đoạn code gây
+  đau ở đây chính là phần "trước" của các chương sau.
+- [ ] **B05.4 Ưu, nhược điểm:** mỗi ý phải dẫn tới một số đếm, một đoạn code hoặc một lần thử phá. Đếm lại số file
+  bằng lệnh, ghi lệnh vào chương.
+- [ ] **B05.5 Khi nào dùng, khi nào không:** ít nhất năm dấu hiệu nhìn thấy được. Nói rõ nhiều dự án dừng ở đây là
+  đúng.
 - [ ] **B05.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
+## Thử phá
+
+| Sửa gì | Chạy | Thấy gì |
+|--------|------|---------|
+| Bỏ lệnh `save` ở nhánh thu được tiền | `./gradlew :n-layer:test` | Vẫn pass hết: Hibernate tự lưu ngầm (đã chạy 28/12/2026) |
+| Controller gọi thẳng repository | `./gradlew :n-layer:test --tests '*LayerRulesTest*'` | `controllers_do_not_use_repositories` fail |
+
 ## Xong khi
-- Không có từ Hexagonal, Onion, Clean, DDD nào trong chương, trừ câu dẫn sang chương sau.
-- Mỗi từ có đủ: một câu định nghĩa, ví dụ đời thường, code, "khi nào thì thừa".
+- Đủ 12 mục đúng thứ tự khuôn, mục "nhược điểm" có bằng chứng ngay bên cạnh.
+- Không có từ Clean, Hexagonal, Onion, DDD, trừ câu dẫn sang chương sau.

@@ -1,48 +1,56 @@
 # B03. Đánh lại số chương, hoàn thiện hình thức
 
-- **Kết quả:** file chương đánh số 01-36 theo mục lục mới; sách có hình thức để đọc thật. Bạn xem và chốt hình thức
+- **Kết quả:** file chương đánh số 01-39 theo mục lục mới; sách có hình thức để đọc thật. Bạn xem và chốt hình thức
   trước khi viết hàng loạt.
-- **Đọc trước:** ebook.md mục 4; B02.
 - **Cần xong trước:** B02.
+- **Đọc trước:** ebook.md mục 3 và 5; B02.
 
 ## Tên file chương
 
 | | | |
 |---|---|---|
-| 01-doc-the-nao | 13-domain-va-subdomain | 25-repository |
-| 02-bai-toan | 14-dao-kien-thuc-nghiep-vu | 26-application-service |
-| 03-tu-can-biet-truoc | 15-ubiquitous-language | 27-thuc-hanh-phong-kham |
-| 04-n-layer | 16-bounded-context | 28-ddd-trong-onion |
-| 05-dao-chieu-phu-thuoc | 17-context-map | 29-ddd-trong-clean |
-| 06-hexagonal | 18-model-biet-giu-luat | 30-ddd-co-dang-khong |
-| 07-lap-rap-va-transaction | 19-value-object | 31-domain-service-policy-specification |
-| 08-crud-loi-dong-thoi | 20-entity-va-vong-doi | 32-su-kien-va-dung-tre |
-| 09-onion | 21-invariant | 33-ranh-gioi-ben-ngoai |
-| 10-clean | 22-aggregate | 34-cac-kien-truc-khac |
-| 11-so-sanh-ba-kien-truc | 23-ranh-gioi-aggregate | 35-chon-kien-truc |
-| 12-ddd-la-gi | 24-nhieu-nguoi-cung-luc | 36-bat-dau-va-cai-tao |
+| 01-doc-the-nao | 14-context-map | 27-hexagonal |
+| 02-bai-toan | 15-model-biet-giu-luat | 28-hexagonal-co-va-khong-ddd |
+| 03-n-layer | 16-value-object | 29-onion |
+| 04-phu-thuoc-va-ranh-gioi | 17-entity-va-vong-doi | 30-onion-co-va-khong-ddd |
+| 05-dao-chieu-phu-thuoc | 18-invariant | 31-viec-hang-ngay |
+| 06-lap-rap-va-transaction | 19-aggregate | 32-so-sanh-ba-kien-truc |
+| 07-kiem-thu | 20-ranh-gioi-aggregate | 33-ddd-co-dang-khong |
+| 08-tu-vung-ba-kien-truc | 21-nhieu-nguoi-cung-luc | 34-domain-service-policy-specification |
+| 09-ddd-la-gi | 22-repository | 35-su-kien-va-dung-tre |
+| 10-domain-va-subdomain | 23-application-service | 36-ranh-gioi-ben-ngoai |
+| 11-dao-kien-thuc-nghiep-vu | 24-thuc-hanh-phong-kham | 37-cac-kien-truc-khac |
+| 12-ubiquitous-language | 25-clean | 38-chon-kien-truc |
+| 13-bounded-context | 26-clean-co-va-khong-ddd | 39-bat-dau-va-cai-tao |
 
 ## Việc
 
-- [ ] **B03.1 Đổi tên** bằng `git mv`: `00-doc-the-nao` → `01-doc-the-nao`, `01-n-layer` → `04-n-layer`. Sửa mọi
+- [ ] **B03.1 Đổi tên** bằng `git mv`: `00-doc-the-nao` → `01-doc-the-nao`, `01-n-layer` → `03-n-layer`. Sửa mọi
   chỗ trỏ tới: `docs/`, `book.toml`, hai comment trong `n-layer/.../OrderService.java` (dòng 37 và 133). Kiểm tra
-  bằng `git grep -nE '00-doc-the-nao|01-n-layer'`: chỉ còn trong `plans/`.
+  bằng `git grep -nE '00-doc-the-nao|01-n-layer'`: chỉ còn trong `plans/`. Câu "Từ chương 2 sẽ có các module lõi" ở `docs/adr/001-monorepo-mot-gradle-build.md`
+  sửa thành chương 5.
 - [ ] **B03.2 PDF:** bìa, tên phần chiếm riêng một trang, chương sang trang mới, đầu trang có tên chương, số trang,
   khối code có nền và không bị cắt giữa trang khi ngắn hơn 15 dòng, bảng rộng không tràn lề. File
   `book/theme/book.typ`.
 - [ ] **B03.3 EPUB:** `book/theme/epub.css`: code cuộn ngang được, bảng đọc được trên màn hình nhỏ; ảnh bìa.
 - [ ] **B03.4 HTML:** `book/theme/book.css`: mục lục bên trái, đọc được trên điện thoại, có chế độ tối.
-- [ ] **B03.5 Trang mẫu.** `book/tests/mau.md` có đủ: tiêu đề các cấp, bảng 5 cột, code 40 dòng, sơ đồ dọc, sơ đồ
-  ngang, danh sách lồng nhau. Chụp lại các trang PDF, xem từng trang.
+- [ ] **B03.5 Trang mẫu.** `book/tests/mau.md` có đủ: tiêu đề các cấp, bảng 5 cột, hai khối code đặt cạnh nhau,
+  code 40 dòng, sơ đồ dọc, sơ đồ ngang, danh sách lồng nhau. Chụp lại các trang PDF, xem từng trang.
+- [ ] **B03.6 Kiểm tra khuôn.** `book/bookkit/structure.py`, hàm
+  `check(chapter: Path, answers: Path) -> list[Problem]`, chạy cùng `--check`:
+  - Mọi chương: có mục "Mục tiêu", "Lỗi hay gặp", "Bài tập" (từ 3 bài), "Tự kiểm tra" (đúng 5 câu), ít nhất một sơ
+    đồ, và có mục cùng số chương trong `docs/phu-luc-dap-an.md`.
+  - Mục nào có dòng `<!-- khái niệm: Tên -->` ngay dưới tiêu đề thì phải có đủ các mục con: "Chuyện hỏng", "Vì sao
+    nó ra đời", "Nó là gì", "Đừng nhầm với", "Trước và sau", "Được gì, mất gì", "Khi nào dùng, khi nào thừa". Riêng
+    "Thử phá" không bắt buộc, vì có khái niệm không thử phá được.
+  - Test: chương thiếu một câu tự kiểm tra → `Problem` nêu mục thiếu; khái niệm thiếu "Được gì, mất gì" → `Problem`
+    nêu tên khái niệm.
 
-- [ ] **B03.6 Kiểm tra khuôn chương.** `book/bookkit/structure.py`, hàm
-  `check(chapter: Path, answers: Path) -> list[Problem]`, chạy cùng `--check`: mỗi chương có mục "Mục tiêu", "Lỗi
-  hay gặp", "Bài tập" (từ 3 bài), "Tự kiểm tra" (đúng 5 câu), ít nhất một sơ đồ, và có mục cùng số chương trong
-  `docs/phu-luc-dap-an.md`. Test: chương thiếu một câu tự kiểm tra → `Problem` nêu tên chương và mục thiếu.
+  Ghi cách đánh dấu này vào `.claude/rules/book.md`.
 
 ## Cần bạn chốt khi duyệt
-- Tên sách và tên tác giả trên bìa. Tạm dùng: "Kiến trúc phần mềm qua một bài toán: N-Layer, Hexagonal, Onion,
-  Clean và DDD".
+- Tên sách và tên tác giả trên bìa. Tạm dùng: "Kiến trúc phần mềm qua một bài toán: Clean, Hexagonal, Onion và
+  DDD".
 - Repo có công khai không. Có thì link tới code trong sách bấm được (`repo_url`).
 
 ## Xong khi

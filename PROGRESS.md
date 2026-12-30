@@ -14,15 +14,20 @@
 | 9 Tình huống nâng cao | Xong code D16-D19, D25, D26, chờ duyệt; D20, D21, D27 (minh hoạ trong sách) và sách chưa làm |
 | 10 | Chưa bắt đầu |
 
-**Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 42 phase nhỏ B01-B42.
+**Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** chờ người dùng duyệt cách chia phase của ebook. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
+**Đang làm:** kế hoạch sách 39 chương, 46 phase đã cập nhật; chờ người dùng cho bắt đầu B01. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 
 **Bước tiếp theo:** B01, một lệnh ra PDF, EPUB, HTML.
 
+## Hướng làm từ ngày 30/12/2026 (người dùng yêu cầu)
+- Dạy khái niệm và thuật ngữ trước khi vào kiến trúc. Mỗi khái niệm nói rõ vì sao có, được gì, mất gì, khi nào thừa.
+- Kiến trúc theo thứ tự Clean, Hexagonal, Onion. Mỗi cái có một chương so sánh có DDD và không có DDD.
+- Sách 39 chương, thay đề cương 36 chương.
+
 ## Hướng làm từ ngày 29/12/2026 (người dùng yêu cầu)
-- Chuyển sang viết ebook: 36 chương, viết đầy đủ cho người mới, phần DDD thật kỹ, ưu nhược điểm rõ ràng.
+- Chuyển sang viết ebook, viết đầy đủ cho người mới, phần DDD thật kỹ, ưu nhược điểm rõ ràng.
 - Đề cương mới thay đề cương 18 file; invariant dạy trước aggregate; thêm bài phòng khám và chương các kiến trúc khác.
 - Chia nhỏ thành từng phase để dễ làm và dễ theo dõi.
 

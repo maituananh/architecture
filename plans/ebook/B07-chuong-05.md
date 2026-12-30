@@ -2,14 +2,16 @@
 
 - **Kết quả:** `docs/05-dao-chieu-phu-thuoc.md`.
 - **Cần xong trước:** B06.
-- **Đọc trước:** ebook.md chương 5; `docs/khai-niem/1-nen-tang.md` (N3-N6); `build-logic/`.
+- **Đọc trước:** ebook.md mục 4 và chương 5; `docs/khai-niem/1-nen-tang.md` (N3-N6); `build-logic/`;
+  `PaymentGateway`, `FakePaymentGateway` của `clean/without-ddd`.
 - **Nguồn:** Robert C. Martin về Dependency Inversion và Dependency Rule; Martin Fowler, bài "Inversion of Control
   Containers and the Dependency Injection pattern".
 
 ## Việc
 
-- [ ] **B07.1 Đảo chiều từng bước với cổng thanh toán.** Ba hình trước, giữa, sau. Điểm phải làm rõ: có interface
-  chưa đủ, interface phải nằm ở phía người cần dùng.
+- [ ] **B07.1 Đảo chiều từng bước với cổng thanh toán.** Trước: `OrderService` dùng thẳng class
+  `FakePaymentClient`. Giữa: có interface nhưng nằm cạnh bản hiện thực. Sau: interface nằm ở phía nghiệp vụ. Ba
+  hình, làm rõ bước giữa **chưa** đảo chiều.
 - [ ] **B07.2 Ba thứ hay lẫn:** Dependency Inversion, Dependency Injection, Inversion of Control. Một bảng, một ví
   dụ có cái này mà không có cái kia.
 - [ ] **B07.3 SOLID:** năm nguyên tắc, mỗi nguyên tắc một class thật trong repo và một câu "làm quá thì hỏng thế
@@ -22,8 +24,8 @@
 
 | Sửa gì | Chạy | Thấy gì |
 |--------|------|---------|
-| `@Transactional` trong `application` của `hexagonal/without-ddd` | `./gradlew :hexagonal:without-ddd:application:compileJava` | `package ... does not exist` (đã chạy) |
-| Thêm luôn `spring-tx` vào `build.gradle.kts` của module đó | `./gradlew :hexagonal:without-ddd:application:verifyCoreIsPure` | Fail, liệt kê 5 thư viện (đã chạy) |
+| `@Transactional` trong `use-cases` của `clean/without-ddd` | `./gradlew :clean:without-ddd:use-cases:compileJava` | `package ... does not exist` (đã chạy trên Hexagonal, chạy lại) |
+| Thêm luôn `spring-tx` vào `build.gradle.kts` của module đó | `./gradlew :clean:without-ddd:use-cases:verifyCoreIsPure` | Fail, liệt kê các thư viện lọt vào (Hexagonal: 5 thư viện, chạy lại) |
 
 ## Xong khi
 - Người đọc nhìn hai class và một interface là nói được phụ thuộc đã đảo chiều chưa.

@@ -12,11 +12,11 @@
 - [x] **8.2 Refactor** theo thứ tự 6.2 đến 6.18, mỗi nhóm khái niệm một commit.
 - [ ] **8.3 Chương 14**: Entity của Clean, của DDD và của JPA đặt cạnh nhau; bổ sung đường dẫn bản Clean vào
   từng mục case; bảng thay đổi / giữ nguyên.
-  (Chuyển sang [B30](ebook/B30-chuong-28-29.md).)
+  (Chuyển sang [B30](ebook/B30-chuong-26.md).)
 
 ## Chặng B: thử nghiệm trục DDD
 
-Chuyển sang [B31, B32, B33](ebook/README.md).
+Chuyển sang [B27, B28, B37](ebook/README.md#việc-cũ-được-chuyển-sang-đây).
 
 Làm trên ba cặp, tức sáu project. Tất cả nhánh tách từ cùng một commit, không merge vào main.
 

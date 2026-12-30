@@ -1,26 +1,21 @@
-# B06. Chương 4 N-Layer
+# B06. Chương 4 Phụ thuộc và ranh giới
 
-- **Kết quả:** `docs/04-n-layer.md` đủ khuôn 12 mục. Ba kiến trúc sau sẽ so với chương này.
+- **Kết quả:** `docs/04-phu-thuoc-va-ranh-gioi.md`: bản đồ khái niệm và năm khái niệm đầu tiên.
 - **Cần xong trước:** B05.
-- **Đọc trước:** ebook.md mục 3 và chương 4; bản chương hiện có; `n-layer/`.
+- **Đọc trước:** ebook.md mục 3.1, mục 4 và chương 4; `docs/khai-niem/1-nen-tang.md` (N1, N2, N8); `n-layer/`.
+- **Nguồn:** Stevens, Myers và Constantine về coupling, cohesion; Parnas về che giấu thông tin. Tìm và đọc trước
+  khi ghi năm, tên người.
 
 ## Việc
 
-- [ ] **B06.1 Bổ sung cho đủ khuôn:** vì sao nó ra đời, một hình, cây thư mục, bảng class, bảng thư viện.
-- [ ] **B06.2 Sơ đồ luồng xác nhận đơn** (Mermaid `sequenceDiagram`). Đây là **sơ đồ mẫu**: chương 6, 9, 10 vẽ lại
-  cùng tám bước, cùng tên bước, chỉ đổi tên người tham gia.
-- [ ] **B06.3 Ưu, nhược điểm:** mỗi ý trong hai bảng ở ebook.md phải dẫn tới một số đếm, một đoạn code hoặc một lần
-  thử phá. Đếm lại số file bằng lệnh, ghi lệnh vào chương.
-- [ ] **B06.4 Khi nào dùng, khi nào không:** ít nhất năm dấu hiệu nhìn thấy được.
-- [ ] **B06.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
-
-## Thử phá
-
-| Sửa gì | Chạy | Thấy gì |
-|--------|------|---------|
-| Bỏ lệnh `save` ở nhánh thu được tiền | `./gradlew :n-layer:test` | Vẫn pass hết: Hibernate tự lưu ngầm (đã chạy 28/12/2026) |
-| Controller gọi thẳng repository | `./gradlew :n-layer:test --tests '*LayerRulesTest*'` | `controllers_do_not_use_repositories` fail |
+- [ ] **B06.1 Bản đồ khái niệm:** một bảng mọi từ trong sách, mỗi từ một câu và số chương. Lấy từ ebook.md mục 4
+  cộng các từ của chương 34-36. Thêm một hình cho thấy khái niệm nào dựa trên khái niệm nào.
+- [ ] **B06.2 Phụ thuộc:** đếm `import` của `OrderService`, tô ba nhóm nghiệp vụ, Spring, JPA.
+- [ ] **B06.3 Độ dính, độ gắn kết:** đổi tên cột `status` thì phải sửa những file nào, làm thật rồi đếm.
+- [ ] **B06.4 Tách mối bận tâm, đóng gói:** getter và setter cho mọi trường thì `private` không còn nghĩa.
+- [ ] **B06.5 Interface:** một ví dụ đáng có, một ví dụ thừa.
+- [ ] **B06.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Xong khi
-- Đủ 12 mục đúng thứ tự khuôn.
-- Mục nào nói "nhược điểm" cũng có bằng chứng ngay bên cạnh.
+- Năm khái niệm đều đủ khuôn, mỗi cái có mục "được gì, mất gì" bằng ví dụ trong N-Layer.
+- Mọi từ trong bản đồ có số chương đúng theo B03.

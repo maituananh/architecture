@@ -1,6 +1,6 @@
 # Phase 5: mô hình hoá DDD
 
-> Chuyển sang [B16-B20](ebook/README.md) ngày 29/12/2026: code đã viết trước, phần mô hình hoá đưa thẳng vào các chương 12-17.
+> Chuyển sang [B11-B15](ebook/README.md#việc-cũ-được-chuyển-sang-đây): code đã viết trước, phần mô hình hoá đưa thẳng vào các chương 9-14.
 
 **Mục tiêu:** hiểu nghiệp vụ và chốt model trước khi viết code. Phase này chỉ có tài liệu và cần bạn
 duyệt, vì Phase 6-9 làm theo đúng kết quả ở đây.

@@ -36,7 +36,7 @@ Dùng skill `/ddd-case Dn`: test "thử phá" trước, sửa code, contract tes
 | [x] 6.17 | D14 | `Order.markPaymentFailed`; hoàn tiền khi huỷ (R11, R14) | đơn PAYMENT_FAILED không sửa dòng được, xác nhận lại được |
 | [x] 6.18 | D15 | Giữ sản phẩm là CRUD, ghi lý do | không có test phá; chỉ ra không có quy tắc nào để giữ |
 
-- [ ] **6.19 Sách** (chuyển sang [B18-B27](ebook/README.md)): ghép các mục đã viết thành chương 09-12 theo thứ tự HỌC ở PLAN.md mục 9 (khác thứ tự
+- [ ] **6.19 Sách** (chuyển sang [B13-B22, B32](ebook/README.md#việc-cũ-được-chuyển-sang-đây)): ghép các mục đã viết thành chương 09-12 theo thứ tự HỌC ở PLAN.md mục 9 (khác thứ tự
   code ở trên); ADR 010; bảng "thay đổi / giữ nguyên / được gì / tốn gì" so với without-ddd.
 
 Thứ tự code khác thứ tự học vì phải tách context trước thì các bước sau mới gọn; sách nói rõ điều này để

@@ -1,10 +1,10 @@
 # Viết ebook: bảng theo dõi
 
-Chia nhỏ từ [mục lục chi tiết](../ebook.md). Mỗi phase là một file, thường là một chương. Mã phase bắt đầu bằng
-**B** (book), vì E1-E4 đã là mã contract test.
+Chia nhỏ từ [mục lục chi tiết](../ebook.md). Mỗi phase là một file, thường là một chương. Chia lại ngày 30/12/2026
+theo thứ tự mới: khái niệm trước, rồi Clean, Hexagonal, Onion.
 
 **Cách dùng:** gõ `/phase B01`. Hết phase thì dừng, bạn đọc bản PDF mới rồi duyệt. Muốn đi nhanh hơn thì nói "làm
-hết chặng 2".
+hết chặng 3".
 
 Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · ✅ đã duyệt
 
@@ -16,89 +16,103 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B02](B02-so-do-link-code-trich.md) | Sơ đồ, link, code trích được xử lý và kiểm tra tự động | ⬜ |
 | [B03](B03-danh-so-va-hinh-thuc.md) | Đánh lại số chương, hoàn thiện hình thức sách | ⬜ |
 
-## Chặng 2. Khởi động và N-Layer
+## Chặng 2. Khởi động
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
 | [B04](B04-chuong-01-02.md) | Chương 1 Cách đọc, chương 2 Bài toán | ⬜ |
-| [B05](B05-chuong-03.md) | Chương 3 Những từ cần biết trước | ⬜ |
-| [B06](B06-chuong-04.md) | Chương 4 N-Layer | ⬜ |
+| [B05](B05-chuong-03.md) | Chương 3 N-Layer và những chỗ bắt đầu đau | ⬜ |
+
+## Chặng 3. Khái niệm nền
+
+| Phase | Việc | Trạng thái |
+|-------|------|------------|
+| [B06](B06-chuong-04.md) | Chương 4 Phụ thuộc và ranh giới | ⬜ |
 | [B07](B07-chuong-05.md) | Chương 5 Đảo chiều phụ thuộc | ⬜ |
+| [B08](B08-chuong-06.md) | Chương 6 Lắp ráp và transaction | ⬜ |
+| [B09](B09-chuong-07.md) | Chương 7 Kiểm thử | ⬜ |
+| [B10](B10-chuong-08.md) | Chương 8 Từ vựng chung của ba kiến trúc | ⬜ |
 
-## Chặng 3. Ba kiến trúc
-
-| Phase | Việc | Trạng thái |
-|-------|------|------------|
-| [B08](B08-chuong-06.md) | Chương 6 Hexagonal | ⬜ |
-| [B09](B09-chuong-07.md) | Chương 7 Lắp ráp và transaction | ⬜ |
-| [B10](B10-chuong-08.md) | Chương 8 CRUD, lỗi, chạy đồng thời | ⬜ |
-| [B11](B11-chuong-09.md) | Chương 9 Onion | ⬜ |
-| [B12](B12-chuong-10.md) | Chương 10 Clean | ⬜ |
-| [B13](B13-thu-nghiem-jdbc.md) | Thử nghiệm: đổi JPA sang Spring JDBC, 4 nhánh | ⬜ |
-| [B14](B14-thu-nghiem-cli.md) | Thử nghiệm: thêm kênh dòng lệnh, 4 nhánh | ⬜ |
-| [B15](B15-chuong-11.md) | Chương 11 So sánh ba kiến trúc | ⬜ |
-
-## Chặng 4. DDD chiến lược
+## Chặng 4. Khái niệm DDD chiến lược
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B16](B16-chuong-12-13.md) | Chương 12 DDD là gì, chương 13 Subdomain | ⬜ |
-| [B17](B17-chuong-14.md) | Chương 14 Đào kiến thức nghiệp vụ | ⬜ |
-| [B18](B18-chuong-15.md) | Chương 15 Ubiquitous Language | ⬜ |
-| [B19](B19-chuong-16.md) | Chương 16 Bounded Context | ⬜ |
-| [B20](B20-chuong-17.md) | Chương 17 Context Map | ⬜ |
+| [B11](B11-chuong-09-10.md) | Chương 9 DDD là gì, chương 10 Subdomain | ⬜ |
+| [B12](B12-chuong-11.md) | Chương 11 Đào kiến thức nghiệp vụ | ⬜ |
+| [B13](B13-chuong-12.md) | Chương 12 Ubiquitous Language | ⬜ |
+| [B14](B14-chuong-13.md) | Chương 13 Bounded Context | ⬜ |
+| [B15](B15-chuong-14.md) | Chương 14 Context Map | ⬜ |
 
-## Chặng 5. DDD chiến thuật
-
-| Phase | Việc | Trạng thái |
-|-------|------|------------|
-| [B21](B21-chuong-18-19.md) | Chương 18 Model biết giữ luật, chương 19 Value Object | ⬜ |
-| [B22](B22-chuong-20.md) | Chương 20 Entity và vòng đời | ⬜ |
-| [B23](B23-chuong-21.md) | Chương 21 Invariant | ⬜ |
-| [B24](B24-chuong-22.md) | Chương 22 Aggregate | ⬜ |
-| [B25](B25-chuong-23.md) | Chương 23 Vẽ ranh giới aggregate | ⬜ |
-| [B26](B26-chuong-24-25.md) | Chương 24 Nhiều người cùng lúc, chương 25 Repository | ⬜ |
-| [B27](B27-chuong-26.md) | Chương 26 Application Service | ⬜ |
-| [B28](B28-code-phong-kham.md) | Code bài giải mẫu phòng khám | ⬜ |
-| [B29](B29-chuong-27.md) | Chương 27 Thực hành phòng khám | ⬜ |
-
-## Chặng 6. DDD trong ba kiến trúc
+## Chặng 5. Khái niệm DDD chiến thuật
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B30](B30-chuong-28-29.md) | Chương 28 DDD trong Onion, chương 29 DDD trong Clean | ⬜ |
-| [B31](B31-thu-nghiem-quy-tac.md) | Thử nghiệm: thêm một quy tắc, 6 nhánh | ⬜ |
-| [B32](B32-thu-nghiem-nhieu-dong.md) | Thử nghiệm: thêm nhiều dòng một lúc, 6 nhánh | ⬜ |
-| [B33](B33-chuong-30.md) | Chương 30 DDD có đáng không | ⬜ |
+| [B16](B16-chuong-15-16.md) | Chương 15 Model biết giữ luật, chương 16 Value Object | ⬜ |
+| [B17](B17-chuong-17.md) | Chương 17 Entity và vòng đời | ⬜ |
+| [B18](B18-chuong-18.md) | Chương 18 Invariant | ⬜ |
+| [B19](B19-chuong-19.md) | Chương 19 Aggregate | ⬜ |
+| [B20](B20-chuong-20.md) | Chương 20 Vẽ ranh giới aggregate | ⬜ |
+| [B21](B21-chuong-21-22.md) | Chương 21 Nhiều người cùng lúc, chương 22 Repository | ⬜ |
+| [B22](B22-chuong-23.md) | Chương 23 Application Service | ⬜ |
+| [B23](B23-code-phong-kham.md) | Code bài giải mẫu phòng khám | ⬜ |
+| [B24](B24-chuong-24.md) | Chương 24 Thực hành phòng khám | ⬜ |
 
-## Chặng 7. Khi nghiệp vụ lớn hơn
-
-| Phase | Việc | Trạng thái |
-|-------|------|------------|
-| [B34](B34-chuong-31.md) | Chương 31 Domain Service, Policy, Specification | ⬜ |
-| [B35](B35-chuong-32.md) | Chương 32 Sự kiện và đúng trễ | ⬜ |
-| [B36](B36-chuong-33.md) | Chương 33 Ranh giới với bên ngoài | ⬜ |
-
-## Chặng 8. Các kiến trúc khác và áp dụng
+## Chặng 6. Thử nghiệm lấy số liệu
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B37](B37-chuong-34.md) | Chương 34 Bản đồ các kiến trúc khác | ⬜ |
-| [B38](B38-chuong-35.md) | Chương 35 Chọn kiến trúc nào | ⬜ |
-| [B39](B39-template.md) | Template dự án mới | ⬜ |
-| [B40](B40-chuong-36.md) | Chương 36 Bắt đầu, hoặc cải tạo dự án cũ | ⬜ |
+| [B25](B25-thu-nghiem-jdbc.md) | Đổi JPA sang Spring JDBC, 4 nhánh | ⬜ |
+| [B26](B26-thu-nghiem-cli.md) | Thêm kênh dòng lệnh, 4 nhánh | ⬜ |
+| [B27](B27-thu-nghiem-quy-tac.md) | Thêm một quy tắc, 6 nhánh | ⬜ |
+| [B28](B28-thu-nghiem-nhieu-dong.md) | Thêm nhiều dòng một lúc, 6 nhánh | ⬜ |
 
-## Chặng 9. Hoàn thiện
+## Chặng 7. Ba kiến trúc, mỗi cái hai chương
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B41](B41-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | ⬜ |
-| [B42](B42-doc-thu-va-phat-hanh.md) | Đọc thử từ đầu đến cuối, đóng sách | ⬜ |
+| [B29](B29-chuong-25.md) | Chương 25 Clean, chưa dùng DDD | ⬜ |
+| [B30](B30-chuong-26.md) | Chương 26 Clean: có và không DDD | ⬜ |
+| [B31](B31-chuong-27.md) | Chương 27 Hexagonal, chưa dùng DDD | ⬜ |
+| [B32](B32-chuong-28.md) | Chương 28 Hexagonal: có và không DDD | ⬜ |
+| [B33](B33-chuong-29.md) | Chương 29 Onion, chưa dùng DDD | ⬜ |
+| [B34](B34-chuong-30.md) | Chương 30 Onion: có và không DDD | ⬜ |
+
+## Chặng 8. Đặt tất cả cạnh nhau
+
+| Phase | Việc | Trạng thái |
+|-------|------|------------|
+| [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | ⬜ |
+| [B36](B36-chuong-32.md) | Chương 32 So sánh ba kiến trúc | ⬜ |
+| [B37](B37-chuong-33.md) | Chương 33 DDD có đáng không | ⬜ |
+
+## Chặng 9. Khi nghiệp vụ lớn hơn
+
+| Phase | Việc | Trạng thái |
+|-------|------|------------|
+| [B38](B38-chuong-34.md) | Chương 34 Domain Service, Policy, Specification | ⬜ |
+| [B39](B39-chuong-35.md) | Chương 35 Sự kiện và đúng trễ | ⬜ |
+| [B40](B40-chuong-36.md) | Chương 36 Ranh giới với bên ngoài | ⬜ |
+
+## Chặng 10. Các kiến trúc khác và áp dụng
+
+| Phase | Việc | Trạng thái |
+|-------|------|------------|
+| [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | ⬜ |
+| [B42](B42-chuong-38.md) | Chương 38 Chọn kiến trúc nào | ⬜ |
+| [B43](B43-template.md) | Template dự án mới | ⬜ |
+| [B44](B44-chuong-39.md) | Chương 39 Bắt đầu, hoặc cải tạo dự án cũ | ⬜ |
+
+## Chặng 11. Hoàn thiện
+
+| Phase | Việc | Trạng thái |
+|-------|------|------------|
+| [B45](B45-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | ⬜ |
+| [B46](B46-doc-thu-va-phat-hanh.md) | Đọc thử từ đầu đến cuối, đóng sách | ⬜ |
 
 ## Làm được song song, đổi thứ tự được
 
-- B13, B14, B31, B32 chỉ cần code, không cần chương nào. Có thể làm sớm.
-- B28 cần xong B25. B39 cần xong B08.
+- Chặng 6 (B25-B28) chỉ cần code, không cần chương nào. Làm sớm lúc nào cũng được, nhưng **phải xong trước B30**.
+- B23 cần xong B20. B43 không cần chương nào.
 - Các phase chương phải theo thứ tự, vì chương sau chỉ được dùng khái niệm chương trước đã dạy.
 
 ## Quy trình viết một chương
@@ -118,6 +132,16 @@ là bước 4 tới 7.
 7. **Chốt:** commit `Bxx.n: ...`, đánh dấu file phase, đổi trạng thái ở bảng trên thành 🔵, cập nhật `PROGRESS.md`,
    báo cáo, dừng.
 
+## Ba khuôn chương
+
+| Loại chương | Khuôn ở ebook.md | Chương |
+|-------------|------------------|--------|
+| Khái niệm | 3.1, tám mục, **bắt buộc có "vì sao nó ra đời", "được gì, mất gì", "khi nào thừa"** | 4-8, 10, 12-14, 15-23, 34-36 |
+| Kiến trúc, chưa dùng DDD | 3.2, mười hai mục | 3, 25, 27, 29 |
+| Có DDD, không DDD | 3.3, chín mục | 26, 28, 30 |
+
+Chương 1, 2, 9, 11, 24, 31-33, 37-39 không theo khuôn nào, viết đúng các mục trong ebook.md.
+
 ## Điều kiện xong chung cho mọi phase viết chương
 
 - `python3 book/build.py` ra đủ ba định dạng, không báo lỗi link hay code trích.
@@ -129,14 +153,26 @@ là bước 4 tới 7.
 
 | Việc cũ trong `plans/phase-*` | Phase mới |
 |-------------------------------|-----------|
-| 2.7 chương 02-05, ADR 004, 005, 007 | B07, B08, B09 (ADR 004, 005), B10 (ADR 007) |
-| 3.4 chương Onion | B11 |
-| 4.4 chương Clean | B12 |
-| 4.5, 4.6 thử nghiệm; 4.7 chương so sánh | B13, B14; B15 |
-| 5.1-5.7 mô hình hoá DDD, ADR 008, 009 | B16-B20 (hai ADR ở B19) |
-| 6.19 các case, ADR 010 | B18-B27 (ADR 010 ở B27) |
-| 7.5, 8.3 DDD trong Onion, Clean | B30 |
-| 8.4, 8.5 thử nghiệm; 8.6 chương so sánh | B31, B32; B33 |
-| 9.5, 9.8 D27, D20, D21; 9.9 chương nâng cao, ADR 011 | B25 (D20), B35 (D27, ADR 011), B36 (D21) |
-| 10.1 template; 10.2 tổng kết | B39; B38, B40 |
-| 10.3-10.7 phụ lục, rà soát, đọc thử, README, clone sạch | B41, B42 |
+| 2.7 đảo chiều phụ thuộc; Hexagonal; DI, transaction; CRUD, lỗi, khoá | B07; B31; B08; B35 |
+| 3.4 chương Onion | B33 |
+| 4.4 chương Clean | B29 |
+| 4.5, 4.6 thử nghiệm; 4.7 chương so sánh | B25, B26; B36 |
+| 5.1-5.7 mô hình hoá DDD | B11-B15 |
+| 6.19 các case DDD | B13-B22, B32 |
+| 7.5 DDD trong Onion; 8.3 DDD trong Clean | B34; B30 |
+| 8.4, 8.5 thử nghiệm; 8.6 chương so sánh | B27, B28; B37 |
+| 9.5 D27; 9.8 D20, D21; 9.9 chương nâng cao | B39; B20, B40; B38-B40 |
+| 10.1 template; 10.2 tổng kết | B43; B42, B44 |
+| 10.3-10.7 phụ lục, rà soát, đọc thử, README, clone sạch | B45, B46 |
+
+ADR còn thiếu, chủ đề theo `PLAN.md` mục 1:
+
+| ADR | Chủ đề | Viết ở |
+|-----|--------|--------|
+| 004 | Transaction | B08 |
+| 005 | Dependency Injection | B08 |
+| 007 | Tách JPA entity khỏi model | B21 |
+| 008 | Ranh giới context và nơi sở hữu sản phẩm | B14 |
+| 009 | Ranh giới aggregate | B20 |
+| 010 | Shared Kernel | B15 |
+| 011 | Domain event sau commit | B39 |

@@ -31,7 +31,7 @@ Mỗi case dùng skill `/ddd-case Dn`. Sau mỗi case, 67 contract test cũ vẫ
   tính đơn huỷ; đúng khi đổi tên sản phẩm; một câu truy vấn.
 - [ ] **9.8 D20, D21** (minh hoạ trong sách): `Order` ôm cả khách hàng, giao hàng, thanh toán thì hỏng ở đâu,
   tách thế nào; dấu hiệu nên tách context thành module riêng.
-- [ ] **9.9 Sách** (chuyển cùng 9.5, 9.8 sang [B25, B34-B36](ebook/README.md)): chương 16 theo thứ tự học D17 → D25 → D16 → D26 → D27 → D18 → D19 → D20 → D21; ADR 011.
+- [ ] **9.9 Sách** (chuyển cùng 9.5, 9.8 sang [B20, B38-B40](ebook/README.md#việc-cũ-được-chuyển-sang-đây)): chương 16 theo thứ tự học D17 → D25 → D16 → D26 → D27 → D18 → D19 → D20 → D21; ADR 011.
   Mục "chỉ nhắc tên" ở PLAN.md mục 8: mỗi khái niệm nêu nó giải quyết gì, dấu hiệu nào cho biết cần đến.
 
 ## Xong khi

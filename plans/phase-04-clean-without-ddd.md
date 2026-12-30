@@ -20,11 +20,11 @@
     request. Có test cho lỗi này.
 - [ ] **4.4 Chương 07**: sơ đồ, luồng xác nhận đơn, bảng layer, class, thư viện. Nói rõ Entities của
   Martin chứa quy tắc nghiệp vụ, bản này cố ý chưa làm vậy. Khi nào Presenter đáng công.
-  (Chuyển sang [B12](ebook/B12-chuong-10.md).)
+  (Chuyển sang [B29](ebook/B29-chuong-25.md).)
 
 ## Chặng B: thử nghiệm trục kiến trúc
 
-Chuyển sang [B13, B14, B15](ebook/README.md).
+Chuyển sang [B25, B26, B36](ebook/README.md#việc-cũ-được-chuyển-sang-đây).
 
 Làm trên bốn project: n-layer, hexagonal, onion, clean (đều without-ddd). Tất cả nhánh tách từ cùng một
 commit, không merge vào main.

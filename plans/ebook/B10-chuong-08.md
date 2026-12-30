@@ -1,29 +1,24 @@
-# B10. Chương 8 CRUD, đọc dữ liệu, lỗi, chạy đồng thời
+# B10. Chương 8 Từ vựng chung của ba kiến trúc
 
-- **Kết quả:** `docs/08-crud-loi-dong-thoi.md`, ADR 007.
+- **Kết quả:** `docs/08-tu-vung-ba-kien-truc.md`: vai trò học trước, tên riêng của từng kiến trúc học sau.
 - **Cần xong trước:** B09.
-- **Đọc trước:** ebook.md chương 8; ADR 003, 006; `OrderSummaryQuery`, `ApiExceptionHandler`,
-  `JpaOrderPersistenceAdapter`, `PaymentAttemptJpaEntity`.
+- **Đọc trước:** ebook.md mục 4 và chương 8; `PLAN.md` mục 7 (bảng vai trò và tên);
+  `docs/khai-niem/2-hexagonal.md`, `3-onion.md`, `4-clean.md`, bảng "Cùng tên, khác nghĩa" trong
+  `docs/khai-niem/README.md`.
+- **Nguồn:** Cockburn (2005), Palermo (2008), Martin (2012). Đọc cả ba bài trước khi viết dòng thời gian.
 
 ## Việc
 
-- [ ] **B10.1 CRUD:** thêm, sửa, tìm, xoá mềm, nhập kho hàng loạt. Đếm số file phải mở để thêm một trường vào
-  `Product`, so với N-Layer.
-- [ ] **B10.2 Đọc đường tắt:** `OrderSummaryQuery`, phân trang. ADR 007
-  `docs/adr/007-doc-danh-sach-di-duong-tat.md`.
-- [ ] **B10.3 Lỗi:** ba loại lỗi, kiểm tra định dạng ở web, kiểm tra quy tắc ở lõi, đổi sang HTTP ở một nơi.
-- [ ] **B10.4 Chạy đồng thời:** khoá và Idempotency-Key khi lõi không biết JPA. Bảng: lõi *yêu cầu* gì, adapter
-  *làm* thế nào.
-- [ ] **B10.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
-
-## Thử phá
-
-| Sửa gì | Chạy | Thấy gì |
-|--------|------|---------|
-| Bỏ `PESSIMISTIC_FORCE_INCREMENT` | `./gradlew -p hexagonal/without-ddd check` | Chỉ 1 test persistence fail, 67 contract test vẫn pass (đã chạy) |
-| `PaymentAttemptJpaEntity.isNew()` trả `false` | như trên | Chỉ 1 test persistence fail (đã chạy) |
-
-Hai kết quả này là một bài học riêng của chương: contract test pass hết vẫn chưa chắc đúng.
+- [ ] **B10.1 Lõi và hạ tầng, use case, cửa vào, cửa ra:** mỗi vai trò một hình nhỏ, một class thật.
+- [ ] **B10.2 Adapter, gateway, repository, presenter:** ai phiên dịch cái gì. Presenter giải thích kỹ ở đây để
+  chương 25 chỉ cần nhắc lại.
+- [ ] **B10.3 DTO và chuyển đổi dữ liệu:** trả thẳng entity ra JSON thì lộ gì, hỏng gì (minh hoạ). Đếm số lần dữ
+  liệu đổi hình trong một request.
+- [ ] **B10.4 Ba chữ "Entity", ba chữ "Service":** mỗi nghĩa một class thật.
+- [ ] **B10.5 Dòng thời gian và bảng một vai trò, nhiều tên.** Mỗi ô là tên class có thật, kiểm tra bằng
+  `git grep`.
+- [ ] **B10.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Xong khi
-- Mỗi mục nói rõ có áp dụng y nguyên cho Onion và Clean không.
+- Chương chưa dạy cấu trúc của kiến trúc nào, chỉ dạy vai trò và tên gọi.
+- Người đọc che cột tên đi vẫn nói được vai trò.

@@ -22,7 +22,7 @@ vòng trong chứ không phải ở chiều phụ thuộc.
   - Unit test R1-R14 bằng in-memory fake.
 - [x] **3.3 Vòng ngoài**: `infrastructure` (JPA, thanh toán giả lập), `web`, `bootstrap`. Test persistence
   và hai mã lỗi như 2.4, 2.6. Pass 67 contract test.
-- [ ] **3.4 Chương Onion** (chuyển sang [B11](ebook/B11-chuong-09.md))
+- [ ] **3.4 Chương Onion** (chuyển sang [B33](ebook/B33-chuong-29.md))
   - Sơ đồ bốn vòng, sơ đồ cùng luồng xác nhận đơn, bảng layer, bảng class, bảng thư viện.
   - Bảng đối chiếu từng class với bản Hexagonal: giống, đổi tên, đổi chỗ.
   - Nói rõ: Onion của Palermo đặt hành vi trong domain model, bản này cố ý chưa làm vậy.

@@ -1,17 +1,25 @@
-# B40. Chương 36 Bắt đầu, hoặc cải tạo dự án cũ
+# B40. Chương 36 Ranh giới với bên ngoài
 
-- **Kết quả:** `docs/36-bat-dau-va-cai-tao.md`.
-- **Cần xong trước:** B38, B39.
-- **Đọc trước:** ebook.md chương 36; `template/`; `n-layer/`.
+- **Kết quả:** `docs/36-ranh-gioi-ben-ngoai.md` (D18, D19, D21).
+- **Cần xong trước:** B39.
+- **Đọc trước:** ebook.md chương 36; package `adapter/payment/legacy`, `JpaSalesReportQuery`;
+  `LegacyPaymentApiTest`, `SalesReportApiTest`.
+- **Nguồn:** Evans, DDD Reference (Anticorruption Layer, Conformist).
 
 ## Việc
 
-- [ ] **B40.1 Dùng template:** thêm một use case từ đầu tới cuối, theo từng bước.
-- [ ] **B40.2 Hai checklist:** ngày đầu tiên, khi review code. Mỗi dòng dẫn về một chương.
-- [ ] **B40.3 Cải tạo N-Layer từng bước.** Làm thật trên nhánh `exp/refactor/n-layer`, tách riêng phần thanh toán
-  rồi phần xác nhận đơn, mỗi bước một commit và 67 contract test vẫn pass. Sách kể lại đúng các commit đó.
-- [ ] **B40.4 Khi nào nên dừng cải tạo giữa chừng.**
-- [ ] **B40.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
+- [ ] **B40.1 D18:** đọc trọn `LegacyPaymentTranslator`. Đặt cạnh bản Conformist (minh hoạ): mã `00`, `51`, `91`
+  lọt vào lõi thì những file nào phải biết chúng.
+- [ ] **B40.2 D19:** ba cách lấy dữ liệu báo cáo: gọi hai repository rồi ghép, đọc thẳng bằng một câu truy vấn,
+  bảng riêng cập nhật bằng sự kiện. Repo chọn cách hai, vì sao.
+- [ ] **B40.3 D21:** từ package, tới module, tới ứng dụng riêng (minh hoạ). Bảng dấu hiệu đã đến lúc và còn sớm.
+- [ ] **B40.4 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
+
+## Thử phá
+
+| Sửa gì | Chạy | Thấy gì |
+|--------|------|---------|
+| Dùng `LegacyPayResponse` ngoài package của nó | `./gradlew :hexagonal:with-ddd:bootstrap:test --tests '*ArchitectureRulesTest*'` | Không compile được, hoặc `legacy_pay_words_stay_in_their_package` fail |
 
 ## Xong khi
-- Mọi bước ở B40.3 đều có commit chạy được; không bước nào "sửa hết một lần".
+- Hết phần DDD: đủ D1-D28, mỗi case có một mục trong sách.
