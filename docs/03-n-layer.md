@@ -1,4 +1,4 @@
-# Chương 1: N-Layer và những chỗ nó bắt đầu đau
+# Chương 3: N-Layer và những chỗ nó bắt đầu đau
 
 ## Mục tiêu
 
@@ -386,7 +386,7 @@ Làm xong mỗi bài, chạy `git restore n-layer` để đưa code về như c�
    thì làm thế nào?
 5. Trong bốn chỗ đau, chỗ nào không thể chữa bằng cách đổi kiến trúc? Vì sao?
 
-Đáp án: [phụ lục đáp án, chương 1](phu-luc-dap-an.md#chương-1).
+Đáp án: [phụ lục đáp án, chương 3](phu-luc-dap-an.md#chương-3).
 
 ## Đọc thêm
 

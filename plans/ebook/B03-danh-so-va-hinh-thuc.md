@@ -25,7 +25,7 @@
 
 ## Việc
 
-- [ ] **B03.1 Đổi tên** bằng `git mv`: `00-doc-the-nao` → `01-doc-the-nao`, `01-n-layer` → `03-n-layer`. Sửa mọi
+- [x] **B03.1 Đổi tên** bằng `git mv`: `00-doc-the-nao` → `01-doc-the-nao`, `01-n-layer` → `03-n-layer`. Sửa mọi
   chỗ trỏ tới: `docs/`, `book.toml`, hai comment trong `n-layer/.../OrderService.java` (dòng 37 và 133). Kiểm tra
   bằng `git grep -nE '00-doc-the-nao|01-n-layer'`: chỉ còn trong `plans/`. Câu "Từ chương 2 sẽ có các module lõi" ở `docs/adr/001-monorepo-mot-gradle-build.md`
   sửa thành chương 5.

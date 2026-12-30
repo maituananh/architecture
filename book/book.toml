@@ -12,8 +12,8 @@ lang = "vi"
 [[part]]
 title = "Phần I. Khởi động"
 chapters = [
-    "docs/00-doc-the-nao.md",
-    "docs/01-n-layer.md",
+    "docs/01-doc-the-nao.md",
+    "docs/03-n-layer.md",
 ]
 
 # Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code trỏ tới. Thứ tự đọc là thứ tự ở đây.

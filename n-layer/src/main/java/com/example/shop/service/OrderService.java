@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  *       kịch bản: đọc dữ liệu, kiểm tra quy tắc, sửa, lưu. {@link Order} chỉ chứa dữ liệu.
  *   <li>Vì sao cần: là cách viết quen thuộc và thẳng nhất, rất hợp khi quy tắc còn ít.
  *   <li>Bản without-ddd xử lý ở đâu: cũng viết đúng kiểu này, chỉ khác chỗ đặt class.
- *   <li>Đọc thêm: docs/01-n-layer.md, mục 3 và 6.
+ *   <li>Đọc thêm: docs/03-n-layer.md, mục 3 và 6.
  * </ul>
  */
 @Service
@@ -130,7 +130,7 @@ public class OrderService {
     /**
      * Xác nhận đơn: giữ hàng, thu tiền, lưu đơn. Tất cả trong một transaction.
      *
-     * <p>Thứ tự các bước là có chủ ý, xem docs/01-n-layer.md.
+     * <p>Thứ tự các bước là có chủ ý, xem docs/03-n-layer.md.
      */
     @Transactional
     public ConfirmOrderResult confirm(

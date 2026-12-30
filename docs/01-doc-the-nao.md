@@ -1,4 +1,4 @@
-# Chương 0: Đọc cuốn sách này thế nào
+# Chương 1: Đọc cuốn sách này thế nào
 
 ## Mục tiêu
 
@@ -81,7 +81,7 @@ Tên các nhóm: `Products`, `Inventory`, `DraftOrders`, `OrderConfirmation`, `O
 
 | Đọc | Bạn sẽ trả lời được |
 |-----|---------------------|
-| [Chương 1: N-Layer](01-n-layer.md) | Cách viết quen thuộc bắt đầu đau ở đâu? |
+| [Chương 3: N-Layer](03-n-layer.md) | Cách viết quen thuộc bắt đầu đau ở đâu? |
 | [Phần khái niệm đọc thế nào](khai-niem/README.md) | Hai câu hỏi lớn của cả phần khái niệm là gì? |
 | [Nền tảng](khai-niem/1-nen-tang.md) | Làm sao để quy tắc nghiệp vụ không dính vào database? |
 | [DDD chiến lược](khai-niem/5-ddd-chien-luoc.md) | Hiểu nghiệp vụ và chia nó thành từng phần ra sao? |
@@ -132,4 +132,4 @@ Khi cần tra cứu:
 4. Vì sao test dùng PostgreSQL thật?
 5. Muốn biết vì sao dự án chọn một cách làm nào đó, bạn tìm ở đâu?
 
-Đáp án: [phụ lục đáp án, chương 0](phu-luc-dap-an.md#chương-0).
+Đáp án: [phụ lục đáp án, chương 1](phu-luc-dap-an.md#chương-1).

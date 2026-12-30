@@ -16,7 +16,7 @@ project bằng một lệnh. Mặt khác, các project không được dính và
 - Không project nào phụ thuộc project khác. Ngoại lệ duy nhất là phần *test* của mỗi project dùng
   `contract-tests/`.
 - Không có module "common". Code giống nhau giữa các project được chép lại.
-- Từ chương 2 sẽ có các **module lõi**: module chỉ chứa nghiệp vụ, không chứa web hay database. Chúng dùng
+- Từ chương 5 sẽ có các **module lõi**: module chỉ chứa nghiệp vụ, không chứa web hay database. Chúng dùng
   plugin `shop.core`, có task `verifyCoreIsPure` làm hỏng build nếu lõi phụ thuộc bất kỳ
   thư viện nào ngoài JDK.
 

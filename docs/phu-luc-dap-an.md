@@ -2,7 +2,7 @@
 
 Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều cách trả lời đúng, đáp án ở đây chỉ nêu ý chính.
 
-## Chương 0
+## Chương 1
 
 **Bài tập**
 
@@ -22,7 +22,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    cho trùng.
 5. Trong các trang ADR ở phụ lục, ví dụ [ADR 001](adr/001-monorepo-mot-gradle-build.md).
 
-## Chương 1
+## Chương 3
 
 **Bài tập**
 
