@@ -29,6 +29,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path:
         "--from=gfm+attributes+implicit_figures",
         "--file-scope",       # hai chương cùng có mục "Mục tiêu" thì mã của hai mục vẫn khác nhau
         "--toc",
+        f"--lua-filter={THEME / 'book.lua'}",
         *metadata(book),
         *format_options(fmt),
         f"--output={target}",
@@ -59,6 +60,7 @@ def format_options(fmt: str) -> list[str]:
                 f"--pdf-engine={tools.ensure('typst')}",
                 "--pdf-engine-opt=--root=/",      # Pandoc để hình ở thư mục tạm, ngoài thư mục nháp
                 "--variable=papersize=a4",
+                '--variable-json=margin:{"x": "2.2cm", "y": "2.3cm"}',
                 "--variable=mainfont=Noto Serif",
                 "--variable=codefont=Noto Sans Mono",
                 f"--include-in-header={THEME / 'book.typ'}",

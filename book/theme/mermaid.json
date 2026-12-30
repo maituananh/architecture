@@ -19,6 +19,6 @@
     "noteBorderColor": "#c9a24b",
     "activationBkgColor": "#dfe7f0"
   },
-  "flowchart": { "curve": "linear", "nodeSpacing": 40, "rankSpacing": 45, "padding": 10, "wrappingWidth": 230 },
+  "flowchart": { "curve": "linear", "nodeSpacing": 40, "rankSpacing": 40, "padding": 10, "wrappingWidth": 520 },
   "sequence": { "mirrorActors": false, "messageMargin": 30, "actorMargin": 40, "wrap": true }
 }

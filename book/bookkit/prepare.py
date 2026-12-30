@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from bookkit import mermaid
+from bookkit import code, mermaid
 from bookkit.manifest import Book
 from bookkit.problems import Problem
 
@@ -29,7 +29,7 @@ def prepare(book: Book, work: Path) -> list[Path]:
             name = chapter.relative_to(book.root)
             text, broken = mermaid.replace(name, chapter.read_text(), work / "img")
             problems += broken
-            sources.append(write(work / name, shift_headings(text)))
+            sources.append(write(work / name, shift_headings(code.tidy(text))))
     if problems:
         raise ContentError(problems)
     return sources

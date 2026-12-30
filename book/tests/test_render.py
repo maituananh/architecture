@@ -1,3 +1,4 @@
+import re
 import tempfile
 import unittest
 import zipfile
@@ -41,6 +42,30 @@ class RenderTest(unittest.TestCase):
         self.assertIn('src="data:image/png', self.render("html", diagram).read_text())
         with zipfile.ZipFile(self.render("epub", diagram)) as epub:
             self.assertTrue(any(name.endswith(".png") for name in epub.namelist()))
+
+    def test_quoted_code_shows_where_it_comes_from(self):
+        code = '<!-- trích: n-layer/src/main/java/A.java -->\n```java\n    int gia = 1;\n```\n'
+
+        html = self.render("html", code).read_text()
+
+        self.assertRegex(html, r'(?s)<div class="nguon">\s*<p>A.java, trong n-layer</p>\s*</div>\s*<div class="sourceCode"')
+        self.assertTrue(self.render("pdf", code).exists())
+
+    def test_wide_table_gives_long_column_more_room(self):
+        long = "một câu dài hơn hẳn những ô còn lại trong bảng này, dài tới mức phải xuống dòng vài lần mới hết"
+
+        html = self.render("html", f"| Tên | Giải thích |\n|---|---|\n| Ngắn | {long} |\n").read_text()
+
+        [narrow, wide] = [int(width) for width in re.findall(r'<col style="width: (\d+)%"', html)]
+        self.assertGreater(wide, 3 * narrow)
+
+    def test_narrow_column_still_fits_its_longest_word(self):
+        long = "một câu rất dài " * 12
+
+        html = self.render("html", f"| Với | Khác ở chỗ |\n|---|---|\n| Microservices | {long} |\n").read_text()
+
+        [narrow, _] = [int(width) for width in re.findall(r'<col style="width: (\d+)%"', html)]
+        self.assertGreaterEqual(narrow, 16)
 
     def test_epub_has_one_file_per_chapter(self):
         path = self.render("epub")
