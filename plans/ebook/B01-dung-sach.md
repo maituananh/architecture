@@ -58,7 +58,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt
 - [x] **B01.2 Đọc `book.toml`.** Mỗi phần là một `[[part]]` có `title` và
   `chapters = ["docs/00-doc-the-nao.md", ...]`. Test: thiếu file → `ManifestError` ghi tên file; trùng file →
   `ManifestError`; đọc đúng thứ tự.
-- [ ] **B01.3 Tiêu đề phần và chương.** Phần là cấp 1, chương thành cấp 2. Test cho `shift_headings`:
+- [x] **B01.3 Tiêu đề phần và chương.** Phần là cấp 1, chương thành cấp 2. Test cho `shift_headings`:
 
   ```python
   def test_comment_in_code_block_is_not_a_heading(self):

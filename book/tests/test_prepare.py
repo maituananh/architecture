@@ -1,0 +1,53 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from bookkit.manifest import Book, Part
+from bookkit.prepare import prepare, shift_headings
+
+
+class ShiftHeadingsTest(unittest.TestCase):
+
+    def test_every_heading_goes_down_one_level(self):
+        self.assertEqual("## Chương\n\n### Mục\n\n#### Mục con\n",
+                         shift_headings("# Chương\n\n## Mục\n\n### Mục con\n"))
+
+    def test_comment_in_code_block_is_not_a_heading(self):
+        text = "# Chương\n\n```bash\n# cài đặt\n./gradlew check\n```\n"
+        self.assertEqual("## Chương\n\n```bash\n# cài đặt\n./gradlew check\n```\n", shift_headings(text))
+
+    def test_code_block_inside_a_list_is_skipped(self):
+        text = "- chạy:\n\n  ```bash\n# cài đặt\n  ```\n\n# Chương\n"
+        self.assertEqual("- chạy:\n\n  ```bash\n# cài đặt\n  ```\n\n## Chương\n", shift_headings(text))
+
+    def test_longer_fence_can_hold_a_shorter_one(self):
+        text = "````markdown\n```java\n# a\n```\n# b\n````\n# Chương\n"
+        self.assertEqual("````markdown\n```java\n# a\n```\n# b\n````\n## Chương\n", shift_headings(text))
+
+    def test_hash_without_space_is_not_a_heading(self):
+        self.assertEqual("#nhãn\n", shift_headings("#nhãn\n"))
+
+
+class PrepareTest(unittest.TestCase):
+
+    def test_part_title_comes_before_its_chapters(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, work = Path(temp) / "repo", Path(temp) / "work"
+            (root / "docs/con").mkdir(parents=True)
+            (root / "docs/mot.md").write_text("# Một\n")
+            (root / "docs/con/hai.md").write_text("# Hai\n")
+            book = Book("Sách", "", "", "vi", None, root, (
+                Part("Phần I", (root / "docs/mot.md",)),
+                Part("Phần II", (root / "docs/con/hai.md",)),
+            ))
+
+            sources = prepare(book, work)
+
+            self.assertEqual([work / "part-1.md", work / "docs/mot.md", work / "part-2.md", work / "docs/con/hai.md"],
+                             sources)
+            self.assertEqual(["# Phần I\n", "## Một\n", "# Phần II\n", "## Hai\n"],
+                             [source.read_text() for source in sources])
+
+
+if __name__ == "__main__":
+    unittest.main()
