@@ -70,7 +70,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt
   `lang=vi`; PDF khổ A4, `mainfont` Noto Serif, `codefont` Noto Sans Mono; EPUB `--split-level=2`; HTML một file
   (`--embed-resources --standalone`). Test chạy thật với một sách hai chương nhỏ: PDF có `%PDF`, EPUB mở được bằng
   `zipfile`, HTML chứa chữ "Đảo chiều".
-- [ ] **B01.5 Lệnh.** `python3 book/build.py [pdf|epub|html ...]`, bỏ trống là cả ba. Mã thoát: 0 xong, 1 lỗi nội
+- [x] **B01.5 Lệnh.** `python3 book/build.py [pdf|epub|html ...]`, bỏ trống là cả ba. Mã thoát: 0 xong, 1 lỗi nội
   dung, 2 lỗi công cụ. In đường dẫn từng file đã tạo.
 - [ ] **B01.6** Thêm `book/.tools/`, `node_modules/` vào `.gitignore` (`build/` đã có). Ghi lệnh vào `CLAUDE.md`.
 
