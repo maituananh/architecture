@@ -24,3 +24,12 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | khoá lạc quan | optimistic lock | Cứ làm, lúc lưu mới kiểm tra có ai sửa trước không | 3 |
 | deadlock | deadlock | Hai bên giữ thứ bên kia cần và chờ nhau mãi | 3 |
 | đối soát | reconciliation | Định kỳ so giao dịch của cổng thanh toán với đơn của mình | 3 |
+| phụ thuộc | dependency | A cần B thì mới biên dịch hoặc chạy đúng được | 4 |
+| phụ thuộc gián tiếp | transitive dependency | A cần B, B cần C, nên A cũng cần C | 4 |
+| độ dính | coupling | Sửa bên này thì bên kia phải sửa theo nhiều hay ít | 4 |
+| độ gắn kết | cohesion | Những thứ ở chung một chỗ có cùng phục vụ một việc không | 4 |
+| ranh giới | boundary | Chỗ mà một thay đổi dừng lại, không lan tiếp | 4 |
+| tách mối bận tâm | separation of concerns | Mỗi phần code lo một loại việc | 4 |
+| đóng gói | encapsulation | Dữ liệu chỉ đổi được qua những method mà object cho phép | 4 |
+| che giấu thông tin | information hiding | Mỗi phần giấu đi một quyết định, để đổi nó mà phần khác không biết | 4 |
+| interface, bản hiện thực | interface, implementation | Danh sách việc làm được; class viết ra cách làm | 4 |

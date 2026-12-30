@@ -756,7 +756,5 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer` để đưa v�
 
 ## Đọc thêm
 
-- Chương 4 đang được viết. Trong lúc chờ, đọc tiếp [phần khái niệm, bản ngắn](khai-niem/README.md). Nó bắt đầu đúng từ bốn
-  chỗ đau ở trên.
 - Quyết định liên quan: [ADR 002](adr/002-contract-test-qua-http.md), [ADR 003](adr/003-dinh-dang-loi.md),
   [ADR 006](adr/006-khoa-va-idempotency.md).

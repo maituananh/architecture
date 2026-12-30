@@ -14,6 +14,16 @@ một nhóm test: `./gradlew :n-layer:test --tests '*TênNhóm*'`.
 |-----------|--------------------|-----------|------|--------|
 | Transaction Script | Mỗi thao tác là một method chạy từ trên xuống, dữ liệu để riêng | [OrderService](../n-layer/src/main/java/com/example/shop/service/OrderService.java) | [NLayerApiTest](../n-layer/src/test/java/com/example/shop/NLayerApiTest.java) | [3](03-n-layer.md#3-từ-mới) |
 
+### Khái niệm nền
+
+| Khái niệm | Một câu định nghĩa | Class mẫu | Test | Chương |
+|-----------|--------------------|-----------|------|--------|
+| Phụ thuộc | A cần B thì mới biên dịch hoặc chạy đúng được | [InventoryService](../n-layer/src/main/java/com/example/shop/service/InventoryService.java), không biết `Order` | Không có test | [4](04-phu-thuoc-va-ranh-gioi.md#2-phụ-thuộc) |
+| Độ dính, độ gắn kết | Sửa bên này thì bên kia phải sửa theo nhiều hay ít; những thứ ở chung một chỗ có cùng phục vụ một việc không | [OrderService](../n-layer/src/main/java/com/example/shop/service/OrderService.java) so với [AddOrderLineInteractor](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/AddOrderLineInteractor.java) | [DraftOrderTest](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/DraftOrderTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#3-độ-dính-và-độ-gắn-kết) |
+| Tách mối bận tâm | Mỗi phần code lo một loại việc | [GlobalExceptionHandler](../n-layer/src/main/java/com/example/shop/controller/GlobalExceptionHandler.java) | [LayerRulesTest](../n-layer/src/test/java/com/example/shop/LayerRulesTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#4-tách-mối-bận-tâm) |
+| Đóng gói | Dữ liệu chỉ đổi được qua những method mà object cho phép | [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java) so với [Stock](../n-layer/src/main/java/com/example/shop/entity/Stock.java) | [StockItemTest](../clean/with-ddd/entities/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#5-đóng-gói) |
+| Interface | Danh sách việc làm được, không nói làm bằng cách nào | [PaymentGateway](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/PaymentGateway.java), hai bản: [FakePaymentGateway](../clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/payment/FakePaymentGateway.java) và [ScriptedPayment](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/fake/ScriptedPayment.java) | [OrderLifecycleTest](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/OrderLifecycleTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#6-interface) |
+
 ### Kỹ thuật nền
 
 Không thuộc riêng kiến trúc nào, cả 7 bản đều dùng.
@@ -79,7 +89,10 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 
 | Class | Khái niệm |
 |-------|-----------|
-| `OrderService` | Transaction Script |
+| `OrderService` | Transaction Script; ví dụ về độ gắn kết kém |
+| `Stock` | Ví dụ về đóng gói hở |
+| `StockItem` (Clean) | Đóng gói |
+| `PaymentGateway`, `ScriptedPayment` (Clean) | Interface |
 | `OrderJpaRepository.findForUpdate`, `StockJpaRepository.findAllForUpdate` | Khoá bi quan, thứ tự khoá |
 | `Order.version` | Khoá lạc quan |
 | `PaymentAttempt`, `FakePaymentClient` | Idempotency-Key |
