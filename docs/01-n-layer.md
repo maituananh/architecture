@@ -386,11 +386,11 @@ Làm xong mỗi bài, chạy `git restore n-layer` để đưa code về như c�
    thì làm thế nào?
 5. Trong bốn chỗ đau, chỗ nào không thể chữa bằng cách đổi kiến trúc? Vì sao?
 
-Đáp án: [phu-luc-dap-an.md](phu-luc-dap-an.md#chương-1).
+Đáp án: [phụ lục đáp án, chương 1](phu-luc-dap-an.md#chương-1).
 
 ## Đọc thêm
 
 - Chương tiếp theo: [đọc phần khái niệm thế nào](khai-niem/README.md). Nó bắt đầu đúng từ bốn chỗ đau ở trên.
-- Bản đồ khái niệm: [concept-map.md](concept-map.md).
+- [Bản đồ khái niệm](concept-map.md).
 - Quyết định liên quan: [ADR 002](adr/002-contract-test-qua-http.md),
   [ADR 003](adr/003-dinh-dang-loi.md), [ADR 006](adr/006-khoa-va-idempotency.md).

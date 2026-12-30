@@ -90,12 +90,14 @@ Tên các nhóm: `Products`, `Inventory`, `DraftOrders`, `OrderConfirmation`, `O
 | [Mở rộng](khai-niem/7-mo-rong.md) | Khi hệ thống lớn hơn thì còn gì nữa? |
 
 Khi cần tra cứu:
-- [tra-cuu.md](khai-niem/tra-cuu.md): danh sách mọi khái niệm kèm mã, và những từ cùng tên khác nghĩa;
-- [concept-map.md](concept-map.md): từ một khái niệm tìm ra class, hoặc từ một class tìm ra khái niệm;
-- [phu-luc-thuat-ngu.md](phu-luc-thuat-ngu.md): thuật ngữ Việt - Anh;
-- [phu-luc-dap-an.md](phu-luc-dap-an.md): đáp án bài tập;
-- [adr/](adr/): vì sao dự án chọn cách này mà không chọn cách kia. **ADR** (Architecture Decision
-  Record) là một trang ngắn ghi lại một quyết định và lý do của nó.
+- [Tra cứu khái niệm](khai-niem/tra-cuu.md): danh sách mọi khái niệm kèm mã, và những từ cùng tên khác nghĩa;
+- [Bản đồ khái niệm](concept-map.md): từ một khái niệm tìm ra class, hoặc từ một class tìm ra khái niệm;
+- [Thuật ngữ Việt - Anh](phu-luc-thuat-ngu.md);
+- [Đáp án](phu-luc-dap-an.md) của bài tập và câu tự kiểm tra;
+- [ADR 001](adr/001-monorepo-mot-gradle-build.md), [002](adr/002-contract-test-qua-http.md),
+  [003](adr/003-dinh-dang-loi.md), [006](adr/006-khoa-va-idempotency.md): vì sao dự án
+  chọn cách này mà không chọn cách kia. **ADR** (Architecture Decision Record) là một trang ngắn ghi lại một quyết định
+  và lý do của nó.
 
 ## 5. Hai quy ước khi đọc
 
@@ -130,4 +132,4 @@ Khi cần tra cứu:
 4. Vì sao test dùng PostgreSQL thật?
 5. Muốn biết vì sao dự án chọn một cách làm nào đó, bạn tìm ở đâu?
 
-Đáp án: [phu-luc-dap-an.md](phu-luc-dap-an.md#chương-0).
+Đáp án: [phụ lục đáp án, chương 0](phu-luc-dap-an.md#chương-0).

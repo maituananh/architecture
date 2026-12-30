@@ -20,7 +20,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    DDD.
 4. Vì nhiều lỗi chỉ lộ ra với database thật: hai request chen nhau, so sánh chữ có dấu, ràng buộc không
    cho trùng.
-5. Trong [adr/](adr/).
+5. Trong các trang ADR ở phụ lục, ví dụ [ADR 001](adr/001-monorepo-mot-gradle-build.md).
 
 ## Chương 1
 

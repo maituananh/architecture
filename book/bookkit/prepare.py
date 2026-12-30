@@ -3,11 +3,11 @@
 import re
 from pathlib import Path
 
-from bookkit import code, mermaid
+from bookkit import code, links, mermaid
+from bookkit.lines import with_code_flag
 from bookkit.manifest import Book
 from bookkit.problems import Problem
 
-FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
 HEADING = re.compile(r"#{1,6}\s")
 
 
@@ -27,8 +27,9 @@ def prepare(book: Book, work: Path) -> list[Path]:
         for chapter in part.chapters:
             # Giữ nguyên cây thư mục của repo, để link tương đối giữa các chương vẫn đúng.
             name = chapter.relative_to(book.root)
-            text, broken = mermaid.replace(name, chapter.read_text(), work / "img")
-            problems += broken
+            text, bad_links = links.resolve(name, chapter.read_text(), book)
+            text, bad_diagrams = mermaid.replace(name, text, work / "img")
+            problems += sorted(bad_links + bad_diagrams)
             sources.append(write(work / name, shift_headings(code.tidy(text))))
     if problems:
         raise ContentError(problems)
@@ -37,19 +38,8 @@ def prepare(book: Book, work: Path) -> list[Path]:
 
 def shift_headings(text: str, by: int = 1) -> str:
     """Hạ mọi tiêu đề xuống `by` cấp: trong sách, cấp 1 dành cho tên phần, chương là cấp 2."""
-    lines = []
-    open_fence = None         # dấu ``` đang mở, None nếu không đứng trong khối code
-    for line in text.splitlines(keepends=True):
-        fence = FENCE.match(line)
-        if open_fence:
-            if fence and fence[1].startswith(open_fence) and not fence[2].strip():
-                open_fence = None
-        elif fence:
-            open_fence = fence[1]
-        elif HEADING.match(line):
-            line = "#" * by + line
-        lines.append(line)
-    return "".join(lines)
+    return "".join("#" * by + line if not is_code and HEADING.match(line) else line
+                   for line, is_code in with_code_flag(text))
 
 
 def write(path: Path, text: str) -> Path:

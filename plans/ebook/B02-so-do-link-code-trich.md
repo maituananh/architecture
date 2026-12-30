@@ -27,7 +27,7 @@ def tidy(text: str) -> str                                     # dòng đánh d�
 
 # links.py
 def slug(heading: str) -> str                                  # cùng quy tắc với GitHub
-def resolve(md: Path, text: str, book: Book, repo: Path) -> tuple[str, list[Problem]]
+def resolve(md: Path, text: str, book: Book) -> tuple[str, list[Problem]]
 
 # snippets.py
 def check(md: Path, text: str, repo: Path) -> list[Problem]
@@ -44,7 +44,7 @@ def check(md: Path, text: str, repo: Path) -> list[Problem]
   - Chữ trong mọi hình cùng một cỡ. Hình to quá, phải thu nhỏ tới mức chữ dưới 7pt, thì là `Problem`: chia thành hai
     hình, bớt chữ, hoặc đổi chiều vẽ. Người dùng chê sơ đồ khó đọc ngày 30/12/2026.
   - Test: sơ đồ sai cú pháp → `Problem` có đúng file và số dòng, không tạo hình trống.
-- [ ] **B02.2 Link.** Bốn loại, mỗi loại một test:
+- [x] **B02.2 Link.** Bốn loại, mỗi loại một test:
 
   | Link trong bản thảo | Trong sách |
   |---------------------|------------|

@@ -43,6 +43,18 @@ class RenderTest(unittest.TestCase):
         with zipfile.ZipFile(self.render("epub", diagram)) as epub:
             self.assertTrue(any(name.endswith(".png") for name in epub.namelist()))
 
+    def test_link_goes_to_the_other_chapter_in_every_format(self):
+        links = "Xem lại [chương một](mot.md) và [mục tiêu của nó](mot.md#mục-tiêu).\n"
+
+        self.assertTrue(self.render("pdf", links).exists())       # Typst không ra file nếu link trỏ vào chỗ không có
+        html = self.render("html", links).read_text()
+        for target in re.findall(r'href="#([^"]*)"', html):
+            self.assertIn(f'id="{target}"', html)
+        self.assertNotIn('.md"', html)
+        with zipfile.ZipFile(self.render("epub", links)) as epub:
+            pages = "".join(epub.read(name).decode() for name in epub.namelist() if "/text/ch" in name)
+        self.assertRegex(pages, r'href="ch\d+.xhtml#[^"]*mục-tiêu"')
+
     def test_quoted_code_shows_where_it_comes_from(self):
         code = '<!-- trích: n-layer/src/main/java/A.java -->\n```java\n    int gia = 1;\n```\n'
 
@@ -91,8 +103,12 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn(self.root.name, self.render("html").read_text())
 
     def test_failure_is_reported_and_leaves_no_file(self):
+        page = self.root / "part-1.md"
+        page.write_text("# Phần I\n\nXem [mục này](#khong-co).\n")
+        book = Book("Sách thử", "", "", "vi", None, self.root, ())
+
         with self.assertRaisesRegex(RenderError, "khong-co"):
-            self.render("pdf", second_chapter="Xem [mục này](#khong-co).\n")
+            render(book, [page], "pdf", self.out)
 
         self.assertEqual([], list(self.out.glob("*")))
 
