@@ -5,6 +5,7 @@
 Đọc xong chương này, bạn:
 - biết cuốn sách định trả lời câu hỏi gì;
 - chạy được ứng dụng và bộ test trên máy mình;
+- nhìn thấy trước đích đến, và chọn được lộ trình đọc;
 - biết tìm một khái niệm hoặc một đoạn code ở đâu.
 
 ## 1. Câu hỏi của cuốn sách
@@ -41,19 +42,39 @@ flowchart LR
 
 ## 3. Chạy thử
 
-Bạn cần:
-- JDK 17 trở lên để chạy Gradle. Code dùng Java 25, Gradle tự tải về nếu máy chưa có.
-- Docker đang chạy. Ứng dụng và test đều dùng PostgreSQL thật, vì nhiều lỗi chỉ lộ ra với database thật:
-  hai request chen nhau, so sánh chữ có dấu, ràng buộc không cho trùng.
-- Mạng, cho lần chạy đầu tiên.
+Máy cần có `git` và `curl`, Linux và macOS thường đã có sẵn. Trên Windows, hãy dùng WSL, một bản Linux chạy ngay trong
+Windows. Rồi cài thêm hai thứ:
+- **JDK 17 trở lên** để chạy Gradle, ví dụ từ [Adoptium](https://adoptium.net). Code dùng Java 25, Gradle tự tải về
+  nếu máy chưa có.
+- **Docker**, theo [hướng dẫn cài đặt](https://docs.docker.com/get-started/get-docker/). Ứng dụng và test đều dùng
+  PostgreSQL thật, vì nhiều lỗi chỉ lộ ra với database thật: hai request chen nhau, so sánh chữ có dấu, ràng buộc
+  không cho trùng.
 
-Chạy ứng dụng (lệnh này tự bật PostgreSQL):
+Kiểm tra đã cài xong:
+
+```bash
+java -version
+docker compose version
+docker run --rm hello-world
+```
+
+Lệnh đầu phải in ra số từ 17 trở lên. Lệnh thứ hai in ra một số phiên bản. Lệnh cuối in ra `Hello from Docker!`.
+
+Tải code về. Mọi lệnh trong sách đều chạy từ thư mục `architecture`, và viết cho bash hoặc zsh:
+
+```bash
+git clone https://github.com/maituananh/architecture.git
+cd architecture
+```
+
+Chạy ứng dụng. Lệnh này tự bật PostgreSQL. Lần đầu cần mạng và mất vài phút để tải thư viện:
 
 ```bash
 ./gradlew :n-layer:bootRun
 ```
 
-Mở một cửa sổ dòng lệnh khác, tạo một sản phẩm:
+Đợi tới khi thấy dòng có chữ `Started ShopApplication`. Lệnh này không tự kết thúc: cửa sổ đứng yên nghĩa là ứng dụng đang
+chạy. Cứ để đó, mở một cửa sổ dòng lệnh khác và tạo một sản phẩm:
 
 ```bash
 curl -i -X POST localhost:8080/api/products \
@@ -63,34 +84,80 @@ curl -i -X POST localhost:8080/api/products \
 
 Bạn sẽ thấy `HTTP/1.1 201`. **SKU** là mã riêng của một mặt hàng, như mã trên tem giá.
 
-Dừng ứng dụng bằng `Ctrl+C`. PostgreSQL vẫn chạy; tắt nó bằng `docker compose stop`.
+Dừng ứng dụng bằng `Ctrl+C`. PostgreSQL vẫn chạy; tắt nó bằng `docker compose stop`. Dữ liệu
+đã tạo vẫn còn cho lần sau.
 
-Chạy test:
+Mỗi bản trong bảy bản là một project riêng của Gradle. Chạy test của bản `n-layer`, thấy `BUILD SUCCESSFUL` là đạt:
 
 ```bash
 ./gradlew -p n-layer check                                    # toàn bộ test của một project
 ./gradlew :n-layer:test --tests '*OrderConfirmation*'         # một nhóm test
 ```
 
-Tên các nhóm: `Products`, `Inventory`, `DraftOrders`, `OrderConfirmation`, `OrderLifecycle`,
-`Concurrency`, `ErrorFormat`.
+Mỗi test có một mã, ví dụ C7. Chữ cái cho biết nhóm:
 
-## 4. Nên đọc theo thứ tự nào
+| Nhóm | Mã | Về việc gì |
+|------|----|------------|
+| `Products` | P | Sản phẩm |
+| `Inventory` | I | Nhập kho, xem kho |
+| `DraftOrders` | O | Tạo đơn, sửa đơn nháp |
+| `OrderConfirmation` | C | Xác nhận đơn, thu tiền |
+| `OrderLifecycle` | L | Xuất giao, giao xong, huỷ |
+| `Concurrency` | X | Hai yêu cầu đến cùng lúc |
+| `ErrorFormat` | E | Cách báo lỗi |
 
-Đọc lần lượt từ trên xuống. Mỗi chương chỉ dùng những gì chương trước đã dạy.
+Mỗi nhóm là một file trong [contract-tests/](../contract-tests/src/main/java/com/example/shop/contract/), ví dụ nhóm C
+ở `OrderConfirmationContract.java`.
 
-| Đọc | Bạn sẽ trả lời được |
-|-----|---------------------|
-| [Chương 3: N-Layer](03-n-layer.md) | Cách viết quen thuộc bắt đầu đau ở đâu? |
-| [Phần khái niệm đọc thế nào](khai-niem/README.md) | Hai câu hỏi lớn của cả phần khái niệm là gì? |
-| [Nền tảng](khai-niem/1-nen-tang.md) | Làm sao để quy tắc nghiệp vụ không dính vào database? |
-| [DDD chiến lược](khai-niem/5-ddd-chien-luoc.md) | Hiểu nghiệp vụ và chia nó thành từng phần ra sao? |
-| [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md) | Viết quy tắc thế nào để không ai phá được? |
-| [Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md), [Onion](khai-niem/3-onion.md) | Đặt code ở đâu, ai được gọi ai? Có DDD và không có DDD thì khác gì? |
-| [Mở rộng](khai-niem/7-mo-rong.md) | Khi hệ thống lớn hơn thì còn gì nữa? |
+## 4. Đích đến
 
-Khi cần tra cứu:
-- [Tra cứu khái niệm](khai-niem/tra-cuu.md): danh sách mọi khái niệm kèm mã, và những từ cùng tên khác nghĩa;
+Trước khi đi, hãy nhìn nơi sẽ tới. Dưới đây là việc xảy ra khi khách tên An bấm nút "Xác nhận đơn", trong một ứng dụng
+viết xong bằng mọi thứ cuốn sách dạy:
+
+```mermaid
+flowchart TD
+    accTitle: Một cú bấm "Xác nhận" trong ứng dụng hoàn chỉnh. Số trong ngoặc là chương dạy phần đó
+    K(["An bấm <b>Xác nhận</b>"]) --> W["<b>Cửa vào</b>: nhận yêu cầu (8)"]
+    W --> A["<b>Application Service</b>: điều phối, không giữ quy tắc (23)"]
+    A -- "1" --> I["<b>Vùng kho</b><br/>giữ hàng<br/>(13, 14)"]
+    A -- "2" --> T["<b>Cửa ra</b><br/>gọi cổng<br/>thanh toán (5, 8)"]
+    A -- "3" --> O["<b>Aggregate Order</b><br/>giữ quy tắc<br/>của đơn (18, 19)"]
+    A -- "4" --> R["<b>Repository</b><br/>lưu đơn<br/>(22)"]
+    O --> V["<b>Value Object</b><br/>tiền, số lượng<br/>(16)"]
+    classDef loi fill:#d9efdc,stroke:#2f7d4f
+    class O,V loi
+```
+
+Bạn chưa cần hiểu các từ này. Chỉ cần nhớ hai điều:
+
+- Chương 4 đến 24 làm ra **từng ô** của hình, mỗi lần một ô. Hai ô xanh là nơi giữ quy tắc của cửa hàng.
+- Từ chương 25, bạn gặp Clean, Hexagonal và Onion. Bản **có DDD** của cả ba đều có đủ các ô này, chỉ khác nhau ở chỗ đặt
+  mỗi ô vào thư mục nào và ai được gọi ai. Bản **không có DDD** thì thiếu hai ô xanh, nên quy tắc phải nằm ở chỗ khác.
+
+Lạc ở giữa sách thì quay lại hình này, xem mình đang đứng ở ô nào.
+
+## 5. Bản đồ của sách
+
+| Phần | Chương | Đọc xong bạn trả lời được |
+|------|--------|---------------------------|
+| I. Khởi động | 1-3 | Bài toán là gì, và cách viết quen thuộc bắt đầu đau ở đâu? |
+| II. Khái niệm nền | 4-8 | Làm sao để quy tắc nghiệp vụ không dính vào database? |
+| III. DDD chiến lược | 9-14 | Hiểu nghiệp vụ và chia nó thành từng vùng ra sao? |
+| IV. DDD chiến thuật | 15-24 | Viết class thế nào để không ai phá được quy tắc? |
+| V. Clean Architecture | 25-26 | Mỗi việc của người dùng nằm ở đâu? Có DDD thì khác gì? |
+| VI. Hexagonal | 27-28 | Vì sao chỉ cần chia trong và ngoài? Có DDD thì khác gì? |
+| VII. Onion | 29-30 | Bên trong chia mấy vòng? Có DDD thì khác gì? |
+| VIII. Đặt tất cả cạnh nhau | 31-33 | Cùng một thay đổi, mỗi cách viết tốn bao nhiêu công? |
+| IX. Khi nghiệp vụ lớn hơn | 34-36 | Quy tắc không thuộc riêng ai thì đặt đâu? Hệ thống lớn lên thì sao? |
+| X. Áp dụng vào dự án của bạn | 37-39 | Còn những kiến trúc nào khác, chọn cái nào, bắt đầu từ đâu? |
+
+> **Sách đang được viết dần.** Đã có chương 1 đến 3. Từ chương 4 trở đi, bạn tạm đọc bản ngắn, theo đúng thứ tự trên:
+> [cách đọc](khai-niem/README.md), [nền tảng](khai-niem/1-nen-tang.md), [DDD chiến lược](khai-niem/5-ddd-chien-luoc.md),
+> [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md), [Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md),
+> [Onion](khai-niem/3-onion.md), [mở rộng](khai-niem/7-mo-rong.md).
+
+Cuối sách có phần để tra cứu:
+- [Tra cứu khái niệm](khai-niem/tra-cuu.md): danh sách mọi khái niệm, và những từ cùng tên khác nghĩa;
 - [Bản đồ khái niệm](concept-map.md): từ một khái niệm tìm ra class, hoặc từ một class tìm ra khái niệm;
 - [Thuật ngữ Việt - Anh](phu-luc-thuat-ngu.md);
 - [Đáp án](phu-luc-dap-an.md) của bài tập và câu tự kiểm tra;
@@ -99,7 +166,17 @@ Khi cần tra cứu:
   chọn cách này mà không chọn cách kia. **ADR** (Architecture Decision Record) là một trang ngắn ghi lại một quyết định
   và lý do của nó.
 
-## 5. Hai quy ước khi đọc
+## 6. Hai lộ trình
+
+**Đọc từ đầu.** Dành cho người mới. Mỗi chương chỉ dùng những gì chương trước đã dạy, nên đừng nhảy cóc.
+
+**Đọc nhanh, 14 chương.** Dành cho người cần nắm ý chính trước: 1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 25, 26, 32, 38. Bạn
+sẽ gặp vài từ của những chương bị bỏ qua, khi đó tra ở [phụ lục thuật ngữ](phu-luc-thuat-ngu.md). Lộ trình này chỉ đi
+qua một kiến trúc là Clean. Hexagonal và Onion để đọc sau, vì khi đã hiểu một cái thì hai cái kia rất nhanh.
+
+Dù chọn lộ trình nào, hãy đọc kỹ chương 2 và 3: hầu hết ví dụ về sau lấy từ đó.
+
+## 7. Hai quy ước khi đọc
 
 - Đoạn code nào có ghi đường dẫn là code thật trong repo; dấu `// ...` nghĩa là đã lược bớt. Đoạn nào
   ghi "minh hoạ" thì không có trong repo. Vài đoạn lấy từ hai dự án mã nguồn mở khác, chỗ đó ghi rõ tên dự án.
@@ -111,13 +188,14 @@ Khi cần tra cứu:
 
 | Hiện tượng | Nguyên nhân thường gặp |
 |------------|------------------------|
-| `Could not find a valid Docker environment` | Docker chưa chạy, hoặc tài khoản của bạn chưa có quyền dùng Docker |
+| `failed to connect to the docker API`, `Cannot connect to the Docker daemon`, hoặc khi chạy test là `Could not find a valid Docker environment` | Docker chưa chạy, hoặc tài khoản của bạn chưa có quyền dùng Docker |
 | `port is already allocated` hoặc `address already in use` khi chạy ứng dụng | Máy đã có một PostgreSQL ở cổng 5432. Tắt nó trước |
-| `Port 8080 was already in use` | Ứng dụng lần trước còn chạy |
+| `Port 8080 was already in use` | Ứng dụng lần trước còn chạy. Tắt nó trước |
 
 ## Bài tập
 
-1. Chạy ứng dụng rồi tạo sản phẩm `AO-THUN` hai lần. Lần thứ hai trả về status và `code` nào?
+1. Bạn đã tạo sản phẩm `AO-THUN` ở mục 3. Tạo nó thêm một lần nữa. Dòng đầu tiên của câu trả lời ghi số mấy? Trường
+   `code` trong JSON ghi gì?
 2. Chạy riêng nhóm `Products`. Có bao nhiêu test? Kết quả chi tiết nằm ở
    `n-layer/build/reports/tests/test/index.html`.
 3. Mở [ProductContract.java](../contract-tests/src/main/java/com/example/shop/contract/ProductContract.java),
