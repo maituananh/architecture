@@ -22,9 +22,11 @@ DIAGRAM = re.compile(r"^```mermaid\n(.*?)^```$", re.S | re.M)
 CAPTION = re.compile(r"^\s*accTitle:\s*(.+?)\s*$", re.M)
 
 SCALE = 3                     # phóng 3 lần để in ra vẫn nét
-MAX_WIDTH_CM = 15
-MAX_HEIGHT_CM = 10
-CM_PER_PIXEL = 2.54 / 96 / SCALE
+MAX_WIDTH_CM = 16.5
+MAX_HEIGHT_CM = 15
+DRAWN_PT = 11.25              # cỡ chữ lúc vẽ: fontSize 15px trong mermaid.json
+TEXT_PT = 9                   # cỡ chữ muốn có trên trang, nhỏ hơn chữ của bài một chút
+MIN_TEXT_PT = 7               # nhỏ hơn mức này thì khó đọc
 PARALLEL = 4
 
 
@@ -40,10 +42,17 @@ def replace(md: Path, text: str, images: Path) -> tuple[str, list[Problem]]:
     problems = []
     for diagram, result in reversed(list(zip(diagrams, results))):       # từ cuối lên, để vị trí không lệch
         if isinstance(result, Path):
-            text = text[:diagram.start()] + markdown_image(diagram[1], result) + text[diagram.end():]
+            width_px, height_px = png_size(result)
+            width_cm = display_width_cm(width_px, height_px)
+            message = too_small(text_size_pt(width_px, width_cm))
         else:
+            message = f"sơ đồ không vẽ được: {result}"
+        if message:
             line = text.count("\n", 0, diagram.start()) + 1
-            problems.insert(0, Problem(md, line, f"sơ đồ không vẽ được: {result}"))
+            problems.insert(0, Problem(md, line, message))
+        else:
+            image = markdown_image(diagram[1], result, width_cm)
+            text = text[:diagram.start()] + image + text[diagram.end():]
     return text, problems
 
 
@@ -79,15 +88,31 @@ def draw(code: str, target: Path) -> str | None:
     return "\n    ".join(message.splitlines()[:6])
 
 
-def markdown_image(code: str, image: Path) -> str:
+def markdown_image(code: str, image: Path, width: float) -> str:
     caption = CAPTION.search(code)
-    width = display_width_cm(*png_size(image))
     return f"![{caption[1] if caption else ''}]({image.parent.name}/{image.name}){{width={width:.1f}cm}}"
 
 
 def display_width_cm(width_px: int, height_px: int) -> float:
-    """Bề rộng trên trang: không phóng to hơn cỡ thật, không quá khổ trang, giữ tỉ lệ."""
-    return min(MAX_WIDTH_CM, width_px * CM_PER_PIXEL, MAX_HEIGHT_CM * width_px / height_px)
+    """Bề rộng trên trang: chữ trong mọi hình cùng cỡ TEXT_PT, trừ hình quá khổ trang thì phải thu nhỏ."""
+    wanted = real_width_cm(width_px) * TEXT_PT / DRAWN_PT
+    return min(MAX_WIDTH_CM, wanted, MAX_HEIGHT_CM * width_px / height_px)
+
+
+def text_size_pt(width_px: int, width_cm: float) -> float:
+    """Cỡ chữ trong hình khi lên trang."""
+    return DRAWN_PT * width_cm / real_width_cm(width_px)
+
+
+def real_width_cm(width_px: int) -> float:
+    return width_px / SCALE / 96 * 2.54
+
+
+def too_small(size: float) -> str | None:
+    if size >= MIN_TEXT_PT:
+        return None
+    return (f"chữ trong sơ đồ chỉ còn {size:.1f}pt khi lên trang, cần ít nhất {MIN_TEXT_PT}pt."
+            " Chia thành hai hình, bớt chữ, hoặc đổi chiều vẽ (TD, LR)")
 
 
 def png_size(image: Path) -> tuple[int, int]:

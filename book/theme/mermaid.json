@@ -19,6 +19,6 @@
     "noteBorderColor": "#c9a24b",
     "activationBkgColor": "#dfe7f0"
   },
-  "flowchart": { "curve": "linear", "nodeSpacing": 40, "rankSpacing": 40, "padding": 10, "wrappingWidth": 520 },
-  "sequence": { "mirrorActors": false, "messageMargin": 30, "actorMargin": 40, "wrap": true }
+  "flowchart": { "useMaxWidth": false, "curve": "linear", "nodeSpacing": 40, "rankSpacing": 40, "padding": 10, "wrappingWidth": 520, "minNodeWidth": 40 },
+  "sequence": { "useMaxWidth": false, "mirrorActors": false, "messageMargin": 30, "actorMargin": 24, "width": 116, "wrap": true }
 }

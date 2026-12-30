@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import mock
 
 from bookkit import mermaid
-from bookkit.mermaid import display_width_cm, replace
+from bookkit.mermaid import MAX_HEIGHT_CM, MAX_WIDTH_CM, display_width_cm, png_size, replace, text_size_pt
 from bookkit.problems import Problem
 
 GOOD = """# Chương
@@ -21,14 +21,14 @@ Hết.
 
 class DisplayWidthTest(unittest.TestCase):
 
+    def test_text_in_every_diagram_is_a_bit_smaller_than_the_body(self):
+        self.assertAlmostEqual(9, text_size_pt(600, display_width_cm(600, 300)))
+
     def test_wide_image_fits_the_page(self):
-        self.assertEqual(15, display_width_cm(3000, 1000))
+        self.assertEqual(MAX_WIDTH_CM, display_width_cm(6000, 1000))
 
     def test_tall_image_is_limited_by_height(self):
-        self.assertEqual(5, display_width_cm(1000, 2000))
-
-    def test_small_image_is_not_blown_up(self):
-        self.assertLess(display_width_cm(600, 300), 6)
+        self.assertEqual(MAX_HEIGHT_CM / 2, display_width_cm(3000, 6000))
 
 
 class ReplaceTest(unittest.TestCase):
@@ -77,6 +77,22 @@ class ReplaceTest(unittest.TestCase):
         self.assertEqual([(self.md, 3)], [(problem.file, problem.line) for problem in problems])
         self.assertIn("sơ đồ", problems[0].message)
         self.assertEqual([], list(self.images.glob("*")))
+
+    def test_diagram_wider_than_the_screen_keeps_its_real_size(self):
+        self.draw_a_row_of(8)
+
+        [image] = self.images.glob("*.png")
+        self.assertGreater(png_size(image)[0], 1000 * mermaid.SCALE)
+
+    def test_diagram_with_unreadable_text_is_reported(self):
+        problems = self.draw_a_row_of(12)
+
+        self.assertEqual([(self.md, 1)], [(problem.file, problem.line) for problem in problems])
+        self.assertIn("chữ trong sơ đồ", problems[0].message)
+
+    def draw_a_row_of(self, boxes: int) -> list[Problem]:
+        row = " --> ".join(f"A{i}[Bước thứ {i}]" for i in range(boxes))
+        return replace(self.md, f"```mermaid\nflowchart LR\n    {row}\n```\n", self.images)[1]
 
     def test_other_code_blocks_are_untouched(self):
         text = "```java\nclass A {}\n```\n"
