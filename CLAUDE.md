@@ -34,7 +34,7 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - Một nhóm contract test: `./gradlew :n-layer:test --tests '*OrderConfirmation*'`
 - Kiểm tra cả repo: `./gradlew check`
 - Dựng sách: `python3 book/build.py [pdf|epub|html]`, kết quả ở `book/build/`
-- Kiểm tra bản thảo (link, code trích, sơ đồ): `python3 book/build.py --check`
+- Kiểm tra bản thảo (khuôn chương, link, code trích, sơ đồ): `python3 book/build.py --check`
 - Test của script dựng sách: `python3 -m unittest discover -s book/tests -t book`
 
 ## Thư mục

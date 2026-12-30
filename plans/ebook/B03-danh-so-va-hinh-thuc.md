@@ -42,8 +42,9 @@
   tối. `book/theme/javadoc.xml`: chú thích `/** */` tiếng Việt không còn lốm đốm hai màu.
 - [x] **B03.5 Trang mẫu.** `book/tests/mau.md` có đủ: tiêu đề các cấp, bảng 5 cột, hai khối code đặt cạnh nhau,
   code 40 dòng, sơ đồ dọc, sơ đồ ngang, danh sách lồng nhau. Chụp lại các trang PDF, xem từng trang.
-- [ ] **B03.6 Kiểm tra khuôn.** `book/bookkit/structure.py`, hàm
-  `check(chapter: Path, answers: Path) -> list[Problem]`, chạy cùng `--check`:
+- [x] **B03.6 Kiểm tra khuôn.** `book/bookkit/structure.py`, hàm
+  `check(md: Path, text: str, answers: str) -> list[Problem]` (nhận sẵn nội dung, giống các hàm kiểm tra khác), chạy
+  cùng `--check`:
   - Mọi chương: có mục "Mục tiêu", "Lỗi hay gặp", "Bài tập" (từ 3 bài), "Tự kiểm tra" (đúng 5 câu), ít nhất một sơ
     đồ, và có mục cùng số chương trong `docs/phu-luc-dap-an.md`.
   - Mục nào có dòng `<!-- khái niệm: Tên -->` ngay dưới tiêu đề thì phải có đủ các mục con: "Chuyện hỏng", "Vì sao

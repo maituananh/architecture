@@ -14,7 +14,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B01](B01-dung-sach.md) | Một lệnh ra PDF, EPUB, HTML từ hai chương đã có | ✅ 30/12/2026 |
 | [B02](B02-so-do-link-code-trich.md) | Sơ đồ, link, code trích được xử lý và kiểm tra tự động | ✅ 30/12/2026 |
-| [B03](B03-danh-so-va-hinh-thuc.md) | Đánh lại số chương, hoàn thiện hình thức sách | 🟡 |
+| [B03](B03-danh-so-va-hinh-thuc.md) | Đánh lại số chương, hoàn thiện hình thức sách | 🔵 |
 
 ## Chặng 2. Khởi động
 
@@ -124,7 +124,8 @@ là bước 4 tới 7.
    và nguồn ghi ở "Đọc trước".
 2. **Thử phá thật:** sửa code như file phase ghi, chạy lệnh, chép nguyên văn kết quả, rồi `git restore`.
    `git status` phải sạch trước khi viết. Kết quả khác dự đoán thì viết theo kết quả.
-3. **Viết** theo thứ tự các mục trong ebook.md. Mỗi mục một ý mới.
+3. **Viết** theo thứ tự các mục trong ebook.md. Mỗi mục một ý mới. Mục dạy khái niệm có dòng
+   `<!-- khái niệm: Tên -->`, để máy kiểm tra đủ khuôn (cách ghi ở `.claude/rules/book.md`).
 4. **Bài tập** (từ 3) và **tự kiểm tra** (5 câu); đáp án vào `docs/phu-luc-dap-an.md`; từ mới vào
    `docs/phu-luc-thuat-ngu.md`; class mới vào `docs/concept-map.md`.
 5. **Dựng:** thêm chương vào `book/book.toml`, chạy `python3 book/build.py`, mở PDF xem từng trang của chương.
@@ -144,7 +145,7 @@ Chương 1, 2, 9, 11, 24, 31-33, 37-39 không theo khuôn nào, viết đúng c�
 
 ## Điều kiện xong chung cho mọi phase viết chương
 
-- `python3 book/build.py` ra đủ ba định dạng, không báo lỗi link hay code trích.
+- `python3 book/build.py` ra đủ ba định dạng, không báo lỗi khuôn chương, link hay code trích.
 - Chương đủ khuôn, đủ bài tập và đáp án; không dùng từ nào chưa giải thích.
 - `beginner-reader` không còn chỗ nào hiểu nhầm.
 - `git diff` không có thay đổi nào ở code của bảy project (trừ phase có ghi).

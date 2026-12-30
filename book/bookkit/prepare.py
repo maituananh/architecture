@@ -3,12 +3,13 @@
 import re
 from pathlib import Path
 
-from bookkit import code, links, mermaid, snippets
+from bookkit import code, links, mermaid, snippets, structure
 from bookkit.lines import with_code_flag
 from bookkit.manifest import Book
 from bookkit.problems import Problem
 
 HEADING = re.compile(r"#{1,6}\s")
+ANSWERS = "docs/phu-luc-dap-an.md"
 
 
 class ContentError(Exception):
@@ -22,16 +23,19 @@ def prepare(book: Book, work: Path) -> list[Path]:
     """Trả về các bản nháp theo đúng thứ tự trong sách. Mỗi phần có thêm một file chỉ chứa tên phần."""
     sources = []
     problems = []
+    answers = book.root / ANSWERS
+    answers_text = answers.read_text() if answers.is_file() else ""
     for number, part in enumerate(book.parts, start=1):
         sources.append(write(work / f"part-{number}.md", f"# {part.title}\n"))
         for chapter in part.chapters:
             # Giữ nguyên cây thư mục của repo, để link tương đối giữa các chương vẫn đúng.
             name = chapter.relative_to(book.root)
             original = chapter.read_text()
+            bad_structure = structure.check(name, original, answers_text) if structure.is_numbered_chapter(name) else []
             bad_code = snippets.check(name, original, book.root)
             text, bad_links = links.resolve(name, original, book)
             text, bad_diagrams = mermaid.replace(name, text, work / "img")
-            mistakes = sorted(bad_code + bad_links + bad_diagrams)
+            mistakes = sorted(bad_structure + bad_code + bad_links + bad_diagrams)
             problems += mistakes
             if not mistakes:
                 sources.append(write(work / name, shift_headings(code.tidy(text, book))))

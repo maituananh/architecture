@@ -14,6 +14,11 @@ Người đọc biết Java, Spring Boot cơ bản, N-Layer. Đang học, không
   chương ở `plans/ebook.md`; quy trình viết ở `plans/ebook/README.md`.
 - Mỗi khái niệm: vì sao nó ra đời, định nghĩa đơn giản, ví dụ đời thường, code, được gì, mất gì, khi nào dùng, khi
   nào thừa, lỗi hay gặp. Khuôn đầy đủ ở `plans/ebook.md` mục 3.
+- Chương trong sách (`docs/NN-*.md`) phải có các mục mang đúng tên "Mục tiêu", "Lỗi hay gặp", "Bài tập", "Tự kiểm
+  tra", và phụ lục đáp án phải có mục "Chương N". `--check` báo lỗi khi thiếu.
+- Mục dạy một khái niệm thì ghi `<!-- khái niệm: Tên -->` ngay dưới tiêu đề, và có đủ các mục con đúng tên này:
+  "Chuyện hỏng", "Vì sao nó ra đời", "Nó là gì", "Đừng nhầm với", "Trước và sau", "Được gì, mất gì", "Khi nào dùng,
+  khi nào thừa". Thử phá được thì thêm "Thử phá", đứng sau "Trước và sau". Tên mục con đánh số hay không đều được.
 - Thứ tự ba kiến trúc luôn là Clean, Hexagonal, Onion.
 - Code trích phải có thật trong repo, ghi đường dẫn. Code chỉ để minh hoạ thì ghi rõ "minh hoạ".
 - Ngay trên mỗi khối `java`, `kotlin`, `sql` có một dòng đánh dấu: `<!-- trích: đường/dẫn/File.java -->`,

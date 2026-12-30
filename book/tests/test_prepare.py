@@ -71,6 +71,22 @@ class PrepareTest(unittest.TestCase):
             places = [line.split(": ")[0] for line in str(caught.exception).splitlines() if not line.startswith(" ")]
             self.assertEqual(["mot.md:3", "mot.md:8", "mot.md:10", "hai.md:3"], places)
 
+    def test_only_numbered_chapters_must_follow_the_pattern(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "docs").mkdir()
+            (root / "docs/02-bai-toan.md").write_text("# Chương 2: Bài toán\n\n## Mục tiêu\n")
+            (root / "docs/phu-luc.md").write_text("# Phụ lục\n")
+            book = Book("Sách", "", "", "vi", None, root,
+                        (Part("Phần I", (root / "docs/02-bai-toan.md", root / "docs/phu-luc.md")),))
+
+            with self.assertRaises(ContentError) as caught:
+                prepare(book, root / "work")
+
+            self.assertIn('thiếu mục "Tự kiểm tra"', str(caught.exception))
+            self.assertIn("Chương 2", str(caught.exception))
+            self.assertNotIn("phu-luc.md:", str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

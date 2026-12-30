@@ -1,6 +1,6 @@
 """Dựng sách: python3 book/build.py [pdf|epub|html ...]. Bỏ trống thì dựng cả ba.
 
-Trước khi dựng luôn kiểm tra link, code trích và sơ đồ. Chỉ muốn kiểm tra thì thêm --check.
+Trước khi dựng luôn kiểm tra khuôn chương, link, code trích và sơ đồ. Chỉ muốn kiểm tra thì thêm --check.
 
 Mã thoát: 0 xong, 1 lỗi ở nội dung sách, 2 lỗi công cụ hoặc gõ sai tham số.
 """
@@ -31,7 +31,7 @@ def main(arguments: list[str]) -> int:
             print(f"Chú ý: {chapter} chưa có trong book.toml nên không vào sách.", file=sys.stderr)
         sources = prepare(book, OUT / "work")
         if options.check:
-            print("Đã kiểm tra link, code trích và sơ đồ: không có lỗi.")
+            print("Đã kiểm tra khuôn chương, link, code trích và sơ đồ: không có lỗi.")
             return 0
         for fmt in options.formats:
             print(render(book, sources, fmt, OUT))
