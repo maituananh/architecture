@@ -14,13 +14,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B01](B01-dung-sach.md) | Một lệnh ra PDF, EPUB, HTML từ hai chương đã có | ✅ 30/12/2026 |
 | [B02](B02-so-do-link-code-trich.md) | Sơ đồ, link, code trích được xử lý và kiểm tra tự động | ✅ 30/12/2026 |
-| [B03](B03-danh-so-va-hinh-thuc.md) | Đánh lại số chương, hoàn thiện hình thức sách | 🔵 |
+| [B03](B03-danh-so-va-hinh-thuc.md) | Đánh lại số chương, hoàn thiện hình thức sách | ✅ 30/12/2026 |
 
 ## Chặng 2. Khởi động
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B04](B04-chuong-01-02.md) | Chương 1 Cách đọc, chương 2 Bài toán | ⬜ |
+| [B04](B04-chuong-01-02.md) | Chương 1 Cách đọc, chương 2 Bài toán | 🟡 |
 | [B05](B05-chuong-03.md) | Chương 3 N-Layer và những chỗ bắt đầu đau | ⬜ |
 
 ## Chặng 3. Khái niệm nền
