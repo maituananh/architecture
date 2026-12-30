@@ -20,8 +20,12 @@
 // Chữ "Mục lục" không phải tên phần, không chiếm riêng một trang.
 #show outline: it => {
   show heading: title => block(below: 1.2em, text(size: 19pt, title.body))
+  show link: set text(fill: black)
   it
 }
+
+// Link có màu, để biết chỗ nào bấm được. Trong mục lục thì cả dòng là link nên để chữ đen.
+#show link: set text(fill: rgb("#1f5a96"))
 
 // Bảng: kẻ đủ dọc ngang, dòng tiêu đề có nền, chữ canh trái, được ngắt qua trang.
 #set table(

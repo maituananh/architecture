@@ -56,6 +56,9 @@ class RenderTest(unittest.TestCase):
         self.assertRegex(pages, r'href="ch\d+.xhtml#[^"]*mục-tiêu"')
 
     def test_quoted_code_shows_where_it_comes_from(self):
+        source = self.root / "n-layer/src/main/java/A.java"
+        source.parent.mkdir(parents=True)
+        source.write_text("class A {\n    int gia = 1;\n}\n")
         code = '<!-- trích: n-layer/src/main/java/A.java -->\n```java\n    int gia = 1;\n```\n'
 
         html = self.render("html", code).read_text()
@@ -78,6 +81,16 @@ class RenderTest(unittest.TestCase):
 
         [narrow, _] = [int(width) for width in re.findall(r'<col style="width: (\d+)%"', html)]
         self.assertGreaterEqual(narrow, 16)
+
+    def test_last_column_keeps_its_width_when_the_others_are_long(self):
+        long = "một câu rất dài " * 8
+
+        html = self.render("html", "| Khái niệm | Định nghĩa | Class mẫu | Test | Chương |\n|---|---|---|---|---|\n"
+                                   f"| Khoá | {long} | OrderJpaRepository | ConcurrencyContract | 1 |\n").read_text()
+
+        widths = [int(width) for width in re.findall(r'<col style="width: (\d+)%"', html)]
+        self.assertGreaterEqual(widths[-1], 12)
+        self.assertGreater(widths[1], max(widths[0], *widths[2:]))
 
     def test_epub_has_one_file_per_chapter(self):
         path = self.render("epub")
