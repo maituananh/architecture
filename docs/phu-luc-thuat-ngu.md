@@ -18,7 +18,8 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | entity (của JPA) | JPA entity | Object ứng với một dòng trong bảng | 3 |
 | DTO | data transfer object | Object chỉ để chở dữ liệu vào và ra API | 3 |
 | Transaction Script | Transaction Script | Mỗi thao tác là một method chạy từ trên xuống, dữ liệu để riêng | 3 |
-| transaction, rollback | transaction, rollback | Nhóm thao tác cùng được lưu hoặc cùng bị bỏ; việc bỏ hết | 3 |
+| transaction, commit, rollback | transaction, commit, rollback | Nhóm thao tác cùng được lưu hoặc cùng bị bỏ; việc lưu thật; việc bỏ hết | 3 |
+| flush | flush | Bắt Hibernate ghi xuống database ngay, không đợi cuối transaction | 3 |
 | khoá bi quan | pessimistic lock | Khoá trước rồi mới làm, người khác phải chờ | 3 |
 | khoá lạc quan | optimistic lock | Cứ làm, lúc lưu mới kiểm tra có ai sửa trước không | 3 |
 | deadlock | deadlock | Hai bên giữ thứ bên kia cần và chờ nhau mãi | 3 |

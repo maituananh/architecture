@@ -69,9 +69,10 @@ thịt.
 | Từ | Nghĩa | Trong repo |
 |----|-------|------------|
 | **Entity** | Object ứng với một dòng trong bảng, Hibernate đọc lên và lưu xuống giúp | [Order](../n-layer/src/main/java/com/example/shop/entity/Order.java) |
-| **DTO** | Object chỉ để chở dữ liệu vào và ra API, không có quy tắc | [OrderResponse](../n-layer/src/main/java/com/example/shop/dto/OrderResponse.java) |
+| **DTO** | Object chỉ để chở dữ liệu vào và ra API. Nhiều nhất là kiểm tra định dạng, không có quy tắc nghiệp vụ | [OrderResponse](../n-layer/src/main/java/com/example/shop/dto/OrderResponse.java) |
 | **Transaction** | Một nhóm thao tác với database, hoặc cùng được lưu, hoặc cùng bị bỏ | method có `@Transactional` |
-| **Rollback** | Bỏ hết những gì transaction đã làm. Ném exception ra khỏi method có `@Transactional` là gây ra nó | |
+| **Commit** | Transaction kết thúc êm đẹp: mọi thay đổi được lưu thật | |
+| **Rollback** | Bỏ hết những gì transaction đã làm. Ném một `RuntimeException` ra khỏi method có `@Transactional` là gây ra nó. Mọi exception của repo này đều thuộc loại đó | |
 
 Còn một từ nữa cần xem bằng code. Đây là method thêm món vào đơn, bản thật, ở
 [OrderService.java](../n-layer/src/main/java/com/example/shop/service/OrderService.java):
@@ -123,12 +124,13 @@ nằm trong đó:
 | `product.getPrice()` chép vào dòng mới | R6: đơn giá là giá lúc thêm |
 | `saveWithNewTotal(order)` | R8: tổng tiền bằng tổng các dòng |
 
-Còn class `Order` thì chỉ chứa dữ liệu, với getter và setter. Trong sách của Fowler, cách viết này có tên là
-[**Transaction Script**](https://martinfowler.com/eaaCatalog/transactionScript.html). Mỗi thao tác là một kịch bản chạy từ trên xuống. Giống
-một công thức nấu ăn: nguyên liệu để trên bàn, mọi bước nằm trong công thức.
+Còn class `Order` thì chỉ chứa dữ liệu, với getter và setter. Trong sách của Fowler, cách viết này có tên là [**Transaction
+Script**](https://martinfowler.com/eaaCatalog/transactionScript.html). Mỗi thao tác là một kịch bản chạy từ trên xuống.
+Giống một công thức nấu ăn: nguyên liệu để trên bàn, mọi bước nằm trong công thức.
 
 Hãy để ý là có **hai** lựa chọn khác nhau ở đây. N-Layer trả lời "class đặt ở đâu". Transaction Script trả lời "quy tắc viết
-thế nào". Chúng hay đi cùng nhau, nhưng là hai chuyện riêng. Cả cuốn sách sẽ đổi từng thứ một.
+thế nào". Chúng hay đi cùng nhau, nhưng là hai chuyện riêng. Vẫn ba lớp này, mà để `Order` tự từ chối khi nó
+không còn là đơn nháp, thì đó là N-Layer nhưng không phải Transaction Script. Cả cuốn sách sẽ đổi từng thứ một.
 
 ## 4. Cây thư mục
 
@@ -160,7 +162,8 @@ flowchart LR
     S --> P["<b>payment</b>"]
 ```
 
-Hai package `dto` và `error` không có trong hình, vì gần như package nào cũng dùng tới chúng. Còn những mũi tên bị cấm:
+Hình chỉ vẽ những mũi tên chính. Hai package `dto` và `error` gần như chỗ nào cũng dùng. Lớp controller cũng có nhắc tới hai cái
+tên ở xa: `OrderStatus` để lọc đơn, và `PaymentUnavailableException` để đổi ra số 502. Còn đây là những mũi tên bị cấm:
 
 | Package | Không được dùng | Ai canh |
 |---------|-----------------|---------|
@@ -184,7 +187,7 @@ của repository, thì dòng `import` đó đã là lỗi biên dịch. Từ ph�
 | Repository | Câu truy vấn, câu khoá | `OrderJpaRepository` | Service |
 | Entity | Dữ liệu, có getter và setter | `Order`, `Stock` | Service, Hibernate |
 | DTO | Dữ liệu vào và ra API | `...Request`, `...Response` | Controller, service |
-| Kết quả | Liệt kê các kết cục của một việc | `ConfirmOrderResult`, `ChargeResult` | Service trả về |
+| Kết quả | Liệt kê các kết cục của một việc | `ConfirmOrderResult`, `ChargeResult` | Service và cổng thanh toán trả về |
 | Cổng thanh toán | Giả làm hệ thống bên ngoài | `FakePaymentClient` | `OrderService` |
 | Nơi đổi lỗi | Đổi mọi exception sang HTTP, ở một chỗ duy nhất | `GlobalExceptionHandler` | Spring |
 
@@ -210,7 +213,7 @@ mẫu. Nó có bảy bước, và bước nào cũng có thể không suôn sẻ
 
 | Bước | Để làm gì | Không suôn sẻ thì |
 |------|-----------|-------------------|
-| 1. Khoá đơn | Không ai khác đụng vào đơn này trong lúc ta làm | Không có đơn: 404 |
+| 1. Khoá đơn | Ai khác muốn xác nhận, giao hay huỷ đơn này thì phải chờ | Không có đơn: 404 |
 | 2. Tra key | Biết yêu cầu này đã xử lý chưa | Rồi: trả lại kết quả cũ và dừng. Key của đơn khác: 409 |
 | 3. Kiểm tra đơn | Đơn có món nào không (R1), trạng thái có cho phép không (R3) | 409 |
 | 4. Giữ hàng | Hứa hàng cho An (R9, R10) | Thiếu dù chỉ một món: 409 |
@@ -276,7 +279,9 @@ chỉ nói "đơn không còn sửa được", không phải biết tới số 4
 
 ### Bước 1: khoá đơn
 
-An bấm nút xác nhận hai lần thật nhanh. Hai request cùng đọc thấy đơn `DRAFT`, cùng thấy hợp lệ, và cùng đi thu tiền.
+An mở cùng một đơn trên điện thoại và trên máy tính, rồi bấm xác nhận ở cả hai nơi. Hai request mang hai key khác nhau.
+Chúng cùng đọc thấy đơn `DRAFT`, cùng thấy hợp lệ, và cùng đi thu tiền. Với cổng thanh toán, hai key là hai yêu cầu. An mất
+tiền hai lần.
 
 Cách chặn là **khoá bi quan** (pessimistic lock): khoá trước rồi mới làm, ai đến sau phải chờ. Giống phòng thử đồ: vào trong,
 chốt cửa, xong mới mở cho người sau. Ở
@@ -289,10 +294,13 @@ chốt cửa, xong mới mở cho người sau. Ở
 Optional<Order> findForUpdate(String orderNumber);
 ```
 
-Câu này **cố ý** không đọc kèm các dòng của đơn. Tác giả đã thử trực tiếp trên PostgreSQL: gộp khoá đơn và đọc dòng vào một câu,
-trong lúc một request khác đang thêm món. Chờ khoá xong, câu gộp trả về đơn đã cập nhật, nhưng các dòng thì vẫn là dòng **cũ**.
-Giữ hàng theo dòng cũ thì số hàng giữ sẽ lệch với đơn. Vì thế phải có khoá rồi mới đọc các dòng, bằng một câu riêng. Bạn sẽ
-không thấy câu riêng đó trong `confirm`: Hibernate tự gửi nó khi `order.getLines()` được dùng lần đầu, ở bước 3.
+Bạn sẽ không tìm thấy dòng nào "mở khoá": database tự mở khi transaction kết thúc, dù là commit hay rollback.
+
+Câu truy vấn này **cố ý** không đọc kèm các dòng của đơn. Tác giả đã thử trực tiếp trên PostgreSQL: gộp khoá đơn và đọc dòng
+vào một câu, trong lúc một request khác đang thêm món. Chờ khoá xong, câu gộp trả về đơn đã cập nhật, nhưng các dòng thì vẫn
+là dòng **cũ**. Giữ hàng theo dòng cũ thì số hàng giữ sẽ lệch với đơn. Vì thế phải có khoá rồi mới đọc các dòng, bằng một
+câu riêng. Bạn sẽ không thấy câu riêng đó trong `confirm`: Hibernate tự gửi nó khi `order.getLines()` được dùng lần đầu, ở
+bước 3.
 
 ### Bước 2: key này đã xử lý chưa
 
@@ -308,6 +316,12 @@ if (earlierAttempt.isPresent()) {
 Bạn đã gặp **Idempotency-Key** ở [chương 2](02-bai-toan.md#tình-huống-3-bấm-xác-nhận-hai-lần): An gửi lại cùng key thì không
 bị thu tiền lần nữa (R12). Đây là chỗ làm ra điều đó. Bước 7 lưu key cùng kết quả vào bảng `payment_attempts`, bước 2 tra
 bảng ấy. Giống số phiếu ở quầy: đưa lại đúng phiếu cũ thì nhận lại đúng món cũ.
+
+Chỗ đứng của bước này cũng có lý do:
+
+- **Sau bước 1.** Tra key khi chưa khoá thì hai request cùng key, tới cùng lúc, đều thấy "chưa có".
+- **Trước bước 3.** An gửi lại thì đơn đã là `CONFIRMED`. Kiểm tra trạng thái trước thì An nhận lỗi 409, thay vì nhận lại kết
+  quả cũ.
 
 ### Bước 3: đơn có xác nhận được không
 
@@ -333,6 +347,7 @@ trả lời, không có ý kiến gì. Ta sẽ gặp lại chuyện này ở m�
 
 <!-- trích: n-layer/src/main/java/com/example/shop/service/InventoryService.java -->
 ```java
+@Transactional
 public void reserve(Map<String, Long> quantityBySku) {
     List<Stock> lockedStocks = lockStocks(quantityBySku);
     for (Stock stock : lockedStocks) {
@@ -351,14 +366,20 @@ public void reserve(Map<String, Long> quantityBySku) {
 }
 ```
 
-Vòng thứ nhất kiểm tra hết mọi món, vòng thứ hai mới ghi. Nhờ vậy hoặc giữ đủ cả đơn, hoặc không giữ gì (R9, R10).
+Vòng thứ nhất kiểm tra hết mọi món, vòng thứ hai mới đổi số đang giữ. Nhờ vậy hoặc giữ đủ cả đơn, hoặc không giữ gì (R9, R10).
+Method này có `@Transactional` riêng, nhưng khi được `confirm` gọi thì nó dùng chung transaction đang mở, không mở cái mới. Và nó
+không có lệnh lưu nào; thử phá 2 ở mục 9 giải thích vì sao vẫn được lưu.
 
 **Vì sao giữ hàng trước, thu tiền sau?** Rollback chỉ trả lại được những gì nằm trong database của ta. Tiền đã thu nằm ở hệ
 thống của cổng thanh toán, rollback không với tới. Vì vậy việc nào bỏ được thì làm trước, việc nào không rút lại được thì làm
 sau cùng. Thiếu hàng thì dừng ngay, An chưa mất đồng nào. Làm ngược lại thì phải đi hoàn tiền, mà việc hoàn tiền cũng có thể
 lỗi.
 
-**Vì sao khoá tồn theo thứ tự SKU?** Đơn của An có áo và quần, đơn của Bình cũng vậy. Nếu đơn của An khoá áo rồi chờ quần,
+**Khoá đơn rồi, sao còn khoá tồn?** Vì tình huống 4 của chương 2: An và Bình giành cái quần cuối cùng. Đó là **hai đơn khác
+nhau**, nên khoá đơn không chặn được họ. `lockStocks` khoá các dòng tồn. An tới trước thì giữ được, Bình phải chờ; tới lượt
+Bình thì khả dụng đã là 0, và Bình nhận lỗi `INSUFFICIENT_STOCK`.
+
+**Vì sao khoá theo thứ tự SKU?** Giờ giả sử đơn của An có áo và quần, đơn của Bình cũng vậy. Nếu đơn của An khoá áo rồi chờ quần,
 còn đơn của Bình khoá quần rồi chờ áo, hai bên chờ nhau mãi. Tình huống đó gọi là **deadlock** (khoá chết). Mọi đơn cùng khoá
 theo một thứ tự thì nó không xảy ra. Câu truy vấn trong
 [StockJpaRepository](../n-layer/src/main/java/com/example/shop/repository/StockJpaRepository.java) có `order by s.sku` vì lý do
@@ -417,9 +438,21 @@ public sealed interface ConfirmOrderResult {
 `sealed` nghĩa là chỉ có đúng hai khả năng này. Nhìn lại controller ở đầu mục: câu `switch` phải kể đủ cả hai. Quên một cái
 thì không biên dịch được.
 
-**Vì sao bước 5 còn gửi key cho cổng thanh toán?** Vì bảng `payment_attempts` của ta vẫn có một kẽ hở: ứng dụng chết ngay sau
-khi thu tiền, trước khi kịp lưu. Khi đó bảng chưa có gì. An gửi lại thì sẽ đi tới bước thu tiền lần nữa. Cổng thanh toán nhớ
-key ở phía họ, nên trả lại giao dịch cũ thay vì thu thêm.
+Hai chỗ có vẻ ngược với điều vừa nói, nhưng không ngược:
+
+- Controller lại **ném** exception cho trường hợp bị từ chối. Lúc đó transaction đã commit xong, `PAYMENT_FAILED` đã nằm trong
+  database, nên ném không làm mất gì.
+- "Thiếu hàng" hay "đơn trống" cũng là chuyện nghiệp vụ, mà service ném luôn. Ở đó không có gì mới cần lưu, nên rollback là vừa ý.
+
+Vậy câu hỏi để chọn là: **có điều gì vừa xảy ra cần lưu lại không?** Có thì trả về. Không thì cứ ném.
+
+**Đã tra key ở bước 2, sao bước 7 còn có thể trùng?** Khoá đơn không chặn được hai *đơn khác nhau* gửi cùng một key đúng lúc. Cả
+hai đều thấy "chưa có". Khoá chính của bảng `payment_attempts` chặn người lưu sau, và người đó nhận 409.
+
+**Vì sao bước 5 còn gửi key cho cổng thanh toán?** Vì bảng `payment_attempts` của ta vẫn có một kẽ hở: ứng dụng chết ngay
+sau khi thu tiền, trước khi kịp lưu; hoặc cổng thu xong rồi mới hỏng, như tình huống 2 của chương 2. Khi đó bảng chưa có gì.
+An gửi lại thì sẽ đi tới bước thu tiền lần nữa. Cổng thanh toán nhớ key ở phía họ, nên trả lại giao dịch cũ thay vì thu
+thêm.
 
 Kẽ hở vẫn chưa kín hẳn. Nếu An **không** gửi lại, hoặc huỷ luôn đơn, thì tiền đã thu mà đơn không biết. Các cửa hàng thật có
 thêm một việc định kỳ gọi là **đối soát**: so danh sách giao dịch của cổng thanh toán với các đơn của mình, thấy lệch thì xử
@@ -444,8 +477,12 @@ sau làm lại. Cách này gọi là **khoá lạc quan** (optimistic lock): c�
 `Order` có một cột `version`, tăng lên mỗi lần lưu. Hibernate lưu kèm điều kiện "`version` vẫn là số tôi đã đọc". Không khớp
 nghĩa là có người vừa sửa trước, và người sau nhận lỗi 409 `CONCURRENT_MODIFICATION`.
 
-Vậy sao không dùng khoá lạc quan cho cả xác nhận đơn? Vì nó chỉ phát hiện *lúc lưu*, ở bước 7. Khi đó bước 5 đã thu tiền hai
-lần rồi.
+Không xin khoá trước không có nghĩa là không bao giờ chờ. PostgreSQL tự khoá dòng nào đang được **ghi**, tới hết transaction. An
+thêm một món đúng lúc đơn đang được xác nhận: request thêm món vẫn đọc được đơn, nhưng tới lúc ghi thì phải chờ, rồi bị `version`
+từ chối. Ngược lại cũng vậy: đang ghi dở món mới thì request xác nhận phải chờ ở bước 1.
+
+Vậy sao không dùng khoá lạc quan cho cả xác nhận đơn? Vì nó chỉ phát hiện *lúc lưu*, ở bước 7. Với hai key khác nhau, tới lúc đó
+bước 5 đã thu tiền hai lần rồi.
 
 ## 9. Thử phá
 
@@ -486,15 +523,34 @@ có sản phẩm này" nằm trong service, và ta vừa đi vòng qua nó. Hoá
 
 ### Thử 2: bỏ lệnh lưu đơn
 
-Trong `confirm`, nhánh thu được tiền, đổi `save(order)` thành `OrderResponse.from(order)`. Vậy là nhánh này không còn dòng nào lưu
+Chạy `git restore n-layer` để bỏ thử phá 1 trước đã. Rồi xem method `save` ở cuối `OrderService`:
+
+<!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
+```java
+/** Ghi xuống database ngay, để version trong kết quả trả về là version mới. */
+private OrderResponse save(Order order) {
+    return OrderResponse.from(orders.saveAndFlush(order));
+}
+```
+
+**Flush** là bắt Hibernate ghi xuống database ngay, thay vì đợi tới cuối transaction. Giờ ta bỏ nó đi. Trong `confirm`, nhánh thu
+được tiền, đổi `save(order)` thành `OrderResponse.from(order)`. Vậy là nhánh này không còn dòng nào lưu
 đơn. Chạy `./gradlew :n-layer:test`. Bạn đoán bao nhiêu test fail?
 
 Không test nào. Cả 78 test vẫn pass, và đơn vẫn vào database là `CONFIRMED`. Hibernate theo dõi mọi entity nó đã đọc, và tự lưu
 những gì đã đổi khi transaction kết thúc.
 
-Nhưng có một thứ đã sai, mà không test nào nói. Tạo một đơn, thêm 2 áo, rồi xác nhận:
+Nhưng có một thứ đã sai, mà không test nào nói. Muốn thấy thì bật lại ứng dụng, dán lại các biến và lệnh tắt ở
+[chương 2](02-bai-toan.md#5-gọi-thử-một-ngày-bình-thường), rồi so `version` trong hai câu trả lời:
 
-| | `version` trong câu trả lời | `version` trong database |
+```bash
+DON=$(tao_don AO-THUN 2)
+curl -X POST $API/orders/$DON/confirm -H "$JSON" -H "Idempotency-Key: $DON" -d '{"paymentToken":"tok_ok"}'
+curl $API/orders/$DON
+```
+
+
+| | `version` khi xác nhận xong | `version` khi đọc lại |
 |---|-----------------------------|--------------------------|
 | Còn `save(order)` | 2 | 2 |
 | Bỏ `save(order)` | **1** | 2 |
@@ -502,7 +558,7 @@ Nhưng có một thứ đã sai, mà không test nào nói. Tạo một đơn, t
 Câu trả lời được tạo ra **trước** khi Hibernate lưu, nên nó mang số cũ. Đây là loại lỗi khó tìm: code không sai ở dòng nào cả,
 nó sai vì một việc ngầm xảy ra muộn hơn ta tưởng.
 
-Bài tập 1 và 2 còn hai lần thử phá nữa.
+Nhớ `git restore n-layer`. Bài tập 1 và 2 còn hai lần thử phá nữa.
 
 ## 10. Ưu điểm
 
@@ -532,7 +588,8 @@ done
 91
 ```
 
-Số 158 là của bản có thêm phần nâng cao ở cuối sách, nên đừng so thẳng với các bản kia.
+Muốn biết số nào của bản nào, thêm `echo $p` ngay trước `find`. Số 158 là của bản có thêm phần nâng cao ở cuối sách, nên đừng so
+thẳng với các bản kia.
 
 ## 11. Nhược điểm: bốn chỗ bắt đầu đau
 
@@ -562,8 +619,9 @@ Không có dòng nào lưu, vậy mà giá mới vẫn vào database, đúng nh�
 
 ### Chỗ đau 2: muốn test một quy tắc phải bật cả hệ thống
 
-Quy tắc R4, "tối đa 10.000 mỗi dòng", chỉ là một phép so sánh. Nhưng nó nằm giữa `addLine`, sau hai lần đọc database. Để kiểm
-tra nó, ta đang bật Spring và PostgreSQL. Đo trên máy của tác giả, tính cả thời gian Gradle:
+Quy tắc R4, "tối đa 10.000 mỗi dòng", chỉ là một phép so sánh. Nhưng nó nằm giữa `addLine`, sau ba lần đọc database: đơn,
+sản phẩm, và các dòng của đơn. Để kiểm tra nó, ta đang bật Spring và PostgreSQL. Đo trên máy của tác giả, tính cả thời gian
+Gradle:
 
 | Nhóm test | Cần gì | Thời gian |
 |-----------|--------|-----------|
@@ -572,8 +630,8 @@ tra nó, ta đang bật Spring và PostgreSQL. Đo trên máy của tác giả, 
 
 Bản thân 14 test chỉ mất khoảng 1 giây, phần còn lại là chờ khởi động.
 
-Có thể thay repository bằng object giả của Mockito. Bài tập 3 cho bạn thử, và cho thấy vì sao cách đó cũng không êm: object
-giả phải bắt chước cả những việc Hibernate làm ngầm.
+Có thể thay repository bằng object giả của **Mockito**, thư viện tạo ra object trả lời theo lời dặn. Bài tập 3 cho bạn thử,
+và cho thấy vì sao cách đó cũng không êm: object giả phải bắt chước cả những việc Hibernate làm ngầm.
 
 *Chữa ở:* chương 4, phụ thuộc và ranh giới, và chương 7, kiểm thử.
 
@@ -596,6 +654,9 @@ Hai điều hiện ra. Quy tắc nào cũng dựa vào service, còn `Order`, `S
 phải **nhớ gọi**. Hình vòng đời ở [chương 2](02-bai-toan.md#2-đơn-hàng-đi-qua-những-trạng-thái-nào) trả lời "từ mỗi trạng thái
 đi được tới đâu" bằng một hình. Trong code, muốn trả lời phải đọc bốn method.
 
+Database còn canh thêm vài quy tắc làm lưới cuối: R4, R7 và R9 đều có ràng buộc trong `V1__init.sql`. Nhưng lưới đó chỉ biết từ
+chối, không biết giải thích, như bạn sẽ thấy ở chương 4.
+
 Không gì bắt người viết method thứ năm phải nhớ các quy tắc đó. Dòng dưới đây biên dịch được ở bất cứ đâu có một `Order`:
 
 <!-- minh hoạ -->
@@ -607,7 +668,7 @@ order.setStatus(OrderStatus.DELIVERED); // đơn nháp nhảy thẳng sang "đã
 
 ### Chỗ đau 4: đổi database phải sửa service
 
-Service đáng lẽ chỉ nói chuyện nghiệp vụ. Nhưng trong đó có những dòng chỉ đúng với database hiện tại:
+Service đáng lẽ chỉ nói chuyện nghiệp vụ. Nhưng trong đó có những dòng chỉ đúng với PostgreSQL và Hibernate:
 
 | Ở đâu | Dòng code | Biết quá nhiều về |
 |-------|-----------|-------------------|
@@ -627,7 +688,7 @@ hơn nhưng gặp nhiều hơn: đọc quy tắc mà cứ phải lội qua nhữ
 
 | Chỗ đau | Nguyên nhân | Đổi cái gì thì hết |
 |---------|-------------|--------------------|
-| 1, 2, 4 | Service phụ thuộc vào database và framework | Đổi **chiều phụ thuộc**, tức là đổi kiến trúc |
+| 1, 2, 4 | Service phải biết tới database và framework | Sắp xếp lại để service **không cần biết** chúng nữa. Đó là việc của kiến trúc |
 | 3 | Dữ liệu một nơi, quy tắc một nơi | Đổi **cách viết quy tắc**, tức là thôi viết kiểu Transaction Script |
 
 Hãy nhớ bảng này. Nó báo trước một điều nhiều người nhầm: **đổi kiến trúc không chữa được chỗ đau 3**. Chuyển method sang thư
@@ -650,8 +711,9 @@ cùng sản phẩm cũng phải chờ 5 giây. Bản nào trong repo giữ một
 Đây là kinh nghiệm, không phải luật, và không có con số nào là ranh giới. Khớp một dòng ở cột phải thì chưa cần làm gì. Khớp ba
 bốn dòng thì các chương sau dành cho bạn.
 
-**Nhiều dự án dừng ở N-Layer, và dừng như vậy là đúng.** Chia nhỏ hơn thì phải trả giá: nhiều class hơn, nhiều chỗ chép dữ liệu
-hơn, người mới mất nhiều thời gian hơn để tìm đường. Phần sản phẩm của cửa hàng chính là ví dụ: năm thao tác, vài quy tắc nhỏ, 89 dòng. Sách sẽ không tìm cách làm nó phức tạp lên.
+**Nhiều dự án dừng ở N-Layer, và dừng như vậy là đúng.** Chia nhỏ hơn thì phải trả giá: nhiều class hơn, nhiều chỗ chép dữ
+liệu hơn, người mới mất nhiều thời gian hơn để tìm đường. Phần sản phẩm của cửa hàng chính là ví dụ: năm thao tác, vài quy
+tắc nhỏ, 89 dòng. Sách sẽ không tìm cách làm nó phức tạp lên.
 
 Phần đơn hàng thì khác. Từ chương 4, ta đi chữa từng chỗ đau của nó.
 
@@ -661,8 +723,8 @@ Phần đơn hàng thì khác. Từ chương 4, ta đi chữa từng chỗ đau 
 |-----|---------|-----------|
 | Controller gọi thẳng repository "cho nhanh" | Bỏ qua mọi quy tắc trong service, như thử phá 1 | Luôn đi qua service, giữ bằng `LayerRulesTest` |
 | Trả entity ra làm JSON | Đổi tên một field của entity là đổi luôn API | Dùng DTO, như `OrderResponse` |
-| Ném exception cho mọi kết quả không vui | Rollback mất dữ liệu cần lưu | Kết quả nghiệp vụ thì trả về, lỗi kỹ thuật thì ném |
-| Hỏi "đã có chưa" rồi mới lưu | Hai request chen nhau, cùng thấy "chưa có" | Để ràng buộc của database bắt trùng, như `ProductService.create` |
+| Ném exception cho mọi kết quả không vui | Rollback mất dữ liệu cần lưu | Có gì cần lưu lại thì trả về, không thì ném |
+| Hỏi "đã có chưa" rồi mới lưu | Hai request chen nhau, cùng thấy "chưa có" | Để ràng buộc của database bắt trùng, như `ProductService.create`, hoặc như khoá chính của `payment_attempts` |
 | Thu tiền trước, giữ hàng sau | Hết hàng thì phải đi hoàn tiền | Việc không rút lại được thì làm sau cùng |
 
 ## Bài tập
@@ -677,7 +739,8 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer` để đưa v�
    fail, rồi chạy `./gradlew :n-layer:test --tests '*Concurrency*'`.
 3. **Test bằng Mockito.** Viết một unit test cho `OrderService.addLine`, thay mọi thứ trong constructor bằng `mock()`. Kiểm
    tra hai điều: thêm 10.001 cái thì bị từ chối; thêm 2 cái áo giá 200.000đ thì tổng là 400.000đ. Điều nào dễ, điều nào
-   vướng, và vướng ở đâu?
+   vướng, và vướng ở đâu? Gợi ý: đặt file trong `n-layer/src/test/java/com/example/shop/service/`; dặn object giả bằng
+   `when(orders.findById("ORD-1")).thenReturn(Optional.of(order))`; việc nào không dặn thì nó trả về `null` hoặc rỗng.
 4. **Thêm một thao tác.** Cửa hàng muốn API đổi số lượng của một dòng, thay vì xoá đi thêm lại. Chưa cần viết code: liệt kê
    mọi quy tắc từ R1 tới R14 mà method mới phải nhớ. Có gì nhắc bạn nếu quên một quy tắc không?
 

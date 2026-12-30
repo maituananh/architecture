@@ -66,10 +66,14 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    Idempotency-Key cũng không được lưu. Đây là loại lỗi khó thấy, vì chỉ nhìn câu trả lời của API thì
    mọi thứ vẫn đúng.
 
-2. X2, X3 và X5 fail. Không có khoá, hai request cùng đọc đơn DRAFT và cùng đi tiếp. Cột `version` vẫn
-   chặn được người lưu sau, nên số liệu trong database không sai. Nhưng việc chặn xảy ra lúc lưu, tức là
-   *sau* khi đã gọi cổng thanh toán. Ở X3, cổng nhận hai key khác nhau nên khách bị thu tiền hai lần cho
-   một đơn. X5 fail vì yêu cầu xác nhận hợp lệ cũng có thể bị từ chối oan.
+2. X2, X3 và X5 fail. Thấy ít hơn thì chạy lại, vì hai request phải chen vào nhau đúng lúc mới lộ ra. Không có khoá, hai
+   request cùng đọc đơn DRAFT và cùng đi tiếp. Cột `version` vẫn chặn được người lưu sau, nên số liệu trong database không
+   sai. Nhưng việc chặn xảy ra lúc lưu, tức là *sau* khi đã gọi cổng thanh toán.
+   - X2, cùng key: người đến sau nhận 409, thay vì nhận lại kết quả cũ.
+   - X3, hai key khác nhau: cổng coi là hai yêu cầu, nên khách bị thu tiền hai lần cho một đơn.
+   - X5, thêm món đúng lúc xác nhận: yêu cầu xác nhận hợp lệ lại bị từ chối oan.
+
+   X1 và X4 vẫn pass, vì chúng là chuyện của hai đơn khác nhau, do khoá tồn canh. Bạn mới bỏ khoá đơn.
 
 3. Điều thứ nhất dễ: giả hai câu `findById` là đủ. Điều thứ hai vướng ở chỗ sau (minh hoạ):
 
