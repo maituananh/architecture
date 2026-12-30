@@ -15,6 +15,12 @@
   bằng lệnh, ghi lệnh vào chương.
 - [ ] **B05.5 Khi nào dùng, khi nào không:** ít nhất năm dấu hiệu nhìn thấy được. Nói rõ nhiều dự án dừng ở đây là
   đúng.
+- [ ] **B05.0 Sửa các chỗ `beginner-reader` vướng khi đọc thử ở B04:**
+  - Tiêu đề nói "bốn nhóm class" nhưng hình có năm ô; hình thiếu hai package `dto` và `error`.
+  - Đoạn trích `addLine` lược mất chỗ tính `newQuantity`, mà đó đúng là quy tắc R4.
+  - "Vì chung một module, compiler không cấm": chưa giải thích module là gì và vì sao tách module thì compiler cấm được.
+  - `@Transactional` xuất hiện ở mục 1 và 2, tới mục 3 mới giải thích transaction.
+  - Gọi các quy tắc bằng mã R1-R14 của chương 2.
 - [ ] **B05.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá

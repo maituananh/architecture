@@ -128,7 +128,7 @@ là bước 4 tới 7.
    `<!-- khái niệm: Tên -->`, để máy kiểm tra đủ khuôn (cách ghi ở `.claude/rules/book.md`).
 4. **Bài tập** (từ 3) và **tự kiểm tra** (5 câu); đáp án vào `docs/phu-luc-dap-an.md`; từ mới vào
    `docs/phu-luc-thuat-ngu.md`; class mới vào `docs/concept-map.md`.
-5. **Dựng:** thêm chương vào `book/book.toml`, chạy `python3 book/build.py`, mở PDF xem từng trang của chương.
+5. **Dựng:** thêm chương vào `book/book.toml`, sửa đoạn "Sách đang được viết dần" ở chương 1, chạy `python3 book/build.py`, mở PDF xem từng trang của chương.
 6. **Đọc thử:** agent `beginner-reader` đọc chương; sửa hết chỗ nó hiểu nhầm.
 7. **Chốt:** commit `Bxx.n: ...`, đánh dấu file phase, đổi trạng thái ở bảng trên thành 🔵, cập nhật `PROGRESS.md`,
    báo cáo, dừng.
