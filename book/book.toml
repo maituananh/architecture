@@ -12,12 +12,14 @@ repo_url = "https://github.com/maituananh/architecture"
 title = "Phần I. Khởi động"
 chapters = [
     "docs/01-doc-the-nao.md",
+    "docs/02-bai-toan.md",
     "docs/03-n-layer.md",
 ]
 
-# Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code trỏ tới. Thứ tự đọc là thứ tự ở đây.
+# Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
+# trỏ tới. Thứ tự đọc là thứ tự ở đây.
 [[part]]
-title = "Phần II. Khái niệm"
+title = "Bản ngắn: khái niệm và ba kiến trúc"
 chapters = [
     "docs/khai-niem/README.md",
     "docs/khai-niem/1-nen-tang.md",

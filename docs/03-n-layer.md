@@ -3,53 +3,16 @@
 ## Mục tiêu
 
 Đọc xong chương này, bạn:
-- nắm được bài toán sẽ theo ta suốt cuốn sách;
-- đọc được luồng khó nhất của nó, xác nhận đơn, và giải thích được vì sao các bước phải theo thứ tự đó;
+- đọc được luồng khó nhất của bài toán, xác nhận đơn, và giải thích được vì sao các bước phải theo thứ tự đó;
 - chỉ ra được bốn chỗ N-Layer bắt đầu gây khó, bằng code thật chứ không bằng cảm giác.
 
 Chương này không chê N-Layer. Bản [n-layer/](../n-layer/) được viết tử tế, và với nhiều dự án thì như
-vậy là đủ (mục 7).
+vậy là đủ (mục 6).
 
-## 1. Bài toán
+Bài toán, vòng đời của đơn và 14 quy tắc R1-R14 nằm ở [chương 2](02-bai-toan.md). Chương này mở code ra xem các quy tắc đó đang
+nằm ở đâu.
 
-Một cửa hàng bán hàng qua mạng. Ứng dụng quản lý sản phẩm, tồn kho và đơn hàng.
-
-Một đơn hàng đi qua các trạng thái sau:
-
-```mermaid
-flowchart TD
-    accTitle: Vòng đời của một đơn hàng
-    D(["<b>DRAFT</b>: nháp"]) -- "xác nhận, thu được tiền" --> C(["<b>CONFIRMED</b>: đã xác nhận"])
-    D -- "xác nhận, thẻ bị từ chối" --> P(["<b>PAYMENT_FAILED</b>: chưa thu được tiền"])
-    P -- "xác nhận lại" --> C
-    C -- "xuất giao" --> S(["<b>SHIPPED</b>: đã xuất giao"])
-    S -- "giao xong" --> V(["<b>DELIVERED</b>: đã giao"])
-    classDef hong fill:#f3e3e3,stroke:#a05252
-    classDef xong fill:#d9efdc,stroke:#2f7d4f
-    class P hong
-    class V xong
-```
-
-Hình còn thiếu một trạng thái để khỏi rối: **CANCELLED**, đã huỷ. Đơn ở DRAFT, PAYMENT_FAILED và CONFIRMED đều
-huỷ được; huỷ đơn CONFIRMED thì hoàn tiền. Hàng đã xuất giao thì không huỷ được nữa.
-
-Tồn kho có ba con số:
-- **tồn thật**: số hàng đang nằm trong kho;
-- **đang giữ**: phần đã hứa cho các đơn đã xác nhận nhưng chưa xuất giao;
-- **khả dụng** = tồn thật - đang giữ: phần còn bán được.
-
-Ví dụ kho có 10 áo. Khách xác nhận đơn mua 2 áo: tồn thật vẫn là 10, đang giữ 2, khả dụng 8. Khi xuất
-giao: tồn thật 8, đang giữ 0.
-
-Vài quy tắc sẽ gặp lại nhiều lần:
-- chỉ sửa được đơn nháp (DRAFT);
-- mỗi sản phẩm một dòng trong đơn, thêm lại thì cộng số lượng, tối đa 10.000;
-- đơn giá là giá lúc thêm vào đơn, sản phẩm đổi giá sau đó không ảnh hưởng;
-- giữ hàng cho cả đơn, hoặc không giữ gì;
-- sản phẩm ngừng bán chỉ bị đánh dấu, không bị xoá thật (gọi là **xoá mềm**), vì các đơn cũ vẫn nhắc tới
-  nó.
-
-## 2. Bốn nhóm class quen thuộc
+## 1. Bốn nhóm class quen thuộc
 
 ```mermaid
 flowchart TD
@@ -76,7 +39,7 @@ Thư viện chính, khai báo ở [build.gradle.kts](../n-layer/build.gradle.kts
 | `spring-boot-starter-flyway` | tạo bảng bằng file SQL có đánh số |
 | `testcontainers-postgresql` | bật một PostgreSQL thật trong Docker cho mỗi lần chạy test |
 
-## 3. Một thao tác, một kịch bản
+## 2. Một thao tác, một kịch bản
 
 Đây là thao tác thêm sản phẩm vào đơn, ở
 [OrderService.java](../n-layer/src/main/java/com/example/shop/service/OrderService.java):
@@ -122,9 +85,9 @@ Architecture*). Giống một công thức nấu ăn: nguyên liệu để trên
 - **Khi nào dùng:** quy tắc ít, mỗi thao tác khá độc lập với nhau.
 - **Điểm mạnh:** muốn biết "thêm dòng" làm gì, đọc đúng một method là xong.
 - **Điểm yếu:** nguyên liệu không tự bảo vệ mình. Ai cầm được `Order` cũng gọi được `setStatus`. Ta sẽ
-  gặp lại chuyện này ở mục 6.
+  gặp lại chuyện này ở mục 5.
 
-## 4. Luồng khó nhất: xác nhận đơn
+## 3. Luồng khó nhất: xác nhận đơn
 
 Xác nhận đơn vừa giữ hàng, vừa thu tiền, vừa đổi trạng thái. Vì vậy method `confirm` có bảy
 bước. Các phần sau sẽ quay lại đúng luồng này nhiều lần.
@@ -152,7 +115,7 @@ Trả lời khách: thu được tiền thì 200, thẻ bị từ chối thì 40
 **Transaction** ở đây là một nhóm thao tác hoặc cùng được lưu, hoặc cùng bị bỏ. Bỏ hết thì gọi là
 **rollback**. Năm mục nhỏ dưới đây trả lời câu hỏi: đổi thứ tự hoặc bỏ bớt một bước thì hỏng gì?
 
-### 4.1. Vì sao giữ hàng trước, thu tiền sau
+### 3.1. Vì sao giữ hàng trước, thu tiền sau
 
 Rollback chỉ trả lại được những gì nằm trong database của ta. Tiền đã thu nằm ở hệ thống của cổng thanh
 toán, rollback không với tới.
@@ -161,7 +124,7 @@ Vì vậy, việc nào bỏ được thì làm trước, việc nào không rút
 thiếu hàng thì dừng ngay, khách chưa mất đồng nào. Thu tiền trước mà thiếu hàng thì phải đi hoàn tiền, và
 việc hoàn tiền cũng có thể lỗi.
 
-### 4.2. Vì sao khoá đơn trước tiên
+### 3.2. Vì sao khoá đơn trước tiên
 
 Khách bấm nút xác nhận hai lần thật nhanh. Hai request cùng đọc thấy đơn DRAFT, cùng thấy hợp lệ, và
 cùng đi thu tiền.
@@ -190,7 +153,7 @@ người cùng khoá theo một thứ tự thì nó không xảy ra.
 Khoá bi quan có giá của nó. Khoá được giữ cho tới hết transaction, gồm cả lúc chờ cổng thanh toán. Cổng
 chậm 5 giây thì đơn khác có cùng sản phẩm cũng phải chờ 5 giây.
 
-### 4.3. Vì sao cần Idempotency-Key
+### 3.3. Vì sao cần Idempotency-Key
 
 Khách bấm xác nhận, server đã thu tiền, nhưng mạng đứt trước khi câu trả lời về tới nơi. Khách không
 biết đã xong hay chưa, nên bấm lại.
@@ -205,7 +168,7 @@ Vậy sao bước 5 còn phải gửi key cho cổng thanh toán? Vì bảng c�
 sau khi thu tiền, trước khi commit. Khi đó bảng chưa có gì, và khách bấm lại sẽ đi tới bước thu tiền lần
 nữa. Cổng thanh toán nhớ key ở phía họ, nên trả lại giao dịch cũ thay vì thu thêm.
 
-### 4.4. Bị từ chối khác với cổng hỏng
+### 3.4. Bị từ chối khác với cổng hỏng
 
 | | Thẻ bị từ chối | Cổng thanh toán hỏng |
 |---|----------------|----------------------|
@@ -232,7 +195,7 @@ public sealed interface ConfirmOrderResult {
 `sealed` nghĩa là chỉ có đúng hai khả năng này. Nơi nhận kết quả mà quên xử lý một khả năng thì không
 biên dịch được.
 
-### 4.5. Khi hai người cùng sửa đơn nháp
+### 3.5. Khi hai người cùng sửa đơn nháp
 
 Sửa đơn nháp thì không khoá. Hai người hiếm khi sửa cùng một đơn đúng lúc, và nếu có thì chỉ cần báo
 người sau làm lại. Cách này gọi là **khoá lạc quan** (optimistic lock): cứ làm, lúc lưu mới kiểm tra.
@@ -244,7 +207,7 @@ người sau làm lại. Cách này gọi là **khoá lạc quan** (optimistic l
 Vậy sao không dùng khoá lạc quan cho cả xác nhận đơn? Vì nó chỉ phát hiện *lúc lưu*. Khi đó tiền đã thu
 hai lần rồi.
 
-## 5. Bộ test đang bảo vệ ta điều gì
+## 4. Bộ test đang bảo vệ ta điều gì
 
 [NLayerApiTest](../n-layer/src/test/java/com/example/shop/NLayerApiTest.java) bật ứng dụng thật với
 PostgreSQL thật, rồi chạy 67 contract test. Ba nhóm đáng đọc trước:
@@ -259,7 +222,7 @@ Mọi lỗi đều được đổi sang HTTP ở một nơi duy nhất,
 [GlobalExceptionHandler](../n-layer/src/main/java/com/example/shop/controller/GlobalExceptionHandler.java).
 Service chỉ nói "đơn không còn sửa được", không nói "409".
 
-## 6. Bốn chỗ bắt đầu đau
+## 5. Bốn chỗ bắt đầu đau
 
 Code chạy đúng, test pass hết. Vậy vấn đề ở đâu? Vấn đề nằm ở lúc phải **thay đổi** và lúc phải **kiểm
 tra**.
@@ -303,7 +266,7 @@ cũng không êm: object giả phải bắt chước cả những việc Hiberna
 
 ### Chỗ đau 3: một quy tắc nằm rải ở nhiều method
 
-Hãy tìm trong code câu trả lời cho câu hỏi: *từ mỗi trạng thái, đơn đi được tới đâu?* Sơ đồ ở mục 1 trả
+Hãy tìm trong code câu trả lời cho câu hỏi: *từ mỗi trạng thái, đơn đi được tới đâu?* Sơ đồ vòng đời ở [chương 2](02-bai-toan.md#2-đơn-hàng-đi-qua-những-trạng-thái-nào) trả
 lời trong một hình. Trong `OrderService`, bạn phải đọc năm nơi: `requireEditable`, `confirm`, `ship`,
 `deliver`, `cancel`.
 
@@ -341,7 +304,7 @@ vụ ra sửa.
 Hãy nhớ bảng này. Nó báo trước một điều nhiều người nhầm: **đổi kiến trúc không chữa được chỗ đau 3**.
 Các bản `without-ddd` sẽ cho thấy điều đó.
 
-## 7. Khi nào N-Layer là đủ
+## 6. Khi nào N-Layer là đủ
 
 Tách lớp nhiều hơn thì phải trả giá: nhiều class hơn, nhiều chỗ chuyển đổi dữ liệu hơn, người mới mất
 nhiều thời gian hơn để tìm đường. Cứ dùng N-Layer khi:
@@ -378,8 +341,7 @@ Làm xong mỗi bài, chạy `git restore n-layer` để đưa code về như c�
 
 ## Tự kiểm tra
 
-1. Kho có 10 áo, hai đơn đã xác nhận giữ tổng cộng 3 áo, một đơn trong số đó (1 áo) vừa xuất giao. Ba con
-   số tồn thật, đang giữ, khả dụng là bao nhiêu?
+1. Transaction Script là gì? Nêu một điểm mạnh và một điểm yếu của nó, lấy ví dụ từ `addLine`.
 2. Vì sao giữ hàng trước rồi mới thu tiền, không làm ngược lại?
 3. Khoá bi quan và khoá lạc quan khác nhau ở điểm nào? Vì sao xác nhận đơn dùng cái thứ nhất?
 4. Gửi lại yêu cầu với cùng Idempotency-Key sau một lần bị từ chối thì nhận được gì? Muốn thử thẻ khác

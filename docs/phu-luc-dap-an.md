@@ -6,7 +6,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Bài tập**
 
-1. Lần hai trả về 409, `code` là `PRODUCT_ALREADY_EXISTS`.
+1. Dòng đầu tiên là `HTTP/1.1 409`, `code` là `PRODUCT_ALREADY_EXISTS`.
 2. 13 test, từ P1 đến P13.
 3. SKU không bao giờ được dùng lại, kể cả khi sản phẩm cũ đã ngừng bán.
 
@@ -21,6 +21,39 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 4. Vì nhiều lỗi chỉ lộ ra với database thật: hai request chen nhau, so sánh chữ có dấu, ràng buộc không
    cho trùng.
 5. Trong các trang ADR ở phụ lục, ví dụ [ADR 001](adr/001-monorepo-mot-gradle-build.md).
+
+## Chương 2
+
+**Bài tập**
+
+1. Ba con số là tồn thật, đang giữ, khả dụng:
+
+   | Bước | Tồn thật | Đang giữ | Khả dụng |
+   |------|----------|----------|----------|
+   | Nhập 10 áo khoác | 10 | 0 | 10 |
+   | An xác nhận 2 cái | 10 | 2 | 8 |
+   | Bình xác nhận 3 cái | 10 | 5 | 5 |
+   | Xuất giao đơn của An | 8 | 3 | 5 |
+   | Bình huỷ | 8 | 0 | 8 |
+
+2. Lệnh huỷ trả về 502, `code` là `PAYMENT_UNAVAILABLE`. Đơn vẫn là `CONFIRMED` và số đang giữ không giảm. Đó là R14:
+   chưa trả được tiền cho khách thì chưa được coi là đã huỷ.
+3. `ORDER_EMPTY`: tạo đơn rồi xác nhận ngay, không thêm dòng nào (R1). `ORDER_NOT_EDITABLE`: thêm dòng vào một đơn đã
+   xác nhận (R2). `QUANTITY_LIMIT_EXCEEDED`: thêm một lần 10.001 cái, hoặc thêm 10.000 cái rồi thêm 1 cái nữa (R4).
+4. R2 ở `requireEditable`, được gọi từ `addLine` và `removeLine`. R4 nằm giữa `addLine`; riêng việc chặn số 0 và số âm
+   ở class khác, `AddLineRequest`. R8 ở `saveWithNewTotal`. Ba quy tắc cùng nói về đơn hàng, mà class `Order` không
+   giữ quy tắc nào. Chương 3 bắt đầu từ chỗ đó.
+
+**Tự kiểm tra**
+
+1. Tồn thật 9, đang giữ 2, khả dụng 7.
+2. `DRAFT`, `PAYMENT_FAILED`, `CONFIRMED`. Chỉ `CONFIRMED` phải hoàn tiền, vì chỉ lúc đó tiền mới đã thu.
+3. Bị từ chối là cổng thanh toán đã trả lời "không": đó là một kết quả, đơn phải nhớ bằng `PAYMENT_FAILED`. Cổng hỏng
+   là không có câu trả lời: không có kết quả nào để nhớ, nên đơn giữ nguyên. Ứng dụng cũng không biết tiền đã bị thu
+   chưa, nên phải gửi lại với key cũ.
+4. 400.000đ. Thêm lại sản phẩm đã có thì cộng vào dòng cũ và giữ giá cũ (R6, R7).
+5. **Chưa biết kết quả** thì gửi lại với key cũ, ví dụ mạng đứt, hoặc cổng thanh toán vừa hỏng. **Đã biết kết quả** mà
+   muốn thử lại thì dùng key mới, ví dụ đổi sang thẻ khác sau khi bị từ chối.
 
 ## Chương 3
 
@@ -57,7 +90,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Tự kiểm tra**
 
-1. Tồn thật 9, đang giữ 2, khả dụng 7.
+1. Mỗi thao tác là một method chạy từ trên xuống, dữ liệu để riêng trong các object chỉ có getter và setter. Điểm
+   mạnh: muốn biết "thêm dòng" làm gì thì đọc đúng method `addLine` là xong. Điểm yếu: `Order` không tự bảo vệ được
+   mình, method khác quên gọi `requireEditable` thì vẫn sửa được đơn đã xác nhận.
 2. Thu tiền trước thì có thể thu tiền của một đơn không có hàng, rồi phải hoàn tiền. Giữ hàng là việc
    trong database, huỷ được bằng rollback; thu tiền là việc ở hệ thống khác, rollback không với tới.
 3. Khoá bi quan chặn người khác *trước khi* làm. Khoá lạc quan phát hiện *lúc lưu*. Xác nhận đơn có bước

@@ -16,7 +16,8 @@ So hai bản với nhau là biết cái gì do kiến trúc đem lại, cái gì
 
 ## Câu chuyện dùng suốt phần này
 
-Một cửa hàng bán áo quần qua mạng, và bốn người:
+Vẫn là cửa hàng áo quần ở [chương 2](../02-bai-toan.md). Lần này ta nghe kỹ bốn người làm việc ở đó, vì mỗi người gọi
+cùng một thứ bằng một từ khác nhau:
 
 - **Người bán**: lo đơn hàng, khuyến mãi. Nói "xác nhận đơn", "xuất giao".
 - **Thủ kho**: lo hàng trên kệ. Nói "giữ hàng", "thôi giữ".
