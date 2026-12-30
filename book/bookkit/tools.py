@@ -5,6 +5,7 @@ import http.client
 import os
 import platform
 import shutil
+import sys
 import tarfile
 import tempfile
 import urllib.request
@@ -50,6 +51,7 @@ def ensure(name: str) -> Path:
 
 
 def install(name: str, tool: Tool, home: Path) -> None:
+    print(f"Đang tải {name} {tool.version}...", file=sys.stderr)
     TOOLS_DIR.mkdir(parents=True, exist_ok=True)
     # Làm mọi việc trong thư mục tạm, xong hết mới đổi tên thành thư mục thật. Nhờ vậy hỏng ở bước nào,
     # hay bị ngắt giữa chừng, cũng không để lại công cụ dở dang mà lần sau tưởng là đã có.

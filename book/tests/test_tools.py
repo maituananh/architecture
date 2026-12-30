@@ -1,4 +1,6 @@
+import contextlib
 import hashlib
+import io
 import tarfile
 import tempfile
 import unittest
@@ -17,6 +19,7 @@ class EnsureTest(unittest.TestCase):
         self.temp = Path(temp.name)
         self.tools_dir = self.temp / ".tools"
         self.replace(tools, "TOOLS_DIR", self.tools_dir)
+        self.enterContext(contextlib.redirect_stderr(io.StringIO()))    # giấu dòng "Đang tải..."
 
         # Gói giả, cùng hình dạng với gói thật: file chạy nằm trong một thư mục con.
         program = self.temp / "demo"

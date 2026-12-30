@@ -66,7 +66,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt
       self.assertEqual("## Chương\n\n```bash\n# cài đặt\n./gradlew check\n```\n", shift_headings(text))
   ```
 
-- [ ] **B01.4 Dựng ba định dạng.** Pandoc chạy với `-f gfm+attributes+implicit_figures --file-scope --toc`,
+- [x] **B01.4 Dựng ba định dạng.** Pandoc chạy với `-f gfm+attributes+implicit_figures --file-scope --toc`,
   `lang=vi`; PDF khổ A4, `mainfont` Noto Serif, `codefont` Noto Sans Mono; EPUB `--split-level=2`; HTML một file
   (`--embed-resources --standalone`). Test chạy thật với một sách hai chương nhỏ: PDF có `%PDF`, EPUB mở được bằng
   `zipfile`, HTML chứa chữ "Đảo chiều".

@@ -1,0 +1,68 @@
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from bookkit.manifest import Book, Part
+from bookkit.prepare import prepare
+from bookkit.render import RenderError, render
+
+
+class RenderTest(unittest.TestCase):
+    """Chạy Pandoc và Typst thật, trên một cuốn sách hai chương."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.out = self.root / "ket-qua"
+
+    def render(self, fmt, second_chapter="Nội dung.\n"):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (docs / "mot.md").write_text("# Đọc sách thế nào\n\n## Mục tiêu\n\nBiết cách đọc.\n")
+        (docs / "hai.md").write_text(f"# Đảo chiều phụ thuộc\n\n## Mục tiêu\n\n{second_chapter}")
+        book = Book("Sách thử", "Tên phụ", "", "vi", None, self.root, (
+            Part("Phần I. Khởi động", (docs / "mot.md",)),
+            Part("Phần II. Khái niệm nền", (docs / "hai.md",)),
+        ))
+        return render(book, prepare(book, self.root / "work"), fmt, self.out)
+
+    def test_pdf(self):
+        path = self.render("pdf")
+
+        self.assertEqual(self.out / "kien-truc.pdf", path)
+        self.assertTrue(path.read_bytes().startswith(b"%PDF"))
+
+    def test_epub_has_one_file_per_chapter(self):
+        path = self.render("epub")
+
+        with zipfile.ZipFile(path) as epub:
+            self.assertIsNone(epub.testzip())
+            pages = [epub.read(name).decode() for name in epub.namelist() if "/text/ch" in name]
+            contents = epub.read("EPUB/nav.xhtml").decode()
+        self.assertEqual(1, sum("Biết cách đọc." in page for page in pages))
+        self.assertFalse(any("Biết cách đọc." in page and "Nội dung." in page for page in pages),
+                         "hai chương phải nằm ở hai file")
+        for title in ("Phần I. Khởi động", "Đọc sách thế nào", "Phần II. Khái niệm nền", "Đảo chiều phụ thuộc"):
+            self.assertIn(title, contents)
+
+    def test_html_is_one_file_in_vietnamese(self):
+        html = self.render("html").read_text()
+
+        self.assertIn("Đảo chiều", html)
+        self.assertIn('lang="vi"', html)
+        self.assertIn("Mục lục", html)
+
+    def test_book_does_not_reveal_where_it_was_built(self):
+        self.assertNotIn(self.root.name, self.render("html").read_text())
+
+    def test_failure_is_reported_and_leaves_no_file(self):
+        with self.assertRaisesRegex(RenderError, "khong-co"):
+            self.render("pdf", second_chapter="Xem [mục này](#khong-co).\n")
+
+        self.assertEqual([], list(self.out.glob("*")))
+
+
+if __name__ == "__main__":
+    unittest.main()
