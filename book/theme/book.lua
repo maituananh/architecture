@@ -59,6 +59,22 @@ local function shares(longest, word)
   return share
 end
 
+-- Ô mở đầu bằng "1." thì Typst tưởng là danh sách đánh số rồi thụt dòng. Dấu cách không ngắt được chặn chuyện đó, và
+-- giữ cả tên bước trên một dòng nếu tên đủ ngắn.
+local function keep_step_name(cell)
+  local first = cell.contents[1]
+  if not first or not first.content or not first.content[1] or first.content[1].t ~= 'Str'
+      or not first.content[1].text:match('^%d+%.$') then
+    return
+  end
+  local short = utf8.len(pandoc.utils.stringify(first)) <= PER_LINE / 4
+  for i, inline in ipairs(first.content) do
+    if inline.t == 'Space' and (short or i == 2) then
+      first.content[i] = pandoc.Str('\u{a0}')
+    end
+  end
+end
+
 local function Table(tbl)
   local longest = {}   -- ô dài nhất của mỗi cột
   local word = {}      -- từ dài nhất của mỗi cột: hẹp hơn thế thì chữ tràn sang ô bên cạnh
@@ -68,6 +84,7 @@ local function Table(tbl)
   local function measure(rows)
     for _, row in ipairs(rows) do
       for i, cell in ipairs(row.cells) do
+        keep_step_name(cell)
         local text = pandoc.utils.stringify(cell.contents)
         longest[i] = math.max(longest[i], utf8.len(text))
         -- Tên class được xuống dòng trước chữ hoa và sau dấu câu, giống luật trong book.typ.

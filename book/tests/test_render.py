@@ -167,6 +167,15 @@ class RenderTest(unittest.TestCase):
         self.assertGreaterEqual(widths[-1], 12)
         self.assertGreater(widths[1], max(widths[0], *widths[2:]))
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_numbered_step_in_a_table_stays_on_one_line(self):
+        long = "một câu rất dài " * 8
+
+        path = self.render("pdf", f"| Bước | Để làm gì | Hỏng thì |\n|---|---|---|\n| 7. Lưu đơn và key | {long} | {long} |\n")
+
+        text = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout
+        self.assertIn("7. Lưu đơn và key", text.replace("\u00a0", " "))
+
     def test_epub_has_one_file_per_chapter(self):
         path = self.render("epub")
 

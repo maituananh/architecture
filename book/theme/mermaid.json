@@ -20,5 +20,6 @@
     "activationBkgColor": "#dfe7f0"
   },
   "flowchart": { "useMaxWidth": false, "curve": "linear", "nodeSpacing": 40, "rankSpacing": 40, "padding": 10, "wrappingWidth": 520, "minNodeWidth": 40 },
-  "sequence": { "useMaxWidth": false, "mirrorActors": false, "messageMargin": 30, "actorMargin": 24, "width": 116, "wrap": true }
+  "sequence": { "useMaxWidth": false, "mirrorActors": false, "messageMargin": 30, "actorMargin": 24, "width": 116, "height": 50, "noteMargin": 8, "wrap": true },
+  "themeCSS": ".messageText { paint-order: stroke; stroke: #ffffff !important; stroke-width: 6px; stroke-linejoin: round; }"
 }
