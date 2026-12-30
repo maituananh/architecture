@@ -1,0 +1,56 @@
+"""Đọc book.toml: tên sách, các phần, thứ tự chương."""
+
+import tomllib
+from pathlib import Path
+from typing import NamedTuple
+
+
+class Part(NamedTuple):
+    title: str
+    chapters: tuple[Path, ...]
+
+
+class Book(NamedTuple):
+    title: str
+    subtitle: str
+    author: str
+    lang: str
+    repo_url: str | None
+    root: Path                # thư mục gốc của repo; đường dẫn chương trong book.toml tính từ đây
+    parts: tuple[Part, ...]
+
+
+class ManifestError(Exception):
+    """book.toml sai."""
+
+
+def load(toml: Path) -> Book:
+    try:
+        data = tomllib.loads(toml.read_text())
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise ManifestError(f"Không đọc được {toml}: {error}") from error
+
+    root = toml.resolve().parents[1]
+    try:
+        parts = tuple(
+            Part(part["title"], tuple(root / chapter for chapter in part["chapters"]))
+            for part in data["part"]
+        )
+        book = Book(data["title"], data["subtitle"], data["author"], data["lang"], data.get("repo_url"), root, parts)
+    except KeyError as error:
+        raise ManifestError(f"{toml} thiếu khoá {error}.") from error
+
+    check_chapters(book)
+    return book
+
+
+def check_chapters(book: Book) -> None:
+    seen = set()
+    for part in book.parts:
+        for chapter in part.chapters:
+            name = chapter.relative_to(book.root)
+            if not chapter.is_file():
+                raise ManifestError(f"book.toml nhắc tới {name} nhưng không có file này.")
+            if chapter in seen:
+                raise ManifestError(f"book.toml ghi {name} hai lần.")
+            seen.add(chapter)

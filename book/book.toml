@@ -1,0 +1,37 @@
+# Tên sách là tên tạm, chốt ở phase B03.
+title = "Kiến trúc phần mềm qua một bài toán"
+subtitle = "Clean, Hexagonal, Onion và DDD"
+author = ""
+lang = "vi"
+
+# Khi repo công khai thì thêm dòng dưới, link tới code trong sách sẽ bấm được (phase B02, B03).
+# repo_url = "https://..."
+
+# Đường dẫn tính từ thư mục gốc của repo. Thứ tự ở đây là thứ tự trong sách.
+
+[[part]]
+title = "Phần I. Khởi động"
+chapters = [
+    "docs/00-doc-the-nao.md",
+    "docs/01-n-layer.md",
+]
+
+[[part]]
+title = "Phụ lục"
+chapters = [
+    "docs/khai-niem/README.md",
+    "docs/khai-niem/1-nen-tang.md",
+    "docs/khai-niem/2-hexagonal.md",
+    "docs/khai-niem/3-onion.md",
+    "docs/khai-niem/4-clean.md",
+    "docs/khai-niem/5-ddd-chien-luoc.md",
+    "docs/khai-niem/6-ddd-chien-thuat.md",
+    "docs/khai-niem/7-mo-rong.md",
+    "docs/phu-luc-thuat-ngu.md",
+    "docs/phu-luc-dap-an.md",
+    "docs/concept-map.md",
+    "docs/adr/001-monorepo-mot-gradle-build.md",
+    "docs/adr/002-contract-test-qua-http.md",
+    "docs/adr/003-dinh-dang-loi.md",
+    "docs/adr/006-khoa-va-idempotency.md",
+]

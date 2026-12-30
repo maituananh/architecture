@@ -55,7 +55,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt
     không còn gì của gói đó;
   - `test_second_call_does_not_download`: gọi `ensure` lần hai khi đã có → không gọi hàm tải;
   - `test_other_platform`: không phải Linux x86_64 → `ToolError`, thông báo ghi rõ chỉ hỗ trợ Linux x86_64.
-- [ ] **B01.2 Đọc `book.toml`.** Mỗi phần là một `[[part]]` có `title` và
+- [x] **B01.2 Đọc `book.toml`.** Mỗi phần là một `[[part]]` có `title` và
   `chapters = ["docs/00-doc-the-nao.md", ...]`. Test: thiếu file → `ManifestError` ghi tên file; trùng file →
   `ManifestError`; đọc đúng thứ tự.
 - [ ] **B01.3 Tiêu đề phần và chương.** Phần là cấp 1, chương thành cấp 2. Test cho `shift_headings`:
