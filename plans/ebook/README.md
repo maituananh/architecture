@@ -21,13 +21,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
 | [B04](B04-chuong-01-02.md) | Chương 1 Cách đọc, chương 2 Bài toán | ✅ 30/12/2026 |
-| [B05](B05-chuong-03.md) | Chương 3 N-Layer và những chỗ bắt đầu đau | 🟡 |
+| [B05](B05-chuong-03.md) | Chương 3 N-Layer và những chỗ bắt đầu đau | ✅ 30/12/2026 |
 
 ## Chặng 3. Khái niệm nền
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B06](B06-chuong-04.md) | Chương 4 Phụ thuộc và ranh giới | ⬜ |
+| [B06](B06-chuong-04.md) | Chương 4 Phụ thuộc và ranh giới | 🟡 |
 | [B07](B07-chuong-05.md) | Chương 5 Đảo chiều phụ thuộc | ⬜ |
 | [B08](B08-chuong-06.md) | Chương 6 Lắp ráp và transaction | ⬜ |
 | [B09](B09-chuong-07.md) | Chương 7 Kiểm thử | ⬜ |

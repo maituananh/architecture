@@ -21,7 +21,7 @@
   - "Vì chung một module, compiler không cấm": chưa giải thích module là gì và vì sao tách module thì compiler cấm được.
   - `@Transactional` xuất hiện ở mục 1 và 2, tới mục 3 mới giải thích transaction.
   - Gọi các quy tắc bằng mã R1-R14 của chương 2.
-- [ ] **B05.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
+- [x] **B05.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá
 
