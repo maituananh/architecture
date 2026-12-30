@@ -3,21 +3,35 @@
 import re
 from pathlib import Path
 
+from bookkit import mermaid
 from bookkit.manifest import Book
+from bookkit.problems import Problem
 
 FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
 HEADING = re.compile(r"#{1,6}\s")
 
 
+class ContentError(Exception):
+    """Bản thảo có chỗ sai, không ra sách."""
+
+    def __init__(self, problems: list[Problem]):
+        super().__init__("\n".join(str(problem) for problem in problems))
+
+
 def prepare(book: Book, work: Path) -> list[Path]:
     """Trả về các bản nháp theo đúng thứ tự trong sách. Mỗi phần có thêm một file chỉ chứa tên phần."""
     sources = []
+    problems = []
     for number, part in enumerate(book.parts, start=1):
         sources.append(write(work / f"part-{number}.md", f"# {part.title}\n"))
         for chapter in part.chapters:
             # Giữ nguyên cây thư mục của repo, để link tương đối giữa các chương vẫn đúng.
-            draft = work / chapter.relative_to(book.root)
-            sources.append(write(draft, shift_headings(chapter.read_text())))
+            name = chapter.relative_to(book.root)
+            text, broken = mermaid.replace(name, chapter.read_text(), work / "img")
+            problems += broken
+            sources.append(write(work / name, shift_headings(text)))
+    if problems:
+        raise ContentError(problems)
     return sources
 
 

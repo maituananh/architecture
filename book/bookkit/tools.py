@@ -5,9 +5,11 @@ import http.client
 import os
 import platform
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import urllib.request
 from pathlib import Path
 from typing import NamedTuple
@@ -34,8 +36,10 @@ PINNED = {
         "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"),
 }
 
-TOOLS_DIR = Path(__file__).resolve().parents[1] / ".tools"
+BOOK_DIR = Path(__file__).resolve().parents[1]
+TOOLS_DIR = BOOK_DIR / ".tools"
 TIMEOUT_SECONDS = 60
+NPM_LOCK = threading.Lock()
 
 
 def ensure(name: str) -> Path:
@@ -88,3 +92,25 @@ def find_program(name: str, home: Path) -> Path:
         if path.is_file() and os.access(path, os.X_OK):
             return path
     raise ToolError(f"Không thấy file chạy của {name} trong {home}. Xoá thư mục đó rồi chạy lại.")
+
+
+def ensure_mermaid() -> Path:
+    """Trả về lệnh vẽ sơ đồ. Chưa có thì cài đúng các phiên bản ghi trong package-lock.json."""
+    program = BOOK_DIR / "node_modules" / ".bin" / "mmdc"
+    with NPM_LOCK:            # nhiều sơ đồ vẽ cùng lúc, chỉ được cài một lần
+        if not program.exists():
+            install_mermaid()
+    return program
+
+
+def install_mermaid() -> None:
+    print("Đang cài công cụ vẽ sơ đồ...", file=sys.stderr)
+    # Dùng Chrome có sẵn trên máy, không tải thêm một bản riêng.
+    environment = {**os.environ, "PUPPETEER_SKIP_DOWNLOAD": "1"}
+    try:
+        result = subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=BOOK_DIR, env=environment,
+                                capture_output=True, text=True)
+    except FileNotFoundError as error:
+        raise ToolError("Cần Node.js và npm để vẽ sơ đồ.") from error
+    if result.returncode != 0:
+        raise ToolError(f"Không cài được công cụ vẽ sơ đồ:\n{result.stderr}")

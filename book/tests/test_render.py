@@ -19,7 +19,7 @@ class RenderTest(unittest.TestCase):
 
     def render(self, fmt, second_chapter="Nội dung.\n"):
         docs = self.root / "docs"
-        docs.mkdir()
+        docs.mkdir(exist_ok=True)
         (docs / "mot.md").write_text("# Đọc sách thế nào\n\n## Mục tiêu\n\nBiết cách đọc.\n")
         (docs / "hai.md").write_text(f"# Đảo chiều phụ thuộc\n\n## Mục tiêu\n\n{second_chapter}")
         book = Book("Sách thử", "Tên phụ", "", "vi", None, self.root, (
@@ -33,6 +33,14 @@ class RenderTest(unittest.TestCase):
 
         self.assertEqual(self.out / "kien-truc.pdf", path)
         self.assertTrue(path.read_bytes().startswith(b"%PDF"))
+
+    def test_diagram_is_an_image_in_every_format(self):
+        diagram = "```mermaid\nflowchart LR\n    A[Khách] --> B[Đơn hàng]\n```\n"
+
+        self.assertIn(b"/Subtype/Image", self.render("pdf", diagram).read_bytes().replace(b" ", b""))
+        self.assertIn('src="data:image/png', self.render("html", diagram).read_text())
+        with zipfile.ZipFile(self.render("epub", diagram)) as epub:
+            self.assertTrue(any(name.endswith(".png") for name in epub.namelist()))
 
     def test_epub_has_one_file_per_chapter(self):
         path = self.render("epub")

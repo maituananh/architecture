@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from bookkit.manifest import Book, Part
-from bookkit.prepare import prepare, shift_headings
+from bookkit.prepare import ContentError, prepare, shift_headings
 
 
 class ShiftHeadingsTest(unittest.TestCase):
@@ -47,6 +47,15 @@ class PrepareTest(unittest.TestCase):
                              sources)
             self.assertEqual(["# Phần I\n", "## Một\n", "# Phần II\n", "## Hai\n"],
                              [source.read_text() for source in sources])
+
+    def test_broken_diagram_stops_the_book(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "mot.md").write_text("# Một\n\n```mermaid\nflowchart LR\n  A[ --> ]]\n```\n")
+            book = Book("Sách", "", "", "vi", None, root, (Part("Phần I", (root / "mot.md",)),))
+
+            with self.assertRaisesRegex(ContentError, "mot.md:3: "):
+                prepare(book, root / "work")
 
 
 if __name__ == "__main__":

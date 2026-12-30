@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from bookkit.manifest import ManifestError, load
-from bookkit.prepare import prepare
+from bookkit.prepare import ContentError, prepare
 from bookkit.render import FORMATS, RenderError, render
 from bookkit.tools import ToolError
 
@@ -27,7 +27,7 @@ def main(arguments: list[str]) -> int:
         sources = prepare(book, OUT / "work")
         for fmt in formats:
             print(render(book, sources, fmt, OUT))
-    except (ManifestError, RenderError) as error:
+    except (ManifestError, ContentError, RenderError) as error:
         print(error, file=sys.stderr)
         return 1
     except ToolError as error:

@@ -1,0 +1,8 @@
+{
+  "name": "book-diagrams",
+  "private": true,
+  "description": "Công cụ vẽ sơ đồ Mermaid cho sách",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}

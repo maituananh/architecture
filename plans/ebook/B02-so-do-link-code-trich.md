@@ -32,7 +32,7 @@ def check(md: Path, text: str, repo: Path) -> list[Problem]
 
 ## Việc
 
-- [ ] **B02.1 Sơ đồ.** `book/package.json` và `package-lock.json` ghim `@mermaid-js/mermaid-cli` 12.2.0; cài bằng
+- [x] **B02.1 Sơ đồ.** `book/package.json` và `package-lock.json` ghim `@mermaid-js/mermaid-cli` 12.2.0; cài bằng
   `npm ci` với `PUPPETEER_SKIP_DOWNLOAD=1`; đường dẫn Chrome lấy từ biến `CHROME_PATH`, mặc định
   `/usr/bin/google-chrome`.
   - Tên hình là sha256 của nội dung sơ đồ, đặt trong `book/build/img/`, có rồi thì không vẽ lại. Vẽ tối đa 4 hình
