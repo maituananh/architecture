@@ -17,10 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B02 xong ngày 30/12/2026, chờ duyệt: link bấm được, `--check` báo link hỏng và code trích lệch. B01 đã duyệt ngày 30/12/2026, sau khi sửa theo góp ý bản PDF đầu (sơ đồ khó hiểu, DDD mơ hồ thiếu
+**Đang làm:** B03. Người dùng đã chốt tên sách, tên tác giả, và repo công khai. B02 đã duyệt ngày 30/12/2026: link bấm được,
+`--check` báo link hỏng và code trích lệch. B01 đã duyệt ngày 30/12/2026, sau khi sửa theo góp ý bản PDF đầu (sơ đồ khó hiểu, DDD mơ hồ thiếu
 code, bảng thiếu đường kẻ, nội dung rời rạc) bằng cách làm sớm một phần B02, B03.2, B45.1. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 
-**Bước tiếp theo:** B03, đánh lại số chương, hoàn thiện hình thức sách. Cần người dùng chốt tên sách, tên tác giả, repo có công khai không.
+**Bước tiếp theo:** B04, chương 1 Cách đọc và chương 2 Bài toán.
 
 ## Hướng làm từ ngày 30/12/2026 (người dùng yêu cầu)
 - Dạy khái niệm và thuật ngữ trước khi vào kiến trúc. Mỗi khái niệm nói rõ vì sao có, được gì, mất gì, khi nào thừa.
