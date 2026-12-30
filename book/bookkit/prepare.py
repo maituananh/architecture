@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from bookkit import code, links, mermaid
+from bookkit import code, links, mermaid, snippets
 from bookkit.lines import with_code_flag
 from bookkit.manifest import Book
 from bookkit.problems import Problem
@@ -27,10 +27,14 @@ def prepare(book: Book, work: Path) -> list[Path]:
         for chapter in part.chapters:
             # Giữ nguyên cây thư mục của repo, để link tương đối giữa các chương vẫn đúng.
             name = chapter.relative_to(book.root)
-            text, bad_links = links.resolve(name, chapter.read_text(), book)
+            original = chapter.read_text()
+            bad_code = snippets.check(name, original, book.root)
+            text, bad_links = links.resolve(name, original, book)
             text, bad_diagrams = mermaid.replace(name, text, work / "img")
-            problems += sorted(bad_links + bad_diagrams)
-            sources.append(write(work / name, shift_headings(code.tidy(text))))
+            mistakes = sorted(bad_code + bad_links + bad_diagrams)
+            problems += mistakes
+            if not mistakes:
+                sources.append(write(work / name, shift_headings(code.tidy(text))))
     if problems:
         raise ContentError(problems)
     return sources

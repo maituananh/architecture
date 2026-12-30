@@ -57,6 +57,20 @@ class PrepareTest(unittest.TestCase):
             with self.assertRaisesRegex(ContentError, "mot.md:3: "):
                 prepare(book, root / "work")
 
+    def test_every_mistake_is_reported_at_once_in_reading_order(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "mot.md").write_text("# Một\n\n```mermaid\nflowchart LR\n  A[ --> ]]\n```\n\n[a](mat.md)\n\n"
+                                         "```java\nint a;\n```\n")
+            (root / "hai.md").write_text("# Hai\n\n<!-- trích -->\n```java\nint a;\n```\n")
+            book = Book("Sách", "", "", "vi", None, root, (Part("Phần I", (root / "mot.md", root / "hai.md")),))
+
+            with self.assertRaises(ContentError) as caught:
+                prepare(book, root / "work")
+
+            places = [line.split(": ")[0] for line in str(caught.exception).splitlines() if not line.startswith(" ")]
+            self.assertEqual(["mot.md:3", "mot.md:8", "mot.md:10", "hai.md:3"], places)
+
 
 if __name__ == "__main__":
     unittest.main()

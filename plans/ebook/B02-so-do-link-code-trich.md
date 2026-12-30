@@ -55,7 +55,7 @@ def check(md: Path, text: str, repo: Path) -> list[Problem]
 
   Link tới file code thì gom vào mục **"File nhắc tới trong chương"** tự sinh ở cuối chương, ghi đường dẫn đầy đủ,
   để người đọc bản in vẫn tìm được. Đường dẫn không tồn tại → `Problem`.
-- [ ] **B02.3 Code trích.** Ngay trên mỗi khối `java`, `kotlin`, `sql` phải có một trong ba dòng (GitHub không
+- [x] **B02.3 Code trích.** Ngay trên mỗi khối `java`, `kotlin`, `sql` phải có một trong ba dòng (GitHub không
   hiện chúng):
 
   ```markdown
@@ -68,7 +68,9 @@ def check(md: Path, text: str, repo: Path) -> list[Problem]
   ngoài là hai dự án MIT ghi ở `docs/khai-niem/README.md`; `library`, `dddsample` là tên tắt của chúng.
 
   So từng dòng, bỏ khoảng trắng đầu dòng, theo đúng thứ tự trong file thật. Dòng bắt đầu bằng `// ...` được bỏ qua;
-  dòng có `/* ... */` chỉ so phần đứng trước nó. Test:
+  dòng có `/* ... */` chỉ so phần đứng trước nó. Các dòng trích phải liền nhau như trong file; bỏ dòng nào thì phải có
+  `// ...`. Code nguồn ngoài không so khi dựng sách, vì hai dự án đó không nằm trong repo; đã so bằng tay ngày
+  30/12/2026, 7 khối đều khớp. Test:
   - `test_changed_line_is_reported`: một dòng khác file thật → `Problem` đúng số dòng;
   - `test_elided_lines_are_allowed`: có `// ...` ở giữa → không lỗi;
   - `test_wrong_order_is_reported`: hai dòng đảo chỗ → `Problem`;
