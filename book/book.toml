@@ -16,17 +16,24 @@ chapters = [
     "docs/01-n-layer.md",
 ]
 
+# Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code trỏ tới. Thứ tự đọc là thứ tự ở đây.
 [[part]]
-title = "Phụ lục"
+title = "Phần II. Khái niệm"
 chapters = [
     "docs/khai-niem/README.md",
     "docs/khai-niem/1-nen-tang.md",
-    "docs/khai-niem/2-hexagonal.md",
-    "docs/khai-niem/3-onion.md",
-    "docs/khai-niem/4-clean.md",
     "docs/khai-niem/5-ddd-chien-luoc.md",
     "docs/khai-niem/6-ddd-chien-thuat.md",
+    "docs/khai-niem/4-clean.md",
+    "docs/khai-niem/2-hexagonal.md",
+    "docs/khai-niem/3-onion.md",
     "docs/khai-niem/7-mo-rong.md",
+]
+
+[[part]]
+title = "Phụ lục"
+chapters = [
+    "docs/khai-niem/tra-cuu.md",
     "docs/phu-luc-thuat-ngu.md",
     "docs/phu-luc-dap-an.md",
     "docs/concept-map.md",

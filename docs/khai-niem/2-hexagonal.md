@@ -1,141 +1,225 @@
-# Phần 2: Hexagonal (Ports and Adapters)
+# Hexagonal: chỉ có trong và ngoài
 
-Alistair Cockburn mô tả kiến trúc này (bài viết năm 2005). Ý chính, diễn lại: người dùng, chương trình khác,
-test hay script đều điều khiển được ứng dụng như nhau, và ứng dụng phát triển, kiểm thử được mà không cần
-thiết bị và database thật.
+**Hexagonal Architecture**, còn gọi là **Ports and Adapters**, do Alistair Cockburn mô tả (bài viết năm 2005). Ý chính, diễn
+lại: ứng dụng phải chạy được như nhau dù người gọi nó là người dùng, một chương trình khác hay một bộ test, và dù phía sau nó
+là database thật hay đồ giả.
+
+Bạn đã biết Clean, nên phần này ngắn: phần lớn là **tên khác cho điều đã học**, cộng vài điểm mà Hexagonal nhìn khác.
+
+Vẫn request "xác nhận đơn", nhưng lần này hãy nhìn xem **có bao nhiêu thứ có thể đứng ở mỗi bên**:
 
 ```mermaid
 flowchart LR
-    HTTP[OrderController] --> IN((port in))
-    EVT[OrderConfirmedListener] --> IN
-    TEST[Test] --> IN
-    IN --> APP[Application core]
-    APP --> OUT((port out))
-    DB[JPA adapter] -.-> OUT
-    PAY[Payment adapter] -.-> OUT
-    MAIL[Email adapter] -.-> OUT
+    accTitle: Ứng dụng ở giữa. Bên trái là những ai gọi vào, bên phải là những gì ứng dụng gọi ra
+    HTTP["Controller"] --> IN(["Port vào"])
+    TEST["Test"] --> IN
+    CLI["Dòng lệnh<br/>(chưa làm)"] -.-> IN
+    IN --> APP["<b>Lõi</b><br/>đơn hàng, tồn kho"]
+    APP --> R(["Port ra:<br/>lưu đơn"])
+    APP --> Y(["Port ra:<br/>thu tiền"])
+    R --- DB["JPA"]
+    Y --- F["Giả lập"]
+    Y --- L["LegacyPay"]
+    classDef loi fill:#d9efdc,stroke:#2f7d4f
+    class IN,APP,R,Y loi
 ```
 
-Hình lục giác không có ý nghĩa gì về số sáu: chỉ để vẽ được nhiều cạnh, thay vì "trên" và "dưới" như
-N-Layer.
+Hình lục giác không mang ý nghĩa gì về số sáu. Cockburn vẽ vậy để có nhiều cạnh mà cắm, thay cho hình các tầng "trên" và
+"dưới" của N-Layer.
 
 ---
 
-## H1. Application Core (lõi): inside và outside
+## H1. Lõi: trong và ngoài
 
-**Là gì.** Phần giữ nghiệp vụ và use case. Mọi công nghệ nằm ngoài.
+**Chuyện hỏng.** Trong N-Layer, database nằm ở **đáy**. Nói tới đáy là nói tới nền móng, nên người ta thường thiết kế bảng
+trước, rồi nghiệp vụ mọc lên theo bảng.
 
-**Ví dụ**
+**Là gì.** Hexagonal bỏ trên dưới, chỉ còn **trong** và **ngoài**. **Lõi** (*application core*) giữ nghiệp vụ và use case.
+Mọi công nghệ ở ngoài, kể cả database.
 
-1. Đời thường: ổ cứng và cổng USB. Máy tính là lõi, thiết bị cắm vào là bên ngoài.
-2. Trong repo: module `domain` và `application`, không có thư viện ngoài JDK.
-3. Trong lõi: "đơn đã xác nhận không sửa dòng". Ngoài lõi: "trả HTTP 409", "bảng `orders`".
-4. Câu hỏi thử: *bỏ Spring đi, dòng code này còn ý nghĩa không?* Còn thì thuộc lõi.
+**Phép thử.** Bỏ Spring và PostgreSQL đi, dòng code này còn ý nghĩa không? "Đơn đã xác nhận không sửa dòng" thì còn, thuộc
+lõi. "Trả HTTP 409" hay "bảng `orders`" thì không, thuộc bên ngoài.
 
-## H2. Port (cổng)
+| Clean | Hexagonal ở repo này |
+|-------|----------------------|
+| `entities` | `domain` |
+| `use-cases` | `application` |
+| `interface-adapters` | Tách nhỏ: `adapter-in-web`, `adapter-out-persistence`, `adapter-out-payment`... |
+| `bootstrap` | `bootstrap` |
 
-**Là gì.** Interface do lõi sở hữu, nói về **một mục đích** trao đổi với bên ngoài. Tên port nói điều lõi
-cần, không nói công nghệ.
+Việc lõi chia thành `domain` và `application` là lựa chọn của repo. Cockburn không quy định bên trong lõi có mấy phần.
 
-**Ví dụ**
+## H2. Port: ổ cắm mang tên mục đích
 
-| Port | Mục đích | Chiều |
-|------|----------|-------|
-| `ConfirmOrderUseCase` | Khách xác nhận đơn | vào |
-| `SendOrderConfirmationUseCase` | Báo cho khách | vào |
-| `OrderRepository` | Cất và lấy đơn | ra |
-| `PaymentPort` | Thu và hoàn tiền | ra |
-| `EmailSender` | Gửi thư | ra |
-| `OrderNumberGenerator` | Cấp mã đơn | ra |
-| `SalesReportQuery` | Đọc số liệu báo cáo | ra |
+**Là gì.** **Port** là interface **do lõi sở hữu**, nói về **một mục đích** trao đổi với bên ngoài. Nó là input boundary hay
+gateway của Clean (C5, C9), gộp dưới một tên.
 
-Phản ví dụ (minh hoạ): `OrderJpaPort`, `KafkaPort`, `saveToPostgres(...)`. Công nghệ đã lọt vào tên.
+Giống cổng USB trên máy tính: cổng quy định cách cắm, không quan tâm bạn cắm chuột hay bàn phím.
 
-## H3. Driving và Driven (primary và secondary)
-
-**Là gì.** *Driving* (phía chủ động, primary, inbound): bên **gọi vào** ứng dụng. *Driven* (phía bị gọi,
-secondary, outbound): bên ứng dụng **gọi ra**.
-
-| | Driving / Port in | Driven / Port out |
-|--|-------------------|-------------------|
-| Ai khởi xướng | Bên ngoài | Ứng dụng |
-| Ai hiện thực interface | Lõi (service) | Bên ngoài (adapter) |
-| Ai gọi interface | Adapter vào | Lõi |
-| Ví dụ công nghệ | REST, CLI, listener, lịch chạy | JPA, HTTP client, SMTP |
-| Ví dụ trong repo | `OrderController` gọi `CreateOrderUseCase` | `JpaOrderPersistenceAdapter` hiện thực `OrderRepository` |
-
-Trích [`ConfirmOrderUseCase.java`](../../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/in/ConfirmOrderUseCase.java):
+<!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/out/PaymentPort.java -->
 ```java
-public interface ConfirmOrderUseCase {
-ConfirmOrderResult confirm(ConfirmOrderCommand command);
+public interface PaymentPort {
+    // ...
+    ChargeResult charge(String idempotencyKey, Money amount, String paymentToken);
+    // ...
+    void refund(String paymentReference, Money amount);
 ```
 
-**Lỗi hay gặp.** Nghĩ "in" nghĩa là dữ liệu đi vào. Đọc đơn trả dữ liệu **ra** nhưng vẫn là port in, vì bên
-ngoài khởi xướng.
+**Đặt tên theo mục đích, không theo công nghệ.** `PaymentPort` nói "tôi cần thu tiền". Nếu đặt là `KafkaPort` hay có method
+`saveToPostgres(...)` thì công nghệ đã lọt vào lõi qua cái tên.
 
-## H4. Adapter (bộ chuyển đổi)
+## H3. Hai phía: ai gọi ai
 
-**Là gì.** Class nối một công nghệ cụ thể với một port. *Adapter vào* đổi tín hiệu bên ngoài thành lời gọi
-port. *Adapter ra* hiện thực port bằng công nghệ.
+**Là gì.** Có hai loại port, phân biệt bằng một câu hỏi: **ai khởi xướng?**
 
-**Ví dụ**
+| | Port vào | Port ra |
+|--|----------|---------|
+| Ai khởi xướng | Bên ngoài gọi lõi | Lõi gọi bên ngoài |
+| Tên khác | *driving*, *primary*, *inbound* | *driven*, *secondary*, *outbound* |
+| Ai viết code phía sau interface | Lõi | Bên ngoài |
+| Trong Clean là | Input boundary | Gateway |
+| Ví dụ | `ConfirmOrderUseCase` | `OrderRepository`, `PaymentPort` |
 
-1. Đời thường: đầu chuyển phích cắm khi đi nước ngoài.
-2. Adapter vào, HTTP. Trích [`ProductController.java`](../../hexagonal/with-ddd/adapter-in-web/src/main/java/com/example/shop/adapter/web/ProductController.java):
-   ```java
-   private final ManageProductsUseCase products;
-   public ProductController(ManageProductsUseCase products) {
-   ```
-3. Adapter vào, sự kiện (không phải HTTP).
-   Trích [`OrderConfirmedListener.java`](../../hexagonal/with-ddd/adapter-in-event/src/main/java/com/example/shop/adapter/event/OrderConfirmedListener.java):
-   ```java
-   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-   void on(OrderConfirmedNotice notice) {
-   ```
-4. Adapter ra, database. Trích [`JpaOrderPersistenceAdapter.java`](../../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/ordering/JpaOrderPersistenceAdapter.java):
-   ```java
-   class JpaOrderPersistenceAdapter implements OrderRepository {
-   ```
-5. Adapter ra, hệ thống ngoài: `FakePaymentAdapter`, `LegacyPaymentAdapter`, `FakeEmailAdapter`.
-6. Adapter cho test: test gọi port in trực tiếp; repository bằng `Map` hiện thực port out.
-7. Ví dụ chưa làm (minh hoạ): lệnh CLI `shop confirm ORD-00000001` gọi cùng `ConfirmOrderUseCase`.
+**Lỗi hay gặp.** Nghĩ "vào" là dữ liệu đi vào. Xem đơn thì dữ liệu đi **ra**, nhưng vẫn là port vào, vì bên ngoài khởi xướng.
 
-**Adapter nên mỏng.** Chỉ dịch. Thấy `if (order.total() > ...)` trong controller là nghiệp vụ rò ra ngoài.
+## H4. Adapter: đầu chuyển phích cắm
 
-**Các adapter không biết nhau.** ArchUnit trong repo chặn `adapter.web` gọi `adapter.persistence`.
+**Là gì.** **Adapter** nối **một công nghệ** với **một port**. Giống đầu chuyển phích cắm khi đi nước ngoài: ổ điện không
+đổi, phích của bạn không đổi, đầu chuyển nằm giữa.
 
-## H5. Symmetry (đối xứng)
+- **Adapter vào** đổi tín hiệu bên ngoài thành lời gọi port. `OrderController` là một.
+- **Adapter ra** viết code thật cho port. `JpaOrderPersistenceAdapter` là một.
 
-**Là gì.** Database không "ở dưới đáy". UI và database đều chỉ là bên ngoài, đối xử như nhau qua port.
+**Hai adapter cho cùng một port.** Đây là lời hứa lớn nhất của Hexagonal, và repo làm thật. Cổng thanh toán giả lập:
 
-**Ví dụ**
+<!-- trích: hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/FakePaymentAdapter.java -->
+```java
+@Component
+@ConditionalOnProperty(
+        name = "shop.payment.provider",
+        havingValue = "fake",
+        matchIfMissing = true)
+class FakePaymentAdapter implements PaymentPort {
+```
 
-1. N-Layer: `web → service → repository → DB`, service phụ thuộc repository của Spring Data.
-2. Hexagonal: `web → core ← DB`.
-3. Hệ quả: viết và test được "xác nhận đơn" trước khi chọn database.
+Và hệ thanh toán cũ LegacyPay, với lớp dịch đã gặp ở S10:
 
-## H6. Command, Query, Result ở cửa
+<!-- trích: hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentAdapter.java -->
+```java
+@Component
+@ConditionalOnProperty(name = "shop.payment.provider", havingValue = "legacy")
+class LegacyPaymentAdapter implements PaymentPort {
 
-**Là gì.** Object đầu vào và đầu ra của port, để chữ ký không lệ thuộc HTTP.
+    private final LegacyPaySystem legacyPay = new LegacyPaySystem();
+    private final LegacyPaymentTranslator translator = new LegacyPaymentTranslator();
 
-**Ví dụ**
+    @Override
+    public ChargeResult charge(String idempotencyKey, Money amount, String paymentToken) {
+        LegacyPayRequest request = translator.toRequest(idempotencyKey, amount, paymentToken);
+        return translator.toChargeResult(legacyPay.doTrx(request));
+    }
+```
 
-1. `ConfirmOrderCommand(orderNumber, idempotencyKey, paymentToken)`: yêu cầu **thay đổi**.
-2. `GetOrderQuery(orderNumber)`: yêu cầu **đọc**.
-3. Kết quả nhiều nhánh. Trích [`ConfirmOrderUseCase.java`](../../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/in/ConfirmOrderUseCase.java):
-   ```java
-   sealed interface ConfirmOrderResult {
-   record Confirmed(OrderView order) implements ConfirmOrderResult {}
-   record PaymentDeclined(String orderNumber, String reason) implements ConfirmOrderResult {}
-   ```
-4. Phản ví dụ (minh hoạ): `confirm(HttpServletRequest request)`. CLI không gọi được.
+Đổi cổng thanh toán là đổi **một dòng cấu hình** `shop.payment.provider`. Test `LegacyPaymentApiTest` chạy ứng dụng với
+LegacyPay để chứng minh điều đó.
 
-## H7. Cái được và cái mất
+**Adapter vào không nhất thiết là web.** Người gọi có thể là một sự kiện. `OrderConfirmedListener` (T17) là adapter vào: nó
+nghe tin "đơn đã xác nhận" rồi gọi port `SendOrderConfirmationUseCase`.
+
+**Giữ adapter mỏng.** Chỉ dịch. Thấy `if (order.total() > ...)` trong controller là nghiệp vụ đã rỉ ra ngoài. Các adapter
+cũng không được biết nhau: `adapter-in-web` gọi thẳng `adapter-out-persistence` là đi tắt qua lõi. Trong repo có test chặn
+việc này.
+
+## H5. Đối xứng: database cũng chỉ là khách
+
+**Là gì.** Nhìn lại hình đầu phần: bên trái và bên phải giống nhau. Web và database đều chỉ là thứ bên ngoài, cắm vào lõi qua
+port. Đó là tính **đối xứng**.
+
+```text
+N-Layer      web  →  service  →  repository  →  database
+Hexagonal    web  →  lõi  ←  database
+```
+
+**Hệ quả thực tế.** Bạn viết xong và test xong "xác nhận đơn" rồi mới cần chọn database. Trước đó, một cái `Map` trong bộ
+nhớ cắm vào port `OrderRepository` là đủ.
+
+## H6. Command, Query, Result: gói hàng qua cổng
+
+Giống input data và output data của Clean (C6), nhưng repo đặt tên theo ý định: **command** là yêu cầu thay đổi, **query** là
+yêu cầu đọc, **result** là kết quả.
+
+Điểm khác đáng nói nhất so với Clean: port vào **trả về** kết quả, không đẩy ra qua output boundary.
+
+<!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/in/ConfirmOrderUseCase.java -->
+```java
+public interface ConfirmOrderUseCase {
+
+    ConfirmOrderResult confirm(ConfirmOrderCommand command);
+    // ...
+    sealed interface ConfirmOrderResult {
+
+        record Confirmed(OrderView order) implements ConfirmOrderResult {}
+
+        record PaymentDeclined(String orderNumber, String reason) implements ConfirmOrderResult {}
+    }
+}
+```
+
+`sealed` nghĩa là chỉ có đúng hai kết cục này. Controller dùng `switch`, quên một kết cục thì không biên dịch được:
+
+<!-- trích: hexagonal/with-ddd/adapter-in-web/src/main/java/com/example/shop/adapter/web/OrderController.java -->
+```java
+        return switch (confirmOrder.confirm(command)) {
+            case Confirmed(OrderView order) -> OrderResponse.from(order);
+            case PaymentDeclined(String number, String reason) ->
+                    throw new PaymentDeclinedException(number, reason);
+        };
+```
+
+Bốn dòng này làm việc của cả class `ConfirmOrderPresenter` (C8). Ngắn hơn, đổi lại cách hiển thị nằm ngay trong controller.
+Đây là phong cách của repo, Hexagonal không cấm dùng presenter.
+
+## H7. Hexagonal không có DDD và có DDD
+
+Hexagonal **không nói gì** về bên trong lõi. Vì vậy hai bản trong repo giống hệt nhau ở bên ngoài và rất khác ở bên trong.
+
+Đoạn kiểm tra trước khi xác nhận đơn, **không có DDD**:
+
+<!-- trích: hexagonal/without-ddd/application/src/main/java/com/example/shop/application/service/ConfirmOrderService.java -->
+```java
+        if (order.getStatus() != OrderStatus.DRAFT
+                && order.getStatus() != OrderStatus.PAYMENT_FAILED) {
+```
+
+**Có DDD:**
+
+<!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/ConfirmOrderService.java -->
+```java
+        order.ensureCanBeConfirmed();
+```
+
+| Câu hỏi | Không có DDD | Có DDD |
+|---------|--------------|--------|
+| Đổi cổng thanh toán | Đổi adapter | Giống hệt: công của **kiến trúc** |
+| Luật của đơn nằm ở | Các class `*Service` trong lõi | `Order`: công của **model biết giữ luật** |
+| Lõi chia theo | Loại class: `port/in`, `port/out`, `service` | Nghiệp vụ trước: `ordering`, `inventory`: **phần riêng của DDD** |
+| Một port nói bằng | `String`, `long` | `OrderNumber`, `Money` |
+
+Bản không DDD là một lời nhắc: **có port và adapter đầy đủ mà nghiệp vụ vẫn rải rác.** Nhiều dự án dừng ở đây và tưởng đã
+làm DDD.
+
+## H8. Hexagonal: được gì, mất gì
 
 | Được | Mất |
 |------|-----|
-| Đổi database, cổng thanh toán, thêm kênh vào mà không sửa lõi | Nhiều interface và mapper |
-| Test use case không cần hạ tầng | Người mới phải nhảy qua nhiều file |
-| Ranh giới do build tool giữ | Với CRUD thuần, port chỉ chuyển tiếp |
+| Ít khái niệm nhất: trong, ngoài, port, adapter | Không chỉ cách tổ chức bên trong lõi |
+| Đổi database, thêm kênh vào mà không sửa lõi | Nhiều interface chỉ có một bản viết thật |
+| Adapter tách riêng nên máy chặn được chúng gọi nhau | Nhiều module nhỏ |
 
-Hexagonal **không** quy định bên trong lõi viết thế nào. Transaction Script hay DDD đều được.
+**Khi nào hợp.** Ứng dụng nối với nhiều hệ thống ngoài, hoặc hệ thống ngoài hay đổi. **Khi nào thừa.** Chỉ có một màn hình
+và một database, không định đổi.
+
+---
+
+Hexagonal nói rõ trong và ngoài, nhưng để ngỏ bên trong. Kiến trúc cuối cùng nói tiếp đúng chỗ đó: **bên trong xếp thành mấy
+lớp?**

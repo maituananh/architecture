@@ -1,7 +1,7 @@
 # Hexagonal + DDD: đọc code theo khái niệm
 
 Đây là bản có nhiều khái niệm nhất trong repo. Trang này chỉ đường: muốn hiểu khái niệm nào thì mở file nào.
-Định nghĩa và ví dụ cho từng khái niệm ở [phụ lục khái niệm](../../docs/khai-niem/README.md).
+Định nghĩa và ví dụ cho từng khái niệm ở [phần khái niệm](../../docs/khai-niem/README.md).
 
 ## Chạy thử
 

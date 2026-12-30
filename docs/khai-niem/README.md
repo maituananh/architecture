@@ -1,169 +1,83 @@
-# Phụ lục: Khái niệm và từ khoá
+# Khái niệm: đọc phần này thế nào
 
-Hexagonal, Onion, Clean và DDD. Đọc theo thứ tự từ phần 1 nếu đang học; dùng bảng dưới nếu cần tra.
+Chương N-Layer kết thúc với một ứng dụng chạy được và bốn chỗ bắt đầu đau. Trước khi xem Clean, Hexagonal, Onion chữa các
+chỗ đau đó ra sao, bạn cần một ít từ vựng. Phần này dạy các từ đó, **mỗi từ một mục, từ nào cũng bắt đầu bằng một chuyện
+hỏng**.
+
+## Hai câu hỏi, đừng trộn vào nhau
+
+| Câu hỏi | Ai trả lời |
+|---------|------------|
+| Code **đặt ở đâu**, ai được gọi ai? | Kiến trúc: Clean, Hexagonal, Onion |
+| Code **nói về cái gì**, luật nằm ở đâu? | DDD |
+
+Hai câu hỏi độc lập. Vì vậy mỗi kiến trúc trong repo có hai bản: `without-ddd` (chỉ đổi kiến trúc) và `with-ddd` (thêm DDD).
+So hai bản với nhau là biết cái gì do kiến trúc đem lại, cái gì do DDD.
+
+## Câu chuyện dùng suốt phần này
+
+Một cửa hàng bán áo quần qua mạng, và bốn người:
+
+- **Người bán**: lo đơn hàng, khuyến mãi. Nói "xác nhận đơn", "xuất giao".
+- **Thủ kho**: lo hàng trên kệ. Nói "giữ hàng", "thôi giữ".
+- **Kế toán**: lo tiền thu, tiền hoàn.
+- **Bạn**: lập trình viên, phải biến lời của ba người kia thành code.
+
+Khách trong các ví dụ tên **An**, thường mua hai áo thun mã `AO-THUN`, giá 200.000đ một cái.
+
+## Đường đi
 
 ```mermaid
-flowchart LR
-    N[1. Nền tảng] --> H[2. Hexagonal]
-    H --> O[3. Onion]
-    O --> C[4. Clean]
-    C --> S[5. DDD chiến lược]
-    S --> T[6. DDD chiến thuật]
-    T --> M[7. Mở rộng]
+flowchart TD
+    accTitle: Thứ tự đọc. Mỗi phần để lại một câu hỏi cho phần sau
+    N["<b>Nền tảng</b>: vì sao code khó sửa? (N)"]
+    S["<b>DDD chiến lược</b>: chia bài toán thành mấy vùng? (S)"]
+    T["<b>DDD chiến thuật</b>: trong một vùng, viết class thế nào? (T)"]
+    C["<b>Clean</b>: mỗi việc của người dùng một class (C)"]
+    H["<b>Hexagonal</b>: chỉ có trong và ngoài (H)"]
+    O["<b>Onion</b>: bên trong xếp thành vòng (O)"]
+    M["<b>Mở rộng</b>: khi cửa hàng lớn lên (M)"]
+    N --> S --> T --> C --> H --> O --> M
+    classDef ddd fill:#d9efdc,stroke:#2f7d4f
+    class S,T ddd
 ```
 
-Ba kiến trúc trả lời **code đặt ở đâu và phụ thuộc theo chiều nào**. DDD trả lời **mô hình hoá nghiệp vụ thế
-nào**. Hai câu hỏi độc lập.
+| Phần | Đọc xong bạn trả lời được |
+|------|---------------------------|
+| [Nền tảng](1-nen-tang.md) | Vì sao đổi cổng thanh toán lại phải sửa code đơn hàng, và chữa thế nào |
+| [DDD chiến lược](5-ddd-chien-luoc.md) | Vì sao "sản phẩm" của người bán và của thủ kho là hai class |
+| [DDD chiến thuật](6-ddd-chien-thuat.md) | Viết `Order` thế nào để không ai phá được luật của nó |
+| [Clean](4-clean.md) | Một request đi qua những vai nào, vai nào ở module nào |
+| [Hexagonal](2-hexagonal.md) | Vì sao đổi cổng thanh toán chỉ là đổi một dòng cấu hình |
+| [Onion](3-onion.md) | Bên trong lõi chia mấy vòng, và ba kiến trúc khác nhau ở đâu |
+| [Mở rộng](7-mo-rong.md) | Khi nào mới cần CQRS, sự kiện, Saga |
 
-## Tra từ khoá
+## Mỗi mục được kể thế nào
 
-**Có code** nghĩa là có ví dụ thật trong repo. **Minh hoạ** là chỉ có ví dụ trong tài liệu. Dấu ★ là mục
-thêm mới so với bảng khái niệm ban đầu (`PLAN.md` mục 8).
+Không phải mục nào cũng đủ, nhưng thứ tự luôn như sau:
 
-### [1. Nền tảng](1-nen-tang.md)
+1. **Chuyện hỏng**: một lỗi cụ thể xảy ra khi thiếu khái niệm này.
+2. **Là gì**: định nghĩa ngắn, bằng lời thường.
+3. **Trước** và **Sau**: cùng một việc, code chưa có và đã có khái niệm.
+4. **Được gì, mất gì**: khái niệm nào cũng có giá của nó.
+5. **Đừng nhầm**, **Lỗi hay gặp**, **Khi nào thừa**.
 
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| N1 | Coupling, Cohesion ★ | Minh hoạ |
-| N2 | Separation of Concerns ★ | Có code |
-| N3 | SOLID: SRP, OCP, LSP, ISP, DIP ★ | Có code |
-| N4 | Dependency, Dependency Rule | Có code |
-| N5 | Dependency Inversion | Có code |
-| N6 | Inversion of Control, Dependency Injection, Service Locator ★ | Có code |
-| N7 | Composition Root ★ | Có code |
-| N8 | Encapsulation, Information Hiding ★ | Có code |
-| N9 | DTO, Mapping ★ | Có code |
-| N10 | Transaction Script | Có code |
-| N11 | Test double: Dummy, Stub, Fake, Spy, Mock ★ | Có code |
+Chữ và số trong ngoặc như **(T8)** hay **(N5)** là mã của một mục: chữ cho biết phần, như ghi ở hình trên. Gặp mã của phần
+chưa đọc thì cứ đi tiếp, đó chỉ là lời hứa sẽ nói kỹ sau. Cần tìm lại một từ thì mở phần
+[Tra cứu khái niệm](tra-cuu.md) ở phụ lục.
 
-### [2. Hexagonal](2-hexagonal.md)
+## Code lấy từ đâu
 
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| H1 | Application Core, inside/outside ★ | Có code |
-| H2 | Port | Có code |
-| H3 | Driving/Driven, Primary/Secondary, Inbound/Outbound ★ | Có code |
-| H4 | Adapter vào, adapter ra | Có code |
-| H5 | Symmetry ★ | Có code |
-| H6 | Command, Query, Result ★ | Có code |
+Phần lớn là code thật trong repo này. Trên mỗi đoạn có tên file và thư mục, bạn mở ra xem cả file được. Dấu `// ...` nghĩa là đã
+lược bớt. Đoạn bắt đầu bằng "minh hoạ" thì không có trong repo, thường là để cho thấy cách làm sai.
 
-### [3. Onion](3-onion.md)
+Vài đoạn lấy từ hai dự án mẫu nổi tiếng, để bạn thấy khái niệm đó không chỉ đúng với một cửa hàng:
 
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| O1 | Ring, hướng phụ thuộc ★ | Có code |
-| O2 | Domain Model ★ | Có code |
-| O3 | Domain Services (vòng) ★ | Có code |
-| O4 | Application Services ★ | Có code |
-| O5 | Infrastructure, UI, Tests ★ | Có code |
-| O6 | Interface ownership ★ | Có code |
+| Dự án | Về việc gì | Giấy phép |
+|-------|------------|-----------|
+| [ddd-by-examples/library](https://github.com/ddd-by-examples/library) | Thư viện cho mượn sách | MIT, © 2019 Jakub Pilimon |
+| [citerus/dddsample-core](https://github.com/citerus/dddsample-core) | Vận chuyển hàng hoá, theo ví dụ trong sách của Eric Evans | MIT, © 2008-2022 Citerus AB và Domain Language, Inc. |
 
-### [4. Clean](4-clean.md)
-
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| C1 | Entities, Use Cases, Interface Adapters, Frameworks & Drivers ★ | Có code |
-| C2 | Enterprise và Application Business Rules ★ | Có code |
-| C3 | Entity (Clean, DDD, JPA) | Có code |
-| C4 | Use Case, Interactor | Có code |
-| C5 | Input Boundary, Output Boundary | Có code |
-| C6 | Input Data, Output Data, Request/Response Model ★ | Có code |
-| C7 | Controller ★ | Có code |
-| C8 | Presenter, View Model, View | Có code |
-| C9 | Gateway | Có code |
-| C10 | Crossing Boundaries ★ | Có code |
-| C11 | Humble Object ★ | Có code |
-| C12 | Screaming Architecture ★ | Có code |
-| C13 | Policy, Detail, Level ★ | Minh hoạ |
-| C14 | Main Component, Plugin ★ | Có code |
-| C15 | REP, CCP, CRP, ADP, SDP, SAP ★ | Minh hoạ |
-
-### [5. DDD chiến lược](5-ddd-chien-luoc.md)
-
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| S1 | Domain, Domain Expert ★ | Minh hoạ |
-| S2 | Core, Supporting, Generic Subdomain | Có code |
-| S3 | Problem Space, Solution Space | Minh hoạ |
-| S4 | Ubiquitous Language | Có code |
-| S5 | Model, Model-Driven Design, Knowledge Crunching ★ | Minh hoạ |
-| S6 | Bounded Context | Có code |
-| S7 | Context Map, Upstream, Downstream ★ | Có code |
-| S8 | Partnership, Customer/Supplier, Conformist, Separate Ways, Big Ball of Mud | Một phần |
-| S9 | Shared Kernel | Có code |
-| S10 | Anticorruption Layer | Có code |
-| S11 | Open Host Service, Published Language | Có code |
-| S12 | Event Storming, Domain Storytelling ★ | Minh hoạ |
-| S13 | Distillation, Domain Vision Statement, Large-Scale Structure | Minh hoạ |
-| S14 | Module | Có code |
-| S15 | DDD-lite | Minh hoạ |
-
-### [6. DDD chiến thuật](6-ddd-chien-thuat.md)
-
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| T1 | Anemic, Rich Domain Model | Có code |
-| T2 | Value Object | Có code |
-| T3 | Primitive Obsession | Có code |
-| T4 | Side-Effect-Free Function, Closure of Operations | Có code |
-| T5 | Entity, Identity, Typed ID | Có code |
-| T6 | Invariant, Always-valid | Có code |
-| T7 | Validation khác Invariant | Có code |
-| T8 | Aggregate, Aggregate Root | Có code |
-| T9 | Quy tắc thiết kế aggregate, tham chiếu bằng ID, God Aggregate | Có code |
-| T10 | Factory, Reconstitution | Có code |
-| T11 | Domain Service | Có code |
-| T12 | Policy, Strategy, Specification | Có code |
-| T13 | Repository, so với DAO | Có code |
-| T14 | Persistence Ignorance | Có code |
-| T15 | Application Service | Có code |
-| T16 | State machine trong model | Có code |
-| T17 | Domain Event, so với Command | Có code |
-| T18 | Intention-Revealing Interface, Tell Don't Ask ★ | Có code |
-| T19 | Assertions, Conceptual Contours, Standalone Class ★ | Có code |
-| T20 | Consistency Boundary, optimistic và pessimistic locking | Có code |
-| T21 | Khi nào không cần DDD | Có code |
-
-### [7. Mở rộng](7-mo-rong.md)
-
-| Mã | Từ khoá | Trạng thái |
-|----|---------|------------|
-| M1 | CQS, CQRS ★ | Có code (mức nhẹ) |
-| M2 | Read Model, Projection | Có code |
-| M3 | Eventual Consistency | Có code |
-| M4 | Domain Event, Integration Event | Có code |
-| M5 | Phát sự kiện sau commit ★ | Có code |
-| M6 | Outbox, Inbox ★ | Minh hoạ |
-| M7 | Idempotency ★ | Có code |
-| M8 | Saga, Process Manager, Choreography, Orchestration | Minh hoạ |
-| M9 | Event Sourcing, Snapshot | Minh hoạ |
-| M10 | Unit of Work ★ | Có code |
-| M11 | Result khác Exception, Notification ★ | Có code |
-| M12 | Architecture test, fitness function ★ | Có code |
-| M13 | Modular Monolith ★ | Có code |
-| M14 | Package by layer/feature, Vertical Slice ★ | Một phần |
-| M15 | Strangler Fig ★ | Minh hoạ |
-
-## Cùng tên, khác nghĩa
-
-| Từ | Nghĩa 1 | Nghĩa 2 | Nghĩa 3 |
-|----|---------|---------|---------|
-| Entity | Clean: vòng trong cùng | DDD: object có định danh | JPA: ánh xạ bảng |
-| Domain Service | Onion: một vòng | DDD: object chứa quy tắc | |
-| Repository | DDD: kho aggregate | Spring Data: CRUD theo entity | |
-| Policy | Clean: quyết định nghiệp vụ nói chung | DDD: quy tắc thay được | |
-| Event | Domain: nội bộ | Integration: công khai | Spring `ApplicationEvent`: cơ chế chuyển |
-| Service | Application: điều phối | Domain: quy tắc | Microservice: đơn vị triển khai |
-| Module | DDD: package theo nghiệp vụ | Gradle: đơn vị build | |
-
-## Nguồn
-
-- Eric Evans, *Domain-Driven Design* (2003) và *DDD Reference*.
-- Vaughn Vernon, *Implementing Domain-Driven Design* (2013).
-- Alistair Cockburn, "Hexagonal Architecture" (2005).
-- Jeffrey Palermo, "The Onion Architecture" (2008).
-- Robert C. Martin, *Clean Architecture* (2017).
-- Martin Fowler, *Patterns of Enterprise Application Architecture* (2002) và các bài trên martinfowler.com.
-
-Nội dung diễn đạt lại theo trí nhớ về các nguồn trên, chưa đối chiếu lại từng trang. Trước khi in sách nên
-kiểm tra lại các chỗ ghi tên tác giả và năm.
+Dự án library dùng hai thư viện mà repo này không dùng. `@NonNull`, `@Value` là của **Lombok**: tự sinh constructor và getter khi
+biên dịch. `Either` là của **Vavr**: một giá trị hoặc là "trái" (thất bại) hoặc là "phải" (thành công). Chỉ cần biết vậy là đọc
+được các đoạn trích.

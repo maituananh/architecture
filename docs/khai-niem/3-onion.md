@@ -1,121 +1,181 @@
-# Phần 3: Onion Architecture
+# Onion: bên trong xếp thành vòng
 
-Jeffrey Palermo đặt tên (loạt bài năm 2008). Bốn điều cốt lõi, diễn lại: ứng dụng xây quanh một mô hình
-đối tượng độc lập; vòng trong định nghĩa interface, vòng ngoài hiện thực; phụ thuộc hướng vào tâm; toàn bộ
-lõi biên dịch và chạy được tách khỏi hạ tầng.
+**Onion Architecture** do Jeffrey Palermo đặt tên (loạt bài năm 2008), sau Hexagonal và trước Clean. Bốn điều cốt lõi, diễn
+lại:
+
+1. Ứng dụng xây quanh một model độc lập.
+2. Vòng trong viết interface, vòng ngoài làm theo.
+3. Mọi phụ thuộc hướng vào tâm.
+4. Toàn bộ lõi biên dịch và chạy được khi không có hạ tầng.
+
+Bạn đã gặp cả bốn ở N4 và N5. Điều riêng của Onion là chia lõi thành **ba vòng có tên**.
 
 ```mermaid
 flowchart TB
-    subgraph R4[Vòng ngoài: web, infrastructure, test]
-      subgraph R3[application-service]
-        subgraph R2[domain-service]
-          R1[domain-model]
+    accTitle: Các vòng của Onion và module tương ứng trong repo
+    subgraph R4["Vòng ngoài: web, infrastructure, test"]
+        subgraph R3["Application Services: application-service"]
+            subgraph R2["Domain Services: domain-service"]
+                R1["<b>Domain Model</b>: Order, StockItem, Money"]
+            end
         end
-      end
     end
+    classDef tam fill:#d9efdc,stroke:#2f7d4f
+    class R1 tam
 ```
 
-> **Lưu ý.** Onion gốc đặt hành vi nghiệp vụ ở lõi. `onion/without-ddd` **lệch có chủ ý** (model chỉ có dữ
-> liệu) để tách riêng tác dụng của DDD. Đừng coi nó là bản Onion chuẩn.
+> **Lưu ý.** Onion gốc đặt hành vi nghiệp vụ ở lõi. Bản [onion/without-ddd](../../onion/without-ddd) lệch điều này **có chủ
+> ý**: model chỉ có dữ liệu, để tách riêng xem DDD đem lại gì. Đừng coi nó là bản Onion chuẩn.
 
 ---
 
-## O1. Vòng (ring) và hướng phụ thuộc
+## O1. Vòng và chiều phụ thuộc
 
-**Là gì.** Code xếp thành vòng đồng tâm. Vòng ngoài được gọi **mọi** vòng bên trong, không chỉ vòng liền kề.
-Vòng trong không biết vòng ngoài.
+**Là gì.** Code xếp thành các vòng đồng tâm. Vòng ngoài được gọi **mọi** vòng bên trong, không chỉ vòng sát cạnh. Vòng trong
+không biết vòng ngoài có tồn tại.
 
-**Ví dụ**
+Đây là điểm khác với cách hiểu N-Layer chặt chẽ, nơi mỗi tầng chỉ gọi tầng ngay dưới.
 
-1. Đời thường: lõi củ hành còn nguyên khi bóc lớp ngoài.
-2. `infrastructure` dùng cả interface ở `domain-service` lẫn class ở `domain-model`: hợp lệ.
-3. `domain-model` import `domain-service`: sai, build hỏng vì vòng tròn.
-4. `web` và `infrastructure` cùng vòng ngoài nhưng module `web` không thấy `infrastructure`.
+| Ai gọi ai | Được không |
+|-----------|------------|
+| `infrastructure` dùng `Order` ở `domain-model` | Được, dù cách hai vòng |
+| `application-service` dùng `domain-service` | Được |
+| `domain-model` dùng `domain-service` | Không. Gradle báo phụ thuộc vòng tròn và dừng |
+| `web` dùng `infrastructure` | Không. Cùng ở vòng ngoài, nhưng module này không khai báo module kia |
 
-## O2. Domain Model (vòng trong cùng)
+## O2. Domain Model: tâm của củ hành
 
-**Là gì.** Class biểu diễn nghiệp vụ. Không phụ thuộc gì.
+**Là gì.** Vòng trong cùng, chứa các class nói về nghiệp vụ. Không phụ thuộc gì cả. Tương đương `entities` của Clean và
+`domain` của Hexagonal ở repo này.
 
-**Ví dụ**
+Ở `onion/with-ddd`, đây là chỗ của mọi thứ học ở phần DDD chiến thuật: `Order`, `Money`, `StockItem`.
 
-1. Bản gốc và `onion/with-ddd`: `Order` giữ cả dữ liệu lẫn quy tắc.
-2. `onion/without-ddd`: `Order` chỉ có dữ liệu.
-3. Thuộc vòng này: `Money`, `OrderStatus`, `OrderNotEditableException`.
-4. Không thuộc: `OrderJpaEntity`, `OrderResponse`.
+**Lỗi hay gặp.** Có module tên `domain-model` rồi tưởng đã làm DDD. Mở `Order` ra xem: chỉ có getter và setter thì mới chỉ là
+đặt tên thư mục.
 
-**Lỗi hay gặp.** Tưởng cứ có module tên `domain-model` là đã làm DDD.
+## O3. Domain Services: vòng dễ hiểu nhầm nhất
 
-## O3. Domain Services (vòng của Onion)
+**Là gì.** Vòng bao quanh model, chứa những gì **nói bằng từ của model** nhưng không nằm gọn trong một object. Palermo đặt
+**interface của repository** ở đây:
 
-**Là gì.** Vòng bao quanh model: thứ nghiệp vụ cần mà không thuộc riêng một object, thường gồm **interface
-repository**.
+<!-- trích: onion/with-ddd/domain-service/src/main/java/com/example/shop/ordering/domainservice/OrderRepository.java -->
+```java
+public interface OrderRepository {
 
-**Ví dụ**
+    Optional<Order> findByNumber(OrderNumber number);
+    // ...
+    Optional<Order> findByNumberForUpdate(OrderNumber number);
+    // ...
+    Order save(Order order);
+}
+```
 
-1. Trích [`OrderRepository.java`](../../onion/with-ddd/domain-service/src/main/java/com/example/shop/ordering/domainservice/OrderRepository.java):
-   ```java
-   public interface OrderRepository {
-   Optional<Order> findByNumber(OrderNumber number);
-   ```
-2. `StockItemRepository`, `ProductRepository`, `OrderNumberGenerator`.
-3. Ở bản without-ddd vòng này gần như chỉ có interface. Đó là sự thật, không thêm code cho đầy.
+**Đừng nhầm.** Hai chữ "domain service" có hai nghĩa:
 
-**Đừng lẫn:** "Domain Service" của **Onion** là một **vòng**; của **DDD** là một **loại object chứa quy tắc**
-(xem phần 6, T11). Xem chú thích ở
-[package-info](../../onion/with-ddd/domain-service/src/main/java/com/example/shop/ordering/domainservice/package-info.java).
+| | Của Onion | Của DDD (T11) |
+|--|-----------|----------------|
+| Là | Một **vòng** | Một **loại object** chứa luật |
+| Ví dụ | Module `domain-service` | `DiscountService` |
 
-## O4. Application Services
+Class `DiscountService` nếu có trong bản Onion thì sẽ nằm **trong** vòng này. Trong repo, vòng này gần như chỉ có interface.
+Đó là sự thật của một bài toán nhỏ, không phải thiếu sót.
 
-**Là gì.** Vòng điều phối use case: lấy object, bảo nó làm, lưu lại, quản transaction.
+## O4. Application Services: vòng điều phối
 
-**Ví dụ**
+**Là gì.** Vòng điều phối use case, đúng vai application service ở T15.
 
-1. `DefaultOrderApplicationService` gom tạo, thêm dòng, xác nhận, huỷ... vào một class.
-2. So với Hexagonal: ở đó mỗi use case một interface và một class. Thân method gần như giống nhau.
+Repo cố ý viết khác Clean và Hexagonal một chút: **gom mọi việc về đơn hàng vào một interface**, thay vì mỗi việc một class.
 
-| Gom theo đối tượng (Onion ở đây) | Một class mỗi use case (Hexagonal, Clean ở đây) |
-|----------------------------------|--------------------------------------------------|
-| Ít file, dễ tìm | Phụ thuộc của từng việc rõ ràng |
-| Constructor phình dần (8 phụ thuộc) | Nhiều file |
+<!-- trích: onion/with-ddd/application-service/src/main/java/com/example/shop/ordering/application/OrderApplicationService.java -->
+```java
+public interface OrderApplicationService {
 
-Hai cách gom này là phong cách của dự án, không phải luật của kiến trúc.
+    OrderView createOrder(CreateOrderCommand command);
+    // ...
+    OrderView addLine(AddOrderLineCommand command);
+    // ...
+    OrderView removeLine(RemoveOrderLineCommand command);
+    // ...
+    ConfirmOrderResult confirm(ConfirmOrderCommand command);
+    // ...
+    OrderView ship(ShipOrderCommand command);
+    // ...
+    OrderView cancel(CancelOrderCommand command);
+```
 
-3. Trích [`OrderApplicationService.java`](../../onion/with-ddd/application-service/src/main/java/com/example/shop/ordering/application/OrderApplicationService.java):
-   ```java
-   public interface OrderApplicationService {
-   ConfirmOrderResult confirm(ConfirmOrderCommand command);
-   ```
+| Gom theo đối tượng (ở đây) | Mỗi việc một class (Clean, Hexagonal ở repo) |
+|----------------------------|----------------------------------------------|
+| Ít file, tìm nhanh | Constructor nói đúng thứ việc đó cần |
+| Constructor phình dần, hiện đã có 8 tham số | Nhiều file |
 
-## O5. Infrastructure, UI và Tests (vòng ngoài cùng)
+Đây là phong cách của dự án, **không phải luật** của kiến trúc nào. Bạn viết ngược lại vẫn đúng.
 
-**Là gì.** Mọi thứ hay thay đổi: database, web, gọi mạng. Test cũng là một "người dùng" ở vòng ngoài.
+## O5. Vòng ngoài cùng: mọi thứ hay đổi
 
-**Ví dụ**
+**Là gì.** Database, web, gọi mạng, và cả test. Test cũng là một người dùng của lõi, ngang hàng với web.
 
-1. `JpaOrderRepository` hiện thực `OrderRepository`.
-2. `FakePaymentService` hiện thực `PaymentService`.
-3. `OrderController`.
-4. Contract test gọi qua HTTP.
+`JpaOrderRepository` ở `infrastructure` làm theo interface `OrderRepository` ở vòng trong. `FakePaymentService` làm theo
+`PaymentService`.
 
-**Câu nói đáng nhớ của Onion:** database không phải trung tâm, nó là thứ bên ngoài.
+Câu đáng nhớ nhất của Onion: **database không phải trung tâm, nó là thứ bên ngoài.** Vào năm 2008, khi phần lớn ứng dụng bắt
+đầu từ sơ đồ bảng, câu này khá lạ tai.
 
-## O6. Interface nằm ở đâu
+## O6. Interface đặt ở vòng nào
 
-**Là gì.** Interface đặt ở vòng **cần** nó.
+Hexagonal chỉ nói "port thuộc lõi". Onion có ba vòng trong lõi nên phải trả lời thêm: vòng nào? Quy tắc: **vòng nào cần thì
+vòng đó viết.**
 
-| Interface | Vòng | Vì sao |
-|-----------|------|--------|
-| `OrderRepository` | domain-service | Nói bằng từ của model: "lưu một đơn" |
-| `PaymentService` | application-service | Chỉ use case cần thu tiền |
-| `TransactionRunner` | application-service | Transaction là chuyện của use case |
+| Interface | Ở vòng | Vì |
+|-----------|--------|-----|
+| `OrderRepository` | `domain-service` | Nói hoàn toàn bằng từ của model: "lấy một đơn, cất một đơn" |
+| `PaymentService` | `application-service` | Chỉ use case mới cần thu tiền, model không biết chuyện đó |
+| `TransactionRunner` | `application-service` | Transaction là chuyện của việc điều phối |
 
-Phản ví dụ (minh hoạ): `OrderRepository` nằm trong `infrastructure`; vòng trong phải import vòng ngoài.
+Đặt `OrderRepository` trong `infrastructure` là sai lầm phổ biến nhất: vòng trong phải `import` vòng ngoài, củ hành lộn
+ngược.
 
-## O7. Cái được và cái mất
+## O7. Onion không có DDD và có DDD
+
+| Câu hỏi | Không có DDD | Có DDD |
+|---------|--------------|--------|
+| Vòng `domain-model` chứa | Class chỉ có dữ liệu | Aggregate, value object, luật |
+| Vòng `domain-service` chứa | Interface repository | Interface repository, và chỗ sẵn cho domain service |
+| Vòng `application-service` chứa | Luật lẫn điều phối | Chỉ điều phối |
+| Các vòng chia tiếp theo nghiệp vụ | Không | Mỗi vòng có `ordering` và `inventory` |
+
+Onion là kiến trúc **mất nhiều nhất** khi thiếu model biết giữ luật. Ý tưởng của nó là "mọi thứ xoay quanh model", mà model
+chỉ có getter, setter thì tâm củ hành rỗng, sức nặng dồn hết ra vòng thứ ba.
+
+## O8. Onion: được gì, mất gì
 
 | Được | Mất |
 |------|-----|
-| Vòng đặt tên rõ cho từng loại code bên trong lõi | Vòng gần rỗng khi nghiệp vụ mỏng |
-| Database hoàn toàn thay được | Cùng phải viết mapper như Hexagonal |
+| Chỉ rõ bên trong lõi có những lớp nào | Vòng `domain-service` gần rỗng khi nghiệp vụ mỏng |
+| Ít file nhất ở repo: bản không DDD có 79 file | Hay nhầm "domain service" hai nghĩa |
+| Rất hợp với DDD | Không nói gì về nhiều kênh vào, nhiều cách hiển thị |
 
-Khác Hexagonal ở đâu? Hexagonal chỉ nói **trong và ngoài**; Onion nói thêm **bên trong chia mấy lớp**.
+**Khi nào hợp.** Nghiệp vụ dày, cả nhóm quen với DDD. **Khi nào thừa.** Nghiệp vụ mỏng thì có vòng mà không có gì để đặt vào.
+
+## O9. Ba kiến trúc đặt cạnh nhau
+
+Bạn đã đi hết ba kiến trúc. Đây là cùng một vai trò dưới ba cái tên:
+
+| Vai trò | Clean | Hexagonal | Onion |
+|---------|-------|-----------|-------|
+| Luật của nghề | `entities` | `domain` | `domain-model` |
+| Người điều phối | Interactor | Service sau port vào | Application service |
+| Cửa vào | Input boundary | Port vào | Interface application service |
+| Cửa ra kết quả | Output boundary, presenter | Giá trị trả về | Giá trị trả về |
+| Cửa tới database | Gateway | Port ra | Repository ở `domain-service` |
+| Công nghệ | Interface adapters | Adapter | Infrastructure, web |
+
+Và điểm mỗi kiến trúc nhấn mạnh:
+
+| | Nhấn mạnh | Nói ít về |
+|--|-----------|-----------|
+| **Clean** | Mỗi việc một use case, dữ liệu qua ranh giới | Nhiều hệ thống ngoài |
+| **Hexagonal** | Trong và ngoài, đổi được mọi đầu nối | Bên trong lõi |
+| **Onion** | Bên trong lõi có mấy vòng | Cách hiển thị, nhiều kênh vào |
+
+**Giống nhau nhiều hơn khác nhau.** Cả ba chỉ là một ý, Dependency Rule (N4), vẽ theo ba cách. Chọn cái nào ít quan trọng
+hơn việc luật nghiệp vụ có một chỗ ở rõ ràng hay không.

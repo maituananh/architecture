@@ -27,8 +27,8 @@ Không thuộc riêng kiến trúc nào, cả 7 bản đều dùng.
 | Kết quả nghiệp vụ khác lỗi kỹ thuật | Kết quả thì trả về và được lưu, lỗi thì ném ra và rollback | [ConfirmOrderResult](../n-layer/src/main/java/com/example/shop/service/ConfirmOrderResult.java) | C5, C9 ở [OrderConfirmationContract](../contract-tests/src/main/java/com/example/shop/contract/OrderConfirmationContract.java) | [1](01-n-layer.md#44-bị-từ-chối-khác-với-cổng-hỏng) |
 | Một định dạng lỗi | Mọi lỗi đổi sang HTTP ở một nơi, theo cùng một khuôn | [GlobalExceptionHandler](../n-layer/src/main/java/com/example/shop/controller/GlobalExceptionHandler.java) | [GlobalExceptionHandlerTest](../n-layer/src/test/java/com/example/shop/controller/GlobalExceptionHandlerTest.java) | [1](01-n-layer.md#5-bộ-test-đang-bảo-vệ-ta-điều-gì) |
 
-Định nghĩa và nhiều ví dụ cho từng khái niệm ở [phụ lục khái niệm](khai-niem/README.md); cột "Mã" là mã
-mục trong phụ lục đó.
+Định nghĩa và nhiều ví dụ cho từng khái niệm ở [phần khái niệm](khai-niem/README.md); cột "Mã" là mã mục
+trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 
 ### Kiến trúc
 

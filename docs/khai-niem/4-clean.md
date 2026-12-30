@@ -1,213 +1,360 @@
-# Phần 4: Clean Architecture
+# Clean Architecture: mỗi việc của người dùng một class
 
-Robert C. Martin (bài viết năm 2012, sách *Clean Architecture* năm 2017). Mục tiêu, diễn lại: lõi độc lập
-với framework, UI, database và mọi thứ bên ngoài, và test được một mình.
+Ta đã có đủ nguyên liệu: đảo chiều phụ thuộc (N5), nơi lắp ráp (N7), và cách viết model biết giữ luật (T1 đến T20). Giờ
+đến lượt kiến trúc trả lời câu hỏi còn lại: **mỗi thứ đặt ở module nào, và ai được gọi ai?**
+
+**Clean Architecture** do Robert C. Martin mô tả (bài viết năm 2012, sách năm 2017). Mục tiêu, diễn lại: nghiệp vụ không phụ
+thuộc framework, giao diện, database hay bất cứ thứ gì bên ngoài, và test được một mình.
+
+Cả phần này đi theo **một request**: An bấm nút "Xác nhận đơn". Ta theo request đó từ ngoài vào trong rồi trở ra, gặp ai
+thì học tên người đó.
 
 ```mermaid
-flowchart LR
-    C[Controller] --> IB((InputBoundary))
-    IB -. hiện thực .- I[Interactor]
-    I --> E[Entities]
-    I --> OB((OutputBoundary))
-    P[Presenter] -. hiện thực .-> OB
-    I --> G((Gateway))
-    JPA[JpaOrderGateway] -. hiện thực .-> G
+flowchart TD
+    accTitle: Đường đi của request "xác nhận đơn". Ô bo tròn là interface
+    C["<b>Controller</b> (C7)"] --> IB(["<b>Input boundary</b> (C5)"])
+    IB --> I["<b>Interactor</b> (C4)"]
+    I --> E["<b>Entities</b> (C3)"]
+    I --> G(["<b>Gateway</b> (C9)"])
+    I --> OB(["<b>Output boundary</b> (C5)"])
+    OB --> P["<b>Presenter</b> (C8)"]
+    classDef loi fill:#d9efdc,stroke:#2f7d4f
+    class IB,I,E,G,OB loi
 ```
 
-> **Lưu ý.** Entities của Martin chứa quy tắc nghiệp vụ. `clean/without-ddd` **lệch có chủ ý** (entity chỉ
-> có dữ liệu) để tách riêng tác dụng của DDD.
+Các ô xanh lá là phần lõi. Controller và Presenter ở phần ngoài.
+
+> **Lưu ý.** Trong sách của Martin, vòng trong cùng (entities) **có chứa luật nghiệp vụ**. Bản
+> [clean/without-ddd](../../clean/without-ddd) lệch điều này **có chủ ý**: `Order` ở đó chỉ có dữ liệu, để tách riêng xem DDD
+> đem lại gì. Bản gần với ý của Martin hơn là [clean/with-ddd](../../clean/with-ddd).
 
 ---
 
-## C1. Bốn vòng
+## C1. Bốn vòng: bản đồ trước khi đi
 
-| Vòng | Chứa gì | Module trong repo | Ví dụ |
-|------|---------|-------------------|-------|
-| Entities | Quy tắc đúng cả khi không có phần mềm | `entities` | `Order`, `StockItem` |
-| Use Cases | Quy tắc của riêng ứng dụng này | `use-cases` | `ConfirmOrderInteractor` |
-| Interface Adapters | Đổi dữ liệu giữa lõi và bên ngoài | `interface-adapters` | controller, presenter, gateway |
-| Frameworks & Drivers | Công cụ | `bootstrap` và thư viện | Spring, PostgreSQL |
+```mermaid
+flowchart TB
+    accTitle: Bốn vòng của Clean. Vòng ngoài được biết vòng trong, không có chiều ngược lại
+    subgraph D["Frameworks và Drivers: Spring, PostgreSQL"]
+        subgraph A["Interface Adapters: controller, presenter, gateway JPA"]
+            subgraph U["Use Cases: ConfirmOrderInteractor"]
+                E["<b>Entities</b>: Order, StockItem, Money"]
+            end
+        end
+    end
+    classDef tam fill:#d9efdc,stroke:#2f7d4f
+    class E tam
+```
 
-Số vòng không cố định là bốn; điều cố định là phụ thuộc hướng vào trong.
+| Vòng | Chứa gì | Module trong repo |
+|------|---------|-------------------|
+| Entities | Luật đúng cả khi không có phần mềm | `entities` |
+| Use Cases | Trình tự làm việc của riêng ứng dụng này | `use-cases` |
+| Interface Adapters | Đổi dữ liệu giữa trong và ngoài | `interface-adapters` |
+| Frameworks và Drivers | Công cụ | `bootstrap` và các thư viện |
 
-## C2. Enterprise và Application Business Rules
+Con số bốn không quan trọng, Martin nói có thể nhiều hay ít hơn. Điều không đổi là **chiều**: vòng ngoài biết vòng trong,
+đúng Dependency Rule ở N4. Trong repo, mỗi vòng là một module Gradle, nên gọi ngược chiều là không biên dịch được.
 
-**Là gì.** *Enterprise rules*: luật của nghề, có từ trước phần mềm. *Application rules*: trình tự phần mềm
-này làm việc.
+## C2. Hai loại luật: của nghề và của ứng dụng
 
-| Enterprise (Entities) | Application (Use Cases) |
-|-----------------------|-------------------------|
-| Đơn đã xác nhận không đổi dòng | Giữ hàng rồi mới thu tiền |
-| Không bán quá tồn | Gửi lại cùng Idempotency-Key thì trả kết quả cũ |
-| Lãi suất tính trên dư nợ (ngân hàng) | Gửi mã OTP trước khi chuyển tiền |
-| Sách quá hạn thì tính phạt (thư viện) | In biên nhận khi trả sách |
+Vì sao phần lõi lại chia thành hai vòng? Vì có hai loại luật, thay đổi vì hai lý do khác nhau.
 
-## C3. Entity (nghĩa của Clean)
+- **Enterprise business rules** (luật của nghề): đúng kể cả khi cửa hàng ghi sổ tay.
+- **Application business rules** (luật của ứng dụng): trình tự mà phần mềm này làm việc.
 
-**Là gì.** Object hoặc hàm mang enterprise rules.
+| Luật của nghề, ở Entities | Luật của ứng dụng, ở Use Cases |
+|---------------------------|--------------------------------|
+| Đơn đã xác nhận thì không đổi dòng | Giữ hàng xong mới thu tiền |
+| Không giữ quá số hàng có | Khách bấm hai lần thì chỉ thu tiền một lần |
+| Sách quá hạn thì tính phạt (thư viện) | In biên nhận sau khi trả sách |
 
-**Ví dụ:** `clean/with-ddd` dùng nguyên domain model DDD làm `entities`: `Order`, `Money`, `StockItem`.
+**Phép thử.** Bỏ hết máy tính, làm bằng giấy bút, luật này còn không? Còn thì thuộc Entities.
 
-**Cùng chữ, khác nghĩa**
+## C3. Entity: chữ này có ba nghĩa
 
-| "Entity" của | Nghĩa | Ví dụ |
-|--------------|-------|-------|
-| Clean | Vòng trong cùng, mang quy tắc nghề | Cả `Money` (không có định danh) cũng nằm đây |
-| DDD | Object nhận ra bằng định danh | `Order` thì phải, `Money` thì không |
-| JPA | Class ánh xạ một bảng | `OrderJpaEntity` |
+**Là gì.** Entity của Clean là object mang **luật của nghề**. Trong `clean/with-ddd`, đó chính là các class ở phần DDD
+chiến thuật: `Order`, `StockItem`, `Money`.
 
-## C4. Use Case và Interactor
+Chữ này gây lẫn lộn vì ba nơi dùng ba nghĩa:
 
-**Là gì.** *Use case*: một việc người dùng muốn làm. *Interactor*: class thực hiện đúng việc đó.
+| "Entity" của | Nghĩa | `Order` | `Money` | `OrderJpaEntity` |
+|--------------|-------|---------|---------|------------------|
+| Clean | Thứ nằm ở vòng trong cùng, mang luật của nghề | Phải | Phải | Không |
+| DDD (T5) | Object nhận ra bằng mã | Phải | Không | Không |
+| JPA | Class khớp với một bảng | Không | Không | Phải |
 
-**Ví dụ**
+Khi đọc bài viết trên mạng thấy chữ "entity", hãy hỏi ngay: nghĩa nào?
 
-1. "Xác nhận đơn" → `ConfirmOrderInteractor`; "Xem đơn" → `GetOrderInteractor`.
-2. Ngân hàng (minh hoạ): `TransferMoneyInteractor`. Thư viện: `BorrowBookInteractor`.
-3. Trích [`ConfirmOrderInteractor.java`](../../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/ConfirmOrderInteractor.java):
-   ```java
-   public class ConfirmOrderInteractor implements ConfirmOrderInputBoundary {
-   order.ensureCanBeConfirmed();
-   inventory.reserve(goods);
-   ```
+## C4. Use Case và Interactor: mỗi việc một class
 
-## C5. Boundary (ranh giới): Input và Output
+**Chuyện hỏng.** `OrderService` của bản N-Layer có 9 method công khai. Muốn biết hệ thống làm được gì phải mở file đọc. Muốn
+biết việc xác nhận đơn cần những gì thì nhìn constructor, nhưng constructor là của cả 9 việc gộp lại.
 
-**Là gì.** Interface ở mép use case. *Input boundary*: cửa gọi vào. *Output boundary*: cửa đẩy kết quả ra.
+**Là gì.** **Use case** là một việc người dùng muốn làm. **Interactor** là class làm đúng việc đó, và chỉ việc đó.
 
-**Ví dụ**
+```text
+use-cases/.../ordering/application/interactor/
+    CreateOrderInteractor        ConfirmOrderInteractor      CancelOrderInteractor
+    AddOrderLineInteractor       ShipOrderInteractor         GetOrderInteractor
+    RemoveOrderLineInteractor    DeliverOrderInteractor      ListOrdersInteractor
+```
 
-1. Trích [`ConfirmOrderInputBoundary.java`](../../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderInputBoundary.java):
-   ```java
-   void confirm(ConfirmOrderInput input, ConfirmOrderOutputBoundary output);
-   ```
-2. Trích [`ConfirmOrderOutputBoundary.java`](../../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderOutputBoundary.java):
-   ```java
-   void confirmed(OrderOutput order);
-   void paymentDeclined(String orderNumber, String reason);
-   ```
-3. Đời thường: quầy nhận đồ (input) và quầy trả đồ (output) của tiệm giặt.
-4. So với Hexagonal: input boundary tương đương port in; khác ở chỗ port in ở đó **trả về** kết quả.
+Mở thư mục là thấy hệ thống làm được gì. Còn phần chính của interactor xác nhận đơn đọc như bản kể việc:
 
-## C6. Input Data, Output Data (Request/Response Model)
+<!-- trích: clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/ConfirmOrderInteractor.java -->
+```java
+        // Hỏi đơn trước, rồi mới giữ hàng, rồi mới thu tiền.
+        order.ensureCanBeConfirmed();
+        List<StockRequest> goods = StockRequests.from(order);
+        inventory.reserve(goods);
 
-**Là gì.** Object đơn giản đi qua boundary. Không phải entity, không phải object HTTP.
+        ChargeResult chargeResult =
+                payment.charge(input.idempotencyKey(), order.total(), input.paymentToken());
+```
 
-**Ví dụ:** `ConfirmOrderInput` (vào), `OrderOutput` (ra), `OrderSummaryOutput` (danh sách).
+Đây chính là **application service** của DDD (T15), Clean gọi bằng tên khác.
 
-Phản ví dụ (minh hoạ): output boundary nhận thẳng `Order`; presenter gọi được `order.cancel()`.
+**Được gì, mất gì.** Được: mỗi việc một chỗ, constructor nói đúng thứ việc đó cần. Mất: nhiều file, và việc chỉ có một dòng
+cũng thành một class.
 
-## C7. Controller
+## C5. Boundary: cửa vào và cửa ra
 
-**Là gì.** Nhận tín hiệu bên ngoài, đổi thành input data, gọi input boundary.
+**Chuyện hỏng.** Controller gọi thẳng `ConfirmOrderInteractor` thì nó biết class cụ thể. Còn interactor muốn báo kết quả mà
+gọi thẳng controller thì mũi tên quay ra ngoài, phạm luật ở N4.
 
-**Ví dụ**
+**Là gì.** **Boundary** (ranh giới) là interface đặt ở mép của use case. Có hai cửa:
 
-1. `OrderController` đọc path, header, body rồi tạo `ConfirmOrderInput`.
-2. Cùng boundary có thể có controller CLI hay listener (minh hoạ).
-3. Phản ví dụ: controller tự tính tổng tiền.
+- **Input boundary**: cửa vào, để bên ngoài yêu cầu làm việc.
+- **Output boundary**: cửa ra, để use case đưa kết quả đi.
 
-## C8. Presenter, View Model, View
+Giống tiệm giặt có quầy nhận đồ và quầy trả đồ.
 
-**Là gì.** *Presenter* hiện thực output boundary, đổi output data thành *view model* (dữ liệu đã sẵn để hiện).
-*View* chỉ việc hiện view model. Với REST, view là bước đổi ra JSON.
+<!-- trích: clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderInputBoundary.java -->
+```java
+public interface ConfirmOrderInputBoundary {
+    // ...
+    void confirm(ConfirmOrderInput input, ConfirmOrderOutputBoundary output);
+```
 
-**Ví dụ**
+<!-- trích: clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderOutputBoundary.java -->
+```java
+public interface ConfirmOrderOutputBoundary {
 
-1. Trích [`ConfirmOrderPresenter.java`](../../clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/web/ConfirmOrderPresenter.java):
-   ```java
-   public void confirmed(OrderOutput order) {
-   response = OrderResponse.from(order);
-   ```
-2. View model: `OrderResponse`.
-3. Minh hoạ: presenter cho web hiện `"400.000 ₫"`, presenter cho CSV hiện `400000`, cùng một use case.
-4. Minh hoạ: "bị từ chối" thành lỗi 402 ở web, thành dòng chữ đỏ ở app.
+    void confirmed(OrderOutput order);
+    // ...
+    void paymentDeclined(String orderNumber, String reason);
+}
+```
 
-**Cái bẫy.** Presenter giữ kết quả trong field, nên **mỗi request một presenter**. Đăng ký làm bean dùng
-chung thì hai khách nhận nhầm đơn của nhau (test `PresenterPerRequestTest` bắt đúng lỗi này).
+Điểm lạ nhất với người quen N-Layer: `confirm` trả về `void`. Kết quả đi ra qua tham số `output`. Mỗi kết cục có một
+method riêng, nên người viết phần hiển thị không thể quên trường hợp thẻ bị từ chối.
 
-**Khi nào đáng.** Cách hiển thị phức tạp, nhiều định dạng. Đơn giản thì trả kết quả về là đủ; dự án này chỉ
-làm presenter cho xác nhận đơn và xem đơn.
+## C6. Input Data, Output Data: gói hàng qua cửa
 
-## C9. Gateway
+Qua cửa thì mang gì? Không mang request của HTTP (bên trong không được biết HTTP), cũng không mang `Order` (bên ngoài sẽ gọi
+được `order.cancel()`). Chỉ mang object đơn giản, chính là DTO ở N9:
 
-**Là gì.** Interface use case dùng để chạm tới dữ liệu và hệ thống ngoài.
+<!-- trích: clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/boundary/ConfirmOrderInputBoundary.java -->
+```java
+    record ConfirmOrderInput(String orderNumber, String idempotencyKey, String paymentToken) {}
+```
 
-**Ví dụ**
+Gói đi vào là **input data**, gói đi ra là **output data** (`OrderOutput`). Có sách gọi chúng là *request model* và *response
+model*.
 
-1. `OrderGateway`, `PaymentGateway`, `ProductGateway`.
-2. Hiện thực: `JpaOrderGateway`, `FakePaymentGateway`.
-3. Minh hoạ: `ExchangeRateGateway`, `SmsGateway`, `ClockGateway`.
+## C7. Controller: dịch từ HTTP vào trong
 
-Gateway của Clean, port out của Hexagonal, repository của DDD thường là **cùng một interface nhìn từ ba
-phía**. Khác biệt: repository của DDD đòi thêm "mỗi aggregate root một cái" (phần 6).
+**Là gì.** **Controller** nhận tín hiệu bên ngoài, gói lại thành input data, rồi gọi input boundary. Hết việc.
 
-## C10. Crossing Boundaries (đi qua ranh giới)
+<!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/web/OrderController.java -->
+```java
+        ConfirmOrderPresenter presenter = new ConfirmOrderPresenter();
+        confirmOrder.confirm(
+                new ConfirmOrderInput(orderNumber, idempotencyKey, request.paymentToken()),
+                presenter);
+        return presenter.response();
+```
 
-**Là gì.** Luồng chạy có thể đi ra ngoài, nhưng phụ thuộc trong code vẫn hướng vào. Cách làm: interface ở
-trong (DIP).
+Controller tạo một presenter, đưa cho use case, rồi hỏi presenter kết quả. Presenter là ai?
 
-**Ví dụ:** Interactor **gọi** presenter lúc chạy, nhưng code của interactor chỉ biết
-`ConfirmOrderOutputBoundary`. Repo còn báo kết quả **sau khi transaction commit**, để presenter không nhận
-kết quả của giao dịch bị rollback (đây là lựa chọn của dự án).
+## C8. Presenter và View Model: dịch từ trong ra ngoài
 
-## C11. Humble Object
+**Là gì.** **Presenter** đứng ở cửa ra, nhận kết quả của use case và đổi thành thứ để hiển thị. Thứ đã sẵn sàng để hiển thị
+gọi là **view model**. **View** là nơi hiện nó lên; với REST API thì view chỉ là bước đổi ra JSON.
 
-**Là gì.** Chỗ khó test (giao diện, database, mạng) thì làm thật mỏng, đẩy logic sang chỗ dễ test. (Tên mẫu
-từ Gerard Meszaros, Martin dùng lại.)
+<!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/web/ConfirmOrderPresenter.java -->
+```java
+class ConfirmOrderPresenter implements ConfirmOrderOutputBoundary {
 
-**Ví dụ**
+    private OrderResponse response;
+    private PaymentDeclinedException declined;
 
-1. View mỏng, presenter chứa việc định dạng.
-2. Controller chỉ chuyển tiếp.
-3. Gateway chỉ đọc ghi, quy tắc nằm trong entity.
-4. Listener gửi mail chỉ gọi một use case.
+    @Override
+    public void confirmed(OrderOutput order) {
+        response = OrderResponse.from(order);
+    }
 
-## C12. Screaming Architecture (kiến trúc tự nói lên nghiệp vụ)
+    @Override
+    public void paymentDeclined(String orderNumber, String reason) {
+        declined = new PaymentDeclinedException(orderNumber, reason);
+    }
+```
 
-**Là gì.** Nhìn cấu trúc thư mục phải thấy hệ thống **làm gì**, không phải dùng framework gì.
+Use case nói "bị từ chối". Chỉ ở đây chuyện đó mới biến thành một lỗi của web (mã 402). Một presenter khác cho ứng dụng điện
+thoại có thể biến nó thành dòng chữ đỏ, với cùng use case đó.
 
-| Nói về framework | Nói về nghiệp vụ |
-|------------------|------------------|
+**Cái bẫy.** Presenter giữ kết quả trong field, nên **mỗi request phải có một presenter mới**. Biến nó thành bean dùng chung
+thì hai khách có thể nhận nhầm đơn của nhau. Test `PresenterPerRequestTest` canh đúng lỗi này.
+
+**Khi nào thừa.** REST API chỉ trả JSON thì presenter thường là hình thức; trả kết quả về là đủ. Repo chỉ làm presenter cho
+hai việc (xác nhận đơn và xem đơn) để bạn thấy nó ra sao, các việc khác trả kết quả thẳng.
+
+## C9. Gateway: cửa ra dữ liệu và hệ thống ngoài
+
+Giữa đường, interactor cần đọc đơn và thu tiền.
+
+**Là gì.** **Gateway** là interface mà use case dùng để chạm tới database và hệ thống ngoài. Bạn đã gặp cả hai:
+`PaymentGateway` ở N5, `OrderGateway` ở T13. Interface nằm ở vòng Use Cases, bản hiện thực nằm ở vòng Interface Adapters:
+
+<!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/JpaOrderGateway.java -->
+```java
+@Repository
+class JpaOrderGateway implements OrderGateway {
+```
+
+**Gateway và Repository.** Với đơn hàng, chúng là cùng một interface nhìn từ hai phía. Clean chỉ đòi "interface ở trong, hiện
+thực ở ngoài". DDD đòi thêm "mỗi aggregate root một cái, lấy và lưu cả khối". `PaymentGateway` là gateway nhưng không phải
+repository, vì nó không chứa aggregate nào.
+
+## C10. Đi qua ranh giới: chạy ra ngoài mà mũi tên vẫn vào trong
+
+Giờ xem lại toàn bộ đường đi, và để ý một chỗ dễ rối:
+
+```mermaid
+sequenceDiagram
+    accTitle: Lúc chạy, lời gọi đi vào rồi đi ra. Trong code, mọi import đều hướng vào trong
+    participant C as Controller
+    participant I as Interactor
+    participant O as Order
+    participant G as Gateway
+    participant P as Presenter
+    C->>I: confirm(...)
+    I->>G: đọc đơn, giữ hàng, thu tiền
+    I->>O: confirm(...)
+    I->>G: lưu đơn
+    I->>P: confirmed(order)
+    C->>P: response()
+```
+
+Lúc **chạy**, interactor gọi ra presenter ở vòng ngoài. Nhưng trong **code**, interactor chỉ `import`
+`ConfirmOrderOutputBoundary`, nằm cùng vòng với nó. Đó là đảo chiều phụ thuộc, y như cổng thanh toán.
+
+Repo thêm một chi tiết: presenter chỉ được gọi **sau khi transaction đã lưu xong**. Gọi sớm hơn thì có thể báo "thành công"
+cho một đơn rồi bị huỷ bỏ khi lưu. Đây là lựa chọn của dự án, không phải luật của Clean.
+
+## C11. Humble Object: chỗ khó test thì làm thật mỏng
+
+Để ý rằng controller và presenter ở trên gần như không có `if`. Đó là cố ý.
+
+**Là gì.** **Humble Object** (object khiêm tốn): chỗ khó test như giao diện, database, mạng thì chỉ để phần chuyển tiếp. Phần
+đáng test thì đẩy sang chỗ dễ test. Tên mẫu này của Gerard Meszaros, Martin dùng lại.
+
+| Chỗ khó test | Để lại | Đẩy đi |
+|--------------|--------|--------|
+| Web | Controller chuyển tiếp | Cách hiển thị sang presenter |
+| Database | Gateway đọc và ghi | Luật sang entity |
+
+## C12. Screaming Architecture: thư mục tự nói lên nghiệp vụ
+
+Martin so với bản vẽ nhà: nhìn bản vẽ thư viện phải thấy ngay đó là thư viện, không phải thấy "gạch và xi măng".
+
+| Thư mục nói về framework | Thư mục nói về nghiệp vụ |
+|--------------------------|--------------------------|
 | `controllers/`, `services/`, `repositories/` | `ordering/`, `inventory/` |
 | `OrderService` | `ConfirmOrderInteractor`, `CancelOrderInteractor` |
 
-## C13. Policy, Detail và Level
+Bạn đã gặp ý này ở S14, khi chia package theo bounded context. Clean và DDD gặp nhau ở đây.
 
-**Là gì.** *Policy*: quyết định nghiệp vụ. *Detail*: cách thực hiện cụ thể. Phần càng xa đầu vào/đầu ra càng
-ở "mức cao" và càng phải ổn định. (Chữ "policy" này rộng hơn mẫu Policy của DDD.)
+## C13. Policy và Detail: cái gì là chi tiết
 
-**Ví dụ:** "đơn từ 500.000 được giảm" là policy; PostgreSQL, REST, JSON, Spring là detail. Vì vậy Martin nói
-*database là một chi tiết*.
+Martin chia mọi thứ thành **policy** (quyết định của nghiệp vụ) và **detail** (cách thực hiện cụ thể). "Đơn đã xác nhận không
+đổi dòng" là policy. PostgreSQL, REST, JSON, Spring là detail.
 
-## C14. Main Component và kiến trúc plugin
+Từ đó có câu gây tranh cãi: *database là một chi tiết*. Ý ông không phải database không quan trọng, mà là **quyết định nghiệp
+vụ không nên phụ thuộc vào việc chọn database nào**.
 
-**Là gì.** *Main* là phần "bẩn" nhất: biết mọi thứ, lắp mọi thứ. Các phần công nghệ cắm vào lõi như plugin.
+Chữ "policy" ở đây rộng hơn mẫu Policy của DDD (T12).
 
-**Ví dụ:** `ShopApplication` và `UseCaseConfiguration` là main; `FakePaymentGateway` là plugin thanh toán.
+## C14. Main: phần được phép biết tất cả
 
-## C15. Nguyên tắc component
+**Main** là phần "bẩn" nhất: biết mọi class cụ thể và lắp chúng lại. Trong repo là module `bootstrap`, với `ShopApplication`
+và `UseCaseConfiguration` ở N7. Các phần công nghệ cắm vào lõi như **plugin**: bỏ `FakePaymentGateway`, cắm cái khác vào, lõi
+không hay biết.
 
-Martin còn nói cách gom class thành module. Ít dùng ở dự án nhỏ, nên biết tên.
+## C15. Nguyên tắc component: gom class thành module thế nào
 
-| Tên | Nói đơn giản | Ví dụ |
-|-----|--------------|-------|
-| REP (Reuse/Release) | Thứ dùng lại cùng nhau thì phát hành cùng nhau | Một thư viện có số phiên bản chung |
-| CCP (Common Closure) | Đổi cùng lý do thì ở cùng chỗ | `Order` và `OrderLine` |
-| CRP (Common Reuse) | Đừng bắt người ta phụ thuộc thứ họ không dùng | Không nhét PDF vào module domain |
-| ADP (Acyclic Dependencies) | Không phụ thuộc vòng tròn | Gradle từ chối vòng |
-| SDP (Stable Dependencies) | Phụ thuộc về phía ít đổi hơn | web → use-cases, không ngược lại |
-| SAP (Stable Abstractions) | Càng ổn định càng nên trừu tượng | Boundary ổn định, controller cụ thể |
+Martin còn có sáu nguyên tắc để quyết định class nào chung module. Dự án nhỏ ít khi cần, nên chỉ cần nhận ra tên:
 
-## C16. Ba kiến trúc đặt cạnh nhau
+| Tên | Nói đơn giản | Trong repo |
+|-----|--------------|------------|
+| **REP** Reuse/Release | Thứ phát hành cùng nhau thì ở cùng nhau | Không có ví dụ |
+| **CCP** Common Closure | Thứ đổi vì cùng lý do thì ở cùng nhau | `Order` và `OrderLine` |
+| **CRP** Common Reuse | Đừng bắt người ta nhận thứ họ không dùng | `entities` không kéo theo Spring |
+| **ADP** Acyclic Dependencies | Không phụ thuộc vòng tròn | Gradle từ chối vòng |
+| **SDP** Stable Dependencies | Phụ thuộc về phía ít thay đổi hơn | Web biết use case, không ngược lại |
+| **SAP** Stable Abstractions | Càng nhiều người dựa vào thì càng nên là interface | Boundary, gateway |
 
-| Vai trò | Hexagonal | Onion | Clean |
-|---------|-----------|-------|-------|
-| Quy tắc nghề | domain | domain-model | entities |
-| Điều phối | service (hiện thực port in) | application service | interactor |
-| Cửa vào | port in | interface application service | input boundary |
-| Cửa database | port out | repository ở domain-service | gateway |
-| Công nghệ | adapter | infrastructure, web | interface adapters, frameworks |
-| Nhấn mạnh | đối xứng trong/ngoài | các vòng trong lõi | use case và boundary |
+## C16. Clean không có DDD và có DDD: khác nhau ở đâu
 
-Cả ba cùng một ý: **Dependency Rule** (N4).
+Hai bản cùng bốn module, cùng tên interactor, cùng boundary, cùng 67 contract test. Mở cùng một chỗ ở hai bản, việc xoá một
+dòng khỏi đơn:
+
+**Không có DDD.** Interactor tự giữ luật:
+
+<!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/RemoveOrderLineInteractor.java -->
+```java
+        if (order.getStatus() != OrderStatus.DRAFT) {
+            throw new OrderNotEditableException(order.getOrderNumber());
+        }
+        boolean removed = order.getLines().removeIf(line -> line.getSku().equals(command.sku()));
+        if (!removed) {
+            throw new OrderLineNotFoundException(command.orderNumber(), command.sku());
+        }
+        OrderTotals.recalculate(order);
+        orders.save(order);
+```
+
+**Có DDD.** Interactor chỉ điều phối:
+
+<!-- trích: clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/RemoveOrderLineInteractor.java -->
+```java
+                    order.removeLine(new Sku(command.sku()));
+```
+
+| Câu hỏi | Không có DDD | Có DDD |
+|---------|--------------|--------|
+| Đổi cổng thanh toán, đổi database | Thêm một class ở vòng ngoài | Giống hệt, vì đây là công của **kiến trúc** |
+| Luật "đơn đã xác nhận không đổi dòng" nằm ở | Từng interactor | `Order`, một chỗ: công của **model biết giữ luật** |
+| Test luật đó cần | Interactor và đồ giả trong bộ nhớ | Chỉ cần `new` một `Order` |
+| Phần đơn hàng chạm vào tồn kho qua | `Stock`, sửa thẳng | `InventoryApi`: công của **phần riêng của DDD** |
+| Số khái niệm phải học | Ít hơn | Nhiều hơn |
+
+Bài học: **Clean một mình không làm luật bớt rải rác.** Nó chỉ dọn công nghệ ra ngoài. Ngược lại, DDD một mình cũng không cấm
+ai gọi thẳng database từ `Order`.
+
+## C17. Clean: được gì, mất gì
+
+| Được | Mất |
+|------|-----|
+| Mở thư mục là biết hệ thống làm được gì | Nhiều file: bản không DDD có 100 file Java, Onion làm cùng việc với 79 |
+| Đổi web, database, cổng thanh toán không đụng luật | Boundary và presenter dài dòng với API trả JSON |
+| Test use case không cần hạ tầng | Nhiều từ riêng, người mới phải học |
+
+**Khi nào hợp.** Ứng dụng nhiều việc khác nhau, sống lâu, hiển thị theo nhiều kiểu. **Khi nào thừa.** Vài màn hình nhập và
+xem.
+
+---
+
+Clean chia lõi thành hai vòng và đặt tên cho từng vai. Kiến trúc tiếp theo ra đời trước nó, và nói ít hơn nhiều: chỉ có
+**trong** và **ngoài**.

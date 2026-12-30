@@ -1,225 +1,370 @@
-# Phần 1: Nền tảng chung
+# Nền tảng: vì sao code khó sửa
 
-Những ý này có trước Hexagonal, Onion, Clean. Ba kiến trúc chỉ là ba cách áp dụng chúng. Đọc theo thứ tự.
+Trước khi có Clean, Hexagonal, Onion hay DDD, người viết phần mềm đã có một số ý tưởng để code dễ sửa hơn. Ba kiến trúc
+chỉ là ba cách sắp xếp những ý tưởng đó. Hiểu chúng rồi thì phần sau chỉ còn là học tên gọi.
 
-Đoạn code ghi **Trích** là code thật trong repo (đã lược bớt dòng). Đoạn ghi **Minh hoạ** không có trong
-repo.
+Phần này kể theo một yêu cầu có thật ở mọi dự án: **"Tháng sau mình đổi cổng thanh toán nhé."** Ta bắt đầu từ bản
+N-Layer, xem nó đau ở đâu, rồi chữa từng chỗ.
+
+```mermaid
+flowchart TD
+    accTitle: Con đường của phần này
+    A["Vì sao sửa một chỗ hỏng mười chỗ? <b>Coupling, cohesion</b> (N1 đến N3)"]
+    B["Ai nên biết ai? <b>Dependency Rule</b> (N4)"]
+    C["Làm sao đảo chiều? <b>Dependency Inversion</b> (N5)"]
+    D["Ai đưa đồ thật vào? <b>Injection, Composition Root</b> (N6, N7)"]
+    E["Che gì, đưa gì qua ranh giới? <b>Đóng gói, DTO</b> (N8, N9)"]
+    F["Nghiệp vụ viết kiểu gì, test ra sao? <b>Transaction Script, test double</b> (N10, N11)"]
+    A --> B --> C --> D --> E --> F
+```
 
 ---
 
-## N1. Coupling và Cohesion (độ dính và độ gắn kết)
+## N1. Coupling và Cohesion: vì sao sửa một chỗ hỏng mười chỗ
 
-**Là gì.** *Coupling* là mức một phần phải biết về phần khác. *Cohesion* là mức những thứ nằm chung một chỗ
-thật sự thuộc về nhau. Mục tiêu: coupling thấp, cohesion cao.
+**Chuyện hỏng.** Đây là phần đầu của `OrderService` trong bản N-Layer:
 
-**Ví dụ**
+<!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
+```java
+    private final OrderJpaRepository orders;
+    private final ProductJpaRepository products;
+    private final PaymentAttemptJpaRepository paymentAttempts;
+    private final InventoryService inventoryService;
+    private final FakePaymentClient paymentClient;
+```
 
-| Tình huống | Coupling / cohesion |
-|------------|---------------------|
-| Đời thường: ổ điện | Quạt không cần biết nhà máy điện nào cấp: coupling thấp |
-| Đời thường: ngăn kéo "đồ linh tinh" | Pin, kéo, hoá đơn ở chung vì không biết để đâu: cohesion thấp |
-| Trong bài toán: `StockItem` | Mọi thứ đổi số tồn nằm một class: cohesion cao |
-| Phản ví dụ: `OrderUtils` | Vừa tính tiền, vừa gửi mail, vừa định dạng ngày: cohesion thấp |
-| Phản ví dụ: controller gọi thẳng repository | Đổi database là sửa controller: coupling cao |
+`FakePaymentClient` là một class cụ thể. Đổi sang cổng thanh toán khác thì phải mở `OrderService` ra sửa, trong khi luật
+của đơn hàng không đổi một chữ nào. Sửa xong phải test lại cả tạo đơn, huỷ đơn, xuất giao, vì tất cả ở chung một file.
 
-**Lỗi hay gặp.** Chia nhỏ class rồi tưởng đã giảm coupling. Mười class gọi nhau thành vòng còn khó sửa hơn
-một class to.
+**Là gì.** Hai từ để nói về nỗi đau đó:
 
-## N2. Separation of Concerns (tách mối bận tâm)
+- **Coupling** (độ dính): phần này phải biết bao nhiêu về phần kia. Biết càng nhiều, sửa bên kia càng dễ hỏng bên này.
+- **Cohesion** (độ gắn kết): những thứ nằm chung một chỗ có thật sự thuộc về nhau không.
 
-**Là gì.** Mỗi phần code lo một loại việc: hiển thị, nghiệp vụ, lưu trữ.
+Mục tiêu: **ít dính với bên ngoài, gắn chặt ở bên trong.** Giống ổ điện: quạt không cần biết nhà máy nào phát điện (ít
+dính). Ngược lại là ngăn kéo "đồ linh tinh", pin nằm cạnh hoá đơn chỉ vì không biết để đâu (gắn kết kém).
 
-**Ví dụ**
+**Phép thử nhanh.** Lấy một yêu cầu thay đổi, đếm số file phải sửa. Nhiều file ở nhiều nơi là dính. Một file mà yêu cầu
+nào cũng phải sửa nó là gắn kết kém.
 
-1. Đời thường: nhà hàng có người ghi món, người nấu, người thu tiền.
-2. N-Layer: controller lo HTTP, service lo nghiệp vụ, repository lo database.
-3. Trong repo: web đổi lỗi sang HTTP status ở đúng một class, lõi không biết số 409 là gì
-   ([ApiExceptionHandler](../../hexagonal/with-ddd/adapter-in-web/src/main/java/com/example/shop/adapter/web/ApiExceptionHandler.java)).
-4. Phản ví dụ (minh hoạ): service trả `ResponseEntity.status(402)`. Nghiệp vụ đã dính HTTP, gọi từ CLI thì
-   status đó vô nghĩa.
+**Lỗi hay gặp.** Chia nhỏ class rồi tưởng đã giảm dính. Mười class nhỏ gọi nhau thành vòng còn khó sửa hơn một class to.
 
-## N3. SOLID
+## N2. Separation of Concerns: mỗi phần lo một việc
 
-Năm nguyên tắc do Robert C. Martin gom lại. Kiến trúc dùng nhiều nhất là chữ **D**.
+Cách đầu tiên để bớt dính là **tách mối bận tâm** (*Separation of Concerns*): mỗi phần code chỉ lo một loại việc.
 
-| Chữ | Nguyên tắc | Nói đơn giản | Đúng | Sai |
-|-----|-----------|--------------|------|-----|
-| S | Single Responsibility | Một class chỉ có một lý do để bị sửa (một nhóm người yêu cầu đổi nó) | `ConfirmOrderService` chỉ đổi khi luồng xác nhận đổi | `OrderService` đổi vì kế toán, vì kho, vì marketing |
-| O | Open/Closed | Thêm tính năng bằng cách thêm code, ít sửa code cũ | Thêm khuyến mãi là thêm một `Promotion` | Thêm `case "GIAM20":` vào một `switch` dài |
-| L | Liskov Substitution | Thay bản hiện thực này bằng bản khác thì người gọi vẫn đúng | `LegacyPaymentAdapter` giữ đúng lời hứa của `PaymentPort` | Bản mới `refund` lặng lẽ không làm gì |
-| I | Interface Segregation | Không ép người dùng phụ thuộc method họ không cần | Controller sản phẩm chỉ thấy `ManageProductsUseCase` | Một `ShopService` 40 method |
-| D | Dependency Inversion | Xem N5 | | |
+N-Layer đã làm điều này: controller lo HTTP, service lo nghiệp vụ, repository lo database. Giống nhà hàng có người ghi
+món, người nấu, người thu tiền.
 
-**Lỗi hay gặp.** Hiểu S là "class chỉ có một method". Một lý do thay đổi có thể cần nhiều method.
+Nhưng tách không kỹ thì việc này vẫn rỉ sang việc kia:
 
-## N4. Dependency (phụ thuộc) và Dependency Rule
+<!-- minh hoạ -->
+```java
+// minh hoạ: service đang nói tiếng của HTTP
+public ResponseEntity<?> confirm(String orderNumber) {
+    if (cardDeclined) {
+        return ResponseEntity.status(402).build();
+    }
+```
 
-**Là gì.** A *phụ thuộc* B khi code của A nhắc đến B (import, kiểu tham số, `new`). **Dependency Rule** (quy
-tắc phụ thuộc): phụ thuộc chỉ hướng từ ngoài vào trong. Trong là nghiệp vụ, ngoài là công nghệ.
+Ngày mai muốn xác nhận đơn từ một công cụ dòng lệnh thì số 402 vô nghĩa. Trong cả bảy bản của repo, việc đổi "thẻ bị từ
+chối" thành số 402 nằm ở phần web. Phần nghiệp vụ không biết số đó là gì.
+
+## N3. SOLID: năm lời khuyên viết class
+
+Tách thế nào là vừa? Robert C. Martin gom năm nguyên tắc, lấy chữ đầu thành **SOLID**. Đừng học thuộc, hãy xem mỗi chữ
+chặn một nỗi đau nào:
+
+| Chữ | Nói đơn giản | Vi phạm thì đau thế nào |
+|-----|--------------|--------------------------|
+| **S**ingle Responsibility | Một class chỉ có một nhóm người yêu cầu sửa nó | Kế toán, kho, marketing cùng đòi sửa `OrderService` |
+| **O**pen/Closed | Thêm tính năng bằng cách thêm code, ít sửa code cũ | Mỗi mã giảm giá mới lại thêm một `case` vào `switch` dài |
+| **L**iskov Substitution | Thay bản này bằng bản khác thì người gọi vẫn đúng | Cổng thanh toán mới có `refund` nhưng lặng lẽ không làm gì |
+| **I**nterface Segregation | Đừng bắt người dùng nhận những method họ không cần | Một `ShopService` 40 method, ai cũng phải giả lập cả 40 khi test |
+| **D**ependency Inversion | Nghiệp vụ không phụ thuộc công nghệ | Đổi cổng thanh toán phải sửa `OrderService` |
+
+Chữ **D** chính là nỗi đau ở N1, và là chữ mà cả ba kiến trúc đều xoay quanh. Hai mục sau nói riêng về nó.
+
+**Lỗi hay gặp.** Hiểu S là "mỗi class một method". Một nhóm người có thể cần nhiều method.
+
+## N4. Dependency Rule: ai được phép biết ai
+
+**Là gì.** A **phụ thuộc** B khi code của A nhắc tên B: `import`, kiểu tham số, `new`. Ở N1, `OrderService` phụ thuộc
+`FakePaymentClient`. Nghiệp vụ (thứ ít đổi, quan trọng nhất) đang chạy theo công nghệ (thứ hay đổi nhất).
+
+**Dependency Rule** (quy tắc phụ thuộc) nói ngược lại: **công nghệ được biết nghiệp vụ, nghiệp vụ không được biết công
+nghệ.** Vẽ nghiệp vụ ở giữa thì mọi mũi tên đi vào trong.
 
 ```mermaid
 flowchart LR
-    Web[HTTP, controller] --> Core[Nghiệp vụ]
-    DB[JPA, database] --> Core
-    Pay[Cổng thanh toán] --> Core
+    accTitle: Mọi mũi tên phụ thuộc đi vào nghiệp vụ. Xanh lá là nghiệp vụ, trắng là công nghệ
+    Web["Web: controller, JSON"] --> Core["<b>Nghiệp vụ</b><br/>đơn hàng, tồn kho"]
+    DB["Database: JPA, SQL"] --> Core
+    Pay["Cổng thanh toán"] --> Core
+    classDef loi fill:#d9efdc,stroke:#2f7d4f
+    classDef ngoai fill:#ffffff,stroke:#5b6673
+    class Core loi
+    class Web,DB,Pay ngoai
 ```
 
-**Ví dụ**
+Giống luật cờ vua: chơi trên bàn gỗ hay trên điện thoại thì luật vẫn thế. Điện thoại phải biết luật cờ, luật cờ không
+biết điện thoại là gì.
 
-1. Đời thường: luật cờ vua không đổi khi bạn đổi bàn gỗ sang chơi trên điện thoại. Điện thoại phải biết luật
-   cờ, luật cờ không biết điện thoại.
-2. Trong repo, Gradle chặn lúc build. Trích [`shop.core.gradle.kts`](../../build-logic/src/main/kotlin/shop.core.gradle.kts):
-   ```kotlin
-   val verifyCoreIsPure = tasks.register<VerifyCoreIsPure>("verifyCoreIsPure") {
-       group = "verification"
-       description = "Báo lỗi nếu module lõi phụ thuộc thư viện ngoài JDK."
-   ```
-3. Thử phá: cho module trong phụ thuộc ngược module ngoài, Gradle báo `Circular dependency between the
-   following tasks` và không build.
-4. Phản ví dụ (minh hoạ): class nghiệp vụ `Order` có `@Entity` và `@JsonProperty`. Lõi giờ đổi theo JPA và
-   theo định dạng JSON.
+**Trong repo** quy tắc này do máy giữ, không dựa vào lời hứa. Mỗi project (trừ N-Layer) chia thành nhiều **module**: mỗi
+module là một thư mục Gradle build riêng, và khai báo rõ nó được thấy module nào. Module nghiệp vụ không khai báo gì cả:
 
-**Khi nào không cần.** Ứng dụng vài màn hình CRUD, không có quy tắc đáng giữ: N-Layer là đủ.
+<!-- trích: clean/with-ddd/entities/build.gradle.kts -->
+```kotlin
+// Vòng trong cùng: entity và các lỗi nghiệp vụ. Không phụ thuộc vòng nào.
+plugins {
+    id("shop.core")
+}
+```
 
-## N5. Dependency Inversion Principle, DIP (đảo chiều phụ thuộc)
+Viết `import org.springframework...` trong module này thì không biên dịch được, vì nó không có thư viện Spring. Ai thêm
+Spring vào khai báo thì `shop.core` làm build dừng lại.
 
-**Là gì.** Bên cần dùng định nghĩa interface, bên cung cấp hiện thực nó. Lúc chạy lõi vẫn gọi ra ngoài,
-nhưng trong code thì bên ngoài phụ thuộc vào lõi.
+**Được gì, mất gì.** Được: đổi công nghệ không đụng nghiệp vụ, và máy canh giúp. Mất: nghiệp vụ muốn dùng thư viện nào
+cũng phải cân nhắc.
+
+**Nhưng khoan.** Lúc chạy, xác nhận đơn **phải gọi** cổng thanh toán. Làm sao gọi được thứ mình không được biết?
+
+## N5. Dependency Inversion: đảo chiều mũi tên
+
+**Trước.** `OrderService` gọi thẳng `FakePaymentClient`. Mũi tên đi từ nghiệp vụ ra công nghệ.
+
+**Là gì.** **Dependency Inversion** (đảo chiều phụ thuộc) có hai bước. Một, **bên cần dùng** viết ra một interface nói
+điều mình cần. Hai, **bên cung cấp** phải làm theo interface đó.
+
+Giống công ty ra mẫu hợp đồng: nhà cung cấp nào muốn bán hàng thì ký theo mẫu của công ty, không phải ngược lại.
+
+**Sau.** Nghiệp vụ nói mình cần gì, bằng lời của mình:
+
+<!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/PaymentGateway.java -->
+```java
+public interface PaymentGateway {
+    // ...
+    ChargeResult charge(String idempotencyKey, long amount, String paymentToken);
+    // ...
+    void refund(String paymentReference, long amount);
+```
+
+Công nghệ làm theo:
+
+<!-- trích: clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/payment/FakePaymentGateway.java -->
+```java
+class FakePaymentGateway implements PaymentGateway {
+```
+
+Use case chỉ còn biết interface:
+
+<!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/ConfirmOrderInteractor.java -->
+```java
+    private final PaymentGateway payment;
+```
 
 ```mermaid
-flowchart LR
-    S[ConfirmOrderService] --> P[PaymentPort: interface của lõi]
-    A[FakePaymentAdapter] -. hiện thực .-> P
+flowchart BT
+    accTitle: Interface nằm về phía nghiệp vụ, nên mũi tên từ công nghệ đi vào
+    subgraph N["Module công nghệ"]
+        F["FakePaymentGateway"]
+        L["Cổng mới của tháng sau"]
+    end
+    subgraph T["Module nghiệp vụ"]
+        S["ConfirmOrderInteractor"]
+        P(["<b>PaymentGateway</b>: interface"])
+    end
+    S --> P
+    F -- "hiện thực" --> P
+    L -- "hiện thực" --> P
 ```
 
-**Ví dụ**
+"Tháng sau đổi cổng thanh toán" giờ nghĩa là viết **thêm một class** ở module công nghệ. Không sửa `ConfirmOrderInteractor`.
 
-1. Đời thường: công ty ra mẫu hợp đồng, nhà cung cấp nào muốn bán hàng thì ký theo mẫu đó.
-2. Thanh toán. Trích [`PaymentPort.java`](../../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/out/PaymentPort.java):
-   ```java
-   public interface PaymentPort {
-   ChargeResult charge(String idempotencyKey, Money amount, String paymentToken);
-   void refund(String paymentReference, Money amount);
-   ```
-3. Cùng interface đó có hai bản hiện thực: `FakePaymentAdapter` và `LegacyPaymentAdapter`, đổi bằng cấu hình
-   `shop.payment.provider`.
-4. Lưu đơn: `OrderRepository` do lõi định nghĩa, `JpaOrderPersistenceAdapter` hiện thực.
-5. Phản ví dụ (minh hoạ): interface nằm cạnh bản hiện thực ở module hạ tầng. Có interface nhưng chiều phụ
-   thuộc **không** đảo: lõi vẫn phải import hạ tầng.
-6. Phản ví dụ (minh hoạ): interface chép đúng API của hãng (`sendStripeRequest(StripeParams p)`). Đổi hãng
-   vẫn phải sửa lõi.
+**Chi tiết quyết định: interface nằm ở đâu.** Đặt `PaymentGateway` cạnh `FakePaymentGateway` ở module công nghệ thì vẫn có
+interface, nhưng nghiệp vụ vẫn phải `import` từ module công nghệ. Mũi tên **chưa** đảo.
 
-**Lỗi hay gặp.** Nhầm DIP với "class nào cũng phải có interface". Chỉ đảo ở ranh giới cần đảo.
+**Lỗi hay gặp.**
 
-## N6. Inversion of Control và Dependency Injection
+- Interface chép nguyên API của hãng: `sendStripeRequest(StripeParams p)`. Đổi hãng vẫn phải sửa nghiệp vụ.
+- Class nào cũng tạo interface. Chỉ cần ở ranh giới giữa nghiệp vụ và công nghệ.
 
-**Là gì.** *Inversion of Control (IoC)*: khung (framework) gọi code của bạn thay vì bạn gọi nó.
-*Dependency Injection (DI)*: object nhận thứ nó cần từ bên ngoài, không tự tạo. DIP là quyết định **ai sở
-hữu interface**; DI là **cách đưa bản hiện thực vào**.
+**Được gì, mất gì.** Được: đổi hạ tầng không sửa nghiệp vụ, và test được mà không cần hạ tầng thật (N11). Mất: thêm một
+interface, và bấm "đi tới định nghĩa" trong IDE thì tới interface chứ không tới code thật.
 
-**Ví dụ**
+## N6. Dependency Injection: ai đưa đồ thật vào
 
-1. Đời thường: đầu bếp được giao nguyên liệu, không tự đi chợ.
-2. Constructor injection trong repo. Trích [`ConfirmOrderService.java`](../../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/ConfirmOrderService.java):
-   ```java
-   private final PaymentPort payment;
-   private final TransactionRunner transaction;
-   ```
-3. Test đưa bản giả vào đúng chỗ đó, không cần Spring.
-4. Phản ví dụ (minh hoạ): `private final PaymentPort payment = new LegacyPaymentAdapter();` trong service.
-5. Phản ví dụ (minh hoạ): `applicationContext.getBean(PaymentPort.class)` giữa nghiệp vụ. Đây là *Service
-   Locator*: nhìn constructor không còn biết class cần gì.
+`ConfirmOrderInteractor` chỉ biết interface `PaymentGateway`. Vậy object thật ở đâu ra?
 
-## N7. Composition Root (nơi lắp ráp)
+**Là gì.** **Dependency Injection** (DI): object **nhận** thứ nó cần từ bên ngoài, thường qua constructor, không tự tạo.
+Giống đầu bếp được giao nguyên liệu, không tự đi chợ.
 
-**Là gì.** Một chỗ duy nhất, ở ngoài cùng, tạo object và nối chúng lại.
+<!-- minh hoạ -->
+```java
+// minh hoạ: tự tạo, nên dính chặt vào class cụ thể. Có interface cũng như không
+private final PaymentGateway payment = new FakePaymentGateway();
+```
 
-**Ví dụ**
+Bạn đã dùng DI mỗi ngày với Spring. Có ba từ hay bị lẫn:
 
-1. Đời thường: xưởng lắp ráp xe. Nhà máy lốp không biết nhà máy đèn.
-2. Module `bootstrap` ở cả sáu project. Trích [`UseCaseConfiguration.java`](../../hexagonal/with-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/UseCaseConfiguration.java):
-   ```java
-   @Bean
-   InventoryApi inventory(ProductRepository products, StockItemRepository stockItems) {
-   return new InventoryService(products, stockItems);
-   ```
-3. Chỉ use case được lắp bằng tay. Adapter được Spring tự tìm (component scan) nhờ `@Repository`,
-   `@Component`, `@RestController` trên class, nên trong file trên không thấy chúng.
-4. `@Bean` ở bootstrap thay cho `@Service` trên class lõi: tốn vài dòng khai báo, đổi lại lõi không import
-   Spring.
+| Từ | Trả lời câu hỏi |
+|----|-----------------|
+| Dependency **Inversion** (N5) | Interface thuộc về ai? |
+| Dependency **Injection** (N6) | Object thật đến tay bằng cách nào? |
+| **Inversion of Control** | Ai gọi ai? Khung (Spring) gọi code của bạn, thay vì bạn gọi nó. DI là một dạng của nó |
 
-**Lỗi hay gặp.** Để mỗi module tự tạo phụ thuộc của nó, không còn chỗ nào nhìn thấy cả hệ thống được lắp ra
-sao.
+**Đừng nhầm** với **Service Locator**: giữa chừng nghiệp vụ tự hỏi `applicationContext.getBean(PaymentGateway.class)`. Nhìn
+constructor không còn biết class này cần gì, muốn test thì phải dựng cả kho object.
 
-## N8. Encapsulation và Information Hiding (đóng gói, che thông tin)
+## N7. Composition Root: một chỗ lắp tất cả
 
-**Là gì.** Giấu dữ liệu và quyết định bên trong, chỉ mở ra những thao tác an toàn.
+Mọi class đều chờ người khác đưa đồ vào. Phải có một nơi thật sự `new` chúng ra.
 
-**Ví dụ**
+**Là gì.** **Composition Root** là một chỗ duy nhất, ở ngoài cùng, tạo các object và nối chúng lại. Giống xưởng lắp ráp
+xe: nhà máy lốp không biết nhà máy đèn, chỉ xưởng lắp biết cả hai.
 
-1. Đời thường: máy ATM không cho bạn tự sửa số dư.
-2. `StockItem` chỉ cho `reserve`, `release`, `receive`, `deduct`; mọi thay đổi đi qua một method riêng kiểm
-   tra quy tắc. Trích [`StockItem.java`](../../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java):
-   ```java
-   private void change(long newOnHand, long newReserved) {
-   if (newReserved < 0 || newReserved > newOnHand) {
-   ```
-3. Package-private: JPA entity không nhìn thấy được từ ngoài module lưu trữ.
-4. Phản ví dụ (minh hoạ): `order.getLines().clear()` chạy được, đơn đã xác nhận mất hết dòng.
+Trong bản N-Layer bạn không thấy nó, vì `@Service` trên từng class để Spring tự lắp. Nhưng module nghiệp vụ ở N4 không có
+Spring nên không gắn `@Service` được. Việc lắp chuyển ra module `bootstrap`:
 
-## N9. DTO và Mapping
+<!-- trích: clean/with-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/UseCaseConfiguration.java -->
+```java
+    @Bean
+    ConfirmOrderInputBoundary confirmOrder(
+            OrderGateway orders,
+            PaymentAttemptGateway attempts,
+            InventoryApi inventory,
+            PaymentGateway payment,
+            TransactionRunner transaction) {
+        return new ConfirmOrderInteractor(orders, attempts, inventory, payment, transaction);
+    }
+```
 
-**Là gì.** *DTO (Data Transfer Object)*: object chỉ để chở dữ liệu qua một ranh giới, không có quy tắc.
-*Mapping*: đổi dữ liệu từ hình dạng này sang hình dạng khác.
+Đọc method này là biết xác nhận đơn cần đúng năm thứ gì. Còn `FakePaymentGateway` thì ở module công nghệ, có Spring, nên
+vẫn dùng `@Component` và Spring tự tìm thấy.
 
-**Ví dụ**
+**Được gì, mất gì.** Được: nghiệp vụ không dính Spring, và có một nơi nhìn thấy cả hệ thống. Mất: mỗi use case mới phải
+thêm vài dòng ở đây, quên thì ứng dụng không khởi động.
 
-1. Đời thường: tờ khai hải quan chép lại thông tin kiện hàng theo mẫu của hải quan.
-2. Request: `CreateOrderRequest` (có `@Email`, `@NotBlank`).
-3. Response: `OrderResponse`, ẩn `subtotal`, `discount` khi đơn không có mã.
-4. Lưu trữ: `OrderJpaEntity`, đổi qua lại bằng
-   [OrderMapper](../../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/ordering/OrderMapper.java).
-5. Giữa hai phần: `StockRequest(sku, quantity)`.
-6. Phản ví dụ (minh hoạ): trả thẳng JPA entity ra REST. Thêm một cột nội bộ là client thấy ngay.
+## N8. Encapsulation: giấu bên trong, mở vài cửa an toàn
 
-**Cái giá.** Nhiều class giống nhau và code chép tay. Ở ranh giới hiếm khi đổi, dùng chung một record cũng
-được.
+Đã biết ai được thấy ai. Giờ tới câu hỏi: thấy được **bao nhiêu**?
 
-## N10. Transaction Script
+**Là gì.** **Encapsulation** (đóng gói) là giấu dữ liệu và quyết định bên trong, chỉ mở ra những thao tác an toàn. Giống máy
+ATM: bạn rút tiền được, không tự sửa số dư được.
 
-**Là gì.** Mỗi thao tác là một method chạy từ trên xuống: đọc, kiểm tra, sửa, lưu. Dữ liệu để riêng. (Tên
-của Martin Fowler, *Patterns of Enterprise Application Architecture*.)
+Java cho sẵn công cụ mà ít người dùng hết: **bỏ chữ `public`**. Trong repo, các class nói chuyện với database không có
+`public`, nên ngoài package của chúng không ai gọi được, kể cả lỡ tay:
 
-**Ví dụ**
+<!-- trích: clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/JpaOrderGateway.java -->
+```java
+class JpaOrderGateway implements OrderGateway {
+```
 
-1. Đời thường: công thức nấu ăn từng bước.
-2. N-Layer: [OrderService](../../n-layer/src/main/java/com/example/shop/service/OrderService.java).
-3. Hexagonal without-ddd vẫn là Transaction Script, dù đã có port. Trích
-   [`ConfirmOrderService.java`](../../hexagonal/without-ddd/application/src/main/java/com/example/shop/application/service/ConfirmOrderService.java):
-   ```java
-   if (order.getStatus() != OrderStatus.DRAFT
-   && order.getStatus() != OrderStatus.PAYMENT_FAILED) {
-   ```
-4. Hợp: báo cáo, import file, CRUD ít quy tắc.
-5. Không hợp: cùng câu `if` đó phải chép sang "thêm dòng", "xoá dòng", "huỷ"; quên một chỗ là lỗi.
+**Phép thử.** Tôi đổi cách làm bên trong class này thì có ai phải sửa theo không? Có là đang hở.
 
-**Điều cần nhớ.** Đổi kiến trúc **không** tự làm hết Transaction Script. Đó là việc của cách viết model
-(phần 6).
+Một class đầy getter và setter thì gần như không đóng gói gì, vì ai cũng sửa được mọi thứ. Đó là điểm yếu lớn nhất của bản
+N-Layer, và là lý do có phần DDD chiến thuật (T1).
 
-## N11. Test double và khả năng test
+## N9. DTO và Mapping: chở dữ liệu qua ranh giới
 
-**Là gì.** *Test double*: object đóng thế cho thứ thật khi test.
+Giấu bên trong rồi thì đưa gì ra ngoài?
+
+**Chuyện hỏng.** Controller trả thẳng class gắn `@Entity` ra JSON. Tuần sau thêm cột `internalNote` để nhân viên ghi chú
+về khách. Khách mở app ra đọc được hết.
+
+**Là gì.** **DTO** (*Data Transfer Object*) là object chỉ để **chở dữ liệu** qua một ranh giới, không có luật nào. Việc chép
+từ hình dạng này sang hình dạng khác gọi là **mapping**. Giống tờ khai hải quan: chép lại thông tin kiện hàng theo mẫu của
+hải quan, không đưa cả kiện hàng cho họ giữ.
+
+Một đơn hàng ở bản Clean có ba hình dạng, mỗi hình dạng cho một người dùng:
+
+| Hình dạng | Cho ai | Thay đổi khi |
+|-----------|--------|--------------|
+| `Order` | Nghiệp vụ | Luật đổi |
+| `OrderJpaEntity` | Database | Bảng đổi |
+| `OrderOutput` | Người gọi use case | Thông tin cần đưa ra đổi |
+
+**Được gì, mất gì.** Được: trong và ngoài đổi độc lập. Mất: nhiều class na ná nhau, và chép tay thì dễ sót trường. Ở chỗ
+hiếm khi đổi, dùng chung một class cũng được. Repo làm vậy ở vài chỗ: `OrderController` của bản Clean trả thẳng
+`OrderOutput` cho phần lớn thao tác.
+
+## N10. Transaction Script: kiểu viết nghiệp vụ quen thuộc nhất
+
+Đến đây công nghệ đã ở ngoài. Bên trong, nghiệp vụ viết kiểu gì?
+
+**Là gì.** **Transaction Script** là viết mỗi thao tác thành một method chạy từ trên xuống như một kịch bản: đọc, kiểm tra,
+sửa, lưu. Dữ liệu để riêng trong class chỉ có getter, setter. Tên này của Martin Fowler. Đây là cách hầu hết mọi người viết
+service:
+
+<!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
+```java
+    public OrderResponse ship(String orderNumber) {
+        Order order = findOrderForUpdate(orderNumber);
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw invalidState(order, "xuất giao");
+        }
+        inventoryService.deduct(quantityBySku(order));
+        order.setStatus(OrderStatus.SHIPPED);
+        return save(order);
+    }
+```
+
+**Được gì, mất gì.** Được: thẳng, dễ đọc, dễ bắt đầu. Hợp với báo cáo, nhập file, CRUD. Mất: khi luật nhiều lên, cùng một
+câu `if` phải chép sang nhiều kịch bản, quên một chỗ là lỗi.
+
+**Điều quan trọng nhất của mục này:** đổi kiến trúc **không** làm Transaction Script biến mất. Ba bản `without-ddd` trong
+repo có đủ module, interface, đảo chiều, mà bên trong vẫn là Transaction Script. Kiến trúc trả lời "code đặt ở đâu". Muốn
+đổi cách viết luật thì cần phần DDD chiến thuật.
+
+## N11. Test double: thử nghiệp vụ mà không cần đồ thật
+
+Phần thưởng của mọi công sức trên: test xác nhận đơn không cần PostgreSQL, không cần Docker, không cần cổng thanh
+toán. Nhờ interface ở N5, ta đưa đồ giả vào.
+
+**Là gì.** **Test double** là object đóng thế cho đồ thật khi test. Có năm loại hay bị gọi chung là "mock":
 
 | Loại | Làm gì | Ví dụ |
 |------|--------|-------|
-| Dummy | Chỉ để đủ tham số | `null` cho phụ thuộc không dùng trong một test controller |
-| Stub | Trả câu trả lời định sẵn | Cổng thanh toán luôn trả `Declined` |
-| Fake | Hiện thực thật nhưng đơn giản | `InMemoryShop`: repository bằng `Map` |
-| Spy | Ghi lại đã bị gọi thế nào | Bộ gửi email nhớ các email đã gửi |
-| Mock | Đặt kỳ vọng trước, kiểm tra sau | Mockito `verify(...)` |
+| **Dummy** | Chỉ để cho đủ tham số, không ai dùng tới | `null` cho một phụ thuộc không liên quan |
+| **Stub** | Trả câu trả lời dặn trước | Cổng thanh toán luôn trả "từ chối" |
+| **Fake** | Làm thật nhưng đơn giản | Kho đơn hàng bằng `Map` trong bộ nhớ |
+| **Spy** | Ghi lại nó đã bị gọi thế nào | Bộ gửi email nhớ các thư đã gửi |
+| **Mock** | Dặn trước nó phải bị gọi thế nào, sai thì test hỏng | `verify(...)` của Mockito |
 
-Trong repo: [InMemoryShop](../../hexagonal/without-ddd/application/src/test/java/com/example/shop/application/fake/InMemoryShop.java)
-là fake viết tay, dự án không dùng Mockito cho lõi.
+Một object có thể đóng hai vai. Cổng thanh toán giả của repo vừa là stub (trả lời đúng như dặn) vừa là spy (nhớ số tiền đã
+thu):
 
-**Nguồn của lợi ích.** Test không cần database là nhờ **kiến trúc** (DIP). Test quy tắc mà không cần cả fake
-là nhờ **rich domain model** ([OrderTest](../../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java)).
+<!-- trích: clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/fake/ScriptedPayment.java -->
+```java
+public class ScriptedPayment implements PaymentGateway {
+
+    public final List<Long> chargedAmounts = new ArrayList<>();
+    // ...
+    private ChargeResult nextResult = new ChargeResult.Approved("PAY-1");
+    // ...
+    public void willDecline() {
+        nextResult = new ChargeResult.Declined("Thẻ bị từ chối.");
+    }
+    // ...
+    public ChargeResult charge(String idempotencyKey, long amount, String paymentToken) {
+        failIfUnavailable();
+        chargedAmounts.add(amount);
+        return nextResult;
+    }
+```
+
+**Mất gì.** Đồ giả sai thì test xanh mà chạy thật vẫn hỏng. Vì vậy repo vẫn có 67 contract test chạy với PostgreSQL thật.
+
+---
+
+## Nhìn lại
+
+| Nỗi đau | Cách chữa |
+|---------|-----------|
+| Đổi cổng thanh toán phải sửa nghiệp vụ | Nghiệp vụ viết interface, công nghệ làm theo (N5) |
+| Không ai cản được việc `import` bừa | Chia module, để máy canh (N4) |
+| Không biết hệ thống lắp ra sao | Một chỗ lắp duy nhất (N7) |
+| Đổi bảng là hỏng API | Mỗi ranh giới một hình dạng dữ liệu (N9) |
+| Luật nằm rải rác, chép qua chép lại | **Chưa chữa được** (N10) |
+
+Dòng cuối là việc của DDD. Hai phần tiếp theo nói về nó, trước khi quay lại ba kiến trúc.
