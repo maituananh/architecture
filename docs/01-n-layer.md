@@ -17,17 +17,21 @@ Một cửa hàng bán hàng qua mạng. Ứng dụng quản lý sản phẩm, t
 Một đơn hàng đi qua các trạng thái sau:
 
 ```mermaid
-stateDiagram-v2
-    [*] --> DRAFT: tạo đơn
-    DRAFT --> CONFIRMED: xác nhận, thu được tiền
-    DRAFT --> PAYMENT_FAILED: xác nhận, bị từ chối thanh toán
-    PAYMENT_FAILED --> CONFIRMED: xác nhận lại
-    CONFIRMED --> SHIPPED: xuất giao
-    SHIPPED --> DELIVERED: giao xong
-    DRAFT --> CANCELLED: huỷ
-    PAYMENT_FAILED --> CANCELLED: huỷ
-    CONFIRMED --> CANCELLED: huỷ, hoàn tiền
+flowchart TD
+    accTitle: Vòng đời của một đơn hàng
+    D(["<b>DRAFT</b>: nháp"]) -- "xác nhận, thu được tiền" --> C(["<b>CONFIRMED</b>: đã xác nhận"])
+    D -- "xác nhận, thẻ bị từ chối" --> P(["<b>PAYMENT_FAILED</b>: chưa thu được tiền"])
+    P -- "xác nhận lại" --> C
+    C -- "xuất giao" --> S(["<b>SHIPPED</b>: đã xuất giao"])
+    S -- "giao xong" --> V(["<b>DELIVERED</b>: đã giao"])
+    classDef hong fill:#f3e3e3,stroke:#a05252
+    classDef xong fill:#d9efdc,stroke:#2f7d4f
+    class P hong
+    class V xong
 ```
+
+Hình còn thiếu một trạng thái để khỏi rối: **CANCELLED**, đã huỷ. Đơn ở DRAFT, PAYMENT_FAILED và CONFIRMED đều
+huỷ được; huỷ đơn CONFIRMED thì hoàn tiền. Hàng đã xuất giao thì không huỷ được nữa.
 
 Tồn kho có ba con số:
 - **tồn thật**: số hàng đang nằm trong kho;
@@ -49,11 +53,12 @@ Vài quy tắc sẽ gặp lại nhiều lần:
 
 ```mermaid
 flowchart TD
-    C["controller: nhận HTTP, trả JSON"] --> S["service: quy tắc nghiệp vụ, transaction"]
-    S --> R["repository: đọc và ghi database"]
-    R --> E["entity: dữ liệu, ánh xạ vào bảng"]
+    accTitle: Các package của n-layer. Mũi tên nghĩa là "gọi tới"
+    C["<b>controller</b>: nhận HTTP, trả JSON"] --> S["<b>service</b>: quy tắc nghiệp vụ, transaction"]
+    S --> R["<b>repository</b>: đọc và ghi database"]
+    S --> P["<b>payment</b>: cổng thanh toán giả lập"]
+    R --> E["<b>entity</b>: dữ liệu, ánh xạ vào bảng"]
     S --> E
-    S --> P["payment: cổng thanh toán giả lập"]
 ```
 
 Tất cả nằm trong một module, chia theo package ở
@@ -76,6 +81,7 @@ Thư viện chính, khai báo ở [build.gradle.kts](../n-layer/build.gradle.kts
 Đây là thao tác thêm sản phẩm vào đơn, ở
 [OrderService.java](../n-layer/src/main/java/com/example/shop/service/OrderService.java):
 
+<!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
 ```java
 @Transactional
 public OrderResponse addLine(String orderNumber, AddLineRequest request) {
@@ -93,7 +99,14 @@ public OrderResponse addLine(String orderNumber, AddLineRequest request) {
         // Chỉ đổi số lượng. Đơn giá vẫn là giá của lần thêm đầu tiên.
         existingLine.get().setQuantity((int) newQuantity);
     } else {
-        order.getLines().add(new OrderLine(/* ... */));
+        order.getLines()
+                .add(
+                        new OrderLine(
+                                order,
+                                product.getSku(),
+                                product.getName(),
+                                product.getPrice(),
+                                request.quantity()));
     }
     return saveWithNewTotal(order);
 }
@@ -113,39 +126,28 @@ Architecture*). Giống một công thức nấu ăn: nguyên liệu để trên
 
 ## 4. Luồng khó nhất: xác nhận đơn
 
-Xác nhận đơn vừa giữ hàng, vừa thu tiền, vừa đổi trạng thái. Đây là sơ đồ của method `confirm`. Ba
-chương về kiến trúc sẽ vẽ lại đúng luồng này để bạn so sánh.
+Xác nhận đơn vừa giữ hàng, vừa thu tiền, vừa đổi trạng thái. Vì vậy method `confirm` có bảy
+bước. Các phần sau sẽ quay lại đúng luồng này nhiều lần.
 
 ```mermaid
-sequenceDiagram
-    actor K as Khách
-    participant C as OrderController
-    participant S as OrderService
-    participant I as InventoryService
-    participant P as FakePaymentClient
-    participant D as PostgreSQL
-    K->>C: POST /api/orders/ORD-00000001/confirm
-    C->>S: confirm(orderNumber, idempotencyKey, paymentToken)
-    Note over S,D: bắt đầu transaction
-    S->>D: 1. khoá đơn
-    S->>D: 2. key này đã xử lý chưa?
-    S->>D: 3. đọc các dòng, kiểm tra đơn xác nhận được không
-    S->>I: 4. giữ hàng
-    I->>D: khoá tồn theo thứ tự SKU
-    S->>P: 5. thu tiền, gửi kèm key
-    alt 6. thu được
-        P-->>S: Approved
-        S->>S: đơn thành CONFIRMED
-    else 6. bị từ chối
-        P-->>S: Declined
-        S->>I: trả lại hàng
-        S->>S: đơn thành PAYMENT_FAILED
-    end
-    S->>D: 7. lưu đơn và kết quả của key
-    Note over S,D: commit
-    S-->>C: Confirmed hoặc PaymentDeclined
-    C-->>K: 200 hoặc 402
+flowchart TD
+    accTitle: Bảy bước của confirm, tất cả nằm trong một transaction
+    A["<b>1.</b> Khoá đơn"] --> B["<b>2.</b> Key này đã xử lý chưa?"]
+    B -- "rồi" --> Z["Trả lại kết quả cũ"]
+    B -- "chưa" --> C["<b>3.</b> Đọc các dòng, kiểm tra đơn xác nhận được không"]
+    C --> D["<b>4.</b> Giữ hàng, khoá tồn theo thứ tự SKU"]
+    D --> E["<b>5.</b> Thu tiền, gửi kèm key"]
+    E -- "thu được" --> F["<b>6.</b> Đơn thành CONFIRMED"]
+    E -- "thẻ bị từ chối" --> G["<b>6.</b> Trả lại hàng, đơn thành PAYMENT_FAILED"]
+    F --> H["<b>7.</b> Lưu đơn và kết quả của key"]
+    G --> H
+    classDef hong fill:#f3e3e3,stroke:#a05252
+    classDef xong fill:#d9efdc,stroke:#2f7d4f
+    class G hong
+    class F xong
 ```
+
+Trả lời khách: thu được tiền thì 200, thẻ bị từ chối thì 402.
 
 **Transaction** ở đây là một nhóm thao tác hoặc cùng được lưu, hoặc cùng bị bỏ. Bỏ hết thì gọi là
 **rollback**. Năm mục nhỏ dưới đây trả lời câu hỏi: đổi thứ tự hoặc bỏ bớt một bước thì hỏng gì?
@@ -168,6 +170,7 @@ Cách chặn là **khoá bi quan** (pessimistic lock): khoá trước rồi mớ
 phòng thử đồ: vào trong, chốt cửa, xong mới mở cho người sau. Ở
 [OrderJpaRepository.java](../n-layer/src/main/java/com/example/shop/repository/OrderJpaRepository.java):
 
+<!-- trích: n-layer/src/main/java/com/example/shop/repository/OrderJpaRepository.java -->
 ```java
 @Lock(LockModeType.PESSIMISTIC_WRITE)
 @Query("select o from Order o where o.orderNumber = :orderNumber")
@@ -216,6 +219,7 @@ muốn. Với thẻ bị từ chối thì không: rollback sẽ xoá luôn trạ
 từ chối phải là một **kết quả trả về**, ở
 [ConfirmOrderResult.java](../n-layer/src/main/java/com/example/shop/service/ConfirmOrderResult.java):
 
+<!-- trích: n-layer/src/main/java/com/example/shop/service/ConfirmOrderResult.java -->
 ```java
 public sealed interface ConfirmOrderResult {
 
@@ -265,6 +269,7 @@ tra**.
 Đây là method sửa sản phẩm, ở
 [ProductService.java](../n-layer/src/main/java/com/example/shop/service/ProductService.java):
 
+<!-- trích: n-layer/src/main/java/com/example/shop/service/ProductService.java -->
 ```java
 @Transactional
 public ProductResponse update(String sku, UpdateProductRequest request) {
@@ -305,6 +310,7 @@ lời trong một hình. Trong `OrderService`, bạn phải đọc năm nơi: `r
 Và không gì bắt người viết method thứ sáu phải nhớ các quy tắc đó. Dòng dưới đây biên dịch được ở bất cứ
 đâu có một `Order` (minh hoạ):
 
+<!-- minh hoạ -->
 ```java
 order.setStatus(OrderStatus.DELIVERED); // đơn nháp nhảy thẳng sang "đã giao"
 ```
@@ -329,8 +335,8 @@ vụ ra sửa.
 
 | Chỗ đau | Nguyên nhân | Phần sách sẽ xử lý |
 |---------|-------------|--------------------|
-| 1, 2, 4 | Service phụ thuộc vào database và framework | Các chương về kiến trúc |
-| 3 | Dữ liệu một nơi, quy tắc một nơi | Các chương về DDD |
+| 1, 2, 4 | Service phụ thuộc vào database và framework | [Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md), [Onion](khai-niem/3-onion.md) |
+| 3 | Dữ liệu một nơi, quy tắc một nơi | [DDD chiến lược](khai-niem/5-ddd-chien-luoc.md), [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md) |
 
 Hãy nhớ bảng này. Nó báo trước một điều nhiều người nhầm: **đổi kiến trúc không chữa được chỗ đau 3**.
 Các bản `without-ddd` sẽ cho thấy điều đó.
@@ -384,6 +390,7 @@ Làm xong mỗi bài, chạy `git restore n-layer` để đưa code về như c�
 
 ## Đọc thêm
 
+- Chương tiếp theo: [đọc phần khái niệm thế nào](khai-niem/README.md). Nó bắt đầu đúng từ bốn chỗ đau ở trên.
 - Bản đồ khái niệm: [concept-map.md](concept-map.md).
 - Quyết định liên quan: [ADR 002](adr/002-contract-test-qua-http.md),
   [ADR 003](adr/003-dinh-dang-loi.md), [ADR 006](adr/006-khoa-va-idempotency.md).

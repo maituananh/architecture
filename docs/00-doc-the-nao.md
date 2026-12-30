@@ -9,8 +9,8 @@
 
 ## 1. Câu hỏi của cuốn sách
 
-Bạn đã quen viết controller, service, repository. Rồi bạn nghe nói tới Hexagonal, Onion, Clean
-Architecture, DDD, và mỗi bài viết lại đưa ra một ví dụ khác nhau. Ví dụ khác nhau thì rất khó biết
+Bạn đã quen viết controller, service, repository. Rồi bạn nghe nói tới Clean Architecture,
+Hexagonal, Onion, DDD, và mỗi bài viết lại đưa ra một ví dụ khác nhau. Ví dụ khác nhau thì rất khó biết
 điều gì khác đi là do kiến trúc, điều gì chỉ là do ví dụ.
 
 Cuốn sách này làm ngược lại: **một bài toán duy nhất, viết 7 lần**.
@@ -18,7 +18,7 @@ Cuốn sách này làm ngược lại: **một bài toán duy nhất, viết 7 l
 | Bản | Thư mục | Để thấy điều gì |
 |-----|---------|-----------------|
 | N-Layer | [n-layer/](../n-layer/) | Điểm xuất phát, cách bạn đang quen |
-| Hexagonal, Onion, Clean | `without-ddd` của mỗi kiến trúc | Đổi kiến trúc thì được gì, khi cách viết quy tắc vẫn như cũ |
+| Clean, Hexagonal, Onion | `without-ddd` của mỗi kiến trúc | Đổi kiến trúc thì được gì, khi cách viết quy tắc vẫn như cũ |
 | Cũng ba kiến trúc đó | `with-ddd` của mỗi kiến trúc | Thêm DDD thì được gì, khi kiến trúc giữ nguyên |
 
 Mỗi lần chỉ đổi một thứ. Đó là cách duy nhất để biết lợi ích đến từ đâu.
@@ -33,6 +33,7 @@ lời hứa với người gọi API, không kiểm tra cách làm bên trong.
 
 ```mermaid
 flowchart LR
+    accTitle: Một bộ test, bảy ứng dụng
     T["67 contract test"] -- HTTP --> A["n-layer"]
     T -- HTTP --> B["ba bản without-ddd"]
     T -- HTTP --> C["ba bản with-ddd"]
@@ -76,14 +77,20 @@ Tên các nhóm: `Products`, `Inventory`, `DraftOrders`, `OrderConfirmation`, `O
 
 ## 4. Nên đọc theo thứ tự nào
 
-Đọc lần lượt từ chương 1. Mỗi chương chỉ dùng những gì chương trước đã dạy. Các chương được viết dần
-cùng với code, nên chương nào chưa có trong bảng này là chưa viết xong.
+Đọc lần lượt từ trên xuống. Mỗi chương chỉ dùng những gì chương trước đã dạy.
 
-| Chương | Nội dung |
-|--------|----------|
-| [1. N-Layer](01-n-layer.md) | Bài toán, cách viết quen thuộc, và những chỗ nó bắt đầu đau |
+| Đọc | Bạn sẽ trả lời được |
+|-----|---------------------|
+| [Chương 1: N-Layer](01-n-layer.md) | Cách viết quen thuộc bắt đầu đau ở đâu? |
+| [Phần khái niệm đọc thế nào](khai-niem/README.md) | Hai câu hỏi lớn của cả phần khái niệm là gì? |
+| [Nền tảng](khai-niem/1-nen-tang.md) | Làm sao để quy tắc nghiệp vụ không dính vào database? |
+| [DDD chiến lược](khai-niem/5-ddd-chien-luoc.md) | Hiểu nghiệp vụ và chia nó thành từng phần ra sao? |
+| [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md) | Viết quy tắc thế nào để không ai phá được? |
+| [Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md), [Onion](khai-niem/3-onion.md) | Đặt code ở đâu, ai được gọi ai? Có DDD và không có DDD thì khác gì? |
+| [Mở rộng](khai-niem/7-mo-rong.md) | Khi hệ thống lớn hơn thì còn gì nữa? |
 
 Khi cần tra cứu:
+- [tra-cuu.md](khai-niem/tra-cuu.md): danh sách mọi khái niệm kèm mã, và những từ cùng tên khác nghĩa;
 - [concept-map.md](concept-map.md): từ một khái niệm tìm ra class, hoặc từ một class tìm ra khái niệm;
 - [phu-luc-thuat-ngu.md](phu-luc-thuat-ngu.md): thuật ngữ Việt - Anh;
 - [phu-luc-dap-an.md](phu-luc-dap-an.md): đáp án bài tập;
@@ -93,7 +100,7 @@ Khi cần tra cứu:
 ## 5. Hai quy ước khi đọc
 
 - Đoạn code nào có ghi đường dẫn là code thật trong repo; dấu `// ...` nghĩa là đã lược bớt. Đoạn nào
-  ghi "minh hoạ" thì không có trong repo.
+  ghi "minh hoạ" thì không có trong repo. Vài đoạn lấy từ hai dự án mã nguồn mở khác, chỗ đó ghi rõ tên dự án.
 - Phần **thử phá** yêu cầu bạn cố tình làm hỏng code rồi chạy test. Đừng bỏ qua: thấy tận mắt một thứ
   hỏng thế nào giúp nhớ lâu hơn đọc mười lần. Làm xong, đưa code về như cũ bằng
   `git restore n-layer`.

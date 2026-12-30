@@ -38,6 +38,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 3. Điều thứ nhất dễ: giả hai câu `findById` là đủ. Điều thứ hai vướng ở chỗ sau (minh hoạ):
 
+   <!-- minh hoạ -->
    ```java
    when(orders.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
    service.addLine("ORD-1", new AddLineRequest("AO", 2));
