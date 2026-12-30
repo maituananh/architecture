@@ -12,7 +12,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B01](B01-dung-sach.md) | Một lệnh ra PDF, EPUB, HTML từ hai chương đã có | 🟡 |
+| [B01](B01-dung-sach.md) | Một lệnh ra PDF, EPUB, HTML từ hai chương đã có | 🔵 |
 | [B02](B02-so-do-link-code-trich.md) | Sơ đồ, link, code trích được xử lý và kiểm tra tự động | ⬜ |
 | [B03](B03-danh-so-va-hinh-thuc.md) | Đánh lại số chương, hoàn thiện hình thức sách | ⬜ |
 

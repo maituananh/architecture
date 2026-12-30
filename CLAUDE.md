@@ -33,10 +33,13 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - Chạy một project: `./gradlew :hexagonal:without-ddd:bootstrap:bootRun`
 - Một nhóm contract test: `./gradlew :n-layer:test --tests '*OrderConfirmation*'`
 - Kiểm tra cả repo: `./gradlew check`
+- Dựng sách: `python3 book/build.py [pdf|epub|html]`, kết quả ở `book/build/`
+- Test của script dựng sách: `python3 -m unittest discover -s book/tests -t book`
 
 ## Thư mục
 - `n-layer/`, `hexagonal/`, `onion/`, `clean/`: code, tạo dần theo phase.
 - `contract-tests/`: test API dùng chung, gọi qua HTTP.
 - `docs/`: các chương sách, `adr/`, `concept-map.md`.
+- `book/`: script dựng sách, thứ tự chương ở `book/book.toml`.
 - `.claude/rules/`: quy tắc theo loại file, tự nạp khi mở file tương ứng.
 - `.claude/skills/`: `/phase`, `/check-phase`, `/ddd-case`.

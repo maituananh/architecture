@@ -37,7 +37,7 @@ def ensure(name: str) -> Path          # đường dẫn file chạy, trong book
 
 # manifest.py
 Part(title: str, chapters: tuple[Path, ...])
-Book(title: str, subtitle: str, author: str, lang: str, repo_url: str | None, parts: tuple[Part, ...])
+Book(title: str, subtitle: str, author: str, lang: str, repo_url: str | None, root: Path, parts: tuple[Part, ...])
 def load(toml: Path) -> Book            # ManifestError nếu thiếu file hoặc một file xuất hiện hai lần
 
 # prepare.py
@@ -45,7 +45,7 @@ def shift_headings(text: str, by: int = 1) -> str
 def prepare(book: Book, work: Path) -> list[Path]   # mỗi phần thêm một file chỉ có tiêu đề phần
 
 # render.py
-def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt: "pdf" | "epub" | "html"
+def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt: "pdf" | "epub" | "html"; out: thư mục
 ```
 
 ## Việc
@@ -72,7 +72,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path   # fmt
   `zipfile`, HTML chứa chữ "Đảo chiều".
 - [x] **B01.5 Lệnh.** `python3 book/build.py [pdf|epub|html ...]`, bỏ trống là cả ba. Mã thoát: 0 xong, 1 lỗi nội
   dung, 2 lỗi công cụ. In đường dẫn từng file đã tạo.
-- [ ] **B01.6** Thêm `book/.tools/`, `node_modules/` vào `.gitignore` (`build/` đã có). Ghi lệnh vào `CLAUDE.md`.
+- [x] **B01.6** Thêm `book/.tools/`, `node_modules/`, `__pycache__/` vào `.gitignore` (`build/` đã có). Ghi lệnh vào `CLAUDE.md`.
 
 ## Kiểm tra
 
@@ -85,3 +85,13 @@ python3 book/build.py                                  # in ra ba đường dẫ
 - Ba file mở được. Mục lục có tên phần và tên chương, chữ tiếng Việt không vỡ. Sơ đồ còn hiện dạng chữ là đúng ở
   bước này.
 - Không có mạng thì báo lỗi rõ ràng, không để lại công cụ tải dở.
+
+## Ghi lại (30/12/2026)
+
+- `Book` có thêm `root`, thư mục gốc của repo: bản nháp phải giữ đúng cây thư mục thì link giữa các chương mới đúng.
+- Pandoc phải nhận đường dẫn **tương đối**. Nó lấy đường dẫn file làm mã của từng mục; đưa đường dẫn tuyệt đối thì
+  tên thư mục trên máy lọt vào sách. Có test giữ điều này.
+- Pandoc chỉ nhận ra link giữa hai chương khi link ghi đúng y như đường dẫn đã đưa vào, ví dụ `docs/01-n-layer.md`.
+  Bản thảo ghi `01-n-layer.md` nên bây giờ link giữa các chương chưa bấm được; B02.2 phải đổi sang dạng kia.
+- Noto Serif không có `→`, `≤`, `★`; Typst tự lấy từ font Libertinus đi kèm, hiện đúng. Chọn font ở B03 thì xem lại.
+- Để B03 sửa: bảng không ngắt qua trang nên có trang trống nửa dưới (trang 16), và mục lục PDF dài gần bốn trang.

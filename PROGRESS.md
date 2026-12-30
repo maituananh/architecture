@@ -17,9 +17,9 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B01, từ ngày 30/12/2026. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
+**Đang làm:** B01 xong ngày 30/12/2026, chờ duyệt: `python3 book/build.py` ra PDF, EPUB, HTML. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 
-**Bước tiếp theo:** B01, một lệnh ra PDF, EPUB, HTML.
+**Bước tiếp theo:** B02, sơ đồ thành hình, link bấm được, kiểm tra code trích.
 
 ## Hướng làm từ ngày 30/12/2026 (người dùng yêu cầu)
 - Dạy khái niệm và thuật ngữ trước khi vào kiến trúc. Mỗi khái niệm nói rõ vì sao có, được gì, mất gì, khi nào thừa.
