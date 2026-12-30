@@ -22,7 +22,7 @@
   `tok_declined`, `tok_error`, gửi lại cùng Idempotency-Key, hai đơn giành món cuối.
 - [x] **B04.5 Chuyển** mục "Bài toán" ra khỏi chương 3, để lại một câu dẫn về chương 2. Đáp án liên quan chuyển
   theo.
-- [ ] **B04.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
+- [x] **B04.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Xong khi
 - Người đọc chạy được n-layer và tự gọi đủ bốn tình huống chỉ nhờ hai chương này.

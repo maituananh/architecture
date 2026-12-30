@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B04, chương 1 Cách đọc và chương 2 Bài toán. B01, B02, B03 đã duyệt ngày 30/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B05, chương 3 N-Layer. B01 đến B04 đã duyệt ngày 30/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B05, chương 3 N-Layer.
+**Bước tiếp theo:** B06.
 
 ## Hướng làm từ ngày 30/12/2026 (người dùng yêu cầu)
 - Dạy khái niệm và thuật ngữ trước khi vào kiến trúc. Mỗi khái niệm nói rõ vì sao có, được gì, mất gì, khi nào thừa.

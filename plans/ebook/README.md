@@ -20,8 +20,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B04](B04-chuong-01-02.md) | Chương 1 Cách đọc, chương 2 Bài toán | 🟡 |
-| [B05](B05-chuong-03.md) | Chương 3 N-Layer và những chỗ bắt đầu đau | ⬜ |
+| [B04](B04-chuong-01-02.md) | Chương 1 Cách đọc, chương 2 Bài toán | ✅ 30/12/2026 |
+| [B05](B05-chuong-03.md) | Chương 3 N-Layer và những chỗ bắt đầu đau | 🟡 |
 
 ## Chặng 3. Khái niệm nền
 
