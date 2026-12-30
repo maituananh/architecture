@@ -16,6 +16,11 @@ Người đọc biết Java, Spring Boot cơ bản, N-Layer. Đang học, không
   nào thừa, lỗi hay gặp. Khuôn đầy đủ ở `plans/ebook.md` mục 3.
 - Thứ tự ba kiến trúc luôn là Clean, Hexagonal, Onion.
 - Code trích phải có thật trong repo, ghi đường dẫn. Code chỉ để minh hoạ thì ghi rõ "minh hoạ".
+- Ngay trên mỗi khối `java`, `kotlin`, `sql` có một dòng đánh dấu: `<!-- trích: đường/dẫn/File.java -->`,
+  `<!-- nguồn ngoài: library|dddsample src/... -->` hoặc `<!-- minh hoạ -->`. Chỗ lược bớt ghi `// ...`.
+- Khái niệm nào cũng có code trước và sau, trên cùng một việc. Kể bằng câu chuyện cửa hàng ở
+  `docs/khai-niem/README.md`; cuối mục dẫn sang mục sau.
+- Sơ đồ có dòng `accTitle: ...` làm chú thích, ít ô, chữ ngắn. Dựng sách báo lỗi khi chữ quá nhỏ.
 - So sánh thì nêu cả cái mất. Mỗi lợi ích ghi rõ nguồn: kiến trúc, rich domain model, hay phần
   riêng của DDD.
 - `onion/without-ddd` và `clean/without-ddd` lệch bản gốc có chủ ý, luôn nói rõ điều này.

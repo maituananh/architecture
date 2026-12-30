@@ -6,8 +6,10 @@
 
 ## Việc
 
-- [ ] **B45.1 Phụ lục A** `docs/khai-niem/`: xếp lại thứ tự ba kiến trúc thành Clean, Hexagonal, Onion; sửa cho
-  khớp các chương; định nghĩa trùng thì phụ lục ngắn, chương dài, hai bên không mâu thuẫn.
+- [ ] **B45.1 Phụ lục A** `docs/khai-niem/`. Ngày 30/12/2026 đã viết lại sớm theo góp ý của người dùng: một câu
+  chuyện liền mạch, khái niệm nào cũng có code trước và sau, thứ tự Clean, Hexagonal, Onion, bảng tra cứu tách ra
+  `tra-cuu.md`. Hiện nó là Phần II của sách; các chương 4-24 và 25-30 khi viết sẽ lấy từ đây và thay dần nó. Còn lại:
+  đổi tên file theo thứ tự mới (khoảng 40 comment trong code trỏ tới tên cũ); sửa cho khớp các chương; định nghĩa trùng thì phụ lục ngắn, chương dài, hai bên không mâu thuẫn.
 - [ ] **B45.2 Phụ lục B, C, D, E:** thuật ngữ đủ mọi từ mới; đáp án đủ mọi bài; `concept-map.md` đúng số chương;
   ADR 001-011.
 - [ ] **B45.3 Kiểm tra bằng script,** thêm vào `book/bookkit/structure.py`: mỗi mã D1-D28 có một mục trong chương;

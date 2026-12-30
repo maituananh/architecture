@@ -30,8 +30,11 @@
   bằng `git grep -nE '00-doc-the-nao|01-n-layer'`: chỉ còn trong `plans/`. Câu "Từ chương 2 sẽ có các module lõi" ở `docs/adr/001-monorepo-mot-gradle-build.md`
   sửa thành chương 5.
 - [ ] **B03.2 PDF:** bìa, tên phần chiếm riêng một trang, chương sang trang mới, đầu trang có tên chương, số trang,
-  khối code có nền và không bị cắt giữa trang khi ngắn hơn 15 dòng, bảng rộng không tràn lề. File
-  `book/theme/book.typ`.
+  khối code có nền và không bị cắt giữa trang khi ngắn, bảng rộng không tràn lề. File `book/theme/book.typ`.
+  - Đã làm sớm ngày 30/12/2026 theo góp ý của người dùng: trang tên phần, chương sang trang mới, bảng kẻ đủ dọc
+    ngang và chia cột theo nội dung, khối code có nền (từ 30 dòng trở xuống thì không bị cắt), tên file nguồn trên
+    khối code.
+  - Còn lại: bìa, tên chương ở đầu trang.
 - [ ] **B03.3 EPUB:** `book/theme/epub.css`: code cuộn ngang được, bảng đọc được trên màn hình nhỏ; ảnh bìa.
 - [ ] **B03.4 HTML:** `book/theme/book.css`: mục lục bên trái, đọc được trên điện thoại, có chế độ tối.
 - [ ] **B03.5 Trang mẫu.** `book/tests/mau.md` có đủ: tiêu đề các cấp, bảng 5 cột, hai khối code đặt cạnh nhau,
