@@ -1,9 +1,22 @@
--- Ba việc Pandoc không tự làm: ghi nguồn của code trích, chia bề rộng cột theo nội dung, và giữ câu dẫn ở cùng
--- trang với code hay bảng đứng sau nó.
+-- Những việc Pandoc không tự làm: ghi nguồn của code trích, ghi chữ "Kết quả" trên khối in ra sau một lệnh, chia bề
+-- rộng cột theo nội dung, và giữ câu dẫn ở cùng trang với code hay bảng đứng sau nó.
 
 local FITS = 75        -- bảng có tổng số chữ ở các cột không quá mức này thì vừa một dòng, để nguyên
 local PER_LINE = 80    -- số chữ trên một dòng khi bảng rộng hết trang
 local PADDING = 4      -- khoảng trống hai bên ô, tính ra số chữ
+
+-- Dòng chữ nhỏ ngay trên một khối code.
+local function small_title(text, address)
+  if FORMAT == 'typst' then
+    local label = '"' .. text .. '"'
+    if address then
+      label = 'link("' .. address .. '", ' .. label .. ')'
+    end
+    return pandoc.RawBlock('typst', '#nguon(' .. label .. ')')
+  end
+  local label = address and pandoc.Link(text, address) or pandoc.Str(text)
+  return pandoc.Div(pandoc.Para(label), pandoc.Attr('', { 'nguon' }))
+end
 
 local function CodeBlock(block)
   local source = block.attributes.nguon
@@ -12,15 +25,13 @@ local function CodeBlock(block)
   end
   local address = block.attributes['nguon-link']
   block.attributes.nguon, block.attributes['nguon-link'] = nil, nil
-  if FORMAT == 'typst' then
-    local label = '"' .. source .. '"'
-    if address then
-      label = 'link("' .. address .. '", ' .. label .. ')'
-    end
-    return { pandoc.RawBlock('typst', '#nguon(' .. label .. ')'), block }
-  end
-  local label = address and pandoc.Link(source, address) or pandoc.Str(source)
-  return { pandoc.Div(pandoc.Para(label), pandoc.Attr('', { 'nguon' })), block }
+  return { small_title(source, address), block }
+end
+
+-- Khối text hoặc json đứng ngay sau một lệnh là thứ lệnh đó in ra, không phải thứ người đọc phải gõ.
+local function is_output(block, before)
+  return before and before.t == 'CodeBlock' and before.classes:includes('bash')
+    and block.t == 'CodeBlock' and (block.classes:includes('text') or block.classes:includes('json'))
 end
 
 -- Chia bề rộng theo ô dài nhất của mỗi cột. Cột nào không đủ chỗ cho từ dài nhất của nó thì được đúng chỗ đó, phần
@@ -86,13 +97,12 @@ end
 
 -- Chạy sau hai hàm trên, vì khối code lúc này đã có dòng ghi nguồn đứng trước.
 local function Blocks(blocks)
-  if FORMAT ~= 'typst' then
-    return nil
-  end
   local result = pandoc.List()
   for i, block in ipairs(blocks) do
     local following = blocks[i + 1]
-    if block.t == 'Para' and following and following.t ~= 'Para' and pandoc.utils.stringify(block):match(':$') then
+    if is_output(block, blocks[i - 1]) then
+      result:extend({ small_title('Kết quả'), block })
+    elseif FORMAT == 'typst' and block.t == 'Para' and following and following.t ~= 'Para' and pandoc.utils.stringify(block):match(':$') then
       result:extend({ pandoc.RawBlock('typst', '#dan['), block, pandoc.RawBlock('typst', ']') })
     else
       result:insert(block)

@@ -23,6 +23,10 @@ Người đọc biết Java, Spring Boot cơ bản, N-Layer. Đang học, không
 - Code trích phải có thật trong repo, ghi đường dẫn. Code chỉ để minh hoạ thì ghi rõ "minh hoạ".
 - Ngay trên mỗi khối `java`, `kotlin`, `sql` có một dòng đánh dấu: `<!-- trích: đường/dẫn/File.java -->`,
   `<!-- nguồn ngoài: library|dddsample src/... -->` hoặc `<!-- minh hoạ -->`. Chỗ lược bớt ghi `// ...`.
+- Kết quả của một lệnh thì để trong khối `text` hoặc `json`, đặt ngay sau khối `bash`: sách tự ghi chữ "Kết quả" ở trên. Phải
+  là kết quả của lần chạy thật.
+- Dữ liệu ví dụ dùng chung cho cả sách, ở chương 2: khách An và Bình, `AO-THUN` 200.000đ, `QUAN-JEAN` 350.000đ, quy tắc
+  R1-R14.
 - Khái niệm nào cũng có code trước và sau, trên cùng một việc. Kể bằng câu chuyện cửa hàng ở
   `docs/khai-niem/README.md`; cuối mục dẫn sang mục sau.
 - Sơ đồ có dòng `accTitle: ...` làm chú thích, ít ô, chữ ngắn. Dựng sách báo lỗi khi chữ quá nhỏ.

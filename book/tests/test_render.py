@@ -122,6 +122,18 @@ class RenderTest(unittest.TestCase):
         self.assertRegex(html, r'(?s)<div class="nguon">\s*<p>A.java, trong n-layer</p>\s*</div>\s*<div class="sourceCode"')
         self.assertTrue(self.render("pdf", code).exists())
 
+    def test_output_right_after_a_command_is_labelled(self):
+        command, output = "```bash\nls\n```\n\n", "```text\na.txt\n```\n\n"
+
+        self.assertEqual(1, self.render("html", command + output).read_text().count("<p>Kết quả</p>"))
+        self.assertEqual(0, self.render("html", command + command + "Lời văn.\n\n" + output).read_text().count("<p>Kết quả</p>"))
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_output_is_labelled_in_the_pdf_too(self):
+        path = self.render("pdf", "```bash\nls\n```\n\n```json\n{}\n```\n")
+
+        self.assertIn("Kết quả", subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout)
+
     def test_vietnamese_javadoc_has_one_colour(self):
         code = "<!-- minh hoạ -->\n```java\n/** Bản chép không sửa được. */\nint gia = 1;\n```\n"
 
