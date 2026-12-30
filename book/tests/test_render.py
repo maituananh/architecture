@@ -1,4 +1,6 @@
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -7,6 +9,9 @@ from pathlib import Path
 from bookkit.manifest import Book, Part
 from bookkit.prepare import prepare
 from bookkit.render import RenderError, render
+
+
+SAMPLE = Path(__file__).parent / "mau.md"
 
 
 class RenderTest(unittest.TestCase):
@@ -18,12 +23,12 @@ class RenderTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.out = self.root / "ket-qua"
 
-    def render(self, fmt, second_chapter="Nội dung.\n"):
+    def render(self, fmt, second_chapter="Nội dung.\n", repo_url=None):
         docs = self.root / "docs"
         docs.mkdir(exist_ok=True)
         (docs / "mot.md").write_text("# Đọc sách thế nào\n\n## Mục tiêu\n\nBiết cách đọc.\n")
         (docs / "hai.md").write_text(f"# Đảo chiều phụ thuộc\n\n## Mục tiêu\n\n{second_chapter}")
-        book = Book("Sách thử", "Tên phụ", "", "vi", None, self.root, (
+        book = Book("Sách thử", "Tên phụ", "Tác Giả", "vi", repo_url, self.root, (
             Part("Phần I. Khởi động", (docs / "mot.md",)),
             Part("Phần II. Khái niệm nền", (docs / "hai.md",)),
         ))
@@ -34,6 +39,57 @@ class RenderTest(unittest.TestCase):
 
         self.assertEqual(self.out / "kien-truc.pdf", path)
         self.assertTrue(path.read_bytes().startswith(b"%PDF"))
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_pdf_has_a_cover_and_the_chapter_name_on_top_of_its_pages(self):
+        path = self.render("pdf", "Một đoạn văn.\n\n" * 120)
+        pages = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout.split("\f")
+
+        cover, contents, *_, last, _ = pages
+        for text in ("Sách thử", "Tên phụ", "Tác Giả"):
+            self.assertIn(text, cover)
+        self.assertNotIn("Mục lục", cover)
+        self.assertIn("Mục lục", contents)
+        self.assertEqual("Đảo chiều phụ thuộc", last.strip().splitlines()[0].strip())
+        [opening] = [page for page in pages if "Đảo chiều phụ thuộc" in page and "Mục tiêu" in page and page != contents]
+        self.assertEqual(1, opening.count("Đảo chiều phụ thuộc"), "trang mở đầu chương không lặp lại tên chương")
+
+    def test_every_format_knows_its_title_and_author(self):
+        html = self.render("html").read_text()
+        self.assertIn("<title>Sách thử: Tên phụ</title>", html)
+        self.assertIn('<meta name="author" content="Tác Giả" />', html)
+        with zipfile.ZipFile(self.render("epub")) as epub:
+            package = epub.read("EPUB/content.opf").decode()
+        self.assertRegex(package, r"<dc:title[^>]*>Sách thử: Tên phụ</dc:title>")
+        self.assertRegex(package, r"<dc:creator[^>]*>Tác Giả</dc:creator>")
+        self.assertIn('properties="cover-image"', package)
+
+    def test_sample_with_every_kind_of_block(self):
+        """mau.md có đủ loại bảng, khối code, hình, danh sách. Đổi hình thức thì dựng nó ra và xem bằng mắt."""
+        for fmt in ("pdf", "epub", "html"):
+            with self.subTest(fmt):
+                self.assertTrue(self.render(fmt, SAMPLE.read_text().split("\n", 1)[1]).exists())
+
+    def test_source_of_quoted_code_is_a_link_when_the_repo_is_public(self):
+        source = self.root / "n-layer/src/main/java/A.java"
+        source.parent.mkdir(parents=True)
+        source.write_text("class A {\n")
+        code = "<!-- trích: n-layer/src/main/java/A.java -->\n```java\nclass A {\n```\n"
+
+        html = self.render("html", code, repo_url="https://vi.du/repo").read_text()
+
+        self.assertRegex(html, r'<a\s+href="https://vi.du/repo/blob/main/n-layer/src/main/java/A.java">A.java,\s+trong\s+n-layer</a>')
+        self.assertTrue(self.render("pdf", code, repo_url="https://vi.du/repo").exists())
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_sentence_introducing_code_stays_on_the_page_of_that_code(self):
+        intro, code = "Code như sau:", "```bash\n" + "echo mot\n" * 28 + "```\n"
+        # Đẩy câu dẫn xuống dần từng dòng: có lúc câu còn vừa cuối trang mà khối code thì không.
+        for lines in range(8, 34, 4):
+            with self.subTest(lines=lines):
+                path = self.render("pdf", "Một dòng.\n\n" * lines + intro + "\n\n" + code)
+                pages = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout.split("\f")
+                self.assertTrue(any(intro in page and "echo mot" in page for page in pages))
 
     def test_diagram_is_an_image_in_every_format(self):
         diagram = "```mermaid\nflowchart LR\n    A[Khách] --> B[Đơn hàng]\n```\n"
@@ -65,6 +121,13 @@ class RenderTest(unittest.TestCase):
 
         self.assertRegex(html, r'(?s)<div class="nguon">\s*<p>A.java, trong n-layer</p>\s*</div>\s*<div class="sourceCode"')
         self.assertTrue(self.render("pdf", code).exists())
+
+    def test_vietnamese_javadoc_has_one_colour(self):
+        code = "<!-- minh hoạ -->\n```java\n/** Bản chép không sửa được. */\nint gia = 1;\n```\n"
+
+        html = self.render("html", code).read_text()
+
+        self.assertIn('<span class="co">/** Bản chép không sửa được. */</span>', html)
 
     def test_wide_table_gives_long_column_more_room(self):
         long = "một câu dài hơn hẳn những ô còn lại trong bảng này, dài tới mức phải xuống dòng vài lần mới hết"

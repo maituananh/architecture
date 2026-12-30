@@ -47,7 +47,7 @@ def resolve(md: Path, text: str, book: Book) -> tuple[str, list[Problem]]:
         else:
             if target not in files:
                 files.append(target)
-            return f"[{label}]({repo_link(book, target)})" if book.repo_url else label
+            return f"[{label}]({book.web_address(target)})" if book.repo_url else label
         return match[0]
 
     for paragraph in paragraphs(text):
@@ -69,14 +69,9 @@ def mentioned(files: list[Path], book: Book) -> str:
         return ""
     names = [f"`{file}/`" if (book.root / file).is_dir() else f"`{file}`" for file in files]
     if book.repo_url:
-        names = [f"[{name}]({repo_link(book, file)})" for name, file in zip(names, files)]
+        names = [f"[{name}]({book.web_address(file)})" for name, file in zip(names, files)]
     return ("\n\n## File nhắc tới trong chương {.unlisted .unnumbered}\n\n"
             + "".join(f"- {name}\n" for name in names))
-
-
-def repo_link(book: Book, target: Path) -> str:
-    kind = "tree" if (book.root / target).is_dir() else "blob"
-    return f"{book.repo_url.rstrip('/')}/{kind}/main/{target}"
 
 
 def headings(text: str) -> list[str]:

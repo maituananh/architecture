@@ -19,6 +19,17 @@ class Book(NamedTuple):
     root: Path                # thư mục gốc của repo; đường dẫn chương trong book.toml tính từ đây
     parts: tuple[Part, ...]
 
+    @property
+    def full_title(self) -> str:
+        return f"{self.title}: {self.subtitle}" if self.subtitle else self.title
+
+    def web_address(self, path: Path) -> str | None:
+        """Địa chỉ trên GitHub của một file hay thư mục trong repo, None nếu repo không công khai."""
+        if not self.repo_url:
+            return None
+        kind = "tree" if (self.root / path).is_dir() else "blob"
+        return f"{self.repo_url.rstrip('/')}/{kind}/main/{path}"
+
 
 class ManifestError(Exception):
     """book.toml sai."""

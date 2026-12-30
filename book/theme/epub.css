@@ -1,0 +1,7 @@
+/* Máy đọc sách không cuộn ngang được, nên dòng code dài phải xuống dòng, nếu không sẽ bị cắt mất. */
+pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { font-size: 0.78em; page-break-inside: avoid; }
+table { font-size: 0.82em; }
+td, th { overflow-wrap: anywhere; }
+h1 { margin-top: 30%; text-align: center; }        /* trang tên phần */
+h3, h4, .nguon { page-break-after: avoid; }

@@ -1,19 +1,26 @@
--- Hai việc Pandoc không tự làm: ghi nguồn của code trích, và chia bề rộng cột theo nội dung.
+-- Ba việc Pandoc không tự làm: ghi nguồn của code trích, chia bề rộng cột theo nội dung, và giữ câu dẫn ở cùng
+-- trang với code hay bảng đứng sau nó.
 
 local FITS = 75        -- bảng có tổng số chữ ở các cột không quá mức này thì vừa một dòng, để nguyên
 local PER_LINE = 80    -- số chữ trên một dòng khi bảng rộng hết trang
 local PADDING = 4      -- khoảng trống hai bên ô, tính ra số chữ
 
-function CodeBlock(block)
+local function CodeBlock(block)
   local source = block.attributes.nguon
   if not source then
     return nil
   end
-  block.attributes.nguon = nil
+  local address = block.attributes['nguon-link']
+  block.attributes.nguon, block.attributes['nguon-link'] = nil, nil
   if FORMAT == 'typst' then
-    return { pandoc.RawBlock('typst', '#nguon("' .. source .. '")'), block }
+    local label = '"' .. source .. '"'
+    if address then
+      label = 'link("' .. address .. '", ' .. label .. ')'
+    end
+    return { pandoc.RawBlock('typst', '#nguon(' .. label .. ')'), block }
   end
-  return { pandoc.Div(pandoc.Para(source), pandoc.Attr('', { 'nguon' })), block }
+  local label = address and pandoc.Link(source, address) or pandoc.Str(source)
+  return { pandoc.Div(pandoc.Para(label), pandoc.Attr('', { 'nguon' })), block }
 end
 
 -- Chia bề rộng theo ô dài nhất của mỗi cột. Cột nào không đủ chỗ cho từ dài nhất của nó thì được đúng chỗ đó, phần
@@ -41,7 +48,7 @@ local function shares(longest, word)
   return share
 end
 
-function Table(tbl)
+local function Table(tbl)
   local longest = {}   -- ô dài nhất của mỗi cột
   local word = {}      -- từ dài nhất của mỗi cột: hẹp hơn thế thì chữ tràn sang ô bên cạnh
   for i = 1, #tbl.colspecs do
@@ -76,3 +83,22 @@ function Table(tbl)
   end
   return tbl
 end
+
+-- Chạy sau hai hàm trên, vì khối code lúc này đã có dòng ghi nguồn đứng trước.
+local function Blocks(blocks)
+  if FORMAT ~= 'typst' then
+    return nil
+  end
+  local result = pandoc.List()
+  for i, block in ipairs(blocks) do
+    local following = blocks[i + 1]
+    if block.t == 'Para' and following and following.t ~= 'Para' and pandoc.utils.stringify(block):match(':$') then
+      result:extend({ pandoc.RawBlock('typst', '#dan['), block, pandoc.RawBlock('typst', ']') })
+    else
+      result:insert(block)
+    end
+  end
+  return result
+end
+
+return { { CodeBlock = CodeBlock, Table = Table }, { Blocks = Blocks } }

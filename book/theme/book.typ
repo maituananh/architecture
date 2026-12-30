@@ -1,9 +1,30 @@
+// Khuôn của bản PDF. Pandoc điền nội dung vào các chỗ nằm giữa hai dấu đô la, Typst dựng thành trang.
+// Tên sách, tên tác giả đi qua --input, để bìa và thông tin của file dùng chung một nguồn.
+#import "$cover-file$": cover
+
+#let title = sys.inputs.title + if sys.inputs.subtitle != "" { ": " + sys.inputs.subtitle }
+#set document(title: title, author: if sys.inputs.author == "" { () } else { sys.inputs.author })
+#set text(font: "Noto Serif", size: 11pt, lang: "$lang$")
+#show raw: set text(font: "Noto Sans Mono")
+#set smartquote(enabled: false)
 // Không kéo giãn chữ cho đều hai lề: tên method dài làm chữ trong dòng cách nhau rất xa.
-#show par: set par(justify: false)
-#show table.cell: set par(justify: false)
-#show list: set par(justify: false)
-#show enum: set par(justify: false)
-#show quote: set par(justify: false)
+#set par(justify: false, leading: 0.68em)
+
+// Đầu trang ghi tên chương đang đọc, trừ trang tên phần và trang mở đầu chương.
+#let running-title = context {
+  let openings = query(selector(heading.where(level: 1)).or(heading.where(level: 2)))
+  let page = here().page()
+  if openings.any(it => it.location().page() == page) { return }
+  let earlier = openings.filter(it => it.location().page() < page)
+  if earlier.len() == 0 or earlier.last().level == 1 { return }
+  set text(size: 8.5pt, fill: luma(110))
+  stack(spacing: 5pt, earlier.last().body, line(length: 100%, stroke: 0.4pt + luma(200)))
+}
+#set page(paper: "a4", margin: (x: 2.2cm, top: 2.5cm, bottom: 2.3cm), numbering: "1", header: running-title)
+
+#set terms(hanging-indent: 1.5em)
+#set figure.caption(position: bottom)
+#let divider() = line(length: 100%, stroke: 0.5pt + luma(180))
 
 // Cấp 1 là tên phần, cấp 2 là chương, cấp 3 là mục trong chương.
 #show heading.where(level: 1): it => {
@@ -29,6 +50,7 @@
 
 // Bảng: kẻ đủ dọc ngang, dòng tiêu đề có nền, chữ canh trái, được ngắt qua trang.
 #set table(
+  inset: 6pt,
   stroke: 0.5pt + luma(160),
   fill: (_, row) => if row == 0 { luma(232) },
 )
@@ -63,7 +85,18 @@
 }
 // Dòng nhỏ ngay trên khối code trích: tên file.
 #let nguon(name) = block(above: 1.3em, below: 0.5em, sticky: true, text(size: 8.5pt, fill: luma(100), name))
+// Câu dẫn vào code, bảng, hình: không để nó nằm lại một mình ở cuối trang trước.
+#let dan(sentence) = block(sticky: true, sentence)
 
 // Đoạn nói thêm.
 #show quote.where(block: true): it => block(
   fill: rgb("#fdf8ec"), stroke: (left: 2.5pt + rgb("#c9a24b")), inset: 10pt, width: 100%, above: 1.3em, below: 1.3em, it.body)
+
+$if(highlighting-definitions)$
+$highlighting-definitions$
+$endif$
+#cover(sys.inputs.title, sys.inputs.subtitle, sys.inputs.author)
+
+#outline(title: "$toc-title$", depth: 3)
+
+$body$

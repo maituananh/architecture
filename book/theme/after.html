@@ -1,0 +1,27 @@
+<a id="to-contents" href="#TOC">Mục lục</a>
+<script>
+  // Mục lục đi theo người đọc: đánh dấu mục đang đọc, chỉ mở mục con của chương đang đọc.
+  (() => {
+    const contents = document.getElementById("TOC");
+    const entries = [...contents.querySelectorAll("a")]
+      .map(link => ({ item: link.parentElement, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+      .filter(entry => entry.heading);
+    contents.classList.add("follows");
+    let shown = null;
+    const follow = () => {
+      const passed = entries.filter(entry => entry.heading.getBoundingClientRect().top < 120);
+      const now = (passed.at(-1) ?? entries[0]).item;
+      if (now === shown) return;
+      shown = now;
+      contents.querySelectorAll(".open, .here").forEach(item => item.classList.remove("open", "here"));
+      now.classList.add("here");
+      for (let item = now; item; item = item.parentElement.closest("li")) item.classList.add("open");
+      const box = now.getBoundingClientRect();
+      if (getComputedStyle(contents).position === "fixed" && (box.top < 0 || box.bottom > innerHeight)) {
+        contents.scrollTop += box.top - innerHeight / 3;
+      }
+    };
+    addEventListener("scroll", () => requestAnimationFrame(follow), { passive: true });
+    follow();
+  })();
+</script>

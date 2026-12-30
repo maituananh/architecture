@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cách tô màu chú thích /** ... */ trong code Java, thay cho bản có sẵn của Pandoc: bản đó bỏ sót chữ tiếng Việt
+     có dấu, làm chú thích lốm đốm hai màu. Ở đây cả chú thích một màu, riêng @param, @return... in đậm. -->
+<language name="Javadoc" version="1" kateversion="5.0" section="Markup" extensions="" mimetype="">
+  <highlighting>
+    <contexts>
+      <context name="Start" attribute="Comment" lineEndContext="#stay">
+        <StringDetect String="/**" attribute="Comment" context="Inside"/>
+      </context>
+      <context name="Inside" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars char="*" char1="/" attribute="Comment" context="#pop"/>
+        <RegExpr String="@[a-z]+" attribute="Tag" context="#stay"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Tag" defStyleNum="dsAnnotation"/>
+    </itemDatas>
+  </highlighting>
+</language>

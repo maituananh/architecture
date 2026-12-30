@@ -9,6 +9,7 @@ from bookkit.manifest import Book
 
 FORMATS = ("pdf", "epub", "html")
 THEME = Path(__file__).resolve().parents[1] / "theme"
+COVER = THEME / "cover.typ"
 
 
 class RenderError(Exception):
@@ -30,8 +31,9 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path:
         "--file-scope",       # hai chương cùng có mục "Mục tiêu" thì mã của hai mục vẫn khác nhau
         "--toc",
         f"--lua-filter={THEME / 'book.lua'}",
+        f"--syntax-definition={THEME / 'javadoc.xml'}",
         *metadata(book),
-        *format_options(fmt),
+        *format_options(book, fmt, work),
         f"--output={target}",
     ]
     result = subprocess.run(command, cwd=work, capture_output=True, text=True)
@@ -43,31 +45,42 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path:
 
 
 def metadata(book: Book) -> list[str]:
-    values = {
-        "title": book.title,
-        "subtitle": book.subtitle,
-        "author": book.author,
-        "lang": book.lang,
-        "toc-title": "Mục lục",
-    }
+    values = {"title": book.full_title, "author": book.author, "lang": book.lang, "toc-title": "Mục lục"}
     return [f"--metadata={key}={value}" for key, value in values.items() if value]
 
 
-def format_options(fmt: str) -> list[str]:
+def format_options(book: Book, fmt: str, work: Path) -> list[str]:
     match fmt:
         case "pdf":
             return [
                 f"--pdf-engine={tools.ensure('typst')}",
                 "--pdf-engine-opt=--root=/",      # Pandoc để hình ở thư mục tạm, ngoài thư mục nháp
-                "--variable=papersize=a4",
-                '--variable-json=margin:{"x": "2.2cm", "y": "2.3cm"}',
-                "--variable=mainfont=Noto Serif",
-                "--variable=codefont=Noto Sans Mono",
-                f"--include-in-header={THEME / 'book.typ'}",
+                *[f"--pdf-engine-opt={option}" for option in cover_inputs(book)],
+                f"--template={THEME / 'book.typ'}",
+                f"--variable=cover-file={COVER}",
             ]
         case "epub":
-            return ["--split-level=2", f"--include-in-header={THEME / 'head.html'}"]      # mỗi chương một trang
+            return ["--split-level=2",            # mỗi chương một trang
+                    f"--epub-cover-image={cover_image(book, work)}", "--epub-title-page=false",
+                    f"--css={THEME / 'common.css'}", f"--css={THEME / 'epub.css'}"]
         case "html":
-            return ["--standalone", "--embed-resources", f"--include-in-header={THEME / 'head.html'}"]
+            return ["--standalone", "--embed-resources", f"--include-after-body={THEME / 'after.html'}",
+                    f"--css={THEME / 'common.css'}", f"--css={THEME / 'book.css'}"]
         case _:
             raise ValueError(f"Không có định dạng {fmt}")
+
+
+def cover_image(book: Book, work: Path) -> Path:
+    """Vẽ bìa thành ảnh cho EPUB, cùng một khuôn với trang bìa của PDF."""
+    image = work / "cover.png"
+    source = f'#import "{COVER}": cover\n#cover(sys.inputs.title, sys.inputs.subtitle, sys.inputs.author)\n'
+    result = subprocess.run([tools.ensure("typst"), "compile", "--root=/", "--ppi=150", *cover_inputs(book), "-", image],
+                            input=source, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RenderError(f"Không vẽ được bìa:\n{result.stderr}")
+    return image
+
+
+def cover_inputs(book: Book) -> list[str]:
+    return [f"--input={key}={value}" for key, value in
+            (("title", book.title), ("subtitle", book.subtitle), ("author", book.author))]

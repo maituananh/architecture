@@ -2,12 +2,16 @@
 
 import re
 import textwrap
+from pathlib import Path
+
+from bookkit.manifest import Book
 
 FENCE = re.compile(r"(\s*)(`{3,}|~{3,})(.*)")
 MARKER = re.compile(r"(\s*)<!--\s*(trích|nguồn ngoài|minh hoạ)(?::\s*(.+?))?\s*-->\s*$")
 
 
-def tidy(text: str) -> str:
+def tidy(text: str, book: Book | None = None) -> str:
+    """`book` để biết địa chỉ repo: repo công khai thì tên file nguồn bấm được."""
     result = []
     body = []                 # các dòng của khối code đang đọc
     fence = None              # dòng mở khối code, None nếu không đứng trong khối code
@@ -24,7 +28,7 @@ def tidy(text: str) -> str:
             result.append(line)
         elif marker := MARKER.match(line):
             if marker[2] != "minh hoạ":      # code minh hoạ đã tự nói trong lời hoặc trong comment
-                result.append(f'{marker[1]}{{nguon="{source_label(marker[2], marker[3])}"}}\n')
+                result.append(f"{marker[1]}{{{source(marker[2], marker[3], book)}}}\n")
         else:
             result.append(line)
     return "".join(result + body)
@@ -34,6 +38,13 @@ def dedent(lines: list[str], indent: str) -> list[str]:
     """Code trích từ giữa class thường thụt vào rất sâu, để nguyên thì dòng dài bị gãy trên trang giấy."""
     text = textwrap.dedent("".join(lines))
     return [indent + line if line.strip() else line for line in text.splitlines(keepends=True)]
+
+
+def source(kind: str, target: str, book: Book | None) -> str:
+    """Thuộc tính gắn vào khối code, để book.lua in thành một dòng trên khối đó."""
+    label = f'nguon="{source_label(kind, target)}"'
+    address = book.web_address(Path(target)) if book and kind == "trích" else None
+    return f'{label} nguon-link="{address}"' if address else label
 
 
 def source_label(kind: str, target: str) -> str:

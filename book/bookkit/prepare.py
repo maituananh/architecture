@@ -34,7 +34,7 @@ def prepare(book: Book, work: Path) -> list[Path]:
             mistakes = sorted(bad_code + bad_links + bad_diagrams)
             problems += mistakes
             if not mistakes:
-                sources.append(write(work / name, shift_headings(code.tidy(text))))
+                sources.append(write(work / name, shift_headings(code.tidy(text, book))))
     if problems:
         raise ContentError(problems)
     return sources

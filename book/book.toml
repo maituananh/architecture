@@ -1,11 +1,10 @@
-# Tên sách là tên tạm, chốt ở phase B03.
-title = "Kiến trúc phần mềm qua một bài toán"
+title = "Kiến trúc phần mềm"
 subtitle = "Clean, Hexagonal, Onion và DDD"
-author = ""
+author = "Mai Tuấn Anh"
 lang = "vi"
 
-# Khi repo công khai thì thêm dòng dưới, link tới code trong sách sẽ bấm được (phase B02, B03).
-# repo_url = "https://..."
+# Repo công khai, nên link tới code trong sách bấm được.
+repo_url = "https://github.com/maituananh/architecture"
 
 # Đường dẫn tính từ thư mục gốc của repo. Thứ tự ở đây là thứ tự trong sách.
 

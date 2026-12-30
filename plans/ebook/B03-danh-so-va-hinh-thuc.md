@@ -29,15 +29,18 @@
   chỗ trỏ tới: `docs/`, `book.toml`, hai comment trong `n-layer/.../OrderService.java` (dòng 37 và 133). Kiểm tra
   bằng `git grep -nE '00-doc-the-nao|01-n-layer'`: chỉ còn trong `plans/`. Câu "Từ chương 2 sẽ có các module lõi" ở `docs/adr/001-monorepo-mot-gradle-build.md`
   sửa thành chương 5.
-- [ ] **B03.2 PDF:** bìa, tên phần chiếm riêng một trang, chương sang trang mới, đầu trang có tên chương, số trang,
+- [x] **B03.2 PDF:** bìa, tên phần chiếm riêng một trang, chương sang trang mới, đầu trang có tên chương, số trang,
   khối code có nền và không bị cắt giữa trang khi ngắn, bảng rộng không tràn lề. File `book/theme/book.typ`.
   - Đã làm sớm ngày 30/12/2026 theo góp ý của người dùng: trang tên phần, chương sang trang mới, bảng kẻ đủ dọc
     ngang và chia cột theo nội dung, khối code có nền (từ 30 dòng trở xuống thì không bị cắt), tên file nguồn trên
     khối code.
-  - Còn lại: bìa, tên chương ở đầu trang.
-- [ ] **B03.3 EPUB:** `book/theme/epub.css`: code cuộn ngang được, bảng đọc được trên màn hình nhỏ; ảnh bìa.
-- [ ] **B03.4 HTML:** `book/theme/book.css`: mục lục bên trái, đọc được trên điện thoại, có chế độ tối.
-- [ ] **B03.5 Trang mẫu.** `book/tests/mau.md` có đủ: tiêu đề các cấp, bảng 5 cột, hai khối code đặt cạnh nhau,
+  - Bìa ở `book/theme/cover.typ`, dùng chung cho PDF và EPUB. Câu dẫn kết thúc bằng dấu hai chấm luôn ở cùng trang
+    với code hay bảng đứng sau. Tên file trên khối code bấm được, mở file đó trên GitHub.
+- [x] **B03.3 EPUB:** `book/theme/epub.css`: bảng đọc được trên màn hình nhỏ; ảnh bìa. Đổi so với kế hoạch: dòng code
+  dài thì xuống dòng chứ không cuộn ngang, vì nhiều máy đọc sách không cuộn được, phần thừa sẽ mất hẳn.
+- [x] **B03.4 HTML:** `book/theme/book.css`: mục lục bên trái đi theo người đọc, đọc được trên điện thoại, có chế độ
+  tối. `book/theme/javadoc.xml`: chú thích `/** */` tiếng Việt không còn lốm đốm hai màu.
+- [x] **B03.5 Trang mẫu.** `book/tests/mau.md` có đủ: tiêu đề các cấp, bảng 5 cột, hai khối code đặt cạnh nhau,
   code 40 dòng, sơ đồ dọc, sơ đồ ngang, danh sách lồng nhau. Chụp lại các trang PDF, xem từng trang.
 - [ ] **B03.6 Kiểm tra khuôn.** `book/bookkit/structure.py`, hàm
   `check(chapter: Path, answers: Path) -> list[Problem]`, chạy cùng `--check`:
@@ -51,10 +54,9 @@
 
   Ghi cách đánh dấu này vào `.claude/rules/book.md`.
 
-## Cần bạn chốt khi duyệt
-- Tên sách và tên tác giả trên bìa. Tạm dùng: "Kiến trúc phần mềm qua một bài toán: Clean, Hexagonal, Onion và
-  DDD".
-- Repo có công khai không. Có thì link tới code trong sách bấm được (`repo_url`).
+## Người dùng đã chốt ngày 30/12/2026
+- Tên sách: "Kiến trúc phần mềm: Clean, Hexagonal, Onion và DDD". Tác giả trên bìa: Mai Tuấn Anh.
+- Repo công khai, nên link tới code trong sách bấm được (`repo_url`).
 
 ## Xong khi
 - `python3 book/build.py --check` không báo lỗi; `./gradlew :n-layer:check` vẫn pass.
