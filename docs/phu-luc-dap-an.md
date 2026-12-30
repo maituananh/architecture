@@ -84,22 +84,23 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    gán giá trị cho nó. Test một phép cộng tiền mà phải biết Hibernate làm gì ngầm: đó chính là chỗ đau
    số 1 và số 2.
 
-4. Method mới phải nhớ: chỉ sửa đơn DRAFT; số lượng từ 1 đến 10.000; giữ nguyên đơn giá cũ; báo lỗi nếu
-   dòng không có; tính lại tổng tiền. Ngoài ra phải quyết định: sản phẩm đã ngừng bán thì có được tăng số
-   lượng không? Quên thì code vẫn biên dịch, và chỉ test mới bắt được, với điều kiện có người nhớ viết
+4. Method mới phải nhớ: chỉ sửa đơn DRAFT (R2); số lượng từ 1 đến 10.000 (R4); giữ nguyên đơn giá cũ (R6, R7); tính
+   lại tổng tiền (R8); và báo lỗi nếu dòng không có. Ngoài ra phải quyết định: sản phẩm đã ngừng bán thì có được tăng số
+   lượng không (R5)? Quên thì code vẫn biên dịch, và chỉ test mới bắt được, với điều kiện có người nhớ viết
    test đó. Riêng giới hạn 10.000 còn được database chặn bằng một ràng buộc trong `V1__init.sql`, nhưng
    khi đó client nhận mã lỗi `CONCURRENT_MODIFICATION`, chẳng liên quan gì tới nguyên nhân thật.
 
 **Tự kiểm tra**
 
-1. Mỗi thao tác là một method chạy từ trên xuống, dữ liệu để riêng trong các object chỉ có getter và setter. Điểm
-   mạnh: muốn biết "thêm dòng" làm gì thì đọc đúng method `addLine` là xong. Điểm yếu: `Order` không tự bảo vệ được
-   mình, method khác quên gọi `requireEditable` thì vẫn sửa được đơn đã xác nhận.
-2. Thu tiền trước thì có thể thu tiền của một đơn không có hàng, rồi phải hoàn tiền. Giữ hàng là việc
-   trong database, huỷ được bằng rollback; thu tiền là việc ở hệ thống khác, rollback không với tới.
-3. Khoá bi quan chặn người khác *trước khi* làm. Khoá lạc quan phát hiện *lúc lưu*. Xác nhận đơn có bước
-   thu tiền không rút lại được, nên phải chặn từ trước.
-4. Nhận lại đúng kết quả cũ: 402, bị từ chối, kể cả khi lần này gửi thẻ khác. Thử thẻ khác là một yêu cầu
-   mới, nên phải dùng key mới.
-5. Chỗ đau 3. Quy tắc nằm rải rác vì dữ liệu để một nơi, quy tắc để một nơi. Chuyển các method đó sang
-   module khác thì chúng vẫn rải rác như cũ.
+1. N-Layer trả lời "class đặt ở đâu, ai được gọi ai": `addLine` nằm ở lớp service, được controller gọi, và gọi xuống
+   repository. Transaction Script trả lời "quy tắc viết thế nào": `addLine` là một kịch bản từ trên xuống, tự kiểm tra
+   mọi quy tắc, còn `Order` chỉ chứa dữ liệu.
+2. Thu tiền trước thì có thể thu tiền của một đơn không có hàng, rồi phải hoàn tiền. Giữ hàng là việc trong database,
+   bỏ được bằng rollback; thu tiền là việc ở hệ thống khác, rollback không với tới.
+3. Khoá bi quan chặn người khác *trước khi* làm. Khoá lạc quan phát hiện *lúc lưu*. Xác nhận đơn có bước thu tiền không
+   rút lại được, nên phải chặn từ trước.
+4. Hibernate lưu, khi transaction kết thúc, vì nó theo dõi mọi entity đã đọc. Tiện vì viết ít hơn. Đau vì code đúng nhờ
+   một việc không ai nhìn thấy: đọc code không biết nó có được lưu không, và lưu muộn thì `version` trong câu trả lời là
+   số cũ.
+5. Chỗ đau 3. Quy tắc nằm rải rác vì dữ liệu để một nơi, quy tắc để một nơi. Chuyển các method đó sang module khác thì
+   chúng vẫn rải rác như cũ.

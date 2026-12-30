@@ -96,6 +96,14 @@ Bốn chương 3 (N-Layer), 25 (Clean), 27 (Hexagonal), 29 (Onion) theo **đúng
 | 11. **Nhược điểm** | Mỗi ý kèm bằng chứng |
 | 12. **Khi nào dùng, khi nào không** | Dấu hiệu cụ thể của dự án |
 
+**Sơ đồ mẫu ở mục 7** (chốt ở B05, bản gốc trong `docs/03-n-layer.md`). Chương 25, 27, 29 chép lại rồi chỉ đổi tên người tham gia:
+
+- Bảy bước, giữ nguyên tên: 1. Khoá đơn; 2. Tra key; 3. Kiểm tra đơn; 4. Giữ hàng; 5. Thu tiền; 6. Đổi trạng thái; 7. Lưu đơn và key.
+- Khung xám (`rect`) là một transaction. Ô vàng (`Note over`) là chỗ quy tắc của đơn được kiểm tra. Ở bản có DDD, ô vàng chuyển từ
+  service sang `Order`: người đọc nhìn hình là thấy khác biệt.
+- Thứ tự người tham gia từ trái sang: An, cửa vào, phần điều phối, kho, cổng thanh toán, database. Nhiều nhất sáu hoặc bảy cột, nhiều hơn
+  thì chữ quá nhỏ và `--check` báo lỗi.
+
 ### 3.3 Khuôn của một chương "có DDD, không DDD"
 
 Chương 26, 28, 30 theo cùng chín mục:

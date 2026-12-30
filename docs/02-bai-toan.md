@@ -99,7 +99,8 @@ sáu bản Clean, Hexagonal, Onion cũng vậy.
 
 Cột **Test** là mã của contract test kiểm tra quy tắc đó, chữ cái là nhóm test ở
 [chương 1](01-doc-the-nao.md#3-chạy-thử). Cột cuối để trống **có chủ ý**. Suốt cuốn sách, ta sẽ hỏi đi
-hỏi lại một câu: *quy tắc này nằm ở đâu trong code?* Mỗi cách viết trả lời một khác. Chương 23 sẽ điền cột này.
+hỏi lại một câu: *quy tắc này nằm ở đâu trong code?* Mỗi cách viết trả lời một khác. Chương 3 điền cột này
+cho bản `n-layer`, chương 23 điền cho bản có DDD.
 
 ### Sửa đơn
 

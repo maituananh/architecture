@@ -13,8 +13,13 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | cổng thanh toán | payment gateway | Hệ thống bên ngoài thu tiền và hoàn tiền giúp cửa hàng | 2 |
 | xoá mềm | soft delete | Đánh dấu là đã xoá, không xoá thật | 2 |
 | Idempotency-Key | idempotency key | Mã của một yêu cầu, gửi lại bao nhiêu lần cũng chỉ tính một lần | 2 |
+| lớp | layer | Phần code lo một loại việc, chỉ gọi lớp dưới nó. Khác với tầng máy (tier) | 3 |
+| module | module | Một project con của Gradle, biên dịch riêng, chỉ thấy module mà nó khai báo | 3 |
+| entity (của JPA) | JPA entity | Object ứng với một dòng trong bảng | 3 |
+| DTO | data transfer object | Object chỉ để chở dữ liệu vào và ra API | 3 |
 | Transaction Script | Transaction Script | Mỗi thao tác là một method chạy từ trên xuống, dữ liệu để riêng | 3 |
 | transaction, rollback | transaction, rollback | Nhóm thao tác cùng được lưu hoặc cùng bị bỏ; việc bỏ hết | 3 |
 | khoá bi quan | pessimistic lock | Khoá trước rồi mới làm, người khác phải chờ | 3 |
 | khoá lạc quan | optimistic lock | Cứ làm, lúc lưu mới kiểm tra có ai sửa trước không | 3 |
 | deadlock | deadlock | Hai bên giữ thứ bên kia cần và chờ nhau mãi | 3 |
+| đối soát | reconciliation | Định kỳ so giao dịch của cổng thanh toán với đơn của mình | 3 |
