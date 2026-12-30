@@ -8,6 +8,7 @@ from bookkit import tools
 from bookkit.manifest import Book
 
 FORMATS = ("pdf", "epub", "html")
+THEME = Path(__file__).resolve().parents[1] / "theme"
 
 
 class RenderError(Exception):
@@ -56,13 +57,15 @@ def format_options(fmt: str) -> list[str]:
         case "pdf":
             return [
                 f"--pdf-engine={tools.ensure('typst')}",
+                "--pdf-engine-opt=--root=/",      # Pandoc để hình ở thư mục tạm, ngoài thư mục nháp
                 "--variable=papersize=a4",
                 "--variable=mainfont=Noto Serif",
                 "--variable=codefont=Noto Sans Mono",
+                f"--include-in-header={THEME / 'book.typ'}",
             ]
         case "epub":
-            return ["--split-level=2"]      # mỗi chương một trang
+            return ["--split-level=2", f"--include-in-header={THEME / 'head.html'}"]      # mỗi chương một trang
         case "html":
-            return ["--standalone", "--embed-resources"]
+            return ["--standalone", "--embed-resources", f"--include-in-header={THEME / 'head.html'}"]
         case _:
             raise ValueError(f"Không có định dạng {fmt}")
