@@ -34,6 +34,7 @@ class ArchitectureRulesTest {
                     .domainServices("com.example.shop.domain.service..")
                     .applicationServices("com.example.shop.application..")
                     .adapter("web", "com.example.shop.web..")
+                    .adapter("cli", "com.example.shop.cli..")
                     .adapter("infrastructure", "com.example.shop.infrastructure..")
                     // Bootstrap lắp ráp mọi vòng, nên nó không thuộc vòng nào.
                     .ignoreDependency(resideInAPackage("com.example.shop.bootstrap.."), alwaysTrue());

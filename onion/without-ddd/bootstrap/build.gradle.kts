@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":onion:without-ddd:application-service"))
     implementation(project(":onion:without-ddd:web"))
     implementation(project(":onion:without-ddd:infrastructure"))
+    implementation(project(":onion:without-ddd:cli"))
     implementation(libs.spring.boot.starter)
     implementation(libs.spring.tx)
 
