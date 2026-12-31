@@ -1538,3 +1538,29 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Bằng tên method và lời ghi trên interface, ví dụ `findAllForUpdate`. Compiler không kiểm; test chạy với database thật kiểm.
 5. Dùng lại key lần lượt thì bước tra key đã chặn, không tới lệnh lưu. Ghi đè chỉ xảy ra khi hai đơn gửi cùng key đúng cùng
    một lúc, và không contract test nào tạo được khoảnh khắc đó. Chỉ test của adapter, lưu hai kết quả cùng key, bắt được.
+
+## Chương 32
+
+**Bài tập**
+
+1. Thêm nhánh `else echo $n` vào câu `if`. Ra `InventoryController`, `OrderController`, `ProductController`,
+   `ReceiveStockResponse`, `SequenceOrderNumberGenerator`, `StockOperations`. Chúng chỉ khác ở tên kiểu mà chúng nhắc tới.
+   Riêng `OrderController` còn khác ở hai method `confirm` và `get`: bản Clean tạo presenter rồi hỏi lại nó.
+
+2. Ở ba kiến trúc: viết một class mới hiện thực `PaymentGateway`, `PaymentPort` hay `PaymentService` ở vòng ngoài, rồi bỏ
+   `@Component` trên class giả. Không file lõi nào đổi. Ở `n-layer` không có interface: `OrderService` khai báo thẳng
+   `FakePaymentClient`, nên hoặc đổi kiểu trong `OrderService`, hoặc tách interface trước rồi mới thay.
+
+3. Trong `OrderService.addLine`, ném `BusinessException` khi `request.quantity()` nhỏ hơn 1, cạnh phép kiểm số lượng tối đa.
+   Test phải bật Spring và database, gọi thẳng `OrderService` với số lượng âm trên một dòng đang có. Annotation trên request vẫn
+   giữ: qua web thì nó trả 400 trước khi tới service.
+
+**Tự kiểm tra**
+
+1. Tên: `Interactor` và `Service`. Chỗ đặt: cửa lưu đơn ở `use-cases`, `application` hay `domain-service`. Bản chất: Clean
+   đưa kết quả ra qua output boundary, hai bản kia trả về.
+2. Ở `n-layer`, object nghiệp vụ là entity JPA và service dựa vào việc Hibernate tự lưu. Ba bản kia có entity JPA riêng và use
+   case gọi `save`.
+3. `n-layer`: 19 file so với 24. Nhưng 9 trong số đó là file lõi, và lượt đầu đỏ 34 test.
+4. Không. `n-layer` cũng không phải sửa lõi.
+5. `ConfirmOrder` và `GetOrder`, vì bản Clean đưa kết quả ra qua presenter.

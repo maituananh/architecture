@@ -321,4 +321,4 @@ Bài nào sửa code thì làm xong chạy `git restore` cho thư mục đó và
 ## Đọc thêm
 
 - [ADR 003](adr/003-dinh-dang-loi.md): định dạng lỗi. [ADR 006](adr/006-khoa-va-idempotency.md): khoá và Idempotency-Key.
-- Chương 32 đang được viết: đặt ba kiến trúc và `n-layer` cạnh nhau, có số đo.
+- [Chương 32](32-so-sanh-ba-kien-truc.md): đặt ba kiến trúc và `n-layer` cạnh nhau, có số đo.

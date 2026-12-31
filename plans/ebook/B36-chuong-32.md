@@ -6,11 +6,11 @@
 
 ## Việc
 
-- [ ] **B36.1 Bảng tra tên:** lấy lại bảng ở chương 8, thêm cột "đặt ở module nào". Mỗi ô là một class thật.
-- [ ] **B36.2 Bốn sơ đồ xác nhận đơn** đặt cạnh nhau, và danh sách những gì giống hệt.
-- [ ] **B36.3 Giống và khác thật sự.** Tách ba nhóm: khác về tên gọi, khác về chỗ đặt, khác về bản chất.
-- [ ] **B36.4 Hai thử nghiệm B25, B26:** bảng 8 lượt từ CSV, mỗi lượt một câu giải thích vì sao ra con số đó.
-- [ ] **B36.5 Kết luận:** mỗi kiến trúc thắng ở đâu, thua ở đâu, N-Layer thắng ở đâu. Sửa lại các bảng ưu nhược
+- [x] **B36.1 Bảng tra tên:** lấy lại bảng ở chương 8, thêm cột "đặt ở module nào". Mỗi ô là một class thật.
+- [x] **B36.2 Bốn sơ đồ xác nhận đơn** đặt cạnh nhau, và danh sách những gì giống hệt.
+- [x] **B36.3 Giống và khác thật sự.** Tách ba nhóm: khác về tên gọi, khác về chỗ đặt, khác về bản chất.
+- [x] **B36.4 Hai thử nghiệm B25, B26:** bảng 8 lượt từ CSV, mỗi lượt một câu giải thích vì sao ra con số đó.
+- [x] **B36.5 Kết luận:** mỗi kiến trúc thắng ở đâu, thua ở đâu, N-Layer thắng ở đâu. Sửa lại các bảng ưu nhược
   điểm ở chương trước nếu số liệu không ủng hộ.
 - [ ] **B36.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
