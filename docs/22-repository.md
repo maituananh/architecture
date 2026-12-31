@@ -398,8 +398,6 @@ Fake đúng thì nhanh, nhưng chỉ đúng bằng những lời hứa người 
 
 ## Đọc thêm
 
-- Chương 23 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ
-  mục T13 (Repository).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf), 2015, mục
   *Repositories* (CC BY 4.0).
 - Martin Fowler, [Repository](https://martinfowler.com/eaaCatalog/repository.html).

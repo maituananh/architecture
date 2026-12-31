@@ -135,3 +135,4 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | mất cập nhật | lost update | Người ghi sau đè mất việc của người ghi trước | 21 |
 | DAO | Data Access Object | Class gom các câu truy vấn, thường theo từng bảng | 22 |
 | Persistence Ignorance | Persistence Ignorance | Model không chứa dấu vết của việc lưu trữ | 22 |
+| Application Service | Application Service | Class kể các bước của một use case, không tự quyết luật nghiệp vụ | 23 |

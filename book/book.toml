@@ -48,6 +48,7 @@ chapters = [
     "docs/20-ranh-gioi-aggregate.md",
     "docs/21-nhieu-nguoi-cung-luc.md",
     "docs/22-repository.md",
+    "docs/23-application-service.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

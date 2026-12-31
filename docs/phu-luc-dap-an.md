@@ -1217,3 +1217,40 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Số phiên bản phải đi theo object ra khỏi repository rồi quay về.
 4. Vì chỉ cần vài cột, dựng cả aggregate thì phí.
 5. Nếu không, quên gọi `save` mà test vẫn xanh.
+
+## Chương 23
+
+**Bài tập**
+
+1. Tên không rỗng và không quá 200 ký tự, giá từ 1 đến 1 tỷ, SKU khớp `[A-Z0-9-]{3,32}`. Nếu không kiểm: tên rỗng được
+   cất luôn; tên quá dài và giá 0 bị database chặn bằng một lỗi khó hiểu; giá trên 1 tỷ và SKU chữ thường được nhận. Cách
+   chắc hơn là chuyển các luật này vào kiểu (`ProductName`, `Price`), để không kênh nào quên.
+
+2. `Order` nằm ở module trong cùng, không thấy được cổng thanh toán, và test của nó sẽ cần cổng giả. Muốn service khỏi hỏi
+   trạng thái thì để `cancel()` **trả về** những việc phải hoàn lại (trả hàng, hoàn tiền), hoặc ghi một Domain Event
+   (chương 35). Service chỉ việc làm theo.
+
+3. Tác giả thêm `PAYMENT_PENDING` trên bản sao và gọi thử từng method của `Order`:
+
+   | Method | Kết quả | Đúng hay sai |
+   |--------|---------|--------------|
+   | `removeLine` (và `addLine`, cùng gọi `ensureEditable`) | Bị chặn | Đúng |
+   | `ensureCanBeConfirmed` | Bị chặn | Đúng: yêu cầu thứ hai không thu tiền nữa |
+   | `confirm`, `markPaymentFailed` | Bị chặn | **Sai**: transaction thứ hai không ghi được kết quả |
+   | `ship` | Bị chặn | Đúng |
+   | `cancel` | **Cho phép**, và `isPaidAndNotShipped` trả `false` | **Sai**: huỷ đơn đang thu tiền, hàng đã giữ không được trả |
+
+   Method viết theo "chỉ những trạng thái này được phép" tự đúng khi có trạng thái mới, hoặc ít nhất chặn lại.
+   `cancel` viết theo "những trạng thái này bị cấm", nên trạng thái mới lọt qua.
+
+4. `Order`: ghi nhận đơn đã được duyệt (`approve()`), và `ensureCanBeConfirmed` từ chối đơn trên 5 triệu chưa duyệt. Service:
+   thêm use case "duyệt đơn" và kiểm người gọi có phải chủ cửa hàng không. Trình tự xác nhận không đổi. Nếu ngưỡng 5 triệu
+   hay thay đổi thì tách nó thành Policy (chương 34).
+
+**Tự kiểm tra**
+
+1. Domain Service giữ luật nghiệp vụ cần nhiều object; Application Service chỉ kể các bước.
+2. Đổi chỗ: 11 câu trong service thành 4 trong service và 9 trong `Order`.
+3. "Ít nhất 1" chỉ được kiểm bằng `@Min(1)` trên request web.
+4. Khoá trên đơn và tồn kho, và một kết nối database.
+5. Gần như không có luật nào cần nhiều dữ liệu khớp với nhau; thêm lớp chỉ tốn công.
