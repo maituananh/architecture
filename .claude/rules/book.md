@@ -19,6 +19,8 @@ Người đọc biết Java, Spring Boot cơ bản, N-Layer. Đang học, không
 - Mục dạy một khái niệm thì ghi `<!-- khái niệm: Tên -->` ngay dưới tiêu đề, và có đủ các mục con đúng tên này:
   "Chuyện hỏng", "Vì sao nó ra đời", "Nó là gì", "Đừng nhầm với", "Trước và sau", "Được gì, mất gì", "Khi nào dùng,
   khi nào thừa". Thử phá được thì thêm "Thử phá", đứng sau "Trước và sau". Tên mục con đánh số hay không đều được.
+- Cái được và cái mất không nằm chung một dòng, một đoạn hay một bảng. Có bằng chứng thì dùng hai bảng liền nhau:
+  "Được | Ví dụ", rồi "Mất | Ví dụ", mỗi ý một hàng. Viết ngắn thì hai gạch đầu dòng: `**Được:** ...` và `**Mất:** ...`.
 - Thứ tự ba kiến trúc luôn là Clean, Hexagonal, Onion.
 - Code trích phải có thật trong repo, ghi đường dẫn. Code chỉ để minh hoạ thì ghi rõ "minh hoạ".
 - Ngay trên mỗi khối `java`, `kotlin`, `sql` có một dòng đánh dấu: `<!-- trích: đường/dẫn/File.java -->`,

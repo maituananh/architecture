@@ -210,11 +210,17 @@ làm DDD.
 
 ## H8. Hexagonal: được gì, mất gì
 
-| Được | Mất |
-|------|-----|
-| Ít khái niệm nhất: trong, ngoài, port, adapter | Không chỉ cách tổ chức bên trong lõi |
-| Đổi database, thêm kênh vào mà không sửa lõi | Nhiều interface chỉ có một bản viết thật |
-| Adapter tách riêng nên máy chặn được chúng gọi nhau | Nhiều module nhỏ |
+**Được**
+
+- Ít khái niệm nhất: trong, ngoài, port, adapter
+- Đổi database, thêm kênh vào mà không sửa lõi
+- Adapter tách riêng nên máy chặn được chúng gọi nhau
+
+**Mất**
+
+- Không chỉ cách tổ chức bên trong lõi
+- Nhiều interface chỉ có một bản viết thật
+- Nhiều module nhỏ
 
 **Khi nào hợp.** Ứng dụng nối với nhiều hệ thống ngoài, hoặc hệ thống ngoài hay đổi. **Khi nào thừa.** Chỉ có một màn hình
 và một database, không định đổi.

@@ -53,8 +53,10 @@ Ba mẫu Outbox, Saga và Event Sourcing **không có code** trong repo, chỉ c
 | Nhẹ | Hai đường code, chung database | Có, như trên |
 | Đầy đủ | Hai kho: ghi vào PostgreSQL, đọc từ Elasticsearch | Không |
 
-**Được gì, mất gì.** Được: danh sách nhanh, aggregate không phải thêm trường chỉ để hiển thị. Mất: hai đường code phải cùng
-sửa khi thêm trường. Ở mức đầy đủ, dữ liệu đọc còn trễ hơn dữ liệu ghi.
+**Được gì, mất gì**
+
+- **Được:** danh sách nhanh, aggregate không phải thêm trường chỉ để hiển thị.
+- **Mất:** hai đường code phải cùng sửa khi thêm trường. Ở mức đầy đủ, dữ liệu đọc còn trễ hơn dữ liệu ghi.
 
 **Lỗi hay gặp.** Nghĩ CQRS phải có hai database hoặc event sourcing. Mức nhẹ ở trên đã là CQRS.
 
@@ -238,8 +240,10 @@ OrderCreated → LineAdded(AO-THUN, 2) → LineAdded(QUAN-JEAN, 1) → LineRemov
 Giống sổ kế toán: không tẩy xoá, ghi sai thì viết thêm bút toán bù. Chuỗi dài quá thì thỉnh thoảng chụp lại trạng thái
 (*snapshot*) để khỏi tính từ đầu.
 
-**Được gì, mất gì.** Được: biết khách từng bỏ quần jean ra khỏi giỏ. Mất: hỏi "các đơn chưa giao" phải dựng read model riêng
-(M2), và đổi cấu trúc sự kiện cũ rất khó.
+**Được gì, mất gì**
+
+- **Được:** biết khách từng bỏ quần jean ra khỏi giỏ.
+- **Mất:** hỏi "các đơn chưa giao" phải dựng read model riêng (M2), và đổi cấu trúc sự kiện cũ rất khó.
 
 **Đừng nhầm.** Có domain event (T17) **không** có nghĩa là event sourcing. Repo có sự kiện nhưng vẫn lưu trạng thái.
 

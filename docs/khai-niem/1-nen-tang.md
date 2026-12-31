@@ -124,8 +124,10 @@ plugins {
 Viết `import org.springframework...` trong module này thì không biên dịch được, vì nó không có thư viện Spring. Ai thêm
 Spring vào khai báo thì `shop.core` làm build dừng lại.
 
-**Được gì, mất gì.** Được: đổi công nghệ không đụng nghiệp vụ, và máy canh giúp. Mất: nghiệp vụ muốn dùng thư viện nào
-cũng phải cân nhắc.
+**Được gì, mất gì**
+
+- **Được:** đổi công nghệ không đụng nghiệp vụ, và máy canh giúp.
+- **Mất:** nghiệp vụ muốn dùng thư viện nào cũng phải cân nhắc.
 
 **Nhưng khoan.** Lúc chạy, xác nhận đơn **phải gọi** cổng thanh toán. Làm sao gọi được thứ mình không được biết?
 
@@ -189,8 +191,10 @@ interface, nhưng nghiệp vụ vẫn phải `import` từ module công nghệ. 
 - Interface chép nguyên API của hãng: `sendStripeRequest(StripeParams p)`. Đổi hãng vẫn phải sửa nghiệp vụ.
 - Class nào cũng tạo interface. Chỉ cần ở ranh giới giữa nghiệp vụ và công nghệ.
 
-**Được gì, mất gì.** Được: đổi hạ tầng không sửa nghiệp vụ, và test được mà không cần hạ tầng thật (N11). Mất: thêm một
-interface, và bấm "đi tới định nghĩa" trong IDE thì tới interface chứ không tới code thật.
+**Được gì, mất gì**
+
+- **Được:** đổi hạ tầng không sửa nghiệp vụ, và test được mà không cần hạ tầng thật (N11).
+- **Mất:** thêm một interface, và bấm "đi tới định nghĩa" trong IDE thì tới interface chứ không tới code thật.
 
 ## N6. Dependency Injection: ai đưa đồ thật vào
 
@@ -242,8 +246,10 @@ Spring nên không gắn `@Service` được. Việc lắp chuyển ra module `b
 Đọc method này là biết xác nhận đơn cần đúng năm thứ gì. Còn `FakePaymentGateway` thì ở module công nghệ, có Spring, nên
 vẫn dùng `@Component` và Spring tự tìm thấy.
 
-**Được gì, mất gì.** Được: nghiệp vụ không dính Spring, và có một nơi nhìn thấy cả hệ thống. Mất: mỗi use case mới phải
-thêm vài dòng ở đây, quên thì ứng dụng không khởi động.
+**Được gì, mất gì**
+
+- **Được:** nghiệp vụ không dính Spring, và có một nơi nhìn thấy cả hệ thống.
+- **Mất:** mỗi use case mới phải thêm vài dòng ở đây, quên thì ứng dụng không khởi động.
 
 ## N8. Encapsulation: giấu bên trong, mở vài cửa an toàn
 
@@ -284,8 +290,12 @@ Một đơn hàng ở bản Clean có ba hình dạng, mỗi hình dạng cho m�
 | `OrderJpaEntity` | Database | Bảng đổi |
 | `OrderOutput` | Người gọi use case | Thông tin cần đưa ra đổi |
 
-**Được gì, mất gì.** Được: trong và ngoài đổi độc lập. Mất: nhiều class na ná nhau, và chép tay thì dễ sót trường. Ở chỗ
-hiếm khi đổi, dùng chung một class cũng được. Repo làm vậy ở vài chỗ: `OrderController` của bản Clean trả thẳng
+**Được gì, mất gì**
+
+- **Được:** trong và ngoài đổi độc lập.
+- **Mất:** nhiều class na ná nhau, và chép tay thì dễ sót trường.
+
+Ở chỗ hiếm khi đổi, dùng chung một class cũng được. Repo làm vậy ở vài chỗ: `OrderController` của bản Clean trả thẳng
 `OrderOutput` cho phần lớn thao tác.
 
 ## N10. Transaction Script: kiểu viết nghiệp vụ quen thuộc nhất
@@ -309,8 +319,10 @@ service:
     }
 ```
 
-**Được gì, mất gì.** Được: thẳng, dễ đọc, dễ bắt đầu. Hợp với báo cáo, nhập file, CRUD. Mất: khi luật nhiều lên, cùng một
-câu `if` phải chép sang nhiều kịch bản, quên một chỗ là lỗi.
+**Được gì, mất gì**
+
+- **Được:** thẳng, dễ đọc, dễ bắt đầu. Hợp với báo cáo, nhập file, CRUD.
+- **Mất:** khi luật nhiều lên, cùng một câu `if` phải chép sang nhiều kịch bản, quên một chỗ là lỗi.
 
 **Điều quan trọng nhất của mục này:** đổi kiến trúc **không** làm Transaction Script biến mất. Ba bản `without-ddd` trong
 repo có đủ module, interface, đảo chiều, mà bên trong vẫn là Transaction Script. Kiến trúc trả lời "code đặt ở đâu". Muốn

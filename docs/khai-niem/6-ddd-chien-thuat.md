@@ -128,8 +128,10 @@ lại, vì nó không được lưu trong `Order` nữa mà luôn tính từ cá
 **Đếm thử.** Ở bản trước, câu hỏi về `getStatus()` nằm trong 6 use case, và 4 use case gọi `setStatus`. Ở bản sau, tất
 cả nằm trong một file `Order.java`.
 
-**Được gì, mất gì.** Được: mỗi luật có một chỗ, use case mới tự động tuân theo. Mất: phải nghĩ kỹ xem luật thuộc về
-ai, và phải viết phần chuyển đổi khi lưu xuống database (T14).
+**Được gì, mất gì**
+
+- **Được:** mỗi luật có một chỗ, use case mới tự động tuân theo.
+- **Mất:** phải nghĩ kỹ xem luật thuộc về ai, và phải viết phần chuyển đổi khi lưu xuống database (T14).
 
 **Khi nào thừa.** Màn hình chỉ nhập và xem, không có luật gì để giữ. Lúc đó class chỉ có dữ liệu là hợp lý.
 
@@ -213,8 +215,10 @@ nào tự giữ được. Gom chúng vào một value object thì luật có ch�
     Validate.isTrue(!origin.sameIdentityAs(destination), "Origin and destination can't be the same: " + origin);
 ```
 
-**Được gì, mất gì.** Được: nhận một `Money` trong tay là biết nó hợp lệ, khỏi kiểm tra lại. Mất: thêm class, và phải
-đổi qua lại với kiểu của database.
+**Được gì, mất gì**
+
+- **Được:** nhận một `Money` trong tay là biết nó hợp lệ, khỏi kiểm tra lại.
+- **Mất:** thêm class, và phải đổi qua lại với kiểu của database.
 
 **Lỗi hay gặp.** Value object có setter. Hoặc value object rỗng: `record Name(String value) {}` không kiểm tra gì,
 không có method nào.
@@ -486,8 +490,10 @@ Vì root là cửa duy nhất nên nó làm được cả hai việc trong một
   }
 ```
 
-**Được gì, mất gì.** Được: luật cần nhiều object vẫn không ai phá được. Mất: phải đọc và lưu cả khối, kể cả khi chỉ
-đổi một dòng.
+**Được gì, mất gì**
+
+- **Được:** luật cần nhiều object vẫn không ai phá được.
+- **Mất:** phải đọc và lưu cả khối, kể cả khi chỉ đổi một dòng.
 
 **Đừng nhầm.** Aggregate không phải "các bảng có khoá ngoại với nhau". Khách hàng và đơn hàng có quan hệ, nhưng không
 có luật nào bắt chúng đúng cùng nhau từng giây, nên chúng không chung một aggregate. Vậy vẽ ranh giới ở đâu?
@@ -736,9 +742,13 @@ là chỗ gọi `restore` ở T10.
 **Nói thật.** Model trong repo không sạch hoàn toàn: `Order` vẫn mang trường `version` để phát hiện hai người cùng sửa
 (T20). Đó là thoả hiệp có chủ ý, và có ghi chú ngay trong code.
 
-**Được gì, mất gì.** Được: model viết theo nghiệp vụ, không theo ý JPA. Mất: hai bộ class và một mapper dài. Thêm trường
-mới mà quên mapper thì dữ liệu lặng lẽ biến mất. Nhiều dự án chọn gắn thẳng `@Entity` lên model (dddsample cũng vậy) và
-chấp nhận vài ràng buộc của JPA. Đó cũng là một lựa chọn hợp lý.
+**Được gì, mất gì**
+
+- **Được:** model viết theo nghiệp vụ, không theo ý JPA.
+- **Mất:** hai bộ class và một mapper dài. Thêm trường mới mà quên mapper thì dữ liệu lặng lẽ biến mất.
+
+Nhiều dự án chọn gắn thẳng `@Entity` lên model (dddsample cũng vậy) và chấp nhận vài ràng buộc của JPA. Đó cũng là một
+lựa chọn hợp lý.
 
 ## T15. Application Service: người điều phối
 
@@ -923,9 +933,11 @@ M4.
 | Từ chối được? | Không, chuyện đã rồi | Được |
 | Ai xử lý | Không ai, một hoặc nhiều nơi | Đúng một nơi |
 
-**Được gì, mất gì.** Được: thêm phản ứng mới không đụng luật của đơn, email hỏng không làm hỏng đơn. Mất: đọc use case
-không còn thấy hết chuyện gì xảy ra sau đó, phải đi tìm listener. Và ứng dụng tắt đúng lúc giữa "đã lưu" và "đã gửi" thì
-email mất luôn (M6).
+**Được gì, mất gì**
+
+- **Được:** thêm phản ứng mới không đụng luật của đơn, email hỏng không làm hỏng đơn.
+- **Mất:** đọc use case không còn thấy hết chuyện gì xảy ra sau đó, phải đi tìm listener. Và ứng dụng tắt đúng lúc giữa
+  "đã lưu" và "đã gửi" thì email mất luôn (M6).
 
 **Khi nào thừa.** Chỉ có đúng một việc theo sau, và nó phải thành công cùng với đơn. Gọi thẳng cho dễ đọc. Tồn kho ở
 repo này là như vậy.

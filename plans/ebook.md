@@ -59,7 +59,7 @@ Mọi khái niệm ở phần II, III, IV và IX theo cùng tám mục:
 | 4. Đừng nhầm với | Khái niệm trông giống mà khác |
 | 5. Code trước và sau | Hai đoạn cạnh nhau |
 | 6. Thử phá | Làm sai thì cái gì chặn lại |
-| 7. **Được gì, mất gì** | Mỗi ý kèm bằng chứng |
+| 7. **Được gì, mất gì** | Mỗi ý kèm bằng chứng. Hai bảng riêng: cái được, rồi cái mất, mỗi ý một hàng |
 | 8. **Khi nào dùng, khi nào thừa** | Dấu hiệu nhìn thấy được |
 
 Tình huống có mã D1 đến D28 thì ở mục 5 thêm bảng **các phương án đã cân nhắc**. Như vậy tám mục này phủ đủ khuôn 7 phần trong `prompt.md`.

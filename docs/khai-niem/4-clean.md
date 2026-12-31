@@ -115,8 +115,10 @@ Mở thư mục là thấy hệ thống làm được gì. Còn phần chính c�
 
 Đây chính là **application service** của DDD (T15), Clean gọi bằng tên khác.
 
-**Được gì, mất gì.** Được: mỗi việc một chỗ, constructor nói đúng thứ việc đó cần. Mất: nhiều file, và việc chỉ có một dòng
-cũng thành một class.
+**Được gì, mất gì**
+
+- **Được:** mỗi việc một chỗ, constructor nói đúng thứ việc đó cần.
+- **Mất:** nhiều file, và việc chỉ có một dòng cũng thành một class.
 
 ## C5. Boundary: cửa vào và cửa ra
 
@@ -345,11 +347,17 @@ ai gọi thẳng database từ `Order`.
 
 ## C17. Clean: được gì, mất gì
 
-| Được | Mất |
-|------|-----|
-| Mở thư mục là biết hệ thống làm được gì | Nhiều file: bản không DDD có 100 file Java, Onion làm cùng việc với 79 |
-| Đổi web, database, cổng thanh toán không đụng luật | Boundary và presenter dài dòng với API trả JSON |
-| Test use case không cần hạ tầng | Nhiều từ riêng, người mới phải học |
+**Được**
+
+- Mở thư mục là biết hệ thống làm được gì
+- Đổi web, database, cổng thanh toán không đụng luật
+- Test use case không cần hạ tầng
+
+**Mất**
+
+- Nhiều file: bản không DDD có 100 file Java, Onion làm cùng việc với 79
+- Boundary và presenter dài dòng với API trả JSON
+- Nhiều từ riêng, người mới phải học
 
 **Khi nào hợp.** Ứng dụng nhiều việc khác nhau, sống lâu, hiển thị theo nhiều kiểu. **Khi nào thừa.** Vài màn hình nhập và
 xem.

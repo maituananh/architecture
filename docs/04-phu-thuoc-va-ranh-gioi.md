@@ -293,12 +293,15 @@ Nhớ chạy `git restore n-layer` sau mỗi lần thử.
 
 Không có chương trình nào không phụ thuộc. Cái ta chọn được là **biết** mình phụ thuộc ai, và **cắt bớt** chỗ không đáng.
 
-| | Ví dụ trong `n-layer` |
-|---|----------------------|
-| **Được:** trả lời được câu "sửa thì lan tới đâu" | `grep -rl FakePaymentClient n-layer/src/main` cho ra đúng hai file: chính nó và `OrderService` |
-| **Được:** phần không bị kéo theo thì dùng lại được | `InventoryService` không biết `Order`, nên cả `OrderService` lẫn `InventoryController` đều dùng |
-| **Mất:** thêm một bước đổi dữ liệu | Method `quantityBySku` ở trên chỉ để đổi từ dạng này sang dạng khác |
-| **Mất:** kiểu chung chung thì nói được ít hơn | `Map<String, Long>` không cho biết `Long` là số lượng hay số tiền. Chương 16 chữa chỗ này |
+| Được | Ví dụ trong `n-layer` |
+|---|---|
+| Trả lời được câu "sửa thì lan tới đâu" | `grep -rl FakePaymentClient n-layer/src/main` cho ra đúng hai file: chính nó và `OrderService` |
+| Phần không bị kéo theo thì dùng lại được | `InventoryService` không biết `Order`, nên cả `OrderService` lẫn `InventoryController` đều dùng |
+
+| Mất | Ví dụ trong `n-layer` |
+|---|---|
+| Thêm một bước đổi dữ liệu | Method `quantityBySku` ở trên chỉ để đổi từ dạng này sang dạng khác |
+| Kiểu chung chung thì nói được ít hơn | `Map<String, Long>` không cho biết `Long` là số lượng hay số tiền. Chương 16 chữa chỗ này |
 
 ### Khi nào dùng, khi nào thừa
 
@@ -438,13 +441,16 @@ ba cách dựng ranh giới.
 
 Đây là cái được và mất khi tách một class như `OrderService` cho gắn kết hơn:
 
-| | Bằng chứng |
-|---|------------|
-| **Được:** sửa việc này không mở file của việc kia | Thêm món ở `AddOrderLineInteractor`, xuất giao ở `ShipOrderInteractor` |
-| **Được:** muốn dùng thì dựng ít thứ hơn | Ba thứ thay vì năm, không có cổng thanh toán |
-| **Mất:** nhiều file, nhiều dòng hơn | Chín thao tác về đơn: 330 dòng trong 1 file thành 509 dòng trong 9 file |
-| **Mất:** phần dùng chung phải tìm chỗ ở mới | Tính lại tổng tiền phải tách thành file thứ mười, `OrderTotals` |
-| **Mất:** muốn thấy cả vòng đời của đơn thì phải mở nhiều file | `OrderService` cuộn một lượt là thấy hết |
+| Được | Bằng chứng |
+|---|---|
+| Sửa việc này không mở file của việc kia | Thêm món ở `AddOrderLineInteractor`, xuất giao ở `ShipOrderInteractor` |
+| Muốn dùng thì dựng ít thứ hơn | Ba thứ thay vì năm, không có cổng thanh toán |
+
+| Mất | Bằng chứng |
+|---|---|
+| Nhiều file, nhiều dòng hơn | Chín thao tác về đơn: 330 dòng trong 1 file thành 509 dòng trong 9 file |
+| Phần dùng chung phải tìm chỗ ở mới | Tính lại tổng tiền phải tách thành file thứ mười, `OrderTotals` |
+| Muốn thấy cả vòng đời của đơn thì phải mở nhiều file | `OrderService` cuộn một lượt là thấy hết |
 
 ### Khi nào dùng, khi nào thừa
 
@@ -592,12 +598,15 @@ Giờ họ chỉ còn biết "xung đột", không biết xung đột vì sao.
 
 ### Được gì, mất gì
 
-| | Ví dụ trong `n-layer` |
-|---|----------------------|
-| **Được:** thêm cửa vào mà không chép quy tắc | Dòng lệnh ở trên gọi thẳng `ship` |
-| **Được:** cùng một loại việc thì sửa một chỗ | Mọi lỗi đổi ra số HTTP trong đúng một class |
-| **Mất:** cần thêm class để chở dữ liệu giữa các phần | 14 trong 39 file là `dto` |
-| **Mất:** thêm một trường thì phải đi qua mọi phần | Tác giả thử thêm ô "ghi chú" vào đơn: sửa 5 file, từ `CreateOrderRequest`, `OrderService`, `Order`, `V1__init.sql` tới `OrderResponse` |
+| Được | Ví dụ trong `n-layer` |
+|---|---|
+| Thêm cửa vào mà không chép quy tắc | Dòng lệnh ở trên gọi thẳng `ship` |
+| Cùng một loại việc thì sửa một chỗ | Mọi lỗi đổi ra số HTTP trong đúng một class |
+
+| Mất | Ví dụ trong `n-layer` |
+|---|---|
+| Cần thêm class để chở dữ liệu giữa các phần | 14 trong 39 file là `dto` |
+| Thêm một trường thì phải đi qua mọi phần | Tác giả thử thêm ô "ghi chú" vào đơn: sửa 5 file, từ `CreateOrderRequest`, `OrderService`, `Order`, `V1__init.sql` tới `OrderResponse` |
 
 Dòng cuối là cái giá thường gặp nhất. Tách theo loại việc thì đổi *một loại việc* rất rẻ, nhưng thêm *một trường mới* thì
 loại việc nào cũng phải biết.
@@ -774,13 +783,16 @@ có `private` cũng không ngăn được.
 
 ### Được gì, mất gì
 
-| | Bằng chứng |
-|---|------------|
-| **Được:** chức năng mới không lách được quy tắc | Tồn 1, giữ 5: `Stock` nhận, `StockItem` ném lỗi ngay |
-| **Được:** đổi bên trong mà bên ngoài không biết | `StockItem` đang lưu tồn và số giữ. Giả sử đổi sang lưu tồn và khả dụng, người gọi `reserve` không phải sửa |
-| **Mất:** class dài hơn | `Stock` 46 dòng, `StockItem` 102 dòng, tính cả chú thích |
-| **Mất:** muốn làm gì mới cũng phải thêm method | Kiểm kê không còn là một dòng `setOnHand` |
-| **Mất:** thư viện quen ghi thẳng vào object thì phải chiều nó | `Stock` có constructor trống và ghi chú "Dành cho Hibernate" |
+| Được | Bằng chứng |
+|---|---|
+| Chức năng mới không lách được quy tắc | Tồn 1, giữ 5: `Stock` nhận, `StockItem` ném lỗi ngay |
+| Đổi bên trong mà bên ngoài không biết | `StockItem` đang lưu tồn và số giữ. Giả sử đổi sang lưu tồn và khả dụng, người gọi `reserve` không phải sửa |
+
+| Mất | Bằng chứng |
+|---|---|
+| Class dài hơn | `Stock` 46 dòng, `StockItem` 102 dòng, tính cả chú thích |
+| Muốn làm gì mới cũng phải thêm method | Kiểm kê không còn là một dòng `setOnHand` |
+| Thư viện quen ghi thẳng vào object thì phải chiều nó | `Stock` có constructor trống và ghi chú "Dành cho Hibernate" |
 
 ### Khi nào dùng, khi nào thừa
 
@@ -929,12 +941,15 @@ Xong thì tự xoá file `InMemoryOrders.java`. Lệnh `git restore` không xoá
 
 ### Được gì, mất gì
 
-| | Bằng chứng |
-|---|------------|
-| **Được:** thay bản hiện thực mà không sửa người dùng | Ngay trong `n-layer`, tách `PaymentClient` khỏi `FakePaymentClient` chỉ đụng 3 file, 78 test vẫn pass. Từ đó về sau, đổi cổng không phải mở `OrderService` nữa |
-| **Được:** test nhanh, dựng được tình huống hiếm | 35 test nghiệp vụ của `clean/without-ddd` chạy hết khoảng 0,2 giây, không cần Docker. Tính cả Gradle khởi động là khoảng 2 giây |
-| **Mất:** thêm file, và thêm một lần nhảy khi đọc code | Bấm vào `payment.charge` thì tới danh sách việc, chưa tới chỗ làm. Bản Clean có riêng một thư mục 10 file cho những interface như vậy và những thứ đi kèm |
-| **Mất:** bản giả có thể nói dối | `ScriptedPayment` luôn nghe lời. Cổng thật thì không. Chương 7 bàn kỹ |
+| Được | Bằng chứng |
+|---|---|
+| Thay bản hiện thực mà không sửa người dùng | Ngay trong `n-layer`, tách `PaymentClient` khỏi `FakePaymentClient` chỉ đụng 3 file, 78 test vẫn pass. Từ đó về sau, đổi cổng không phải mở `OrderService` nữa |
+| Test nhanh, dựng được tình huống hiếm | 35 test nghiệp vụ của `clean/without-ddd` chạy hết khoảng 0,2 giây, không cần Docker. Tính cả Gradle khởi động là khoảng 2 giây |
+
+| Mất | Bằng chứng |
+|---|---|
+| Thêm file, và thêm một lần nhảy khi đọc code | Bấm vào `payment.charge` thì tới danh sách việc, chưa tới chỗ làm. Bản Clean có riêng một thư mục 10 file cho những interface như vậy và những thứ đi kèm |
+| Bản giả có thể nói dối | `ScriptedPayment` luôn nghe lời. Cổng thật thì không. Chương 7 bàn kỹ |
 
 Dòng "test nhanh" không chỉ nhờ interface. Phần nghiệp vụ của bản đó còn không cần Spring; chương 5 và 6 nói cách làm.
 

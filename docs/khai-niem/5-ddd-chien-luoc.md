@@ -95,8 +95,10 @@ tất cả. Phải chọn.
       void refund(String paymentReference, Money amount);
   ```
 
-**Được gì, mất gì.** Được: dồn sức đúng chỗ, và có lý do để nói "phần này làm đơn giản thôi". Mất: xếp sai loại thì
-dồn sức nhầm chỗ, mà lúc mới bắt đầu thường chưa chắc phần nào là core.
+**Được gì, mất gì**
+
+- **Được:** dồn sức đúng chỗ, và có lý do để nói "phần này làm đơn giản thôi".
+- **Mất:** xếp sai loại thì dồn sức nhầm chỗ, mà lúc mới bắt đầu thường chưa chắc phần nào là core.
 
 **Lỗi hay gặp.** Coi phần khó về kỹ thuật là core. Cổng thanh toán rất khó viết, nhưng khách không chọn cửa hàng vì
 nó. Cùng thứ đó lại là core với công ty làm cổng thanh toán: loại subdomain tuỳ công ty, không tuỳ công nghệ.
@@ -149,8 +151,11 @@ Bộ từ của cửa hàng này:
 | Xuất giao | `order.ship()` | `processStep3()` |
 | Ngừng bán | `product.asDiscontinued()` | `setDeleted(true)` |
 
-**Được gì, mất gì.** Được: đọc code là nghe thấy nghiệp vụ, ít hiểu nhầm. Mất: phải giữ gìn. Cửa hàng đổi cách gọi
-thì code cũng phải đổi tên theo, nếu không vài tháng sau lại là hai ngôn ngữ.
+**Được gì, mất gì**
+
+- **Được:** đọc code là nghe thấy nghiệp vụ, ít hiểu nhầm.
+- **Mất:** phải giữ gìn. Cửa hàng đổi cách gọi thì code cũng phải đổi tên theo, nếu không vài tháng sau lại là hai ngôn
+  ngữ.
 
 **Lỗi hay gặp.** Làm một file từ điển đẹp rồi để đó. Ngôn ngữ chung sống trong code và trong lời nói, không sống
 trong file từ điển.
@@ -262,8 +267,11 @@ public class AvailableBook implements Book {
 | Subdomain (S2) | Subdomain là phần của **bài toán**, có sẵn. Context là ranh giới **bạn vẽ** trong lời giải. Thường một đối một, nhưng không bắt buộc |
 | Microservice | Context là ranh giới về nghĩa. Ở đây hai context là hai package trong **một** ứng dụng |
 
-**Được gì, mất gì.** Được: mỗi vùng một model gọn, đổi trong vùng không làm vỡ vùng khác. Mất: tên sản phẩm bị chép
-sang đơn hàng, phải có chỗ chuyển đổi ở ranh giới, và database không còn khoá ngoại nối hai vùng.
+**Được gì, mất gì**
+
+- **Được:** mỗi vùng một model gọn, đổi trong vùng không làm vỡ vùng khác.
+- **Mất:** tên sản phẩm bị chép sang đơn hàng, phải có chỗ chuyển đổi ở ranh giới, và database không còn khoá ngoại nối
+  hai vùng.
 
 **Khi nào thừa.** Ứng dụng nhỏ, mọi người hiểu mọi từ như nhau. Một vùng là đủ.
 
@@ -312,8 +320,12 @@ và còn khó hơn: ta không yêu cầu nó đổi được gì.
 
 Đọc thành lời: không class nào trong `ordering` được dùng class trong ruột của `inventory`.
 
-**Được gì, mất gì.** Được: biết trước ai đổi thì ai phải sửa theo. Mất: bản đồ vẽ tay mà không cập nhật thì thành
-bản đồ sai, còn tệ hơn không có. Vì vậy nên để máy giữ như trên.
+**Được gì, mất gì**
+
+- **Được:** biết trước ai đổi thì ai phải sửa theo.
+- **Mất:** bản đồ vẽ tay mà không cập nhật thì thành bản đồ sai, còn tệ hơn không có.
+
+Vì vậy nên để máy giữ như trên.
 
 ## S8. Các kiểu quan hệ trên bản đồ
 
@@ -356,8 +368,11 @@ Trong repo, package `sharedkernel` chỉ có `Money`, `Quantity`, `Sku` và mộ
 **đúng một nghĩa** ở mọi vùng, và gần như không bao giờ đổi. `Product` không được vào, vì S6 vừa cho thấy nó có hai
 nghĩa.
 
-**Được gì, mất gì.** Được: không viết hai lần, không lệch nhau. Mất: sửa một dòng thì cả hai vùng cùng chịu. Để dễ
-dãi thì nó phình thành module `common` chứa đủ thứ, và ranh giới vừa vẽ ở S6 biến mất.
+**Được gì, mất gì**
+
+- **Được:** không viết hai lần, không lệch nhau.
+- **Mất:** sửa một dòng thì cả hai vùng cùng chịu. Để dễ dãi thì nó phình thành module `common` chứa đủ thứ, và ranh
+  giới vừa vẽ ở S6 biến mất.
 
 ## S10. Anticorruption Layer: lớp dịch cho hệ thống ngoài
 
@@ -414,8 +429,12 @@ nói "chặng" và "địa điểm":
   }
 ```
 
-**Được gì, mất gì.** Được: đổi cổng thanh toán chỉ sửa một package. Mất: thêm vài class dịch, và mỗi trường mới phải
-nối hai lần. Hệ thống ngoài có model đã tốt và ổn định thì dùng luôn của họ (*Conformist*) là hợp lý hơn.
+**Được gì, mất gì**
+
+- **Được:** đổi cổng thanh toán chỉ sửa một package.
+- **Mất:** thêm vài class dịch, và mỗi trường mới phải nối hai lần.
+
+Hệ thống ngoài có model đã tốt và ổn định thì dùng luôn của họ (*Conformist*) là hợp lý hơn.
 
 ## S11. Open Host Service và Published Language: cửa chung
 
@@ -464,7 +483,10 @@ Ordering:
 `SellableProduct` là lời của kho: "áo này đang bán, giá hiện tại". `ProductSnapshot` là lời của đơn hàng: "áo khách
 đã chọn, giá lúc mua". Đúng ranh giới ở S6, giờ thấy được trong năm dòng code.
 
-**Được gì, mất gì.** Được: bên trong Inventory đổi tự do. Mất: cửa đã công bố thì khó đổi, vì đó là lời hứa.
+**Được gì, mất gì**
+
+- **Được:** bên trong Inventory đổi tự do.
+- **Mất:** cửa đã công bố thì khó đổi, vì đó là lời hứa.
 
 ## S12. Event Storming: làm sao tìm ra tất cả những điều trên
 

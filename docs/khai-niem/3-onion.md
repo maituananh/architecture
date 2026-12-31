@@ -148,11 +148,17 @@ chỉ có getter, setter thì tâm củ hành rỗng, sức nặng dồn hết r
 
 ## O8. Onion: được gì, mất gì
 
-| Được | Mất |
-|------|-----|
-| Chỉ rõ bên trong lõi có những lớp nào | Vòng `domain-service` gần rỗng khi nghiệp vụ mỏng |
-| Ít file nhất ở repo: bản không DDD có 79 file | Hay nhầm "domain service" hai nghĩa |
-| Rất hợp với DDD | Không nói gì về nhiều kênh vào, nhiều cách hiển thị |
+**Được**
+
+- Chỉ rõ bên trong lõi có những lớp nào
+- Ít file nhất ở repo: bản không DDD có 79 file
+- Rất hợp với DDD
+
+**Mất**
+
+- Vòng `domain-service` gần rỗng khi nghiệp vụ mỏng
+- Hay nhầm "domain service" hai nghĩa
+- Không nói gì về nhiều kênh vào, nhiều cách hiển thị
 
 **Khi nào hợp.** Nghiệp vụ dày, cả nhóm quen với DDD. **Khi nào thừa.** Nghiệp vụ mỏng thì có vòng mà không có gì để đặt vào.
 

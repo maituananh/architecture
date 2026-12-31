@@ -9,6 +9,8 @@
 
 ## Việc
 
+- [x] **B07.0 Tách cái được và cái mất** ở mọi chỗ trong sách, mỗi ý một dòng (người dùng yêu cầu khi duyệt B06).
+  Quy tắc cho các chương sau ở `.claude/rules/book.md`.
 - [ ] **B07.1 Đảo chiều từng bước với cổng thanh toán.** Trước: `OrderService` dùng thẳng class
   `FakePaymentClient`. Giữa: có interface nhưng nằm cạnh bản hiện thực. Sau: interface nằm ở phía nghiệp vụ. Ba
   hình, làm rõ bước giữa **chưa** đảo chiều.
