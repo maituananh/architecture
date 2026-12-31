@@ -53,8 +53,9 @@ Tác giả làm đúng thay đổi đó trên một bản sao của `clean/with-
 
 Compiler cũng không kêu. Tên method vẫn vậy, kiểu vẫn vậy. Chỉ có *nghĩa* của con số là đổi.
 
-Trong repo, một người chạy cả hai bên nên thấy ngay 8 cái đỏ. Hai đội ở hai kho code thì không. Đội kho có ẩu không? Không. Họ
-chỉ không biết rằng *có người đang dựa vào con số đó*. Và không có tờ giấy nào nói cho họ biết.
+Trong repo, một người chạy cả hai bên nên thấy ngay 8 cái đỏ. Hai đội ở hai repository riêng thì không. Đội kho có ẩu không?
+Không. Họ chỉ không biết rằng *có người đang dựa vào con số đó*. Và không có tờ giấy nào nói cho họ biết. Cách chữa nằm ở
+mục 3, phần "Trở lại chuyện chiều thứ Sáu".
 
 ### Vì sao nó ra đời
 
@@ -86,7 +87,10 @@ flowchart LR
     class K kho
 ```
 
-Trong sách này, mũi tên trên bản đồ luôn đi **từ đầu nguồn xuống cuối nguồn**.
+Trên bản đồ trong chương này, mũi tên luôn đi **từ đầu nguồn xuống cuối nguồn**.
+
+Coi chừng nhầm: mũi tên ở các hình chương 13 và mũi tên *phụ thuộc* ở chương 5 vẽ chiều *gọi* hoặc *cần*, nên nhiều khi
+ngược lại. Bản đồ nào cũng phải có một dòng nói mũi tên của nó nghĩa là gì.
 
 ### Đừng nhầm với
 
@@ -139,8 +143,14 @@ flowchart LR
     class D diem
 ```
 
-Bán hàng dùng từ do kho đặt ra (`reserve`, `StockRequest`). Điểm thưởng dùng từ do bán hàng đặt ra (`OrderConfirmedNotice`, là
-tờ tin "đơn đã xác nhận"). Đó là mẹo để nhìn ra đầu nguồn: **bên nào đặt ra từ ngữ ở chỗ nối, bên đó là đầu nguồn.**
+Bán hàng dùng từ do kho đặt ra (`reserve`, `StockRequest`). Điểm thưởng dùng từ do bán hàng đặt ra (`OrderConfirmedNotice`,
+là tờ tin "đơn đã xác nhận"). Đó là mẹo để nhìn ra đầu nguồn: **bên nào viết ra và giữ chỗ nối (interface, tờ tin, API), bên
+đó là đầu nguồn.** Bên dưới có thể *xin*, nhưng bên trên mới là bên viết và đổi.
+
+Với hệ thống ngoài, chỗ nối là API của họ, nằm bên kia lớp dịch. `PaymentPort` mang từ của bán hàng, nhưng nó nằm *phía
+trong* lớp dịch, nên không phải chỗ nối giữa hai bên.
+
+Hai bên có hai chỗ nối ngược chiều nhau thì vẽ hai mũi tên, mỗi mũi tên ghi chỗ nối của nó.
 
 ### Thử phá
 
@@ -181,14 +191,15 @@ BUILD FAILED
 
 Cùng là bên mở lời, lần đầu bán hàng là cuối nguồn, lần sau là đầu nguồn.
 
-Hai lần này còn may: đổi *tên* thì compiler kêu. Đổi *nghĩa* như chuyện thuế thì không ai kêu, nên mới cần tờ bản đồ.
+Hai lần này còn may: đổi *tên* thì compiler kêu. Đổi *nghĩa* như chuyện thuế thì compiler không kêu. Bản đồ cho biết phải
+báo ai, còn test thì báo thay bạn (mục 3).
 
 ### Được gì, mất gì
 
 | Được | Bằng chứng |
 |------|------------|
-| Biết phải báo ai trước khi đổi | Kho nhìn mũi tên đi ra từ mình: phải báo đội bán hàng |
-| Biết mình đang phụ thuộc ai | Bán hàng nhìn mũi tên đi vào: kho và cổng thanh toán đổi thì mình phải chạy theo |
+| Biết phải báo ai trước khi đổi | Thử 1: mũi tên Kho → Bán hàng đã nói trước ai sẽ gãy khi kho đổi tên method |
+| Thấy chỗ mình chạy theo người khác | Thử 2: điểm thưởng và email gãy vì bán hàng đổi tờ tin, chúng không tự quyết được |
 | Người mới hiểu cả hệ thống trong một hình | Bản đồ của repo chưa tới mười lăm dòng, trong [package-info](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) |
 
 | Mất | Bằng chứng |
@@ -201,8 +212,8 @@ Hai lần này còn may: đổi *tên* thì compiler kêu. Đổi *nghĩa* như 
 
 **Dùng khi** có từ hai vùng, và phía bên kia do người khác quyết định: đội khác, công ty khác.
 
-**Thừa khi** cả ứng dụng là một vùng, một đội. Repo này do một người viết, nên bản đồ của nó chủ yếu để học. Chỗ duy nhất có
-"người khác" thật là cổng thanh toán.
+**Thừa khi** cả ứng dụng là một vùng, một đội. Repo này do một người viết, ngay cả cổng LegacyPay cũng là một class giả lập,
+nên bản đồ của nó chủ yếu để học.
 
 ## 2. Chín kiểu quan hệ
 
@@ -226,7 +237,8 @@ flowchart LR
     class C c
 ```
 
-Trong các hình dưới, mũi tên một đầu đi từ đầu nguồn xuống cuối nguồn. Mũi tên hai đầu là hai bên ảnh hưởng lẫn nhau.
+Trong các hình dưới: mũi tên một đầu đi từ đầu nguồn xuống cuối nguồn; mũi tên hai đầu là hai bên ảnh hưởng lẫn nhau; đường
+không đầu là dùng chung, không ai trên ai; nét đứt là lời xin, không phải ảnh hưởng.
 
 ### 2.1 Partnership: thắng thua cùng nhau
 
@@ -250,8 +262,8 @@ flowchart LR
 
 ### 2.2 Shared Kernel: chung một mẩu nhỏ
 
-**Chuyện.** Bán hàng và kho đều cần "mã hàng", nghĩa y hệt nhau. Viết hai lần thì có ngày lệch. Hai đội đồng ý giữ chung vài
-class, ai muốn đổi phải hỏi bên kia.
+**Chuyện.** (*Kernel* là cái nhân.) Bán hàng và kho đều cần "mã hàng", nghĩa y hệt nhau. Viết hai lần thì có ngày lệch. Hai
+đội đồng ý giữ chung vài class, ai muốn đổi phải hỏi bên kia.
 
 ```mermaid
 flowchart LR
@@ -270,10 +282,11 @@ flowchart LR
 
 **Trong repo:** có, package `sharedkernel`. Mục 4 nói kỹ.
 
-### 2.3 Customer/Supplier: bên dưới đặt hàng, bên trên xếp lịch
+### 2.3 Customer/Supplier: bên dưới nêu nhu cầu, bên trên xếp lịch
 
-**Chuyện.** Người bán cần giữ hàng cho cả đơn một lượt: đủ hết mới giữ, thiếu một món thì thôi. Đội bán hàng xin đội kho. Đội kho
-ghi vào kế hoạch, hẹn tuần sau có. Kho vẫn là đầu nguồn, nhưng kho *nghe*.
+**Chuyện.** (Tên tiếng Anh nghĩa là *khách hàng* và *nhà cung cấp*. "Khách" ở đây là đội bên dưới, không phải An hay Bình.)
+Người bán cần giữ hàng cho cả đơn một lượt: đủ hết mới giữ, thiếu một món thì thôi. Đội bán hàng xin đội kho. Đội kho ghi
+vào kế hoạch, hẹn tuần sau có. Kho vẫn là đầu nguồn, nhưng kho *nghe*.
 
 ```mermaid
 flowchart LR
@@ -339,8 +352,9 @@ flowchart LR
 
 ### 2.6 Open Host Service: một cửa cho mọi khách
 
-**Chuyện.** Kho có thêm khách. Ngoài bán hàng, giờ trang quản trị và máy quét của thủ kho cũng muốn hỏi tồn. Làm riêng mỗi
-khách một cửa thì đội kho hết việc khác. Kho mở *một* cửa chung, ai cũng vào cửa đó.
+**Chuyện.** Kho có thêm người dùng. Ngoài bán hàng, giờ trang quản trị và máy quét của thủ kho cũng muốn hỏi tồn. Làm riêng
+mỗi bên một cửa thì đội kho hết việc khác. (*Host* là chủ nhà đón khách: một cửa mở sẵn cho mọi bên.) Kho mở *một* cửa
+chung, ai cũng vào cửa đó.
 
 ```mermaid
 flowchart LR
@@ -355,12 +369,12 @@ flowchart LR
     class C d
 ```
 
-- **Được:** thêm một khách gần như không tốn công.
-- **Mất:** cửa càng đông khách càng khó đổi. Khách đòi thứ riêng thì thường phải từ chối.
+- **Được:** thêm một bên dùng gần như không tốn công.
+- **Mất:** cửa càng nhiều bên dùng càng khó đổi. Bên nào đòi thứ riêng thì thường phải từ chối.
 
 **Dùng khi** nhiều bên cần cùng một thứ ở bạn.
 
-**Trong repo:** có, `InventoryApi`. Nói thật thì cửa này mới có một khách, nên tên gọi hơi sang.
+**Trong repo:** có, `InventoryApi`. Nói thật thì cửa này mới có một bên dùng, nên tên gọi nghe hơi to tát.
 
 ### 2.7 Published Language: bộ từ ai cũng đọc được
 
@@ -380,10 +394,11 @@ flowchart LR
 - **Được:** ai đọc tài liệu cũng nối vào được.
 - **Mất:** từ đã công bố là lời đã hứa. Muốn đổi thì phải nuôi cả bản cũ lẫn bản mới một thời gian.
 
-**Dùng khi** có một cửa chung cho nhiều khách, hoặc có tin báo gửi cho nhiều người. Nó hay đi cặp với kiểu 2.6: cái kia là *cửa*,
+**Dùng khi** có một cửa chung cho nhiều bên, hoặc có tin báo gửi cho nhiều người. Nó hay đi cặp với kiểu 2.6: cái kia là *cửa*,
 cái này là *lời nói ở cửa*.
 
-**Trong repo:** có, `SellableProduct`, `StockRequest`, `OrderConfirmedNotice`.
+**Trong repo:** có, ở dạng nhỏ nhất: `SellableProduct`, `StockRequest`, `OrderConfirmedNotice`. Chúng chưa được công bố
+thành tài liệu cho bên ngoài.
 
 ### 2.8 Separate Ways: đường ai nấy đi
 
@@ -410,8 +425,8 @@ flowchart LR
 **Chuyện.** Phần mềm kế toán viết mười năm trước. Sửa cách tính thuế thì hỏng phần in phiếu. Không ai vẽ nổi ranh giới ở bên
 trong.
 
-Đây không hẳn là một kiểu quan hệ, mà là một tấm biển: khoanh cả cụm lại, ghi "bên trong lộn xộn". Đừng cố vẽ model cho nó. Đứng
-ngoài, và đặt một ACL ở giữa.
+*Big ball of mud* là "cục bùn lớn". Đây không hẳn là một kiểu quan hệ, mà là một tấm biển: khoanh cả cụm lại, ghi "bên trong
+lộn xộn". Đừng cố vẽ model cho nó. Đứng ngoài, và đặt một ACL ở giữa.
 
 ```mermaid
 flowchart LR
@@ -453,11 +468,12 @@ flowchart TD
     class R1,R2,R3,R4,R5 r
 ```
 
-Đứng ở phía đầu nguồn thì chỉ có một câu: *có nhiều khách không?* Có thì mở một cửa chung (Open Host Service), và đặt một bộ từ rõ
-ràng ở cửa đó (Published Language).
+Đứng ở phía đầu nguồn thì chỉ có một câu: *có nhiều bên dùng không?* Có thì mở một cửa chung (Open Host Service), và đặt một
+bộ từ rõ ràng ở cửa đó (Published Language).
 
-Còn Shared Kernel là thứ *thêm vào*: đang sống theo kiểu nào cũng có thể giữ chung một mẩu nhỏ. Vậy nên một đường nối thường mang
-nhiều tên cùng lúc. Mục sau là một ví dụ.
+Còn Shared Kernel là thứ *thêm vào*: nó đi cùng Partnership hay Customer/Supplier, vì cần hai bên chịu ngồi lại. Đang là
+Conformist, ACL hay Separate Ways thì không giữ chung được. Vậy nên một đường nối thường mang nhiều tên cùng lúc. Mục sau là
+một ví dụ.
 
 ## 3. Một cái cửa, ba cái tên
 
@@ -482,17 +498,20 @@ Nó mang ba cái tên ở mục 2. Không mâu thuẫn, vì ba cái tên trả l
 | Câu hỏi | Tên | Nhìn vào đâu trong code |
 |---------|-----|-------------------------|
 | Hai bên đối xử với nhau thế nào? | Customer/Supplier | `reserve` nhận cả một `List`. Kho tự nó chỉ cần giữ từng món. Bán hàng mới cần "đủ hết hoặc thôi" (R10), và cửa được làm theo |
-| Vào kho bằng đường nào? | Open Host Service | Chỉ một interface. Đi đường khác thì ArchUnit chặn (chương 13) |
+| Vào kho bằng đường nào? | Open Host Service | Chỉ một interface. Lõi bán hàng đi đường khác thì ArchUnit chặn. Phần lưu database và câu SQL thì không (chương 13, và mục 7) |
 | Nói với nhau bằng từ gì? | Published Language | `StockRequest`, `SellableProduct`. Không có `StockItem`, `Product`, hay `Order` |
 
 Cũng nói cho rõ: Customer/Supplier là chuyện giữa hai *đội*. Repo một người viết thì chỉ thấy được dấu vết của nó, là hình
 dáng cái cửa.
 
-**Sửa chuyện chiều thứ Sáu.** Customer/Supplier có một thói quen rất đáng học. Khách viết sẵn những test nói điều mình cần,
-rồi *đưa cho bên cung cấp chạy cùng test của họ*. Trong chuyện thuế, 8 test của bán hàng đã biết là hỏng. Chúng chỉ nằm nhầm
-chỗ: đội kho không chạy chúng.
+### Trở lại chuyện chiều thứ Sáu
 
-Nếu 8 test đó nằm trong bộ test của đội kho, chiều thứ Sáu đã có 8 cái đỏ. Họ sẽ hỏi trước khi đưa lên. Bản đồ cho biết
+Customer/Supplier có một thói quen rất đáng học. Khách viết sẵn những test nói điều mình cần, rồi *đưa cho bên cung cấp chạy
+cùng test của họ*. Trong chuyện thuế, 8 test của bán hàng đã biết là hỏng, chỉ là đội kho không chạy chúng. Nhưng 8 test ấy
+cần cả code bán hàng mới chạy được. Thứ đưa sang được là một test nhỏ ngay trên `InventoryApi`: "giá trả ra bằng giá đang
+bán".
+
+Nếu test đó nằm trong bộ test của đội kho, chiều thứ Sáu đã có một cái đỏ. Họ sẽ hỏi trước khi đưa lên. Bản đồ cho biết
 *phải báo ai*, còn test này *báo thay bạn*.
 
 - **Được:** đầu nguồn biết ngay mình vừa làm gãy ai.
@@ -516,7 +535,8 @@ Tác giả dựng lại chuyện này trên một bản sao, rồi gọi hai API
 | `GET /api/products/ao-thun` | Kho | 200, thấy áo |
 | `DELETE /api/orders/.../lines/ao-thun` | Bán hàng | **404** `ORDER_LINE_NOT_FOUND` |
 
-Cùng một mã, bên này nhận, bên kia chối. 112 test vẫn xanh, vì chưa ai từng gõ chữ thường trong test.
+Cùng một mã, bên này nhận, bên kia chối. 112 test vẫn xanh. Có một test gửi `ao-thun` (P13), nhưng là lúc *tạo* sản phẩm, và
+web chặn nó trước khi tới `Sku`. Chưa test nào *xem* hay *xoá* bằng mã chữ thường.
 
 ### Vì sao nó ra đời
 
@@ -585,12 +605,17 @@ public record StockRequest(Sku sku, Quantity quantity) {}
 
 Đổi thành chữ hoa thì sửa đúng một chỗ, và cả hai lời gọi ở đầu mục đều trả về 200.
 
+Tờ tin `OrderConfirmedNotice` thì ngược lại: chỉ gồm `String` và `long`, và luật
+`integration_events_carry_only_plain_values` *bắt* phải vậy. Tờ tin có thể đi sang chương trình khác, nơi không có class của
+mình. Cửa gọi thẳng trong cùng một chương trình thì dùng mẩu chung được.
+
 Vậy chép hai bản có dở hẳn không? Tác giả đã đổi cả `clean/with-ddd` sang cách chép để biết giá:
 
 **Cách 1. Mỗi vùng một bản.** Không chọn.
 
 - **Được:** mỗi bên đổi mã của mình mà không phải hỏi ai. Tách thành hai chương trình cũng dễ hơn.
-- **Mất:** 36 file phải sửa, thêm gần 90 dòng, và năm chỗ đổi qua đổi lại ở cửa. Lệch nhau mà không test nào báo.
+- **Mất:** lệch nhau mà không test nào báo, và có năm chỗ đổi qua đổi lại ở cửa. Đang dùng chung mà đổi sang chép thì phải
+  sửa 36 file, thêm gần 90 dòng. Chép ngay từ đầu thì rẻ hơn.
 
 **Cách 2. Dùng chung.** Repo chọn cách này, lý do ở [ADR 010](adr/010-shared-kernel.md).
 
@@ -628,7 +653,7 @@ ArchitectureRulesTest > shared_kernel_depends_on_no_context FAILED
 ```java
 package com.example.shop.sharedkernel;
 
-public enum OrderStatusLabel { DRAFT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED }
+public enum OrderStatusLabel { DRAFT, CONFIRMED, PAYMENT_FAILED, SHIPPED, DELIVERED, CANCELLED }
 ```
 
 Chạy lại lệnh trên: **cả 11 luật đều pass.** Enum này không gọi tới vùng nào, nên máy không thấy gì sai. Nhưng từ giờ, thêm một
@@ -656,7 +681,7 @@ Muốn giữ nó nhỏ, trước khi bỏ một class vào hãy hỏi ba câu. P
 2. Nó có gần như *không bao giờ đổi* không?
 3. Lần tới phải đổi, hai bên có *chịu ngồi lại* với nhau không?
 
-Trạng thái đơn trượt ngay câu 1: với kho, đơn chỉ có "cần soạn" và "không cần soạn".
+Trạng thái đơn trượt ngay câu 1: kho không biết đơn là gì, chỉ nghe "giữ 2 áo". Đó không phải từ của cả hai bên.
 
 `Quantity` là ví dụ giữ tốt. Quy tắc R4 nói mỗi dòng đơn tối đa 10.000 cái. Rất dễ viết luôn con số đó vào `Quantity`. Repo
 không làm vậy, vì đó là luật của *đơn hàng*. Thủ kho nhập 50.000 cái một lần là chuyện thường. Bài tập 3 cho bạn thử.
@@ -670,7 +695,7 @@ không làm vậy, vì đó là luật của *đơn hàng*. Thủ kho nhập 50.
 
 | Mất | Bằng chứng |
 |-----|------------|
-| Đổi là phải hỏi | Thêm luật "tối đa 10.000" vào `Quantity`: phiếu nhập 50.000 cái đang được nhận thành lỗi 400, mà không test nào của kho báo |
+| Đổi là phải hỏi | Thêm luật "tối đa 10.000" vào `Quantity`: phiếu nhập 50.000 cái, trước đó vẫn được nhận, nay bị trả lỗi 400. Không test nào của kho báo |
 | Máy không canh được chuyện phình | Thử 2: enum trạng thái đơn lọt qua cả 11 luật |
 
 ### Khi nào dùng, khi nào thừa
@@ -714,11 +739,12 @@ public interface PaymentPort {
 
 Bảng này nghiêng hẳn về dịch, vì xác nhận đơn là cốt lõi của cửa hàng. Đừng vội lấy nó làm luật chung. **Theo** lại đúng hơn khi:
 
-- Model của họ tốt và đứng yên nhiều năm. Không ai viết lớp dịch cho `java.time.LocalDate`.
+- Model của họ tốt và đứng yên nhiều năm. Ví dụ mã tiền tệ theo chuẩn quốc tế (`VND`, `USD`): không ai viết lớp dịch cho nó.
 - Phần đó chỉ là chỗ chuyển tiếp, như phần đăng bán lên sàn ở mục 2.4.
 
-Ghi công cho đúng: không có DDD thì vẫn dịch được. Các bản `without-ddd` cũng có `PaymentPort` hoặc `PaymentGateway` đứng ở
-cùng chỗ, nhờ kiến trúc. DDD thêm vào *cái tên*, và câu hỏi *khi nào thì đáng dịch*.
+Ghi công cho đúng: không có DDD thì vẫn dịch được. Các bản `without-ddd` cũng có một cửa ra đứng ở cùng chỗ
+(`PaymentGateway`, `PaymentPort` hay `PaymentService`, tuỳ kiến trúc), nhờ kiến trúc. DDD thêm vào *cái tên*, và câu hỏi
+*khi nào thì đáng dịch*.
 
 ## 6. Gọi thẳng hay báo tin?
 
@@ -727,15 +753,17 @@ Biết ai trên ai dưới rồi, còn phải chọn cách nói chuyện. Repo c
 - **Gọi thẳng:** bán hàng gọi `inventory.reserve(...)` và *chờ câu trả lời*.
 - **Báo tin:** bán hàng phát một tờ tin "đơn đã xác nhận" rồi đi tiếp. Ai muốn thì nghe. Bán hàng không biết ai đang nghe.
 
-(Tờ tin này có tên riêng và cả một chương, chương 35. Ở đây chỉ cần ý trên.)
+(Tờ tin này là một *sự kiện*, tờ giấy cam ở chương 11, nay gửi đi cho bên khác. Nó có tên riêng và cả một chương, chương 35.
+Ở đây chỉ cần ý trên.)
 
-| Tự hỏi | Giữ hàng | Cộng điểm |
-|--------|----------|-----------|
-| Có cần câu trả lời mới đi tiếp được không? | Có. Thiếu hàng thì không được xác nhận | Không |
-| Bên kia hỏng thì việc của mình có phải hỏng theo? | Phải | Không. Điểm lỗi thì đơn vẫn phải bán được |
-| Vậy nên | **Gọi thẳng** | **Báo tin** |
+| Tự hỏi | Giữ hàng | Trừ kho lúc xuất giao | Cộng điểm |
+|--------|----------|-----------------------|-----------|
+| Có cần câu trả lời mới đi tiếp được không? | Có. Thiếu hàng thì không được xác nhận | Không | Không |
+| Bên kia hỏng thì việc của mình có phải hỏng theo? | Phải | Phải | Không. Điểm lỗi thì đơn vẫn phải bán được |
+| Vậy nên | **Gọi thẳng** | **Gọi thẳng** | **Báo tin** |
 
-Hai câu trả lời ngược nhau thì sao? Tin câu thứ nhất: cần câu trả lời thì không báo tin được.
+Chỉ cần một trong hai câu trả lời là "có" hay "phải" thì gọi thẳng. Trừ kho là ví dụ: `deduct` không trả gì về, nhưng trừ
+hỏng thì đơn không được ghi là đã xuất giao. Đây cũng là dấu hiệu 6 ở chương 13: hai bên phải cùng được lưu.
 
 Hàng thứ hai có test hẳn hoi trong repo: "Cộng điểm hỏng thì đơn vẫn CONFIRMED, vì hai việc ở hai transaction"
 (`LoyaltyPointsTest`).
@@ -752,72 +780,90 @@ Sao lần thứ hai nhiều vậy? Vì điểm thưởng cần cả tin "đơn �
 chỉ đúng *khi tin đã có sẵn*.
 
 **Gọi thẳng**
-- **Được:** biết kết quả ngay. Đọc code là lần được tới nơi. Hai bên cùng được lưu hoặc cùng bị bỏ.
+- **Được:** biết kết quả ngay. Đọc code là lần được tới nơi. Chung một database thì còn gói được vào một transaction, như
+  lúc giữ hàng (gọi cổng thanh toán thì không).
 - **Mất:** hai bên dính nhau. Kho chậm thì xác nhận đơn chậm theo.
 
 **Báo tin**
-- **Được:** bên nghe hỏng không kéo bên gửi hỏng theo. Thêm người nghe cho tin đã có thì không phải sửa bên gửi.
+- **Được:** bên nghe *hỏng* không kéo bên gửi hỏng theo. Thêm người nghe cho tin đã có thì không phải sửa bên gửi.
 - **Mất:** tin có thể rơi. Ứng dụng tắt ngay sau khi lưu đơn thì An mất điểm mà không ai biết. Đọc code cũng khó lần hơn, vì
   chỗ phát tin không nói ai đang nghe.
 
-Một chỗ để ý: chọn cách nào cũng không đổi được ai là đầu nguồn. Gọi thẳng thì bên *được gọi* đặt ra từ ngữ. Báo tin thì bên *gửi*
-đặt ra từ ngữ. Mẹo ở mục 1 vẫn dùng được.
+Báo tin cũng không tự làm mọi thứ nhanh hơn. Trong repo, email vẫn gửi ngay trên thread của request, nên khách vẫn phải chờ
+(xem chú thích của `OrderConfirmedListener`).
+
+Một chỗ để ý: đổi cách nói chuyện có thể đổi luôn ai ở đầu nguồn. Bán hàng gọi thẳng điểm thưởng thì điểm thưởng viết ra
+cửa, nó là đầu nguồn. Bán hàng báo tin thì bán hàng viết ra tờ tin, nó là đầu nguồn. Mẹo ở mục 1 dùng được cho cả hai.
 
 ## 7. Vẽ bản đồ của cửa hàng
 
 Giờ vẽ thật, cho `hexagonal/with-ddd`, bản có nhiều vùng nhất. Đi ba bước.
 
-**Bước 1. Kể tên** mọi vùng, và mọi hệ thống ngoài. Có năm: bán hàng, kho, điểm thưởng, phần gửi email, cổng LegacyPay.
+**Bước 1. Kể tên** mọi bên có code đọc hay ghi dữ liệu của bên khác, và mọi hệ thống ngoài. Có sáu: bán hàng, kho, điểm thưởng,
+phần gửi email (chương 10 xếp nó vào loại chung: rất nhỏ, không có model riêng), phần báo cáo bán hàng, và cổng LegacyPay.
 
 **Bước 2. Lấy từng cặp, hỏi hai câu.** Đổi bên này thì bên kia có phải sửa không? Hai bên sống theo kiểu nào?
 
-Cặp đầu tiên, kho và bán hàng, đã trả lời ở mục 1 và mục 3:
+Cặp kho và bán hàng đã trả lời ở mục 1 và mục 3: kho ở đầu nguồn. Cặp bán hàng và điểm thưởng đáng đi từng bước, vì mũi tên
+ở đây ngược với cặp trên. Điểm thưởng nghe tờ tin do bán hàng viết. Bán hàng đổi `total` thì điểm thưởng gãy (thử 2), còn
+điểm thưởng đổi gì bán hàng cũng không biết. Vậy bán hàng ở đầu nguồn. Cặp LegacyPay và bán hàng: họ đổi mã thì mình phải
+sửa lớp dịch, chiều ngược lại thì không, nên họ ở đầu nguồn.
 
 ```mermaid
 flowchart LR
-    accTitle: Mũi tên thứ nhất
-    K["Kho"] -->|"cửa chung"| B["Bán hàng"]
+    accTitle: Ba mũi tên đầu tiên
+    K["Kho"] --> B["Bán hàng"]
+    L["LegacyPay"] --> B
+    B --> D["Điểm thưởng"]
     classDef ban fill:#cfe3fb,stroke:#4a78b0
     classDef kho fill:#d9efdc,stroke:#2f7d4f
-    class B ban
-    class K kho
-```
-
-Cặp thứ hai là LegacyPay và bán hàng. Họ đổi mã thì mình phải sửa lớp dịch, chiều ngược lại thì không. Vậy họ là đầu nguồn:
-
-```mermaid
-flowchart LR
-    accTitle: Thêm mũi tên thứ hai
-    K["Kho"] -->|"cửa chung"| B["Bán hàng"]
-    L["LegacyPay"] -->|"qua lớp dịch"| B
-    classDef ban fill:#cfe3fb,stroke:#4a78b0
-    classDef kho fill:#d9efdc,stroke:#2f7d4f
+    classDef diem fill:#fbd2a5,stroke:#c07a2c
     classDef n fill:#e8eaed,stroke:#5b6673
     class B ban
     class K kho
+    class D diem
     class L n
 ```
+
+Phần báo cáo thì dễ bị bỏ sót, vì nó không gọi ai và không nghe tin nào. Nó đọc **thẳng bảng** của cả kho lẫn bán hàng bằng
+một câu SQL:
+
+<!-- trích: hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/reporting/JpaSalesReportQuery.java -->
+```java
+            from ordering.orders o
+            join ordering.order_lines l on l.order_number = o.order_number
+            join inventory.products p on p.sku = l.sku
+            join inventory.stock_items s on s.sku = l.sku
+```
+
+(Đây là câu SQL nằm trong một chuỗi Java.) Tác giả cho đội kho đổi tên cột `on_hand` thành `on_shelf` trên một bản sao:
+compile được, 67 contract test và mọi luật ArchUnit xanh, chỉ 4 test của báo cáo đỏ, với lỗi `column s.on_hand does not
+exist`. Đường nối này không đi qua lời gọi hay tờ tin nào. Vì vậy phải tìm cả ở SQL, file và bảng dùng chung, chứ đừng chỉ
+nhìn `import`.
 
 Cứ thế cho hết các cặp:
 
 | Đầu nguồn | Cuối nguồn | Kiểu | Luật ArchUnit canh |
 |-----------|------------|------|--------------------|
-| Kho | Bán hàng | Customer/Supplier, Open Host Service, Published Language | `ordering_uses_inventory_only_through_its_api` |
+| Kho | Bán hàng | Customer/Supplier, Open Host Service, Published Language, Shared Kernel | `ordering_uses_inventory_only_through_its_api` |
 | LegacyPay | Bán hàng | Anticorruption Layer | `legacy_pay_words_stay_in_their_package` |
 | Bán hàng | Điểm thưởng | Published Language | `loyalty_knows_ordering_only_through_its_notices` |
 | Bán hàng | Email | Published Language | `email_side_does_not_see_the_ordering_model` |
-| Kho | Điểm thưởng | Không có việc gì với nhau | Luật ở hàng ba cấm luôn |
+| Kho, Bán hàng | Báo cáo | Đọc thẳng bảng: theo luôn (Conformist) | Không có. `reporting_uses_no_domain_model` chỉ cấm dùng class |
+| Kho | Điểm thưởng | Chỉ chung `Money` | Luật ở hàng ba cấm mọi thứ khác |
 
 **Bước 3. Vẽ hết ra một tờ**, ghi thêm mẩu chung:
 
 ```mermaid
 flowchart LR
     accTitle: Context map của hexagonal/with-ddd. Mũi tên đi từ đầu nguồn xuống cuối nguồn
-    K["<b>Kho</b>"] -->|"cửa chung<br/>InventoryApi"| B["<b>Bán hàng</b>"]
-    L["<b>LegacyPay</b><br/>(bên ngoài)"] -->|"qua lớp dịch"| B
-    B -->|"tin đơn đã<br/>xác nhận, huỷ"| D["<b>Điểm thưởng</b>"]
-    B -->|"tin đơn đã<br/>xác nhận"| E["<b>Email</b>"]
-    S["Mẩu chung: Sku, Money, Quantity<br/>(kho, bán hàng, điểm thưởng cùng dùng)"]
+    K["<b>Kho</b>"] -->|"Customer/<br/>Supplier"| B["<b>Bán hàng</b>"]
+    L["<b>LegacyPay</b><br/>(bên ngoài)"] -->|"ACL"| B
+    B -->|"tin xác<br/>nhận, huỷ"| D["<b>Điểm thưởng</b>"]
+    B -->|"tin xác<br/>nhận"| E["<b>Email</b>"]
+    K -->|"đọc bảng"| R["<b>Báo cáo</b>"]
+    B -->|"đọc bảng"| R
+    S["Mẩu chung: Sku, Quantity, Money<br/>(điểm thưởng chỉ dùng Money)"]
     classDef ban fill:#cfe3fb,stroke:#4a78b0
     classDef kho fill:#d9efdc,stroke:#2f7d4f
     classDef diem fill:#fbd2a5,stroke:#c07a2c
@@ -825,22 +871,22 @@ flowchart LR
     classDef s fill:#fff7c2,stroke:#b7a53a
     class B ban
     class K kho
-    class D,E diem
+    class D,E,R diem
     class L n
     class S s
 ```
 
 Nhìn hình này, mỗi người đọc ra một việc cho mình:
 
-- Đội kho: đổi gì ở cửa thì báo đội bán hàng.
-- Đội bán hàng: đổi tờ tin thì báo *hai* nơi. Và có hai nơi có thể làm mình phải sửa code.
-- Đội điểm thưởng: không cần đi họp với đội kho.
+- Đội kho: đổi cửa thì báo đội bán hàng, đổi bảng thì xem cả báo cáo.
+- Đội bán hàng: đổi tờ tin thì báo *hai* nơi, đổi bảng thì xem báo cáo. Và kho với LegacyPay có thể làm mình phải sửa code.
+- Đội điểm thưởng: chỉ phải ngồi với đội kho khi có ai muốn đổi `Money`.
 
 **Đặt bản đồ ở đâu?** Repo để nó trong [package-info của
 `hexagonal/with-ddd`](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java), ngay cạnh code, để ai
 đổi một đường nối thì thấy nó mà sửa theo. Khi mở file đó ra, coi chừng: ở đó mũi tên ghi chữ *gọi* và *nghe*, tức là vẽ
-theo lời gọi, không theo ảnh hưởng như hình trên. Cả hai cách đều có người dùng. Vì vậy, bản đồ nào cũng phải có một dòng
-nói mũi tên của nó nghĩa là gì.
+theo lời gọi, không theo ảnh hưởng như hình trên, và cũng chưa có phần báo cáo. Cả hai cách đều có người dùng. Vì vậy, bản
+đồ nào cũng phải có một dòng nói mũi tên của nó nghĩa là gì.
 
 **Một bản đồ cho mọi việc thì thành mạng nhện.** Nhóm DDD Crew khuyên vẽ nhiều bản nhỏ, mỗi bản trả lời một câu. "Đổi tờ tin
 này thì báo ai?" là một bản. "Mình đang phụ thuộc những công ty nào?" là bản khác.
@@ -871,20 +917,21 @@ nằm rải trong service. Làm sao để chính `Order` biết giữ luật c�
 | Ghi Customer/Supplier trong khi bên trên chẳng nghe ai | Hẹn tuần sau, chờ ba tháng | Gọi đúng tên: đó là Conformist, hoặc cần một ACL |
 | Bỏ thứ tiện tay vào mẩu chung | `common` 60 class | Ba câu hỏi ở mục 4 |
 | Dịch mọi thứ, kể cả thứ đã hợp | Đầy class chỉ để chép trường qua lại | Dịch chỗ từ của họ không hợp với phần quan trọng của mình |
+| Chỉ tìm đường nối ở `import` và lời gọi | Sót báo cáo đọc thẳng bảng | Tìm cả SQL, file, bảng dùng chung |
 | Cần câu trả lời mà lại báo tin | Đơn đã xác nhận rồi mới biết hết hàng | Hỏi "có cần câu trả lời mới đi tiếp được không?" trước |
 
 ## Bài tập
 
 1. **Ai ở đầu nguồn?** Với mỗi cặp, nói bên nào là đầu nguồn và vì sao. (a) Ứng dụng của bạn gọi một API thời tiết. (b) Hệ
-   thống trường học gửi file danh sách học sinh mới cho thư viện mỗi tối. (c) `JpaOrderGateway` và interface `OrderGateway`
-   (chương 5). (d) Trang web của cửa hàng và ứng dụng điện thoại, cùng gọi một API.
+   thống trường học gửi file danh sách học sinh mới cho thư viện mỗi tối. (c) `JpaOrderGateway` và interface `OrderGateway` (chương 8). (d) Trang web của cửa hàng và ứng dụng điện thoại, cùng gọi một API.
 2. **Chọn kiểu.** Chọn một kiểu ở mục 2 cho mỗi chuyện: (a) Cơ quan thuế bắt nộp hoá đơn theo định dạng của họ, phần nộp
    thuế chỉ có một màn hình. (b) Nối với phần mềm nhân sự cũ, bên trong không ai hiểu, để lấy tên người giao hàng. (c) Đội
    tìm kiếm cần thêm trường "màu", đội danh mục cùng công ty hẹn tháng sau. (d) Báo cáo nội bộ mỗi quý lấy ba con số từ kế
    toán.
-3. **Thử phá.** Đưa giới hạn 10.000 của R4 vào `Quantity` trong `sharedkernel` của `clean/with-ddd`. Đoán xem test nào fail,
-   rồi chạy `./gradlew :clean:with-ddd:entities:test :clean:with-ddd:bootstrap:test --continue`. Có test nào của *kho* fail
-   không? Vậy thủ kho có bị gì không? Xong thì `git restore clean`.
+3. **Thử phá.** Đưa giới hạn 10.000 của R4 vào `Quantity` trong `sharedkernel` của `clean/with-ddd`. Thêm vào
+   `InventoryContract` một test nhập 50.000 cái (chép theo test I2). Đoán xem test nào fail, rồi chạy `./gradlew
+   :clean:with-ddd:entities:test :clean:with-ddd:bootstrap:test --continue`. Có test nào của *kho* fail không? Vậy thủ kho
+   có bị gì không? Xong thì `git restore clean`.
 4. **Từ cuộc nói chuyện tới bản đồ.** Đọc đoạn này ở một tiệm bánh kem, rồi làm ba thứ: bảng từ (sáu từ), các vùng, và bản
    đồ có mũi tên với kiểu quan hệ.
 

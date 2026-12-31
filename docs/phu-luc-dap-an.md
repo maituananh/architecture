@@ -675,9 +675,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    | (c) `OrderGateway` và `JpaOrderGateway` | `OrderGateway` | Interface đổi thì adapter phải sửa. Đây là đảo chiều phụ thuộc ở chương 5. Nhưng cả hai cùng một vùng, nên không vẽ lên context map |
    | (d) Trang web và ứng dụng điện thoại | Không bên nào | Câu này gài bẫy. Hai bên không ảnh hưởng nhau. Cả hai cùng là cuối nguồn của API |
 
-2. (a) **Conformist.** Cơ quan thuế không nghe ai, và phần nộp thuế không phải cốt lõi. (b) **Big Ball of Mud**: khoanh nó
-   lại, và đặt một ACL ở giữa. (c) **Customer/Supplier.** Đội danh mục nghe và có hẹn. (d) **Separate Ways.** Ba con số một
-   quý thì gõ tay.
+2. (a) **Conformist.** Cơ quan thuế không nghe ai, và phần nộp thuế không phải cốt lõi. (b) **Anticorruption Layer.** Phần
+   mềm kia là một Big Ball of Mud: khoanh lại, rồi đặt ACL ở giữa (Big Ball of Mud là tấm biển dán lên nó, không phải kiểu
+   quan hệ). (c) **Customer/Supplier.** Đội danh mục nghe và có hẹn. (d) **Separate Ways.** Ba con số một quý thì gõ tay.
 
 3. Hai test fail, cả hai của *bán hàng*: "D9, R4: Cộng dồn quá 10.000 thì bị chặn" trong `OrderTest`, và O10 trong contract
    test. Đơn vẫn bị chặn đúng, nhưng sai lỗi: `Quantity` kêu trước, nên khách nhận một câu lỗi chung chung thay vì mã lỗi
@@ -691,14 +691,14 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
    Bảng từ:
 
-   | Từ | Nghĩa | Vùng |
-   |----|-------|------|
-   | bánh đặt | Cỡ, vị, chữ ghi, giờ lấy, của một khách | Nhận đơn |
-   | cọc | Một nửa tiền, trả trước | Nhận đơn |
-   | nhận đơn | Tiệm hứa làm, sau khi có cọc | Nhận đơn |
-   | mẻ | Một lần làm bánh: giờ vào lò, cốt, kem | Bếp |
-   | kín giờ | Bếp không nhận thêm mẻ vào giờ đó | Bếp |
-   | ra lò | Mẻ đã xong, lấy được | Bếp |
+   | Từ | Nghĩa | Vùng | Không phải là |
+   |----|-------|------|---------------|
+   | cái bánh (nhận đơn) | Cỡ, vị, chữ ghi, giờ lấy, của một khách | Nhận đơn | Mẻ trong lò |
+   | cọc | Một nửa tiền, trả trước | Nhận đơn | Tiền trả đủ |
+   | nhận đơn | Tiệm hứa làm, sau khi có cọc | Nhận đơn | Khách gọi hỏi |
+   | cái bánh (bếp) | Một mẻ phải làm: giờ vào lò, cốt, kem | Bếp | Đơn của khách |
+   | kín giờ | Bếp không nhận thêm mẻ vào giờ đó | Bếp | Tiệm đóng cửa |
+   | ra lò | Mẻ đã xong, lấy được | Bếp | Đã giao khách |
 
    Hai vùng: **Nhận đơn** và **Bếp**. Dấu hiệu rõ nhất là chữ *cái bánh* có hai nghĩa. *Giao Nhanh* là hệ thống bên ngoài.
 
@@ -708,9 +708,13 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    |-----------|------------|------|-----------------|
    | Bếp | Nhận đơn | Customer/Supplier | Gọi thẳng: "ba giờ chiều còn làm được không?". Phải có câu trả lời mới nhận đơn |
    | Bếp | Nhận đơn | Published Language | Báo tin: "bánh ra lò" là tiếng chuông, ai cần thì nghe |
-   | Giao Nhanh | Nhận đơn | ACL | Đổi "địa chỉ khách" thành "điểm B" ở một chỗ. Chỉ giao vài đơn một ngày thì Conformist cũng được |
+   | Nhận đơn | Bếp | Published Language | Báo tin "đã nhận đơn", kèm cỡ, vị, chữ ghi, giờ lấy: không có nó thì bếp không biết làm gì |
+   | Giao Nhanh | Nhận đơn | Conformist | Mình "phải theo mẫu đó", và giao hàng không phải cốt lõi. Từ của họ lan vào phần nhận đơn thì đổi sang ACL |
 
-   Bếp đứng đầu nguồn trong cả hai hàng, dù hàng một là bị hỏi, hàng hai là tự báo.
+   Hai vùng ảnh hưởng nhau cả hai chiều, ở hai chỗ nối khác nhau, nên có hai mũi tên ngược nhau.
+
+   Câu "bếp kín giờ thì tôi phải nói liền" cũng có thể hiểu là bếp tự báo tin. Cả hai cách đọc đều được, miễn là chủ tiệm
+   biết trước khi nhận đơn.
 
 **Tự kiểm tra**
 

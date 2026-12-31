@@ -41,13 +41,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B12](B12-chuong-11.md) | Chương 11 Đào kiến thức nghiệp vụ | 🔵 |
 | [B13](B13-chuong-12.md) | Chương 12 Ubiquitous Language | 🔵 |
 | [B14](B14-chuong-13.md) | Chương 13 Bounded Context | 🔵 |
-| [B15](B15-chuong-14.md) | Chương 14 Context Map | 🟡 |
+| [B15](B15-chuong-14.md) | Chương 14 Context Map | 🔵 |
 
 ## Chặng 5. Khái niệm DDD chiến thuật
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B16](B16-chuong-15-16.md) | Chương 15 Model biết giữ luật, chương 16 Value Object | ⬜ |
+| [B16](B16-chuong-15-16.md) | Chương 15 Model biết giữ luật, chương 16 Value Object | 🟡 |
 | [B17](B17-chuong-17.md) | Chương 17 Entity và vòng đời | ⬜ |
 | [B18](B18-chuong-18.md) | Chương 18 Invariant | ⬜ |
 | [B19](B19-chuong-19.md) | Chương 19 Aggregate | ⬜ |
