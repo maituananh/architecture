@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B06, chương 4 Phụ thuộc và ranh giới. B01 đến B05 đã duyệt ngày 30/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B06, chương 4 Phụ thuộc và ranh giới, đã viết xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B07, chương 5 Đảo chiều phụ thuộc.
+**Bước tiếp theo:** người dùng duyệt B06, rồi B07, chương 5 Đảo chiều phụ thuộc.
 
 ## Hướng làm từ ngày 30/12/2026 (người dùng yêu cầu)
 - Dạy khái niệm và thuật ngữ trước khi vào kiến trúc. Mỗi khái niệm nói rõ vì sao có, được gì, mất gì, khi nào thừa.

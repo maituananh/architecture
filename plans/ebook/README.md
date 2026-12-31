@@ -27,7 +27,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B06](B06-chuong-04.md) | Chương 4 Phụ thuộc và ranh giới | 🟡 |
+| [B06](B06-chuong-04.md) | Chương 4 Phụ thuộc và ranh giới | 🔵 |
 | [B07](B07-chuong-05.md) | Chương 5 Đảo chiều phụ thuộc | ⬜ |
 | [B08](B08-chuong-06.md) | Chương 6 Lắp ráp và transaction | ⬜ |
 | [B09](B09-chuong-07.md) | Chương 7 Kiểm thử | ⬜ |
