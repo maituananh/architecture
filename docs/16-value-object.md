@@ -427,6 +427,5 @@ không đạt sẽ làm đơn đó không mở được nữa. Thêm luật cho 
 
 ## Đọc thêm
 
-- Chương 17 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ T5.
 - Martin Fowler, [ValueObject](https://martinfowler.com/bliki/ValueObject.html), 2016.
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Value Objects.

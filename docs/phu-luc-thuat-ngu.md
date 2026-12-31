@@ -119,3 +119,6 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | bảo, đừng hỏi | Tell, Don't Ask | Bảo object làm việc, không lấy dữ liệu ra rồi quyết thay nó | 15 |
 | đối tượng giá trị | Value Object | Object được nhận ra bằng giá trị, không bao giờ đổi, đã tạo được thì hợp lệ | 16 |
 | dùng chung nhầm | aliasing | Hai nơi cùng giữ một object, một nơi sửa thì nơi kia đổi theo | 16 |
+| định danh | identity | Thứ cho biết đây là cái nào, giữ nguyên dù nội dung đổi | 17 |
+| thực thể | Entity | Object được nhận ra bằng định danh. Sách giữ chữ Entity | 17 |
+| nơi khai sinh object | Factory | Method hay class tạo ra object hợp lệ trong một lần gọi | 17 |

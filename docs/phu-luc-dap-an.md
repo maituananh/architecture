@@ -902,3 +902,71 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. `Money.ZERO` dùng chung; `add` sửa chính nó nên mỗi lần tính tổng cộng dồn vào đó.
 4. Web chỉ là một cửa. Kiểm trong kiểu bảo đảm mọi đường vào; web để báo lỗi cho rõ.
 5. Không ai tính hay quyết định gì dựa trên nó.
+
+## Chương 17
+
+**Bài tập**
+
+1. Câu trả lời phụ thuộc giả định, và giả định đó phải hỏi người làm nghiệp vụ.
+
+   | Thứ | Thường là | Giả định |
+   |-----|-----------|----------|
+   | Phòng | Entity | Phòng 301 khác phòng 302 dù giống hệt |
+   | Lượt đặt phòng | Entity | Sửa ngày, huỷ, nhận phòng vẫn là lượt đó |
+   | Giá một đêm | Value Object | 800.000đ nào cũng như nhau |
+   | Khoảng ngày ở | Value Object | Đổi ngày là thay khoảng khác |
+   | Khách | Entity | Khách sạn cần nhận ra người cũ; hai người trùng tên là hai người |
+
+   Khách sạn chỉ bán "một phòng loại đôi" và gán số phòng lúc nhận thì lúc đặt, *loại phòng* mới là thứ cần nói tới.
+
+2. Cho định danh có từ lúc sinh:
+
+   <!-- minh hoạ -->
+   ```java
+   static class Line {
+       Long id;
+       final java.util.UUID key = java.util.UUID.randomUUID();
+       @Override public boolean equals(Object o) { return o instanceof Line l && key.equals(l.key); }
+       @Override public int hashCode() { return key.hashCode(); }
+   }
+   ```
+
+   Tác giả chạy lại: `contains=true size=1`, hai dòng mới không bằng nhau. Nếu `Line` được lưu thì `key` cũng phải được lưu.
+
+3. Phải sửa:
+
+   - `OrderStatus`: thêm `PACKING`.
+   - `Order`: method mới để chuyển từ `CONFIRMED` sang `PACKING`; `ship()` đòi `PACKING` thay vì `CONFIRMED`.
+   - Một use case và một endpoint cho việc "đóng gói"; contract test vòng đời phải đổi theo.
+
+   **Compiler không nhắc:** `isPaidAndNotShipped()` vẫn chỉ trả lời đúng với `CONFIRMED`. Huỷ đơn đang đóng gói sẽ được
+   (`cancel` chỉ cấm ba trạng thái), mà không trả hàng, không hoàn tiền. Cột `status` là `varchar(20)` không ràng buộc giá trị,
+   nên database cũng không nhắc. Đây là chỗ phải có test trước khi sửa. (Tác giả đọc code, không làm thử thay đổi này.)
+
+4. Test dựng hai đơn cùng mã, khác dòng:
+
+   <!-- minh hoạ -->
+   ```java
+   @Test
+   void sameNumberIsSameOrderWhateverTheLines() {
+       Order other =
+               Order.createDraft(
+                       order.number(),
+                       order.customerEmail(),
+                       order.shippingAddress(),
+                       order.createdAt());
+       other.addLine(shirt, new Quantity(2));
+
+       assertThat(other).isEqualTo(order);
+   }
+   ```
+
+   Tác giả chạy lại: pass với code hiện tại, đỏ khi `equals` so thêm các dòng.
+
+**Tự kiểm tra**
+
+1. "Cái nào" hay "bao nhiêu". Entity theo dõi từng cái qua thời gian.
+2. Để đơn có định danh ngay từ lúc sinh; `equals`, `hashCode` không đổi giữa chừng.
+3. Đơn nhớ được chuyện đã xảy ra, và có luật riêng: không sửa dòng, được xác nhận lại.
+4. Dữ liệu đã qua luật lúc ghi; luật siết lại thì đơn cũ vẫn phải mở được.
+5. Là Entity của JPA (ứng với một dòng trong bảng); không phải của DDD hay Clean.

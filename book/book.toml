@@ -42,6 +42,7 @@ title = "Phần IV. DDD chiến thuật: viết model"
 chapters = [
     "docs/15-model-biet-giu-luat.md",
     "docs/16-value-object.md",
+    "docs/17-entity-va-vong-doi.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
