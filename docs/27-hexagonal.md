@@ -49,6 +49,10 @@ Vì sao hình lục giác? Cockburn nói con số sáu **không** quan trọng: 
 "trong, ngoài" thay vì "trên, dưới". Không ai cần có đúng sáu cổng. Theo ông, nhiều ứng dụng chỉ có hai: một phía người dùng,
 một phía database.
 
+Chữ *port* to hay nhỏ cũng không có luật. Ông viết rằng một port đúng là cái gì phần lớn là chuyện khẩu vị. Repo chia nhỏ:
+mỗi use case một port vào (11 cái), mỗi thứ lõi cần nhờ một port ra (8 cái). Người khác gom cả phía người dùng thành một
+port cũng vẫn là mẫu này.
+
 ## 3. Từ mới
 
 *Port*, *adapter* đã gặp ở [chương 8](08-tu-vung-ba-kien-truc.md#3-cửa-vào-và-cửa-ra). Chương này dùng chúng làm tên chính.
@@ -63,6 +67,14 @@ một phía database.
 Phân biệt hai phía bằng một câu hỏi: **ai mở lời?** Web mở lời với lõi, nên web là phía gọi vào. Lõi mở lời với database, nên
 database là phía được gọi. Cockburn hay vẽ phía gọi vào bên trái, phía được gọi bên phải.
 
+Hai chữ tiếng Anh của ông: *driving* là bên cầm lái, tức bên khởi xướng; *driven* là bên bị lái. *Primary* và *secondary* là
+cách gọi khác của đúng hai phía đó.
+
+**Vì sao port nằm trong lõi**, kể cả port ra? Giả sử đặt `OrderRepository` cạnh `JpaOrderPersistenceAdapter`. Khi đó
+`ConfirmOrderService` phải `import` từ module database: lõi nhắc tên phía ngoài, và Gradle sẽ báo vòng vì module database
+cũng dùng lõi. Để interface ở lõi thì chiều đảo lại: adapter nhắc tên lõi. Đây là
+[đảo chiều phụ thuộc](05-dao-chieu-phu-thuoc.md#1-đảo-chiều-phụ-thuộc-dependency-inversion) của chương 5.
+
 Một bài test gọi `ConfirmOrderService` cũng là một "người mở lời". Với lõi, nó không khác gì web. Đó là ý gốc của mẫu này.
 
 ## 4. Cây thư mục
@@ -72,7 +84,7 @@ hexagonal/without-ddd/
 ├── domain/                   19 file   dữ liệu và các lỗi nghiệp vụ
 ├── application/              39 file   lõi: use case và port
 │   ├── port/in/              11        cửa vào
-│   ├── port/out/              9        cửa ra, và lỗi mà cửa ra ném
+│   ├── port/out/             10        8 cửa ra, và 2 lỗi mà cửa ra ném
 │   ├── service/              13        11 use case, thêm hai class dùng chung
 │   └── view/                  5        dữ liệu trả ra khỏi lõi
 ├── adapter-in-web/           16 file   phía gọi vào
@@ -85,9 +97,10 @@ hexagonal/without-ddd/
 flowchart LR
     accTitle: Sáu module Gradle. Mũi tên nghĩa là "khai báo dùng"
     B["<b>bootstrap</b>"] --> W["adapter-<br/>in-web"]
+    B --> A["<b>application</b>"]
     B --> J["adapter-out-<br/>persistence"]
     B --> P["adapter-out-<br/>payment"]
-    W --> A["<b>application</b>"]
+    W --> A
     J --> A
     P --> A
     A --> D["<b>domain</b>"]
@@ -114,12 +127,13 @@ sáu luật, trong đó ba luật "adapter đứng một mình" canh cùng chuy�
 | Adapter phía gọi vào | `adapter-in-web` | `...Controller` | Spring |
 | Port vào | `application` | `...UseCase` | Adapter phía gọi vào |
 | Use case | `application` | `...Service` | Adapter, qua port vào |
-| Dữ liệu vào, ra | `application` | `...Command`, `...Query`, `...View` | Adapter tạo `Command`, service tạo `View` |
+| Dữ liệu vào, ra | `application` | `...Command`, `...Query`, `...View` | Adapter web tạo `Command`, `Query`; service tạo `...View`; riêng `OrderSummary` do adapter database tạo |
 | Domain | `domain` | `Order`, `Stock` | Service, adapter |
 | Port ra | `application` | `...Repository`, `PaymentPort` | Service |
 | Adapter phía được gọi | `adapter-out-*` | `Jpa...Adapter`, `Fake...Adapter` | Service, qua port |
 | Entity của JPA | `adapter-out-persistence` | `...JpaEntity`, `OrderMapper` | Chỉ adapter JPA |
-| Chỗ lắp ráp | `bootstrap` | `UseCaseConfiguration`, `SpringTransactionRunner` | Spring |
+| Chỗ lắp ráp | `bootstrap` | `UseCaseConfiguration` | Spring |
+| Adapter của port ra `TransactionRunner` | `bootstrap` | `SpringTransactionRunner` | Service, qua port |
 
 Hexagonal không quy định cách đặt tên. Những đuôi này là lựa chọn của repo.
 
@@ -156,12 +170,16 @@ Chỉ có ở Hexagonal:
 Đổi tên xong thì Hexagonal đúng bằng Clean, bớt năm class: hai cửa trả kết quả, hai presenter, và `OrderResponse`. Vì thế có
 95 file so với 100.
 
+So tên file chỉ thấy class, không thấy luật canh. Bản Clean có thêm luật `controllers_do_not_call_gateways`, bản Hexagonal
+không có luật tương ứng. Mục 11 cho thấy hệ quả.
+
 | Clean | Hexagonal | Quan hệ |
 |-------|-----------|---------|
 | `entities` | `domain` | Cùng nội dung |
 | `...InputBoundary` | `...UseCase` | Đổi tên |
 | `...Interactor` | `...Service` | Đổi tên |
-| `...Gateway` | `...Repository`, `...Port` | Đổi tên |
+| `...Gateway` | `...Repository`, `...Port`, `OrderSummaryQuery` | Đổi tên |
+| `...Input` | `...Command`, `...Query` | Đổi tên; record nằm trong file của port nên lệnh trên không thấy |
 | `...Output` | `...View` | Đổi tên |
 | `interface-adapters` | Ba module `adapter-*` | Tách ra |
 | Output boundary, presenter | | Không có: kết quả được trả về |
@@ -232,7 +250,7 @@ public interface ConfirmOrderUseCase {
 ```
 
 Một port nói trọn một cuộc trò chuyện: đưa gì vào (`ConfirmOrderCommand`), nhận gì ra (`ConfirmOrderResult`). Hai kết cục là
-hai record của một `sealed interface`, nên bên gọi bị compiler bắt phải xử lý cả hai.
+hai record của một `sealed interface`, nên bên gọi nào dùng `switch` trên nó sẽ bị compiler bắt phải xử lý cả hai.
 
 ### Phía gọi vào: controller
 
@@ -259,8 +277,8 @@ public ConfirmOrderResult confirm(ConfirmOrderCommand command) {
 }
 ```
 
-So với interactor của Clean, chỗ này ngắn hơn: không có "việc để làm sau". Bảy bước bên trong `confirmInTransaction` giống
-[chương 25](25-clean.md#8-đọc-code-từng-bước) từng dòng, trừ tên interface và câu trả về:
+So với interactor của Clean, chỗ này ngắn hơn: không có "việc để làm sau". Bảy bước bên trong `confirmInTransaction` đi y như
+[chương 25](25-clean.md#8-đọc-code-từng-bước); khác ở tên biến, tên interface và câu trả về:
 
 <!-- trích: hexagonal/without-ddd/application/src/main/java/com/example/shop/application/service/ConfirmOrderService.java -->
 ```java
@@ -288,21 +306,37 @@ public interface OrderRepository {
 ```
 
 Interface này nói bằng lời của lõi: khoá đơn, lưu đơn. Không có `EntityManager`, không có `DataIntegrityViolationException`.
-Những thứ đó nằm ở phía kia:
+Những thứ đó nằm ở phía kia, trong adapter:
 
 <!-- trích: hexagonal/without-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/JpaOrderPersistenceAdapter.java -->
 ```java
 @Repository
 class JpaOrderPersistenceAdapter implements OrderRepository {
+
+    private final OrderJpaRepository orders;
+    private final EntityManager entityManager;
     // ...
     @Override
     public Optional<Order> findByNumberForUpdate(String orderNumber) {
         // map() chạy sau khi đã có khoá, nên các dòng đơn được đọc lúc này mới là bản mới nhất.
         return orders.findForUpdate(orderNumber).map(OrderMapper::toDomain);
     }
-    // ...
+
+    @Override
+    public void save(Order order) {
+        // ...
+        } catch (ConcurrencyFailureException
+                | DataIntegrityViolationException
+                | OptimisticLockException e) {
+            throw new ConcurrentModificationException(
+                    "Đơn " + order.getOrderNumber() + " vừa bị người khác sửa.", e);
+        }
+    }
 }
 ```
+
+`orders` ở đây là `OrderJpaRepository` của Spring Data, không phải port `OrderRepository`. Lỗi của Spring và của JPA được đổi
+thành `ConcurrentModificationException`, một lỗi lõi tự khai báo cạnh port.
 
 Class này không `public`. Ngoài package của nó, không ai gọi tên được; Spring tìm thấy nó nhờ `@Repository`.
 
@@ -419,24 +453,28 @@ hộ.
 |---------|------------|---------|
 | Lõi chạy và test được không cần Spring, database | 35 test của `application` chạy hết khoảng 0,3 giây | Port ra, lõi chỉ JDK |
 | Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của `domain`, `application`; 120 test qua ngay lượt đầu | Port ra |
-| Thêm kênh gọi vào là thêm một adapter | Thêm dòng lệnh: một module `adapter-in-cli` mới, 0 file lõi | Port vào |
 | Phụ thuộc sai chiều không biên dịch được, kể cả giữa hai adapter | Thử phá 1 và 2 | Kiến trúc, cộng mỗi adapter một module |
-| Ít hơn Clean năm class | Mục 5 | Trả kết quả thay vì đẩy qua presenter |
-| Hai phía được gọi tên rõ | `adapter-in-*`, `adapter-out-*`, `port/in`, `port/out` | Cách đặt tên theo mẫu |
+| Ít hơn Clean năm class (cái giá ở mục 11) | Mục 5 | Trả kết quả thay vì đẩy qua presenter |
+| Hai phía có tên rõ | `adapter-in-*`, `adapter-out-*`, `port/in`, `port/out` | Cách đặt tên theo mẫu |
 
-Hai con số đổi JPA và thêm dòng lệnh lấy từ thử nghiệm trên nhánh riêng, số đầy đủ ở
+Con số đổi JPA lấy từ thử nghiệm làm thật trên nhánh riêng, số đầy đủ ở
 [book/data/experiments.csv](../book/data/experiments.csv).
+
+Một chỗ **không** hơn, dù hay được quảng cáo. Thêm kênh dòng lệnh thì bản này không sửa file lõi nào, chỉ thêm module
+`adapter-in-cli`; nhưng `n-layer` cũng không sửa file lõi nào, như [chương 25](25-clean.md#10-ưu-điểm) đã đo. Cùng thử nghiệm
+đó cho thấy email sai và địa chỉ rỗng vẫn lọt ở bản này, vì hai phép kiểm ấy chỉ nằm ở lớp web.
 
 ## 11. Nhược điểm
 
 | Nhược điểm | Bằng chứng | Nhờ đâu |
 |------------|------------|---------|
 | Nhiều file | 95 so với 39 của `n-layer` | Port, service, hai bộ class cho đơn hàng |
-| Đọc một luồng phải nhảy qua nhiều file | Xác nhận đơn: controller, port vào, service, port ra, adapter, mapper | Lớp gián tiếp |
+| Đọc một luồng phải nhảy qua nhiều file | Xác nhận đơn: controller, port vào, service, port ra, adapter, mapper | Mỗi port thêm một chặng |
 | Phải chép dữ liệu giữa các hình | `OrderMapper` viết tay 95 dòng | Tách domain khỏi JPA |
-| Nhiều interface chỉ có một bản | 11 port vào, mỗi cái đúng một service | Theo cách đặt tên của repo |
+| Nhiều interface chỉ có một bản | 11 port vào, mỗi cái đúng một service | Repo chọn mỗi use case một cửa vào |
 | Đổi một chữ trong lõi là đổi API | Đổi `total` thành `totalAmount` trong `OrderView`: web vẫn biên dịch, 6 contract test đỏ | Bỏ DTO riêng của web |
 | Đổi công nghệ đụng nhiều file hơn | Thử nghiệm JDBC: sửa, thêm, xoá 24 file, `n-layer` 19; không file nào thuộc lõi | Mỗi bảng có class riêng ở adapter |
+| Web đi tắt được tới database | Cho `OrderController` tiêm thẳng `OrderRepository`: cả build vẫn xanh. Bản Clean có luật chặn | Module web thấy cả `port/out`, không luật nào cấm |
 | Phải tự lo transaction và lắp ráp | `TransactionRunner`, `SpringTransactionRunner`, `UseCaseConfiguration` 139 dòng | Lõi không dính Spring |
 
 ### Cái Hexagonal không nói
@@ -444,7 +482,7 @@ Hai con số đổi JPA và thêm dòng lệnh lấy từ thử nghiệm trên n
 Bài của Cockburn nói rất kỹ về đường biên giữa trong và ngoài, và **không nói bên trong chia thế nào**. Không có vòng, không
 có lớp, không có chỗ quy định cho quy tắc nghiệp vụ.
 
-Đó là tự do: một lõi nhỏ thì để hai thư mục là đủ. Đó cũng là chỗ lúng túng. Ở bản này, `service/` là 13 class nằm phẳng cạnh
+Đó là tự do: một lõi nhỏ thì `domain` và `application` không cần chia thêm gì. Đó cũng là chỗ lúng túng. Ở bản này, `service/` là 13 class nằm phẳng cạnh
 nhau, `Order` chỉ chứa dữ liệu, và trong các service có 11 lời gọi `getStatus()`, 5 lời gọi `setStatus(...)`. Chỗ đau 3 của
 [chương 3](03-n-layer.md#chỗ-đau-3-một-quy-tắc-nằm-rải-ở-nhiều-method) còn nguyên. Chương 28 xem DDD trả lời câu "bên trong
 chia thế nào" ra sao.
@@ -456,7 +494,9 @@ chia thế nào" ra sao.
 | Hệ thống bên ngoài | Nhiều, hay đổi, khó dựng khi test | Một database, không gì khác |
 | Cách gọi vào | Web, dòng lệnh, hàng đợi, tác vụ hẹn giờ | Chỉ có API |
 | Test | Cần thử nghiệp vụ mà không bật hạ tầng | Bộ test hiện tại đủ nhanh |
-| Bên trong lõi | Nhóm đã có cách chia riêng, hoặc làm DDD | Cần kiến trúc chỉ cho từng bước phải đặt đâu |
+
+Còn bên trong lõi chia thế nào thì Hexagonal để bạn tự quyết. Nhóm đã có cách chia riêng, hoặc làm DDD, thì đó là điều tốt.
+Nhóm muốn kiến trúc chỉ sẵn nhiều chỗ đặt hơn thì Clean nói nhiều hơn.
 
 Đây là kinh nghiệm, không phải số đo. Bạn cũng có thể lấy một phần: đặt một port cho đúng cái hệ thống ngoài đang làm khó
 việc test.
@@ -465,7 +505,7 @@ việc test.
 
 | Lỗi | Hậu quả | Cách đúng |
 |-----|---------|-----------|
-| Cố cho đủ sáu cổng | Interface không ai cần | Con số sáu không có nghĩa; mỗi port là một mục đích |
+| Cố cho đủ sáu port | Interface không ai cần | Con số sáu không có nghĩa; mỗi port là một mục đích |
 | Port ra chép y interface của Spring Data | Lõi vẫn nói tiếng database | Đặt method theo việc lõi cần: `findByNumberForUpdate` |
 | Để annotation của JPA trên class của `domain` | Lõi phụ thuộc công nghệ; build hỏng | Entity JPA riêng ở adapter |
 | Adapter gọi thẳng adapter khác | Hai công nghệ dính nhau | Đi qua lõi |
@@ -477,7 +517,8 @@ việc test.
 Bài nào sửa code thì làm xong chạy `git restore hexagonal`, và xoá những file bạn đã thêm.
 
 1. **Hai adapter cho một port.** Trong `adapter-out-payment`, thêm `AlwaysDeclinesPaymentAdapter`, một `@Component` hiện thực
-   `PaymentPort` và luôn trả `Declined`. Đoán xem chuyện gì xảy ra, rồi chạy `./gradlew -p hexagonal/without-ddd check --continue`.
+   [PaymentPort](../hexagonal/without-ddd/application/src/main/java/com/example/shop/application/port/out/PaymentPort.java):
+   `charge` luôn trả `new ChargeResult.Declined("...")`, `refund` không làm gì. Đoán xem chuyện gì xảy ra, rồi chạy `./gradlew -p hexagonal/without-ddd check --continue`.
    Sửa sao cho adapter mới chỉ dùng khi bật một profile.
 2. **Đổi một chữ trong lõi.** Đổi `long total` thành `long totalAmount` trong `OrderView`. Đoán: module nào không biên dịch,
    test nào đỏ? Chạy lệnh ở bài 1. Muốn đổi tên trong lõi mà API giữ nguyên thì làm gì?

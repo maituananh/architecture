@@ -1388,11 +1388,14 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 
 1. Ứng dụng không khởi động: `NoUniqueBeanDefinitionException: No qualifying bean of type ... PaymentPort available: expected
    single matching bean but found 2`. Đúng một test đỏ, `initializationError` của bộ contract test. Port cho phép nhiều adapter,
-   nhưng chỗ lắp ráp phải chọn một. Gắn `@Profile("bao-tri")` lên adapter mới thì `check` xanh lại.
+   nhưng chỗ lắp ráp phải chọn một. Gắn `@Profile("bao-tri")` **và** `@Primary` lên adapter mới. Không bật profile thì chỉ có
+   adapter giả, `check` xanh. Bật profile (`SPRING_PROFILES_ACTIVE=bao-tri`) thì có hai adapter và `@Primary` thắng: ứng dụng
+   khởi động, xác nhận đơn nhận 402, nên 20 contract test đỏ. Chỉ gắn `@Profile` thì khi bật lên lại có hai adapter và lỗi
+   cũ quay lại. Cách khác: gắn `@Profile("!bao-tri")` lên `FakePaymentAdapter`.
 
 2. `domain`, `application` và `adapter-in-web` biên dịch được. Test của `application` không biên dịch vì gọi `total()`. 6
    contract test đỏ, vì JSON trả về đổi từ `total` sang `totalAmount`. Muốn giữ API thì web cần dạng dữ liệu riêng, như
-   `OrderResponse` của bản Clean, hoặc ghi tên JSON bằng annotation ở phía web.
+   `OrderResponse` của bản Clean, và chép từ `OrderView` sang đó.
 
 3. Gọi vào: `OrderController`, và bài test gọi thẳng `ConfirmOrderService`. Được gọi: `JpaOrderPersistenceAdapter`,
    `FakePaymentAdapter`, `SpringTransactionRunner` (lõi nhờ nó chạy transaction, dù nó nằm ở `bootstrap`),
