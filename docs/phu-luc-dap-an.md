@@ -1324,3 +1324,59 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    tự lưu khi transaction kết thúc.
 5. Chữa được chỗ đau 1, 2 và 4: use case không còn biết JPA, test được không cần Spring, đổi database không sửa lõi. Chỗ đau
    3, quy tắc nằm rải, còn nguyên.
+
+## Chương 26
+
+**Bài tập**
+
+1. Test phải đếm số lần thu, vì mã lỗi và database đều đúng:
+
+   <!-- minh hoạ -->
+   ```java
+   @Test
+   @DisplayName("R3: Đơn đã xác nhận thì không bị thu tiền lần nữa")
+   void neverChargesAConfirmedOrderAgain() {
+       String orderNumber = shop.draftOrderWith("AO", 2);
+       shop.confirm(orderNumber, "key-1");
+
+       assertThatThrownBy(() -> shop.confirm(orderNumber, "key-2"))
+               .isInstanceOf(InvalidOrderStateException.class);
+
+       assertThat(shop.payment.chargedAmounts).containsExactly(400_000L);
+   }
+   ```
+
+   Thiếu dòng cuối thì test xanh cả khi code sai.
+
+2. Biên dịch được. Luật ArchUnit `entities_have_no_setters` đỏ, và chỉ ra đúng method `Order.setStatus`.
+
+3. Biên dịch được, vì hai vùng nằm chung module. Luật `ordering_uses_inventory_only_through_its_api` đỏ. Đây là chỗ khác với
+   ranh giới giữa các vòng, do compiler giữ.
+
+4. Cả bộ test xanh khi bỏ câu `if`. Một test bắt được nó, vì `deduct` không tự kiểm gì ngoài câu đó:
+
+   <!-- minh hoạ -->
+   ```java
+   @Test
+   @DisplayName("R9: Không xuất được nhiều hơn số đang giữ")
+   void neverDeductsMoreThanReserved() {
+       item.reserve(new Quantity(2));
+
+       assertThatThrownBy(() -> item.deduct(new Quantity(3)))
+               .isInstanceOf(IllegalStateException.class);
+   }
+   ```
+
+**Tự kiểm tra**
+
+1. Thay đổi: quy tắc chuyển vào entity; giá trị và hành động mang kiểu và tên của nghiệp vụ; lõi chia theo vùng và có cửa giữa
+   các vùng. Không đổi: chiều phụ thuộc cùng các vai của Clean; việc điều phối trong use case.
+2. `addLine` tự kiểm trước khi sửa, và việc nó làm rollback được. Còn `confirm` chỉ được gọi **sau** khi đã thu tiền, mà thu tiền
+   thì rollback không lấy lại được.
+3. Thêm một luật vào một đường đã có thì bản nào cũng sửa đúng một chỗ. Thêm một đường mới thì bản không DDD phải moi quy tắc ra
+   khỏi use case cũ để dùng chung, còn bản kia gọi lại method sẵn có.
+4. Chỉ biết `InventoryApi` và hai kiểu dữ liệu đi qua cửa đó, `SellableProduct` và `StockRequest`. Không biết `StockItem`, bảng
+   tồn kho hay cách giữ hàng.
+5. Năm dòng đầu, nếu tính value object là một phần của model giàu hành vi (chương 16). Cửa `InventoryApi` và việc đặt tên theo
+   lời người bán là phần của DDD, dù đặt tên tốt thì làm được ở bất cứ đâu.
+

@@ -56,6 +56,7 @@ chapters = [
 title = "Phần V. Clean Architecture"
 chapters = [
     "docs/25-clean.md",
+    "docs/26-clean-co-va-khong-ddd.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

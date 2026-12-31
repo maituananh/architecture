@@ -759,4 +759,4 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 - Robert C. Martin, *Clean Architecture*, Prentice Hall, 2017. Bản dài. Tác giả cuốn sách này không trích gì từ đó.
 - Vài ý khác của Martin, như *Screaming Architecture* và *Humble Object*, có ở
   [bản ngắn về Clean Architecture](khai-niem/4-clean.md).
-- Chương 26 đang được viết: cùng kiến trúc này, nhưng quy tắc nằm trong entity.
+- [Chương 26](26-clean-co-va-khong-ddd.md): cùng kiến trúc này, nhưng quy tắc nằm trong entity.
