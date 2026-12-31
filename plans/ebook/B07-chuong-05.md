@@ -20,14 +20,23 @@
   nào".
 - [x] **B07.4 Ai canh cửa:** Gradle module chặn được gì, `verifyCoreIsPure` chặn gì, ArchUnit chặn gì. Mỗi loại một
   lần thử phá.
-- [ ] **B07.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
+- [x] **B07.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
-## Thử phá
+## Thử phá đã chạy thật
+Chạy trong bản sao ngoài repo, code của bảy project không đổi.
 
-| Sửa gì | Chạy | Thấy gì |
-|--------|------|---------|
-| `@Transactional` trong `use-cases` của `clean/without-ddd` | `./gradlew :clean:without-ddd:use-cases:compileJava` | `package ... does not exist` (đã chạy trên Hexagonal, chạy lại) |
-| Thêm luôn `spring-tx` vào `build.gradle.kts` của module đó | `./gradlew :clean:without-ddd:use-cases:verifyCoreIsPure` | Fail, liệt kê các thư viện lọt vào (Hexagonal: 5 thư viện, chạy lại) |
+| Thử | Kết quả |
+|-----|---------|
+| Dời package `payment` của `n-layer` đi rồi biên dịch | Trước: 12 lỗi. Interface cạnh bản hiện thực: vẫn 12. Interface ở `service`: 0 |
+| `OrderService` tự `new FakePaymentClient()` | 78 test vẫn pass; chỉ luật ArchUnit thêm vào mới bắt được |
+| Interface đã ở `service`, bỏ `public` của `FakePaymentClient` | 78 test vẫn pass; `OrderService` tự `new` thì lỗi biên dịch |
+| Bỏ `@Component`, hoặc có hai `@Component` cho `PaymentGateway` | Biên dịch xanh, khởi động mới lỗi |
+| `@Transactional` trong `use-cases` của `clean/without-ddd` | `package org.springframework.transaction.annotation does not exist` |
+| Thêm `spring-tx` vào module đó | Biên dịch xanh; `verifyCoreIsPure` fail, liệt kê 5 thư viện |
+| `use-cases` khai báo `interface-adapters` | Gradle báo `Circular dependency` |
+| Controller giữ `StockGateway` | Biên dịch xanh; `controllers_do_not_call_gateways` fail |
+| Cổng thanh toán quên `idempotencyKey` | 67 contract test và 35 test nghiệp vụ pass; chỉ 2 test của `FakePaymentGatewayTest` fail |
+| Bài tập 2, 3, 4 | Làm thử cả ba. Hai cổng cùng ghi `matchIfMissing = true` thì khởi động lỗi vì thấy hai bean |
 
 ## Xong khi
 - Người đọc nhìn hai class và một interface là nói được phụ thuộc đã đảo chiều chưa.
