@@ -64,13 +64,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B25](B25-thu-nghiem-jdbc.md) | Đổi JPA sang Spring JDBC, 4 nhánh | 🔵 |
 | [B26](B26-thu-nghiem-cli.md) | Thêm kênh dòng lệnh, 4 nhánh | 🔵 |
 | [B27](B27-thu-nghiem-quy-tac.md) | Thêm một quy tắc, 6 nhánh | 🔵 |
-| [B28](B28-thu-nghiem-nhieu-dong.md) | Thêm nhiều dòng một lúc, 6 nhánh | 🟡 |
+| [B28](B28-thu-nghiem-nhieu-dong.md) | Thêm nhiều dòng một lúc, 6 nhánh | 🔵 |
 
 ## Chặng 7. Ba kiến trúc, mỗi cái hai chương
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B29](B29-chuong-25.md) | Chương 25 Clean, chưa dùng DDD | ⬜ |
+| [B29](B29-chuong-25.md) | Chương 25 Clean, chưa dùng DDD | 🟡 |
 | [B30](B30-chuong-26.md) | Chương 26 Clean: có và không DDD | ⬜ |
 | [B31](B31-chuong-27.md) | Chương 27 Hexagonal, chưa dùng DDD | ⬜ |
 | [B32](B32-chuong-28.md) | Chương 28 Hexagonal: có và không DDD | ⬜ |
