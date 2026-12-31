@@ -8,11 +8,11 @@
 
 ## Việc
 
-- [ ] **B40.1 D18:** đọc trọn `LegacyPaymentTranslator`. Đặt cạnh bản Conformist (minh hoạ): mã `00`, `51`, `91`
+- [x] **B40.1 D18:** đọc trọn `LegacyPaymentTranslator`. Đặt cạnh bản Conformist (minh hoạ): mã `00`, `51`, `91`
   lọt vào lõi thì những file nào phải biết chúng.
-- [ ] **B40.2 D19:** ba cách lấy dữ liệu báo cáo: gọi hai repository rồi ghép, đọc thẳng bằng một câu truy vấn,
+- [x] **B40.2 D19:** ba cách lấy dữ liệu báo cáo: gọi hai repository rồi ghép, đọc thẳng bằng một câu truy vấn,
   bảng riêng cập nhật bằng sự kiện. Repo chọn cách hai, vì sao.
-- [ ] **B40.3 D21:** từ package, tới module, tới ứng dụng riêng (minh hoạ). Bảng dấu hiệu đã đến lúc và còn sớm.
+- [x] **B40.3 D21:** từ package, tới module, tới ứng dụng riêng (minh hoạ). Bảng dấu hiệu đã đến lúc và còn sớm.
 - [ ] **B40.4 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá

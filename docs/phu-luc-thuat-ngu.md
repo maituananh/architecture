@@ -152,3 +152,4 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | đúng trễ | eventual consistency | Hai phần dữ liệu được lệch một lúc rồi khớp lại | 35 |
 | bước bù | compensation | Thao tác ngược để gỡ một việc đã commit | 35 |
 | Outbox | Transactional Outbox | Ghi bản tin cùng transaction với dữ liệu, gửi sau | 35 |
+| Read Model | Read Model | Dữ liệu nặn đúng theo câu hỏi để xem, đọc không qua aggregate | 36 |

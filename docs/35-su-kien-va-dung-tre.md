@@ -522,4 +522,4 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
   [phần 2](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf), 2011: nối các aggregate bằng đúng
   trễ.
 - [ADR 011](adr/011-domain-event-sau-commit.md): vì sao sự kiện được xử lý sau commit.
-- Chương 36 đang được viết: ranh giới với bên ngoài, và khi hệ thống lớn lên.
+- [Chương 36](36-ranh-gioi-ben-ngoai.md): ranh giới với bên ngoài, và khi hệ thống lớn lên.

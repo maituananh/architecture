@@ -1657,3 +1657,24 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 4. Thao tác ngược với một việc đã commit; phải viết khi một quy trình đi qua nhiều transaction và một bước sau hỏng.
 5. Đến hai lần, đến sai thứ tự (hoặc cùng lúc), và không đến.
 
+## Chương 36
+
+**Bài tập**
+
+1. `LegacyPaymentTranslator` thêm một nhánh `case "05" -> new ChargeResult.Declined("Thẻ đã hết hạn.")`, kèm test của lớp dịch.
+   `LegacyPaySystem` (giả lập) cần trả được mã đó nếu muốn thử cả đường đi. Lõi không sửa: `Declined` đã mang sẵn lý do.
+
+2. Không chỉ bằng câu hiện tại. Đơn lưu một số giảm cho **cả đơn**, không theo dòng. Phải hỏi người bán chia phần giảm cho từng
+   mặt hàng theo cách nào (theo tỉ lệ tiền hàng, hay dồn vào một món), và làm tròn ra sao để tổng vẫn khớp.
+
+3. Không. Giữ hàng nằm ở database khác, nên có lúc đơn mới giữ được một phần, hoặc kho đã giữ mà bên đơn hàng không nhận được
+   trả lời. Phải viết bước bù (nhả những món đã giữ), trạng thái chờ cho đơn, và cách hỏi lại hoặc gửi lại mà không giữ hai lần.
+
+**Tự kiểm tra**
+
+1. Mã nào là "từ chối"; mã lạ nghĩa là gì; nói với khách bằng lời nào.
+2. Vì có thể tiền đã thu. Ghi "bị từ chối" thì đơn nói một đằng, tiền một nẻo.
+3. Repository đưa ra aggregate để sửa, giữ luật. Read Model đưa ra con số để xem, không qua aggregate.
+4. Tên trạng thái nằm trong chuỗi SQL, compiler không đọc; báo cáo lại bị cấm dùng model.
+5. Giữ được hình dạng lời gọi mà bên bán hàng đang dùng. Không giữ được transaction chung và việc lời gọi luôn có trả lời.
+

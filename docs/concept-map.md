@@ -129,7 +129,7 @@ và sự kiện vào model của mình.
 | Integration Event | M4, [chương 35](35-su-kien-va-dung-tre.md#2-integration-event) | [OrderConfirmedNotice](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/api/OrderConfirmedNotice.java) | [OrderConfirmationEmailTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/OrderConfirmationEmailTest.java) |
 | Eventual Consistency (D28) | M3, [chương 35](35-su-kien-va-dung-tre.md#4-eventual-consistency) | [LoyaltyPointsListener](../hexagonal/with-ddd/adapter-in-event/src/main/java/com/example/shop/adapter/event/LoyaltyPointsListener.java) | [LoyaltyPointsTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/LoyaltyPointsTest.java) |
 | Aggregate nhỏ, sửa riêng một transaction (D28) | T9, M7 | [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) | [LoyaltyAccountTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/loyalty/domain/LoyaltyAccountTest.java) |
-| Read Model | M2 | [JpaSalesReportQuery](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/reporting/JpaSalesReportQuery.java) | [SalesReportApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/SalesReportApiTest.java) |
+| Read Model | M2, [chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model) | [JpaSalesReportQuery](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/reporting/JpaSalesReportQuery.java) | [SalesReportApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/SalesReportApiTest.java) |
 
 ## Từ code tới khái niệm
 

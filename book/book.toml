@@ -86,6 +86,7 @@ title = "Phần IX. Khi nghiệp vụ lớn hơn"
 chapters = [
     "docs/34-domain-service-policy-specification.md",
     "docs/35-su-kien-va-dung-tre.md",
+    "docs/36-ranh-gioi-ben-ngoai.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
