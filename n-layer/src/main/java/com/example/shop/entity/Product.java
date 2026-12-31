@@ -1,15 +1,9 @@
 package com.example.shop.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 
-@Entity
-@Table(name = "products")
 public class Product {
 
-    @Id private String sku;
+    private String sku;
 
     private String name;
 
@@ -17,11 +11,8 @@ public class Product {
 
     private boolean discontinued;
 
-    /** Hibernate tự tăng mỗi lần sửa, để phát hiện hai người sửa cùng lúc. */
-    @Version private Long version;
-
-    /** Dành cho Hibernate. */
-    protected Product() {}
+    /** Repository tăng mỗi lần lưu, để phát hiện hai người sửa cùng lúc. Null là chưa lưu lần nào. */
+    private Long version;
 
     public Product(String sku, String name, long price) {
         this.sku = sku;
@@ -55,5 +46,13 @@ public class Product {
 
     public void setDiscontinued(boolean discontinued) {
         this.discontinued = discontinued;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

@@ -14,9 +14,9 @@ import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
 import com.example.shop.payment.ChargeResult;
 import com.example.shop.payment.FakePaymentClient;
-import com.example.shop.repository.OrderJpaRepository;
-import com.example.shop.repository.PaymentAttemptJpaRepository;
-import com.example.shop.repository.ProductJpaRepository;
+import com.example.shop.repository.OrderRepository;
+import com.example.shop.repository.PaymentAttemptRepository;
+import com.example.shop.repository.ProductRepository;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -42,16 +42,16 @@ public class OrderService {
 
     private static final int MAX_QUANTITY_PER_LINE = 10_000;
 
-    private final OrderJpaRepository orders;
-    private final ProductJpaRepository products;
-    private final PaymentAttemptJpaRepository paymentAttempts;
+    private final OrderRepository orders;
+    private final ProductRepository products;
+    private final PaymentAttemptRepository paymentAttempts;
     private final InventoryService inventoryService;
     private final FakePaymentClient paymentClient;
 
     public OrderService(
-            OrderJpaRepository orders,
-            ProductJpaRepository products,
-            PaymentAttemptJpaRepository paymentAttempts,
+            OrderRepository orders,
+            ProductRepository products,
+            PaymentAttemptRepository paymentAttempts,
             InventoryService inventoryService,
             FakePaymentClient paymentClient) {
         this.orders = orders;
@@ -309,7 +309,7 @@ public class OrderService {
 
     /** Ghi xuống database ngay, để version trong kết quả trả về là version mới. */
     private OrderResponse save(Order order) {
-        return OrderResponse.from(orders.saveAndFlush(order));
+        return OrderResponse.from(orders.save(order));
     }
 
     private static BusinessException orderNotFound(String orderNumber) {

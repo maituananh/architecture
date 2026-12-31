@@ -1,25 +1,9 @@
 package com.example.shop.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 
 /** Một sản phẩm trong đơn. Tên và giá được chép lại lúc thêm, nên không đổi theo sản phẩm. */
-@Entity
-@Table(name = "order_lines")
 public class OrderLine {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_number")
     private Order order;
 
     private String sku;
@@ -29,9 +13,6 @@ public class OrderLine {
     private long unitPrice;
 
     private int quantity;
-
-    /** Dành cho Hibernate. */
-    protected OrderLine() {}
 
     public OrderLine(Order order, String sku, String productName, long unitPrice, int quantity) {
         this.order = order;

@@ -1,15 +1,10 @@
 package com.example.shop.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 
 /** Tồn kho của một sản phẩm. */
-@Entity
-@Table(name = "stock")
 public class Stock {
 
-    @Id private String sku;
+    private String sku;
 
     /** Số hàng đang thật sự nằm trong kho. */
     private long onHand;
@@ -17,11 +12,14 @@ public class Stock {
     /** Phần đã hứa cho các đơn đã xác nhận nhưng chưa xuất giao. */
     private long reserved;
 
-    /** Dành cho Hibernate. */
-    protected Stock() {}
-
     public Stock(String sku) {
         this.sku = sku;
+    }
+
+    public Stock(String sku, long onHand, long reserved) {
+        this.sku = sku;
+        this.onHand = onHand;
+        this.reserved = reserved;
     }
 
     public String getSku() {

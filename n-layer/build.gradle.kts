@@ -6,7 +6,9 @@ plugins {
 dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.validation)
-    implementation(libs.spring.boot.starter.data.jpa)
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    // Chỉ để giữ kiểu Page, Pageable mà service và PageResponse đang dùng.
+    implementation("org.springframework.data:spring-data-commons")
     implementation(libs.spring.boot.starter.flyway)
     runtimeOnly(libs.flyway.postgresql)
     runtimeOnly(libs.postgresql)

@@ -7,7 +7,7 @@ import com.example.shop.contract.ShopApiContract;
 import com.example.shop.dto.CreateOrderRequest;
 import com.example.shop.dto.ShippingAddressDto;
 import com.example.shop.entity.PaymentAttempt;
-import com.example.shop.repository.PaymentAttemptJpaRepository;
+import com.example.shop.repository.PaymentAttemptRepository;
 import com.example.shop.service.OrderService;
 import java.net.URI;
 import org.junit.jupiter.api.AfterAll;
@@ -55,8 +55,8 @@ class NLayerApiTest extends ShopApiContract {
     @Test
     @DisplayName("Kết quả của một Idempotency-Key không bao giờ bị ghi đè")
     void neverOverwritesPaymentAttempt() {
-        PaymentAttemptJpaRepository attempts =
-                application.getBean(PaymentAttemptJpaRepository.class);
+        PaymentAttemptRepository attempts =
+                application.getBean(PaymentAttemptRepository.class);
         String firstOrder = createOrder();
         String secondOrder = createOrder();
         attempts.save(PaymentAttempt.approved("same-key", firstOrder, "PAY-1"));

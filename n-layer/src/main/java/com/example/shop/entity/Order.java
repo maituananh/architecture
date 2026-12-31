@@ -1,15 +1,5 @@
 package com.example.shop.entity;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
-import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,21 +10,16 @@ import java.util.List;
  * <p>Class này chỉ chứa dữ liệu. Mọi quy tắc (khi nào được sửa, khi nào được xác nhận...) nằm trong
  * OrderService.
  */
-@Entity
-@Table(name = "orders")
 public class Order {
 
-    @Id private String orderNumber;
+    private String orderNumber;
 
-    @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
     private String customerEmail;
 
-    @Embedded private ShippingAddress shippingAddress;
+    private ShippingAddress shippingAddress;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("id")
     private List<OrderLine> lines = new ArrayList<>();
 
     private long total;
@@ -43,11 +28,30 @@ public class Order {
 
     private Instant createdAt;
 
-    /** Hibernate tự tăng mỗi lần sửa, để phát hiện hai người sửa cùng lúc. */
-    @Version private Long version;
+    /** Repository tăng mỗi lần lưu, để phát hiện hai người sửa cùng lúc. Null là chưa lưu lần nào. */
+    private Long version;
 
-    /** Dành cho Hibernate. */
-    protected Order() {}
+    /** Dựng lại đơn đã lưu. Chỉ dành cho repository. */
+    public Order(
+            String orderNumber,
+            OrderStatus status,
+            String customerEmail,
+            ShippingAddress shippingAddress,
+            List<OrderLine> lines,
+            long total,
+            String paymentReference,
+            Instant createdAt,
+            long version) {
+        this.orderNumber = orderNumber;
+        this.status = status;
+        this.customerEmail = customerEmail;
+        this.shippingAddress = shippingAddress;
+        this.lines = lines;
+        this.total = total;
+        this.paymentReference = paymentReference;
+        this.createdAt = createdAt;
+        this.version = version;
+    }
 
     public Order(
             String orderNumber,
@@ -107,5 +111,9 @@ public class Order {
 
     public Long getVersion() {
         return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

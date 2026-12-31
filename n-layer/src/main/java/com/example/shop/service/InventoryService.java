@@ -6,7 +6,7 @@ import com.example.shop.dto.StockResponse;
 import com.example.shop.entity.Stock;
 import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
-import com.example.shop.repository.StockJpaRepository;
+import com.example.shop.repository.StockRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -16,9 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InventoryService {
 
-    private final StockJpaRepository stocks;
+    private final StockRepository stocks;
 
-    public InventoryService(StockJpaRepository stocks) {
+    public InventoryService(StockRepository stocks) {
         this.stocks = stocks;
     }
 
@@ -39,6 +39,7 @@ public class InventoryService {
         List<Stock> lockedStocks = lockStocks(quantityBySku);
         for (Stock stock : lockedStocks) {
             stock.setOnHand(stock.getOnHand() + quantityBySku.get(stock.getSku()));
+            stocks.save(stock);
         }
         return new ReceiveStockResponse(lockedStocks.stream().map(StockResponse::from).toList());
     }
@@ -59,6 +60,7 @@ public class InventoryService {
         }
         for (Stock stock : lockedStocks) {
             stock.setReserved(stock.getReserved() + quantityBySku.get(stock.getSku()));
+            stocks.save(stock);
         }
     }
 
@@ -67,6 +69,7 @@ public class InventoryService {
     public void release(Map<String, Long> quantityBySku) {
         for (Stock stock : lockStocks(quantityBySku)) {
             stock.setReserved(stock.getReserved() - quantityBySku.get(stock.getSku()));
+            stocks.save(stock);
         }
     }
 
@@ -77,6 +80,7 @@ public class InventoryService {
             long quantity = quantityBySku.get(stock.getSku());
             stock.setOnHand(stock.getOnHand() - quantity);
             stock.setReserved(stock.getReserved() - quantity);
+            stocks.save(stock);
         }
     }
 

@@ -8,8 +8,8 @@ import com.example.shop.entity.Product;
 import com.example.shop.entity.Stock;
 import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
-import com.example.shop.repository.ProductJpaRepository;
-import com.example.shop.repository.StockJpaRepository;
+import com.example.shop.repository.ProductRepository;
+import com.example.shop.repository.StockRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -18,10 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProductService {
 
-    private final ProductJpaRepository products;
-    private final StockJpaRepository stocks;
+    private final ProductRepository products;
+    private final StockRepository stocks;
 
-    public ProductService(ProductJpaRepository products, StockJpaRepository stocks) {
+    public ProductService(ProductRepository products, StockRepository stocks) {
         this.products = products;
         this.stocks = stocks;
     }
@@ -30,7 +30,7 @@ public class ProductService {
     public ProductResponse create(CreateProductRequest request) {
         Product product = new Product(request.sku(), request.name(), request.price());
         try {
-            products.saveAndFlush(product);
+            products.save(product);
         } catch (DataIntegrityViolationException e) {
             // Dữ liệu đã validate, nên ở đây chỉ có thể là trùng khoá chính. Để database bắt trùng
             // chắc chắn hơn hỏi "đã có chưa" rồi mới lưu: giữa hai bước đó, một request khác có
@@ -51,13 +51,16 @@ public class ProductService {
         }
         product.setName(request.name());
         product.setPrice(request.price());
+        products.save(product);
         return ProductResponse.from(product);
     }
 
     /** Xoá mềm: chỉ đánh dấu, vì các đơn cũ vẫn trỏ tới sản phẩm này. */
     @Transactional
     public void discontinue(String sku) {
-        findProduct(sku).setDiscontinued(true);
+        Product product = findProduct(sku);
+        product.setDiscontinued(true);
+        products.save(product);
     }
 
     @Transactional(readOnly = true)
