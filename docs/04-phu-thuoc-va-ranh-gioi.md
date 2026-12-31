@@ -16,7 +16,7 @@ Cửa hàng đang làm ăn được. Tháng này bạn nhận năm việc, và m
 | Việc được giao | Câu phải trả lời trước khi làm | Khái niệm | Mục |
 |----------------|--------------------------------|-----------|-----|
 | 1. Đổi sang cổng thanh toán mới | Những class nào phải sửa? | Phụ thuộc | 2 |
-| 2. Đổi tên trạng thái của đơn, vì sắp có thêm trạng thái giao hàng | Sửa một chỗ thì lan tới đâu? | Độ dính, độ gắn kết | 3 |
+| 2. Đổi tên trường `status` của đơn, vì sắp có thêm trạng thái giao hàng nên chữ này sẽ gây nhầm | Sửa một chỗ thì lan tới đâu? | Độ dính, độ gắn kết | 3 |
 | 3. Cho thủ kho xuất giao bằng dòng lệnh, không qua web | Phần nào dùng lại được? | Tách mối bận tâm | 4 |
 | 4. Thêm chức năng kiểm kê kho | Ai chặn những con số vô lý? | Đóng gói | 5 |
 | 5. Kiểm tra chuyện huỷ đơn đúng lúc cổng thanh toán hỏng | Làm sao dựng được tình huống đó? | Interface | 6 |
@@ -46,12 +46,13 @@ flowchart TD
 
 Ba cột trả lời ba câu hỏi khác nhau: **code đặt ở đâu** (trái), **quy tắc nằm ở đâu** (giữa), **bài toán chia thế nào**
 (phải). Cột trái chữa chỗ đau 1, 2, 4 của chương 3. Cột giữa chữa chỗ đau 3. Cột phải dành cho lúc cửa hàng lớn tới mức một
-người không còn hiểu hết.
+người không còn hiểu hết. Hình chỉ vẽ những đường chính: hai từ còn lại của chương này, độ gắn kết và tách mối bận tâm, thì
+bước nào cũng dùng tới.
 
 Dưới đây là mọi từ quan trọng trong sách, mỗi từ một câu. Đừng học thuộc. Đọc lướt một lần cho quen mặt, rồi quay lại khi gặp từ
 lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-niem/tra-cuu.md) có lời giải thích dài hơn.
 
-**Phần I. Đã gặp ở ba chương đầu**
+### Phần I. Đã gặp ở ba chương đầu
 
 | Từ | Một câu | Chương |
 |----|---------|--------|
@@ -60,7 +61,7 @@ lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-
 | Transaction Script | Mỗi thao tác là một kịch bản chạy từ trên xuống | 3 |
 | Deadlock | Hai bên giữ thứ bên kia cần, và chờ nhau mãi | 3, 21 |
 
-**Phần II. Khái niệm nền**
+### Phần II. Khái niệm nền
 
 | Từ | Một câu | Chương |
 |----|---------|--------|
@@ -70,6 +71,7 @@ lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-
 | Tách mối bận tâm (separation of concerns) | Mỗi phần code lo một loại việc | 4 |
 | Đóng gói (encapsulation) | Dữ liệu chỉ đổi được qua những method mà object cho phép | 4 |
 | Interface | Danh sách việc làm được, không nói làm bằng cách nào | 4 |
+| Ranh giới (boundary) | Chỗ mà một thay đổi dừng lại, không lan tiếp | 4 |
 | Dependency Inversion | Bên cần dùng viết interface, bên cung cấp phải làm theo | 5 |
 | Dependency Injection | Object được đưa cho thứ nó cần, không tự tạo lấy | 5 |
 | Inversion of Control | Framework gọi code của bạn, không phải bạn gọi nó | 5 |
@@ -82,12 +84,12 @@ lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-
 | Test kiến trúc | Test kiểm tra ai được phép biết ai, không kiểm tra kết quả | 7 |
 | Lõi và hạ tầng | Phần vẫn đúng khi đổi công nghệ, và phần công nghệ | 8 |
 | Use case | Một việc người dùng muốn làm, như "xác nhận đơn" | 8 |
-| Port, boundary | Cửa vào, cửa ra của lõi, viết dưới dạng interface | 8 |
+| Port (Hexagonal), boundary (Clean) | Cửa vào, cửa ra của lõi, viết dưới dạng interface. Hẹp hơn "ranh giới" ở trên | 8 |
 | Adapter, gateway | Người phiên dịch giữa lõi và một công nghệ cụ thể | 8 |
 | Presenter | Đổi kết quả thành thứ để hiển thị | 8 |
 | DTO | Object chỉ để chở dữ liệu | 3, 8 |
 
-**Phần III. DDD chiến lược: hiểu và chia bài toán**
+### Phần III. DDD chiến lược: hiểu và chia bài toán
 
 | Từ | Một câu | Chương |
 |----|---------|--------|
@@ -102,7 +104,7 @@ lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-
 | Shared Kernel | Phần nhỏ mà hai vùng đồng ý dùng chung | 14 |
 | Conformist, Open Host Service và các kiểu quan hệ khác | Những cách hai vùng sống cạnh nhau: ai theo ai, ai phục vụ ai | 14 |
 
-**Phần IV. DDD chiến thuật: viết model**
+### Phần IV. DDD chiến thuật: viết model
 
 | Từ | Một câu | Chương |
 |----|---------|--------|
@@ -110,17 +112,17 @@ lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-
 | Rich domain model | Class vừa giữ dữ liệu vừa giữ quy tắc của dữ liệu đó | 15 |
 | Tell, Don't Ask | Bảo object làm, đừng hỏi dữ liệu của nó rồi quyết thay | 15 |
 | Value Object | Thứ chỉ quan trọng ở giá trị, như 200.000đ | 16 |
-| Entity | Thứ có danh tính riêng, đổi nội dung vẫn là nó, như một đơn hàng | 17 |
+| Entity (của DDD) | Thứ có danh tính riêng, đổi nội dung vẫn là nó, như một đơn hàng. Khác với entity của JPA ở chương 3 | 17 |
 | Factory | Nơi tạo object sao cho nó đúng ngay từ đầu | 17 |
 | Invariant | Điều phải đúng mỗi khi một thao tác xong | 18 |
 | Validation | Kiểm tra dữ liệu gửi vào để báo lỗi cho dễ hiểu; khác với invariant | 18 |
 | Aggregate | Nhóm object luôn đúng cùng nhau, chỉ có một cửa vào | 19, 20 |
 | Khoá bi quan, khoá lạc quan | Khoá trước rồi làm; hoặc cứ làm, lúc lưu mới kiểm tra | 3, 21 |
-| Repository | Nơi cất và lấy cả một aggregate, không lộ ra database | 22 |
+| Repository (của DDD) | Nơi cất và lấy cả một aggregate, không lộ ra database. Hẹp hơn repository của Spring Data ở chương 3 | 22 |
 | Persistence Ignorance | Model không biết mình được lưu bằng cách nào | 22 |
 | Application Service | Người điều phối: gọi đúng thứ tự, không tự giữ quy tắc | 23 |
 
-**Phần V trở đi. Kiến trúc, và khi nghiệp vụ lớn lên**
+### Phần V trở đi. Kiến trúc, và khi nghiệp vụ lớn lên
 
 | Từ | Một câu | Chương |
 |----|---------|--------|
@@ -192,13 +194,14 @@ grep '^import' n-layer/src/main/java/com/example/shop/service/OrderService.java 
 
 | Nhóm | Số `import` | Đổi khi nào |
 |------|-------------|-------------|
-| Của cửa hàng | 17 | Khi cửa hàng muốn khác đi |
+| Dữ liệu và quy tắc của cửa hàng: `dto`, `entity`, `error` | 12 | Khi cửa hàng, hoặc màn hình của cửa hàng, muốn khác đi |
+| Đường ra bên ngoài: `payment`, `repository` | 5 | Khi đổi cổng thanh toán, đổi cách lưu |
 | Spring | 3 | Khi nâng phiên bản hoặc đổi framework |
 | Java | 5 | Gần như không bao giờ |
 | JPA | **0** | |
 
-Số 0 ở dòng cuối đáng ngờ. Chương 3 nói service dính chặt vào JPA, vậy mà không có `import` nào. Phần "Thử phá" sẽ cho thấy
-vì sao.
+Cả 25 dòng nằm chung một class, mà chúng đổi vì bốn lý do khác nhau. Còn số 0 ở dòng cuối thì đáng ngờ. Chương 3 nói service
+dính chặt vào JPA, vậy mà không `import` nào nhắc tới. Phần "Thử phá" sẽ cho thấy vì sao.
 
 ### Đừng nhầm với
 
@@ -268,8 +271,10 @@ service/OrderService.java:169: error: cannot find symbol
 110 errors
 ```
 
-Lỗi nằm ở 14 trong 39 file, riêng `OrderService` có 8 lỗi. Dòng 142 gọi `paymentAttempts.findById(...)`. Method đó không do
-ta viết: nó thừa kế từ `JpaRepository`. Đây là **phụ thuộc gián tiếp**: A cần B, B cần C, nên A cũng cần C.
+Lỗi nằm ở 14 trong 39 file, riêng `OrderService` có 8 lỗi. Hai lỗi đầu là hai kiểu khác nhau:
+
+- **Dòng 25** là một `import` thật: `PageRequest`, của Spring Data. Trong bảng trên nó lẫn vào nhóm Spring, nhưng nó đi kèm thư viện JPA, nên cũng mất theo.
+- **Dòng 142** gọi `paymentAttempts.findById(...)`. Method đó không do ta viết: nó thừa kế từ `JpaRepository`. Không dòng `import` nào báo trước điều này. Đây là **phụ thuộc gián tiếp**: A cần B, B cần C, nên A cũng cần C.
 
 ```mermaid
 flowchart LR
@@ -303,16 +308,20 @@ thấy một `import` lạ.
 **Thừa khi** thứ bị phụ thuộc gần như không đổi. Không ai cần tránh `java.util.List`. Và đừng cắt chỉ vì con số: 25 dòng
 `import` không nói lên điều gì, cho tới khi bạn hỏi từng nhóm "cái này đổi vì ai?".
 
-Biết `OrderService` cần năm thứ rồi. Nhưng hai class cùng cần nhau thì có khi sửa rất dễ, có khi sửa rất đau. Khác nhau ở
-**mức độ**.
+Giờ trả lời được việc số 1: viết một class cho cổng mới, rồi sửa `OrderService`, class duy nhất đang gọi tên cổng cũ. Sửa
+ít, nhưng phải sửa đúng chỗ giữ quy tắc của đơn hàng.
+
+Cùng là phụ thuộc, có cái sửa rất dễ, có cái sửa rất đau. Khác nhau ở **mức độ**.
 
 ## 3. Độ dính và độ gắn kết
 <!-- khái niệm: Độ dính và độ gắn kết -->
 
 ### Chuyện hỏng
 
-Cùng tuần đó có ba người mở `OrderService`: bạn đổi cổng thanh toán, một người thêm quy tắc khi thêm món, một người sửa việc
-xuất giao. Ba việc không liên quan gì nhau, mà cả ba sửa cùng một file và đụng nhau lúc gộp code.
+Việc số 2 nghe nhỏ nhất: đổi tên một trường. "Chắc hai, ba file", bạn nói. Đúng hay sai, phần "Thử phá" sẽ đếm. Nhưng file
+phải sửa nhiều chỗ nhất lại là `OrderService`, và tuần này nó rất đông người. Có tới ba người đang sửa nó: bạn đổi cổng
+thanh toán, một người thêm quy tắc khi thêm món, một người sửa việc xuất giao. Ba việc không liên quan gì nhau, mà cả ba sửa
+cùng một file và đụng nhau lúc gộp code.
 
 Người viết test cho việc thêm món còn khổ hơn. Thêm món chỉ cần đơn và sản phẩm. Nhưng muốn có một `OrderService` để gọi
 `addLine`, họ phải đưa đủ năm thứ vào constructor, có cả cổng thanh toán.
@@ -341,14 +350,26 @@ thuộc về việc ăn. Ngăn "đồ linh tinh": pin nằm cạnh hoá đơn, t
 | `cancel` | ● | | | ● | ● |
 | `confirm` | ● | | ● | ● | ● |
 
-Chín method, và không method nào cần đủ năm thứ. Bảng càng nhiều ô trống thì class càng giống ngăn "đồ linh tinh".
+Chín method, và không method nào cần đủ năm thứ: 16 trong 45 ô có dấu. Cùng cách đó, đây là `ProductService`, 6 trong 10 ô:
+
+| | `products` | `stocks` |
+|---|:---:|:---:|
+| `create` | ● | ● |
+| `update`, `discontinue`, `get`, `search` | ● | |
+
+Con số chỉ là gợi ý. `InventoryService` chỉ nhận một thứ trong constructor nên bảng của nó luôn kín, mà điều đó không chứng
+minh được gì. Câu hỏi quyết định là: **ai yêu cầu thì method này đổi?**
+
+- `ProductService`: cả năm method đều đổi khi người quản lý sản phẩm yêu cầu. Một người, vậy là gắn kết.
+- `OrderService`: `addLine` đổi khi người bán yêu cầu, `ship` khi người xuất giao yêu cầu. `confirm` thì có tới ba người:
+  người bán, thủ kho, và bên cổng thanh toán. Nhiều người, vậy là gắn kết kém, dù method nào cũng nói về đơn hàng.
 
 ### Đừng nhầm với
 
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | "Dính là xấu" | Hai phần không dính gì nhau thì cũng không làm được việc gì chung. Mục tiêu là dính *ít* và dính *rõ ràng* |
-| "Gắn kết là phải nhỏ" | `ProductService` có năm thao tác trong 89 dòng, thao tác nào cũng về sản phẩm. Nó gắn kết tốt, không cần tách |
+| "Gắn kết là phải nhỏ" | `ProductService` có tới năm thao tác mà vẫn gắn kết tốt, vì cả năm phục vụ cùng một người. Một class 20 dòng lo hai việc lạ nhau thì vẫn kém |
 | "Tách ra là hết dính" | Mười class nhỏ gọi nhau thành vòng còn khó sửa hơn một class to |
 
 ### Trước và sau
@@ -376,35 +397,42 @@ public AddOrderLineInteractor(
 ```
 
 Ba thứ, và method duy nhất dùng cả ba. `OrderGateway` và `ProductGateway` là nơi lấy đơn và sản phẩm, `TransactionRunner` lo
-việc mở transaction. Người sửa thêm món và người sửa xuất giao giờ mở hai file khác nhau.
+việc mở transaction. Người sửa thêm món và người sửa xuất giao giờ mở hai file khác nhau: **gắn kết** tốt hơn. Và class này
+không nhắc gì tới cổng thanh toán, nên đổi cổng không đụng tới việc thêm món: **ít dính** hơn.
 
 ### Thử phá
 
-Việc số 2: đổi tên trạng thái của đơn. Có hai cái tên để đổi. Hãy đoán số file phải sửa của mỗi cái, rồi mới đọc tiếp.
+Việc số 2: đổi tên trường `status`. Thật ra có hai cái tên: tên **cột** trong database, và tên **trường** trong class
+`Order`. Hãy đoán số file phải sửa của mỗi cái, rồi mới đọc tiếp.
 
-**Lần một: đổi tên cột trong database**, từ `status` thành `order_status`. Sửa `V1__init.sql`, rồi thêm `@Column(name =
+**Lần một: đổi tên cột**, từ `status` thành `order_status`. Sửa trong `V1__init.sql`, rồi thêm `@Column(name =
 "order_status")` trên trường `status` của `Order`. Chạy `./gradlew :n-layer:test`: cả 78 test pass. Chỉ **2 file**, vì cả
 ứng dụng chỉ có một chỗ biết tên cột.
 
-> Chỉ chạy test thôi, đừng chạy ứng dụng. Test dựng database mới mỗi lần. Còn database trên máy bạn đã chạy `V1__init.sql` cũ, nên
-> ứng dụng sẽ từ chối khởi động.
+> Chỉ chạy test thôi, đừng tự bật ứng dụng. Test dựng database mới mỗi lần. Còn database trên máy bạn đã chạy
+> `V1__init.sql` cũ, nên ứng dụng sẽ từ chối khởi động.
 
-**Lần hai: đổi tên trường trong Java**, từ `status` thành `state`, cùng getter và setter. Sửa bằng tay, đừng dùng chức năng
-Rename của IDE, để thấy ai nhắc bạn. Đi lần lượt thì gặp ba bức tường:
+**Lần hai: đổi tên trường**, từ `status` thành `state`, cùng getter và setter. Chạy `git restore n-layer` để bỏ lần một
+trước đã. Sửa bằng tay, đừng dùng chức năng Rename của IDE, để thấy ai nhắc bạn. Mỗi lượt chạy một lệnh, sửa theo lỗi, rồi
+sang lượt sau:
 
-| Lượt | Lỗi báo ra | Phải sửa |
-|------|------------|----------|
-| 1. Biên dịch | 13 lỗi `cannot find symbol` | 12 chỗ trong `OrderService`, 1 chỗ trong `OrderResponse` |
-| 2. Khởi động | `Could not resolve attribute 'status' of 'com.example.shop.entity.Order'` | Câu truy vấn viết trong một chuỗi, ở `OrderJpaRepository` |
-| 3. Khởi động lại | `missing column [state] in table [orders]` | Thêm `@Column(name = "status")`, vì Hibernate lấy tên trường làm tên cột |
+| Lượt | Lệnh | Lỗi báo ra | Phải sửa |
+|------|------|------------|----------|
+| 1 | `./gradlew :n-layer:compileJava` | 13 lỗi `cannot find symbol` | 12 chỗ trong `OrderService`, 1 chỗ trong `OrderResponse` |
+| 2 | `./gradlew :n-layer:test` | `missing column [state] in table [orders]` | Thêm `@Column(name = "status")` trong `Order`, vì Hibernate lấy tên trường làm tên cột |
+| 3 | `./gradlew :n-layer:test` | `Could not resolve attribute 'status' of 'com.example.shop.entity.Order'` | Hai chỗ `o.status` trong câu truy vấn ở `OrderJpaRepository` |
+
+Ở lượt 2 và 3, test hỏng ngay lúc bật ứng dụng. Lỗi thật nằm sâu trong một đoạn dài, nên hãy tìm đúng những chữ ở cột "Lỗi
+báo ra".
 
 Tổng cộng **4 file**, và 78 test pass trở lại. Con số 4 không đáng sợ. Đáng để ý là *ai nhắc bạn*:
 
 - Lượt 1 là **dính mà compiler thấy**. Nhiều chỗ, nhưng máy liệt kê hết cho bạn trong vài giây.
-- Lượt 2 và 3 là **dính ngầm**: một chuỗi, và một thói quen đặt tên. Compiler im lặng, tới lúc chạy mới vỡ. Không có test nào khởi động ứng dụng thì tới lúc đưa lên máy chủ bạn mới biết.
+- Lượt 2 và 3 là **dính ngầm**: một thói quen đặt tên, và một chuỗi. Compiler im lặng, tới lúc chạy mới vỡ. Không có test nào khởi động ứng dụng thì tới lúc đưa lên máy chủ bạn mới biết.
 
 Còn một cái tên nữa không hề đổi: `status` trong JSON trả cho khách. `OrderResponse` đứng giữa nên ứng dụng của An không
-biết gì về chuyện này. Chỗ mà thay đổi dừng lại như vậy gọi là một **ranh giới**.
+biết gì về chuyện này. Chỗ mà một thay đổi dừng lại, không lan tiếp, gọi là một **ranh giới**. Nửa còn lại của chương nói về
+ba cách dựng ranh giới.
 
 ### Được gì, mất gì
 
@@ -472,22 +500,26 @@ Với ứng dụng web, ba loại việc hay gặp nhất là:
 
 | Loại việc | Câu hỏi nó trả lời | Đổi khi ai yêu cầu | Trong `n-layer` |
 |-----------|--------------------|--------------------|-----------------|
-| Nói chuyện với bên ngoài | Nhận gì, trả lời bằng định dạng nào | Người làm giao diện | `controller`, `dto` |
-| Nghiệp vụ | Được làm gì, không được làm gì | Chủ cửa hàng | `service` |
+| Nói chuyện với bên ngoài | Nhận gì, trả lời bằng định dạng nào | Người làm giao diện, đối tác | `controller`, `dto`, `payment` |
+| Nghiệp vụ | Được làm gì, không được làm gì | Người của cửa hàng: người bán, thủ kho... | `service`, `error`, dữ liệu trong `entity` |
 | Lưu trữ | Cất ở đâu, đọc lại thế nào | Người lo database | `repository` |
 
-Chia lớp ở chương 3 chính là ý này áp dụng cho cả ứng dụng.
+Đây là cách chia thô. Trong riêng loại "nghiệp vụ" vẫn còn nhiều người yêu cầu khác nhau, nên `OrderService` đúng loại việc
+mà vẫn gắn kết kém như mục 3 đã thấy.
+
+Chia lớp ở chương 3 chính là ý này áp dụng cho cả ứng dụng. Nó chưa tách được hết: các class trong `entity` vừa chứa dữ liệu
+nghiệp vụ, vừa mang annotation của JPA. Chương 22 tách nốt chỗ đó.
 
 ### Đừng nhầm với
 
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
-| Chia thư mục | Đặt file đúng thư mục chưa phải là tách. `ProductService` nằm trong `service`, nhưng có method `escapeLike` lo ký tự đặc biệt của SQL |
+| Chia thư mục | Đặt file đúng thư mục chưa phải là tách. `ProductService` nằm trong `service`, nhưng có một method phụ, `escapeLike`, lo ký tự đặc biệt của SQL |
 | Độ gắn kết | Độ gắn kết là thước đo. Tách mối bận tâm là một cách làm để số đo đó tốt lên |
 
 ### Trước và sau
 
-"Trước" là đoạn ở phần "Chuyện hỏng". Còn đây là `ship` thật trong `OrderService`. Nó chỉ nói chuyện của cửa hàng:
+"Trước" là đoạn ở phần "Chuyện hỏng". Còn đây là `ship` thật trong `OrderService`. Không có gì của HTTP trong đó:
 
 <!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
 ```java
@@ -516,7 +548,8 @@ private static HttpStatus statusOf(ErrorCode code) {
 }
 ```
 
-Nhờ vậy việc số 3 chỉ còn là viết thêm một cửa vào, không chép lại quy tắc nào:
+Nhờ vậy việc số 3 chỉ còn là viết thêm một cửa vào, không chép lại quy tắc nào. (Vẫn còn một chỗ trộn nhỏ: `ship` trả về
+`OrderResponse`, một DTO dựng cho JSON. Dòng lệnh bỏ qua nó được; chương 8 gỡ nốt.)
 
 <!-- minh hoạ -->
 ```java
@@ -587,6 +620,7 @@ Việc số 4: kiểm kê. Thủ kho đếm lại, thấy `AO-THUN` chỉ còn 1
 
 <!-- minh hoạ -->
 ```java
+@Transactional
 public void stocktake(String sku, long counted) {
     Stock stock = stocks.findById(sku).orElseThrow();
     stock.setOnHand(counted);
@@ -595,6 +629,9 @@ public void stocktake(String sku, long counted) {
 
 Nhưng lúc đó đang có 5 áo giữ cho các đơn đã xác nhận. Tồn 1, giữ 5, vậy là **khả dụng âm 4**. Quy tắc R9 nói số giữ không
 được vượt tồn. Bạn không biết quy tắc đó, và class `Stock` cũng không nói cho bạn: nó vui vẻ nhận số 1.
+
+Tới lúc lưu thì database mới chặn, nhờ ràng buộc trong `V1__init.sql`. Nhưng thủ kho chỉ thấy câu "Dữ liệu vừa bị người khác
+thay đổi. Hãy tải lại rồi thử lại." Họ thử lại cả buổi chiều, và lần nào cũng vậy.
 
 ### Vì sao nó ra đời
 
@@ -648,11 +685,18 @@ Cùng một việc: giữ hàng. Ở `n-layer`, service hỏi số liệu, tự 
 
 <!-- trích: n-layer/src/main/java/com/example/shop/service/InventoryService.java -->
 ```java
-long available = stock.getOnHand() - stock.getReserved();
-long needed = quantityBySku.get(stock.getSku());
-if (needed > available) {
-    throw new BusinessException(
-    // ...
+for (Stock stock : lockedStocks) {
+    long available = stock.getOnHand() - stock.getReserved();
+    long needed = quantityBySku.get(stock.getSku());
+    if (needed > available) {
+        throw new BusinessException(
+                ErrorCode.INSUFFICIENT_STOCK,
+                "Sản phẩm %s cần %d nhưng chỉ còn %d."
+                        .formatted(stock.getSku(), needed, available));
+    }
+}
+for (Stock stock : lockedStocks) {
+    stock.setReserved(stock.getReserved() + quantityBySku.get(stock.getSku()));
 }
 ```
 
@@ -682,8 +726,23 @@ private void change(long newOnHand, long newReserved) {
 }
 ```
 
-Mọi thay đổi đều đi qua `change`. Người viết chức năng kiểm kê sẽ phải thêm một method vào `StockItem`, thấy ngay `change` ở
-đó, và nếu để tồn nhỏ hơn số đang giữ thì bị chặn lại kèm lý do.
+Mọi thay đổi đều đi qua `change`. Giờ quay lại việc số 4. Không có `setOnHand` để gọi, nên người viết kiểm kê phải thêm một
+method vào chính `StockItem`, ngay cạnh những quy tắc của nó:
+
+<!-- minh hoạ -->
+```java
+public void stocktake(long counted) {
+    if (counted < reserved) {
+        throw new CountedBelowReservedException(sku.value(), counted, reserved);
+    }
+    change(counted, reserved);
+}
+```
+
+Thủ kho không đếm sai: trên kệ đúng là còn 1. Cái sai là *cặp số* "tồn 1, giữ 5", tức là cửa hàng đang hứa nhiều hơn số mình
+có. Có câu `if` thì thủ kho biết phải làm gì tiếp: "Đang giữ 5 cho khách mà chỉ còn 1. Hãy huỷ bớt đơn trước, rồi nhập lại số
+kiểm kê." Lỡ quên câu `if` thì `change` vẫn chặn. Exception của `change` chỉ dành cho lập trình viên đọc trong nhật ký, còn
+thủ kho thấy lời báo lỗi chung chung. Nhưng cặp số sai không lọt được.
 
 ### Thử phá
 
@@ -695,9 +754,19 @@ Giả sử ai đó lỡ xoá đoạn kiểm tra trong `InventoryService.reserve`
 | Ai chặn | `InventoryService` | Ràng buộc `check` của bảng `stock` |
 | Mã lỗi | `INSUFFICIENT_STOCK` | `CONCURRENT_MODIFICATION` |
 | Lời nhắn | Sản phẩm QUAN-JEAN cần 5 nhưng chỉ còn 1. | Dữ liệu vừa bị người khác thay đổi. Hãy tải lại rồi thử lại. |
+| Tiền của khách | Chưa thu | **Đã thu** |
 
-Database cứu được dữ liệu, nhưng khách được bảo "thử lại", và thử lại bao nhiêu lần cũng vậy. Đây là cái lưới cuối mà chương
-3 nhắc tới: biết từ chối, không biết giải thích.
+Dòng cuối là chỗ đau nhất. Nhớ lại thứ tự ở chương 3: giữ hàng ở bước 4, thu tiền ở bước 5, lưu ở bước 7. Mất đoạn kiểm tra
+ở bước 4 thì tới bước 7 database mới chặn, và lúc đó tiền đã thu. Nhật ký của test C4 ghi đúng như vậy (đã rút gọn;
+đơn trong test còn có 2 áo, nên số tiền là 2.150.000đ):
+
+```text
+Thu 2150000 đồng, giao dịch PAY-377a45e7-...
+ERROR: new row for relation "stock" violates check constraint "stock_check"
+```
+
+Rollback không trả lại được tiền. Đây là cái lưới cuối mà chương 3 nhắc tới: nó cứu được số liệu trong kho, nhưng chặn quá
+muộn và không biết giải thích.
 
 Danh sách cũng là một cửa hở. Một dòng `order.getLines().clear()` ở bất cứ đâu cũng biên dịch được. Tác giả chạy thử với một
 đơn có 2 áo: đơn còn **0 dòng**, mà tổng tiền vẫn là **400.000đ**. Method `getLines()` trả về chính danh sách bên trong, nên
@@ -707,7 +776,7 @@ có `private` cũng không ngăn được.
 
 | | Bằng chứng |
 |---|------------|
-| **Được:** chức năng mới không lách được quy tắc | `Stock` nhận tồn 1, giữ 5. `StockItem` ném lỗi |
+| **Được:** chức năng mới không lách được quy tắc | Tồn 1, giữ 5: `Stock` nhận, `StockItem` ném lỗi ngay |
 | **Được:** đổi bên trong mà bên ngoài không biết | `StockItem` đang lưu tồn và số giữ. Giả sử đổi sang lưu tồn và khả dụng, người gọi `reserve` không phải sửa |
 | **Mất:** class dài hơn | `Stock` 46 dòng, `StockItem` 102 dòng, tính cả chú thích |
 | **Mất:** muốn làm gì mới cũng phải thêm method | Kiểm kê không còn là một dòng `setOnHand` |
@@ -728,8 +797,10 @@ Hỏi một câu: **có tổ hợp giá trị nào là sai không?**
 ### Chuyện hỏng
 
 Việc số 5: An huỷ một đơn đã trả tiền, đúng lúc cổng thanh toán hỏng nên không hoàn tiền được. Chuyện gì xảy ra với đơn?
-Muốn kiểm tra thì phải làm cho cổng hỏng *đúng lúc hoàn tiền*. Mà `OrderService` chỉ nhận đúng một class,
-`FakePaymentClient`. Vậy là người viết phải gài một mật mã vào chính class đang chạy trong ứng dụng, ở
+Muốn kiểm tra thì phải làm cho cổng hỏng *đúng lúc hoàn tiền*. Nhưng `OrderService` đòi đích danh một class,
+`FakePaymentClient`. Vậy chỉ có hai đường, và đường nào cũng gượng.
+
+**Đường thứ nhất: gài sẵn một mật mã** vào chính class đang chạy trong ứng dụng. Repo đang làm vậy, ở
 [FakePaymentClient.java](../n-layer/src/main/java/com/example/shop/payment/FakePaymentClient.java):
 
 <!-- trích: n-layer/src/main/java/com/example/shop/payment/FakePaymentClient.java -->
@@ -740,7 +811,11 @@ public void refund(String paymentReference, long amount) {
     }
 ```
 
-Cổng ở đây vốn là đồ giả nên còn gài được. Tháng sau dùng cổng thật thì không ai cho bạn gài mật mã vào hệ thống của họ.
+Cổng này vốn là đồ giả nên gài được. Tháng sau dùng cổng thật thì không ai cho bạn gài mật mã vào hệ thống của họ.
+
+**Đường thứ hai: giả lập chính class đó**, bằng Mockito như bài tập 3 của chương 3, hoặc bằng một class con ghi đè `refund`.
+Làm được. Nhưng bản giả bám vào một class cụ thể, nên đổi cổng thì hỏng luôn cả test. Còn `OrderService` thì vẫn phải sửa,
+như ở việc số 1.
 
 ### Vì sao nó ra đời
 
@@ -784,9 +859,9 @@ public interface PaymentGateway {
     void refund(String paymentReference, long amount);
 ```
 
-Class lo việc xác nhận đơn chỉ biết tới thực đơn này:
+Class lo việc huỷ đơn chỉ biết tới thực đơn này:
 
-<!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/ConfirmOrderInteractor.java -->
+<!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/CancelOrderInteractor.java -->
 ```java
 private final PaymentGateway payment;
 ```
@@ -823,19 +898,34 @@ thay class bên trong được. Nhưng test cho riêng phần nghiệp vụ thì
 
 ### Thử phá
 
-Có `interface` rồi thì thay lúc nào cũng dễ? Thử viết một bản giả của kho đơn hàng cho `n-layer`, lưu trong bộ nhớ. Tạo một
-class trống trong thư mục test:
+Có `interface` rồi thì thay lúc nào cũng dễ? Thử viết một bản giả của nơi lưu đơn hàng cho `n-layer`, giữ mọi thứ trong bộ
+nhớ. Tạo file `n-layer/src/test/java/com/example/shop/InMemoryOrders.java`:
 
 <!-- minh hoạ -->
 ```java
+package com.example.shop;
+
+import com.example.shop.repository.OrderJpaRepository;
+
 class InMemoryOrders implements OrderJpaRepository {}
 ```
 
-Compiler đòi bạn viết method còn thiếu, mỗi lần báo một method. Tác giả đếm trước giúp bạn: **33 method**, vì
-`OrderJpaRepository` thừa kế trọn bộ của Spring Data. Trong khi `OrderGateway`, thứ đóng vai trò đó ở bản Clean, chỉ có
-**3**: tìm đơn, tìm đơn và khoá, lưu đơn.
+```bash
+./gradlew :n-layer:compileTestJava
+```
+
+```text
+InMemoryOrders.java:5: error: InMemoryOrders is not abstract and does not override
+abstract method findSummaries(OrderStatus,Pageable) in OrderJpaRepository
+```
+
+Viết xong method đó, compiler đòi method tiếp theo. Tác giả đếm trước giúp bạn: tổng cộng **33 method**. Ba cái do repo này
+khai báo, 30 cái còn lại thừa kế từ Spring Data. Ở bản Clean, cùng những việc đó chỉ cần **5 method**, chia vào ba interface
+nhỏ: `OrderGateway` (3), `OrderNumberGenerator` (1), `OrderSummaryGateway` (1).
 
 Một thực đơn 33 món mà khách chỉ gọi vài món thì bếp nào thay vào cũng khổ. Interface tốt chỉ ghi những gì **người dùng nó cần**.
+
+Xong thì tự xoá file `InMemoryOrders.java`. Lệnh `git restore` không xoá file mới tạo.
 
 ### Được gì, mất gì
 
@@ -876,9 +966,23 @@ thật ra là một. Mỗi lần thêm method phải sửa hai file mà chẳng 
 Chưa chắc thì **khoan tạo**. Cũng trong bài phỏng vấn năm 2005, Gamma nói rằng IDE ngày nay tách interface ra sau rất dễ,
 nên không cần nghĩ sẵn từ đầu.
 
-## 7. Năm từ, một dòng code
+## 7. Năm việc, và những ranh giới
 
-Quay lại dòng đã gây ra việc số 1:
+Cuối tháng, nhìn lại năm việc đã nhận:
+
+| Việc | Câu trả lời | Ranh giới: thay đổi dừng ở đâu | `n-layer` có chưa |
+|------|-------------|--------------------------------|-------------------|
+| 1. Đổi cổng thanh toán | Class cho cổng mới, và `OrderService` | Ở một interface như `PaymentGateway`: đổi cổng, nghiệp vụ không phải sửa | **Chưa** |
+| 2. Đổi tên trường `status` | 4 file, trong đó hai chỗ compiler không thấy | Ở `OrderResponse`: đổi tên bên trong, JSON của khách không đổi | Có |
+| 3. Xuất giao bằng dòng lệnh | Gọi lại `ship`, không chép quy tắc | Ở `GlobalExceptionHandler`: đổi số HTTP, service không phải sửa | Có |
+| 4. Kiểm kê kho | Object tồn kho phải tự chặn cặp số vô lý | Ở các method của `StockItem`: đổi quy tắc hay cách lưu tồn, người gọi không phải sửa | **Chưa** |
+| 5. Huỷ đơn đúng lúc cổng hỏng | Đơn vẫn `CONFIRMED`, hàng vẫn giữ | Như việc 1: đưa cổng giả vào test, nghiệp vụ không phải sửa | **Chưa** |
+
+Cột thứ ba là ý chính của chương. **Phần lớn việc của kiến trúc là chọn xem nên đặt ranh giới ở đâu.** Phụ thuộc và độ dính
+cho biết chỗ nào cần một ranh giới. Tách mối bận tâm, đóng gói và interface là ba cách để dựng nó.
+
+`PaymentGateway` và `StockItem` bạn vừa đọc là của hai bản Clean. Trong `n-layer` thì ba việc còn thiếu ranh giới. Việc 4 bạn
+sẽ tự dựng ở bài tập 4. Việc 1 và 5 vướng ở cùng một dòng. Hãy soi dòng đó bằng cả năm từ:
 
 <!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
 ```java
@@ -891,7 +995,7 @@ private final FakePaymentClient paymentClient;
 | Độ dính | Đổi cổng thì phải mở class giữ quy tắc. Độ gắn kết cũng kém: chỉ 2 trong 9 method dùng tới nó |
 | Tách mối bận tâm | Việc gọi cổng đã nằm riêng một class. Chỗ này làm tốt |
 | Đóng gói | Cổng nhớ kết quả theo key trong một trường `private` không có getter. Chỗ này cũng tốt |
-| Interface | Chưa có, nên không thay được |
+| Interface | Chưa có, nên đổi cổng là phải sửa `OrderService` |
 
 Vậy cứ thêm một interface là xong? Gần xong. Bạn sẽ làm việc đó ở bài tập 3, và vướng một câu hỏi: interface ấy **ai viết,
 và đặt ở đâu**? Đặt cạnh cổng thanh toán, hay đặt cạnh nghiệp vụ? Nghe như chuyện xếp thư mục, nhưng đó là chìa khoá chung
@@ -915,16 +1019,16 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer`, và xoá file 
    thấy class đang lo chuyện của database?
 2. **Đổi tên, đoán trước.** Trong `Stock`, đổi trường `reserved` thành `held`, cùng getter và setter, sửa bằng tay. Trước khi làm, viết ra: compiler báo ở những
    file nào, và còn chỗ nào compiler không thấy? Rồi làm thật, chạy `./gradlew :n-layer:test --tests '*Stock*'`.
-3. **Tách một interface.** Trong `n-layer`, tạo `PaymentClient` có hai method `charge` và `refund`, cho `FakePaymentClient` hiện thực nó, và cho `OrderService` dùng nó. Chạy cả 78
-   test. Bạn sửa mấy file? `OrderService` còn phụ thuộc gì vào package `payment` không?
-4. **Đóng gói `Stock`.** Vẫn ở `n-layer`: bỏ `setReserved`, thay bằng ba method `reserve`, `release`, `deduct`, và để `reserve` tự từ chối khi không đủ hàng. `InventoryService` ngắn đi hay
+3. **Tách một interface.** Trong package `payment` của `n-layer`, tạo interface `PaymentClient` có hai method `charge` và `refund`, cho `FakePaymentClient` hiện thực nó, và cho `OrderService` dùng nó. Chạy cả 78
+   test. Bạn sửa mấy file? `OrderService` còn phụ thuộc gì vào package `payment` không? (Chương 5 sẽ dời interface này đi chỗ khác.)
+4. **Đóng gói `Stock`.** Vẫn ở `n-layer`: bỏ cả `setOnHand` lẫn `setReserved`, thay bằng bốn method `receive`, `reserve`, `release`, `deduct`, và để `reserve` tự từ chối khi không đủ hàng. `InventoryService` ngắn đi hay
    dài ra? Vòng `for` kiểm tra trước giờ không còn, sao quy tắc R10 (giữ đủ cả đơn, hoặc không giữ gì) vẫn đúng?
 
 ## Tự kiểm tra
 
 1. `OrderService` không có dòng `import` nào của JPA. Vì sao bỏ JPA thì nó vẫn không biên dịch được?
 2. Độ dính và độ gắn kết khác nhau ở điểm nào? Ta muốn cái nào cao, cái nào thấp?
-3. Vì sao đổi tên cột trong database chỉ sửa 2 file, còn đổi tên trường trong Java lại sửa 4 file?
+3. Vì sao đổi tên cột chỉ sửa 2 file, còn đổi tên trường trong Java lại sửa 4 file? Ranh giới nào giữ cho JSON của khách không đổi?
 4. Một class có mọi trường là `private`, kèm đủ getter và setter. Nó đã được đóng gói chưa? Nêu một ví dụ.
 5. `OrderJpaRepository` cũng là interface. Vì sao viết bản giả cho nó khó hơn hẳn so với `OrderGateway`?
 

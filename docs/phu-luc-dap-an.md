@@ -113,11 +113,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Bài tập**
 
-1. `ProductService` có 4 dòng `import` của Spring, `InventoryService` có 2. Hai dòng `@Service` và `@Transactional` thì class nào
-   cũng có. `ProductService` thêm `PageRequest` của Spring Data, và `DataIntegrityViolationException`: tên lỗi mà database báo khi SKU
-   bị trùng. Dòng cuối cho thấy service đang lo chuyện của database.
+1. `ProductService` có 4 dòng `import` của Spring, `InventoryService` có 2. Hai dòng `@Service` và `@Transactional` thì class nào cũng có. `ProductService` thêm `PageRequest`, thứ đi kèm thư viện JPA như ở mục 2, và `DataIntegrityViolationException`: tên lỗi mà database báo khi SKU bị trùng. Dòng cuối cho thấy service đang lo chuyện của database.
 
-2. Compiler báo 6 lỗi, ở `InventoryService` và `StockResponse`. Chỗ nó không thấy là tên cột: khởi động thì gặp
+2. Compiler báo 6 lỗi, ở `InventoryService` và `StockResponse`. Sửa xong lại hiện thêm 3 lỗi: với `setReserved(getReserved() + ...)`, nó báo cái bên trong trước. Chỗ nó không thấy là tên cột: khởi động thì gặp
    `missing column [held] in table [stock]`. Thêm `@Column(name = "reserved")` là xong, tổng cộng 3 file, và 78 test pass. Lần này câu truy
    vấn trong `StockJpaRepository` không vỡ, vì nó chỉ nhắc tới `sku`. Đó là may, không phải nhờ thiết kế.
 
@@ -125,9 +123,10 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    `OrderService` vẫn phụ thuộc package `payment`, vì cả `PaymentClient` lẫn `ChargeResult` đều nằm ở đó. Nó không còn biết *class nào* thu tiền,
    nhưng vẫn phải chạy theo package của cổng thanh toán. Chương 5 giải quyết nốt nửa còn lại.
 
-4. `InventoryService` ngắn đi 13 dòng, `Stock` dài thêm 17 dòng. Code dời chỗ chứ không biến mất, cái được là quy tắc nằm cạnh dữ liệu
-   của nó. R10 vẫn đúng nhờ transaction: món thứ hai không đủ thì `reserve` ném exception, và rollback bỏ luôn phần đã giữ của
-   món thứ nhất. 78 test vẫn pass, có cả C4. Đổi lại, `Stock` giờ biết `BusinessException`, và R10 dựa vào người gọi có mở
+4. `InventoryService` ngắn đi 13 dòng, `Stock` dài thêm 17 dòng. Code dời chỗ chứ không biến mất, cái được là quy tắc nằm cạnh dữ liệu của nó. Không còn `setOnHand` thì đoạn `stocktake` ở mục 5 cũng không biên dịch được nữa: muốn kiểm kê phải vào `Stock` mà viết.
+
+   R10 vẫn đúng nhờ transaction: món thứ hai không đủ thì `reserve` ném exception, và rollback bỏ luôn phần đã giữ của món
+   thứ nhất. 78 test vẫn pass, có cả C4. Đổi lại, `Stock` giờ biết `BusinessException`, và R10 dựa vào người gọi có mở
    transaction. Cách viết hai vòng `for` thì không cần điều đó.
 
 **Tự kiểm tra**
@@ -136,8 +135,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    dùng cũng mang annotation của JPA. Nó cần những thứ cần JPA, nên nó cũng cần JPA.
 2. Độ dính đo giữa hai phần, độ gắn kết đo bên trong một phần. Ta muốn độ dính thấp và độ gắn kết cao.
 3. Tên cột chỉ được ghi ở hai nơi: file tạo bảng, và `Order`. Mọi chỗ khác nói chuyện với `Order`. Còn tên trường của `Order` thì
-   `OrderService`, `OrderResponse` và câu truy vấn trong `OrderJpaRepository` đều gọi thẳng.
+   `OrderService`, `OrderResponse` và câu truy vấn trong `OrderJpaRepository` đều gọi thẳng. JSON của khách không đổi nhờ `OrderResponse`: nó có trường `status` của riêng nó.
 4. Chưa. `Stock` là ví dụ: `reserved` là `private`, nhưng `setReserved` cho phép ghi số giữ lớn hơn tồn. Đóng gói nghĩa là không có
    đường nào từ bên ngoài đưa object vào trạng thái sai.
-5. Vì nó thừa kế trọn bộ method của Spring Data: phải viết 33 method, dù ứng dụng chỉ dùng vài cái. `OrderGateway` chỉ ghi ba việc mà
-   nghiệp vụ cần.
+5. Vì nó thừa kế trọn bộ method của Spring Data: phải viết 33 method, dù ứng dụng chỉ dùng vài cái. `OrderGateway` chỉ ghi ba việc mà nghiệp vụ cần. Thêm hai interface nhỏ đi cùng nó thì cũng mới 5 method.
