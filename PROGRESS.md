@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B26, thử nghiệm thêm kênh dòng lệnh. B08 đến B25 (chương 6 đến 24, code bài phòng khám, thử nghiệm đổi sang JDBC) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B27, thử nghiệm thêm một quy tắc. B08 đến B26 (chương 6 đến 24, code bài phòng khám, hai thử nghiệm đầu) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B27, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B28, theo [bảng theo dõi](plans/ebook/README.md).
 
 ## Chờ người dùng quyết
 Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa thêm test vì `PLAN.md` chốt 67 mã.
@@ -34,6 +34,11 @@ Và một chỗ ở test đơn vị của cả ba bản `with-ddd` (mới chạy
 Một lỗi lộ ra khi viết chương 23, mới chạy thật trên `onion/with-ddd`, chưa sửa code: gọi thẳng service tạo sản phẩm với giá 0,
 tên quá 200 ký tự hay SKU quá 32 ký tự thì bị báo "SKU đã được dùng", vì repository coi mọi lỗi ràng buộc là trùng khoá.
 Qua web thì không xảy ra, do request đã được kiểm.
+
+Hai chỗ lộ ra khi thử thêm kênh dòng lệnh (B26, trên nhánh `exp/cli/*`), chưa sửa code ở `main`:
+
+- `n-layer`: gọi service không qua web thì số lượng âm được nhận, làm giảm dòng đơn đang có.
+- `n-layer` và ba bản `without-ddd`: email sai, địa chỉ rỗng chỉ bị chặn ở lớp web.
 
 ## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
 - Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ
