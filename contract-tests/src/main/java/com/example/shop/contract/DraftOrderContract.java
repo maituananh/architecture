@@ -120,7 +120,8 @@ abstract class DraftOrderContract extends ContractGroup {
     @Test
     @DisplayName("O10: Cộng dồn vượt 10.000 thì bị từ chối và đơn không đổi")
     void limitsQuantityEvenWhenMerging() {
-        String shirt = given.product(SHIRT_PRICE);
+        // Đơn giá nhỏ để 10.000 cái không chạm trần tổng tiền 100.000.000đ.
+        String shirt = given.product(1_000);
         String orderNumber = given.draftOrderWith(shirt, 9_999);
 
         shop.addLine(orderNumber, shirt, 2).expectProblem(409, "QUANTITY_LIMIT_EXCEEDED");
@@ -178,5 +179,42 @@ abstract class DraftOrderContract extends ContractGroup {
 
         ApiResponse allCancelled = shop.listOrders("CANCELLED", 0, 1).expectStatus(200);
         assertThat(allCancelled.items().get(0).get("orderNumber").asString()).isEqualTo(cancelled);
+    }
+
+    @Test
+    @DisplayName("T1: Tổng đúng 100.000.000đ thì vẫn thêm được")
+    void allowsTotalAtTheLimit() {
+        String product = given.product(10_000);
+        String orderNumber = given.draftOrder();
+
+        ApiResponse order = shop.addLine(orderNumber, product, 10_000).expectStatus(200);
+
+        assertThat(order.number("total")).isEqualTo(100_000_000);
+    }
+
+    @Test
+    @DisplayName("T2: Thêm sản phẩm khác làm tổng vượt 100.000.000đ thì bị từ chối")
+    void rejectsNewLineOverTheTotalLimit() {
+        String product = given.product(10_000);
+        String orderNumber = given.draftOrderWith(product, 10_000);
+
+        shop.addLine(orderNumber, given.product(1), 1)
+                .expectProblem(409, "ORDER_TOTAL_LIMIT_EXCEEDED");
+
+        ApiResponse order = shop.getOrder(orderNumber).expectStatus(200);
+        assertThat(order.lines()).hasSize(1);
+        assertThat(order.number("total")).isEqualTo(100_000_000);
+    }
+
+    @Test
+    @DisplayName("T3: Cộng dồn cùng SKU làm tổng vượt 100.000.000đ thì bị từ chối")
+    void rejectsMergedQuantityOverTheTotalLimit() {
+        String product = given.product(20_000);
+        String orderNumber = given.draftOrderWith(product, 5_000);
+
+        shop.addLine(orderNumber, product, 1).expectProblem(409, "ORDER_TOTAL_LIMIT_EXCEEDED");
+
+        ApiResponse order = shop.getOrder(orderNumber).expectStatus(200);
+        assertThat(order.lines().get(0).get("quantity").asLong()).isEqualTo(5_000);
     }
 }

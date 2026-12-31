@@ -39,9 +39,11 @@ class OrderTest {
     @Test
     @DisplayName("D9, R4: Cộng dồn quá 10.000 thì bị chặn và đơn giữ nguyên")
     void limitsQuantityPerLine() {
-        order.addLine(shirt, new Quantity(9_999));
+        // Đơn giá nhỏ để 10.000 cái không chạm trần tổng tiền 100.000.000đ.
+        ProductSnapshot cheap = new ProductSnapshot(new Sku("AO"), "Áo", new Money(1_000));
+        order.addLine(cheap, new Quantity(9_999));
 
-        assertThatThrownBy(() -> order.addLine(shirt, new Quantity(2)))
+        assertThatThrownBy(() -> order.addLine(cheap, new Quantity(2)))
                 .isInstanceOf(QuantityLimitExceededException.class);
         assertThat(order.lines().getFirst().quantity()).isEqualTo(new Quantity(9_999));
     }
