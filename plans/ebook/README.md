@@ -75,13 +75,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B31](B31-chuong-27.md) | Chương 27 Hexagonal, chưa dùng DDD | 🔵 |
 | [B32](B32-chuong-28.md) | Chương 28 Hexagonal: có và không DDD | 🔵 |
 | [B33](B33-chuong-29.md) | Chương 29 Onion, chưa dùng DDD | 🔵 |
-| [B34](B34-chuong-30.md) | Chương 30 Onion: có và không DDD | 🟡 |
+| [B34](B34-chuong-30.md) | Chương 30 Onion: có và không DDD | 🔵 |
 
 ## Chặng 8. Đặt tất cả cạnh nhau
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | ⬜ |
+| [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | 🟡 |
 | [B36](B36-chuong-32.md) | Chương 32 So sánh ba kiến trúc | ⬜ |
 | [B37](B37-chuong-33.md) | Chương 33 DDD có đáng không | ⬜ |
 

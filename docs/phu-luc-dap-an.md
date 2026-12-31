@@ -1486,23 +1486,27 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 
 **Bài tập**
 
-1. Bản Hexagonal đã thêm khuyến mãi, sự kiện và điểm thưởng sau mốc hai bên giống nhau. Chỉ có ở Hexagonal, chẳng hạn: thư
-   mục `loyalty`, `DiscountService`, `Promotion`, `OrderConfirmed`. `Order` và `Money` thì có ở cả hai nhưng khác nội dung.
+1. Bản Hexagonal làm thêm khuyến mãi, sự kiện và điểm thưởng. Clean và Onion được chép ra từ bản không DDD, không có ba thứ
+   đó. Chỉ có ở Hexagonal, chẳng hạn: thư mục `loyalty`, `DiscountService`, `OrderConfirmed`. `Order` thì có ở cả hai nhưng
+   khác nội dung.
 
 2. `ordering_uses_inventory_only_through_its_api` đỏ. Code vẫn biên dịch được vì hai vùng chung module.
 
-3. `DiscountService` chỉ cần đơn và danh sách đưa sẵn thì đặt ở `domain-model` được, như bản Hexagonal đặt cạnh model; đặt ở
-   vòng Domain Services cũng đúng ý bài gốc. Nếu nó tự đọc repository thì không đặt ở `domain-model` được, vì tâm không được
-   nhắc tên vòng 2: khi đó nó ở `domain-service` hoặc cao hơn.
+3. Nó cần cả đơn và danh sách chương trình, không thuộc riêng object nào, nên chỗ của nó là vòng Domain Services, tức
+   `domain-service` ([khái niệm O3](khai-niem/3-onion.md#o3-domain-services-vòng-dễ-hiểu-nhầm-nhất)). Đặt ở `domain-model`
+   vẫn biên dịch được vì nó chỉ dùng class của tâm, và bản Hexagonal, vốn không chia vòng trong lõi, đặt nó cạnh model. Nếu nó
+   tự đọc repository thì không đặt ở `domain-model` được nữa, vì interface repository nằm ở vòng 2 và tâm không được nhắc tên
+   vòng ngoài.
 
-4. Clean: module là `entities` và `use-cases`. Kết quả ở chương 26: theo dòng code, `use-cases` ngắn đi, từ 659 còn 595.
+4. Clean: module là `entities` và `use-cases`. Theo dòng code, `use-cases` ngắn đi, từ 659 còn 595. Đếm mọi dòng thì nó dài ra
+   một chút, từ 1252 lên 1261.
 
 **Tự kiểm tra**
 
-1. Không phải viết lại: model và test của model. Phải viết lại: class điều phối, cách gom use case, chỗ đặt interface, phần
-   lắp ráp và luật kiến trúc.
-2. Vì mọi quy tắc đang có đều thuộc về một object. Chỉ quy tắc cần nhiều object mà không thuộc riêng ai mới thành Domain
-   Service.
+1. Không phải viết lại: model và test của model. Phải viết lại phần quanh nó: class điều phối, cách gom use case, chỗ đặt
+   interface. Ngoài DDD thì còn phần lắp ráp và luật kiến trúc.
+2. Vì chưa quy tắc nghiệp vụ nào phải tính trên nhiều object. Quy tắc của một object thì object đó giữ; R10, R12, R13 thì use
+   case, repository và database đã giữ.
 3. Vì Onion gom use case vào một class, phần dùng chung nằm ngay trong đó chứ không thành file mới.
 4. Đếm mọi dòng thì dài ra, 819 lên 850. Đếm dòng code thì ngắn đi, 501 còn 455.
 5. Xoá câu hỏi trạng thái trước khi thu tiền thì mọi test vẫn xanh mà đơn đã xác nhận bị thu lần nữa. Một test ở use case
