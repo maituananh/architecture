@@ -183,3 +183,38 @@ và sự kiện vào model của mình.
 | `LoyaltyPointsListener` | Eventual Consistency |
 | `LoyaltyAccount` | Aggregate, Idempotency |
 | `JpaSalesReportQuery` | Read Model |
+
+## Từ case DDD tới mục sách
+
+Sách và test gọi mỗi tình huống nghiệp vụ bằng một mã từ D1 đến D28. Bảng này cho biết mã nào được giảng ở đâu.
+
+| Mã | Tình huống | Đọc ở |
+|----|------------|-------|
+| D1 | Code nói đúng lời người bán | [chương 12, mục 1](12-ubiquitous-language.md#1-ubiquitous-language) |
+| D2 | Phần nào đáng đầu tư nhất | [chương 10, mục 2](10-domain-va-subdomain.md#2-subdomain-và-ba-loại-của-nó) |
+| D3 | "Product" khác nghĩa ở hai vùng | [chương 13, mục 1](13-bounded-context.md#1-bounded-context) |
+| D4 | Nhờ kho giữ hàng mà không biết bên trong | [chương 14, mục 3](14-context-map.md#3-một-cái-cửa-ba-cái-tên) |
+| D5 | Giá trị sai thì không tồn tại được | [chương 16, mục 1](16-value-object.md#1-value-object) |
+| D6 | Hai đơn cùng nội dung vẫn là hai đơn | [chương 17, mục 1](17-entity-va-vong-doi.md#1-entity) |
+| D7 | Đơn chỉ đi theo một chiều | [chương 17, mục 3](17-entity-va-vong-doi.md#3-vòng-đời-là-một-phần-của-model) |
+| D8 | Dòng đơn không tự sống | [chương 19, mục 1](19-aggregate.md#1-aggregate) |
+| D9 | Đã xác nhận thì không sửa dòng | [chương 18, mục 1](18-invariant.md#1-invariant) |
+| D10 | Đơn giữ mã sản phẩm, không giữ object | [chương 19, mục 3](19-aggregate.md#3-tham-chiếu-bằng-mã) |
+| D11 | Lưu và lấy cả đơn như một khối | [chương 22, mục 1](22-repository.md#1-repository) |
+| D12 | Chung transaction hay không | [chương 23, mục 2](23-application-service.md#2-một-transaction-hay-hai) |
+| D13 | Hai người sửa cùng một đơn | [chương 21, mục 2](21-nhieu-nguoi-cung-luc.md#2-khoá-lạc-quan-ở-aggregate-root) |
+| D14 | Đơn mới luôn bắt đầu đúng | [chương 17, mục 4](17-entity-va-vong-doi.md#4-factory-hai-cửa-sinh-ra-một-đơn) |
+| D15 | Phần sản phẩm không cần DDD | [chương 23, mục 3](23-application-service.md#3-khi-nào-không-cần-ddd-phần-sản-phẩm) |
+| D16 | Xác nhận xong gửi email | [chương 35, mục 1](35-su-kien-va-dung-tre.md#1-domain-event) |
+| D17 | Khuyến mãi áp nhiều chương trình | [chương 34, mục 3](34-domain-service-policy-specification.md#3-policy) |
+| D18 | Cổng thanh toán nói một thứ tiếng khác | [chương 36, mục 1](36-ranh-gioi-ben-ngoai.md#1-lớp-chống-nhiễm-đọc-từng-dòng) |
+| D19 | Báo cáo số lượng bán | [chương 36, mục 2](36-ranh-gioi-ben-ngoai.md#2-read-model) |
+| D20 | Aggregate phình quá lớn | [chương 20, mục 5](20-ranh-gioi-aggregate.md#5-aggregate-phình-to) |
+| D21 | Khi nào tách một vùng ra xa hơn | [chương 36, mục 3](36-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn) |
+| D22 | Web đã chặn, model còn kiểm làm gì | [chương 18, mục 6](18-invariant.md#6-validation-khác-invariant) |
+| D23 | `Money`, `Sku` dùng chung hay chép | [chương 14, mục 4](14-context-map.md#4-shared-kernel) |
+| D24 | Hai khách mua món cuối cùng | [chương 21, mục 3](21-nhieu-nguoi-cung-luc.md#3-khoá-bi-quan-ở-aggregate-root) |
+| D25 | Giảm giá khi đủ hai điều kiện | [chương 34, mục 4](34-domain-service-policy-specification.md#4-specification) |
+| D26 | Email có nên nhận object của Ordering | [chương 35, mục 2](35-su-kien-va-dung-tre.md#2-integration-event) |
+| D27 | Một transaction sửa hai aggregate | [chương 35, mục 3](35-su-kien-va-dung-tre.md#3-một-transaction-một-aggregate) |
+| D28 | Điểm thưởng được đúng trễ | [chương 35, mục 4](35-su-kien-va-dung-tre.md#4-eventual-consistency) |
