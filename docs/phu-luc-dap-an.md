@@ -290,3 +290,78 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Trả thẳng object đang cất thì use case sửa nó là "dữ liệu đã lưu" đổi theo, dù chưa gọi `save`. Lỗi quên lưu bị che mất: thử thật thì 0 trên 35 test fail, thay vì 24.
 4. Đơn 2 áo chỉ thu tiền 1 áo: test nghiệp vụ bắt, vì API không cho biết đã thu bao nhiêu. Bỏ đoạn buộc tăng `version`, hoặc cổng thanh toán quên nhớ key: test công nghệ bắt. Controller gọi thẳng gateway: test kiến trúc bắt.
 5. Luật gõ nhầm tên package vẫn có thể xanh. Phải thấy nó đỏ một lần thì mới tin được là nó đang canh.
+
+## Chương 8
+
+**Bài tập**
+
+1. | Class | Vai |
+   |-------|-----|
+   | `SequenceOrderNumberGenerator` | Adapter phía ra: lấy số từ sequence của PostgreSQL rồi ghép thành mã đơn |
+   | `StockGateway` | Cửa ra tới database |
+   | `ApiExceptionHandler` | Phía web, chiều ra: đổi exception của lõi thành mã HTTP. Việc của nó gần với presenter, dù không mang tên đó |
+   | `GetOrderUseCase` | Cửa vào. Coi chừng: ở Hexagonal, `...UseCase` là tên *interface*, class kể các bước là `GetOrderService` |
+   | `OrderView` | DTO ở cửa của lõi, đúng vai của `OrderOutput` bên Clean |
+   | `JpaStockPersistenceAdapter` | Adapter phía ra, dùng JPA |
+
+2. (a) Nên: dữ liệu rời khỏi chương trình, và ứng dụng trên máy khách không cập nhật cùng lúc với bạn. (b) Không: chép thêm mà không
+   ngăn được gì. (c) Nên: file CSV là một lời hứa với kế toán, đổi tên field bên trong không được làm vỡ nó. (d) Nên, dù cùng chương
+   trình: hình dạng màn hình cần khác hẳn dữ liệu bên trong. Đây là ngoại lệ mà Fowler nói tới.
+
+3. Không phải sửa gì trong `use-cases`.
+
+   <!-- minh hoạ -->
+   ```java
+   class ReceiptPresenter implements ConfirmOrderOutputBoundary {
+
+       private String text;
+
+       @Override
+       public void confirmed(OrderOutput order) {
+           String total = NumberFormat.getIntegerInstance(Locale.of("vi")).format(order.total());
+           text = "Đơn " + order.orderNumber() + " đã xác nhận, tổng " + total + "đ";
+       }
+
+       @Override
+       public void paymentDeclined(String orderNumber, String reason) {
+           text = "Đơn " + orderNumber + " chưa thanh toán được: " + reason;
+       }
+
+       String text() {
+           return text;
+       }
+   }
+   ```
+
+   Test chỉ cần tạo presenter, gọi `confirmed(...)` với một `OrderOutput` tự dựng, rồi so `text()`. Xoá `paymentDeclined`
+   thì trình biên dịch báo `ReceiptPresenter is not abstract and does not override abstract method
+   paymentDeclined(String,String)`. Nó nhắc bạn rằng còn một kết cục chưa lo.
+
+4. Kết quả như bảng ở mục 5: chỉ L6, L9, X2, C12 fail, hai module trong thì xanh. Test để bắt sớm hơn, đặt trong `JpaGatewayTest`:
+
+   <!-- minh hoạ -->
+   ```java
+   @Test
+   @DisplayName("Lưu rồi đọc lại thì đơn còn nguyên mã giao dịch")
+   void keepsPaymentReference() {
+       String orderNumber = newOrder();
+       Order order = read(orderNumber);
+       order.setPaymentReference("PAY-1");
+       save(order);
+
+       assertThat(read(orderNumber).getPaymentReference()).isEqualTo("PAY-1");
+   }
+   ```
+
+   Thiếu dòng chép thì test này fail, trả dòng đó về thì pass. Trong dự án thật, hãy viết một test lưu một đơn có **mọi**
+   trường khác rỗng rồi so cả đơn, để trường nào bị quên cũng lộ ra.
+
+**Tự kiểm tra**
+
+1. Use case phải gọi database mà không được nhắc tên JPA, nên cần một interface đứng giữa. Còn controller gọi vào lõi là hạ tầng nhắc
+   tên lõi, mũi tên đã đúng chiều, gọi thẳng class cũng không phạm luật.
+2. Cả hai. Gateway nói nó làm việc gì: che việc nói chuyện với database. Adapter nói nó đứng ở đâu: ở cửa, phía ngoài, để dịch.
+3. Không. Không ai dùng phần mềm chỉ để giữ hàng. Đó là một bước trong "xác nhận đơn".
+4. Lộ thứ không định gửi, như ghi chú nội bộ. Đổi tên một field bên trong là API đổi theo. Hai object trỏ qua trỏ lại thì JSON lặp mãi.
+5. "Service" ở đây là loại nào? Nếu là class giữ quy tắc nghiệp vụ thì đúng. Nếu là class kể các bước của use case thì nó vẫn phải lấy
+   và lưu dữ liệu, chỉ là qua một cửa ra.

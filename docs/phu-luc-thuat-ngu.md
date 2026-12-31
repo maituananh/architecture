@@ -47,7 +47,6 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | Composition Root | composition root | Một nơi duy nhất, sát điểm khởi động, quyết định object nào được tạo và nối với object nào | 6 |
 | lớp bọc ngoài | decorator | Class cùng interface, làm thêm việc rồi gọi class thật bên trong | 6 |
 | proxy | proxy | Object mà Spring kẹp bên ngoài object của bạn, để làm thêm việc như mở transaction. Chỉ thấy lời gọi đi từ ngoài vào | 6 |
-| đối soát | reconciliation | Định kỳ so sổ của mình với sổ của hệ thống khác, tìm chỗ lệch | 6 |
 | test double, đồ đóng thế | test double | Object đứng thay cho đồ thật trong lúc chạy test | 7 |
 | stub | stub | Đồ đóng thế trả lời đúng câu đã dặn trước | 7 |
 | mock | mock | Đồ đóng thế kiểm tra xem mình bị gọi thế nào, sai kịch bản là test hỏng | 7 |
@@ -59,3 +58,13 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | test nghiệp vụ | unit test | Test chạy use case thật với đồ giả, không cần Spring hay database | 7 |
 | test công nghệ | integration test | Test thử riêng một mảnh công nghệ, như gateway với database thật | 7 |
 | kim tự tháp test | test pyramid | Nhiều test nhỏ và nhanh ở dưới, ít test chạy cả hệ thống ở trên | 7 |
+| lõi | core | Phần code vẫn đúng khi đổi database, đổi giao diện, đổi nhà cung cấp | 8 |
+| hạ tầng | infrastructure | Phần còn lại: web, JPA, cổng thanh toán, Spring | 8 |
+| use case | use case | Một việc mà người dùng muốn làm cho xong | 8 |
+| cửa vào | input port, input boundary | Interface ghi những việc lõi nhận làm | 8 |
+| cửa ra | output port, gateway | Interface ghi những việc lõi cần bên ngoài làm giúp | 8 |
+| adapter | adapter | Class đứng ở cửa, phía ngoài, dịch giữa tiếng của lõi và tiếng của công nghệ | 8 |
+| gateway | gateway | Object che việc nói chuyện với một hệ thống ngoài | 8 |
+| repository | repository | Nơi cất và lấy lại, nhìn từ ngoài như một bộ sưu tập trong bộ nhớ | 8 |
+| presenter | presenter | Class đổi kết quả của use case thành thứ sẵn sàng để hiển thị | 8 |
+| view | view | Phần vẽ ra cho người xem: trang HTML, màn hình điện thoại | 8 |

@@ -680,7 +680,6 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer clean contract-t
 
 ## Đọc thêm
 
-- Chương 8 đang được viết. Trong lúc chờ, bạn có thể đọc [phần khái niệm, bản ngắn](khai-niem/README.md).
 - Martin Fowler, [Test Double](https://martinfowler.com/bliki/TestDouble.html), 2006. Nửa trang, đủ năm cái tên của Meszaros.
 - Martin Fowler, [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html), 2007. Vì sao test bằng mock dính vào cách làm, và vì sao vẫn có người chọn nó.
 - Google Testing Blog, [Fake Your Way to Better Tests](https://testing.googleblog.com/2013/06/testing-on-toilet-fake-your-way-to.html), 2013. Fake cũng cần có test của riêng nó.
