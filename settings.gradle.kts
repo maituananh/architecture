@@ -28,6 +28,7 @@ include("hexagonal:without-ddd:application")
 include("hexagonal:without-ddd:adapter-in-web")
 include("hexagonal:without-ddd:adapter-out-persistence")
 include("hexagonal:without-ddd:adapter-out-payment")
+include("hexagonal:without-ddd:adapter-in-cli")
 include("hexagonal:without-ddd:bootstrap")
 
 include("hexagonal:with-ddd:domain")

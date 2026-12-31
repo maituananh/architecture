@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":hexagonal:without-ddd:adapter-in-web"))
     implementation(project(":hexagonal:without-ddd:adapter-out-persistence"))
     implementation(project(":hexagonal:without-ddd:adapter-out-payment"))
+    implementation(project(":hexagonal:without-ddd:adapter-in-cli"))
     implementation(libs.spring.boot.starter)
     implementation(libs.spring.tx)
 
