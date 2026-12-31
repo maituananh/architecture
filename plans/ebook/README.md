@@ -37,8 +37,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B11](B11-chuong-09-10.md) | Chương 9 DDD là gì, chương 10 Subdomain | 🟡 |
-| [B12](B12-chuong-11.md) | Chương 11 Đào kiến thức nghiệp vụ | ⬜ |
+| [B11](B11-chuong-09-10.md) | Chương 9 DDD là gì, chương 10 Subdomain | 🔵 |
+| [B12](B12-chuong-11.md) | Chương 11 Đào kiến thức nghiệp vụ | 🟡 |
 | [B13](B13-chuong-12.md) | Chương 12 Ubiquitous Language | ⬜ |
 | [B14](B14-chuong-13.md) | Chương 13 Bounded Context | ⬜ |
 | [B15](B15-chuong-14.md) | Chương 14 Context Map | ⬜ |

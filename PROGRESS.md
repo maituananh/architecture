@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B11, chương 9 DDD là gì và chương 10 Subdomain. B08, B09, B10 (chương 6, 7, 8) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B12, chương 11 Đào kiến thức nghiệp vụ. B08 đến B11 (chương 6 đến 10) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B12, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B13, theo [bảng theo dõi](plans/ebook/README.md).
 
 ## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
 - Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ

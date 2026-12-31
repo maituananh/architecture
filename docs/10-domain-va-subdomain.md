@@ -5,7 +5,7 @@
 Đọc xong chương này, bạn:
 - nói được domain của phần mềm mình làm là gì, và ai là người hiểu nó nhất;
 - xếp được các phần của một ứng dụng vào ba loại: core, supporting, generic;
-- nhìn code là đoán được nhóm viết đã xếp phần đó vào loại nào;
+- nhìn code là đoán được, trong phần lớn trường hợp, nhóm viết đã xếp phần đó vào loại nào;
 - tách được *bài toán* ra khỏi *lời giải* khi có người nói "phải dùng Kafka".
 
 Bài chấm điểm ở chương 9 để lộ một chuyện. Cả cửa hàng được 7 điểm, nhưng phần nhập tên và giá sản phẩm, chấm riêng, chỉ được 1 hoặc
@@ -77,15 +77,19 @@ như trên là cách quen dùng ngày nay.)
 Giống một quán phở. Nồi nước dùng là core: khách quay lại vì nó. Sắp bàn và ghi món là supporting: phải làm, theo cách của
 quán, nhưng làm vừa đủ. Bếp ga và máy tính tiền là generic: mua về dùng, chẳng ai tự chế.
 
-Xếp loại bằng hai câu hỏi:
+Làm sao tìm ra các phần? Nhìn ba dấu hiệu: *ai* lo việc đó, họ dùng *từ gì*, và nó đổi *vì lý do gì*. Đơn hàng và khuyến mãi
+cùng do người bán lo. Nhưng các bước của một đơn cả năm không đổi, còn khuyến mãi tháng nào cũng đổi, nên ta tách ra làm
+hai. Chia mịn hay thô đều được, miễn nói được lý do.
+
+Có các phần rồi thì xếp loại bằng hai câu hỏi:
 
 ```mermaid
 flowchart LR
     accTitle: Hai câu hỏi để xếp loại một subdomain
     S["Một phần<br/>của lĩnh vực"] --> Q1{"Làm giỏi hơn<br/>thì thêm khách?"}
     Q1 -->|"có"| A["<b>Core</b><br/>tự viết, thật kỹ"]
-    Q1 -->|"không"| Q2{"Mua sẵn<br/>được không?"}
-    Q2 -->|"được"| C["<b>Generic</b><br/>mua hoặc thuê"]
+    Q1 -->|"không"| Q2{"Hàng bán sẵn<br/>dùng được ngay?"}
+    Q2 -->|"có"| C["<b>Generic</b><br/>mua hoặc thuê"]
     Q2 -->|"không"| B["<b>Supporting</b><br/>tự viết, vừa đủ"]
     classDef hoi fill:#fff3d6,stroke:#b8860b
     classDef dap fill:#d9efdc,stroke:#2f7d4f
@@ -95,22 +99,26 @@ flowchart LR
     class S ngoai
 ```
 
-Xếp cho cửa hàng của sách:
+Câu thứ hai hỏi *dùng được ngay*, không hỏi *có bán không*. Phần mềm quản lý kho bán đầy ngoài chợ. Nhưng mua về mà phải sửa
+cho khớp với cách làm của mình thì vẫn là một phần phải tự lo.
 
-| Phần | Loại | Vì sao |
-|------|------|--------|
-| Đơn hàng | **Core** | Nơi khách đụng vào nhiều nhất. Quy tắc nhiều và hay đổi |
-| Khuyến mãi | **Core** | Nghĩ ra chương trình hay hơn thì có thêm khách |
-| Tồn kho | Supporting | Phải đúng, nhưng không ai khen cửa hàng vì đếm kho giỏi |
-| Sản phẩm | Supporting | Nhập, xem, sửa |
-| Điểm thưởng | Supporting | Đi theo đơn hàng |
-| Thu tiền thẻ | Generic | Cửa hàng nào cũng thu như nhau. Đã có công ty làm rất giỏi |
-| Gửi email | Generic | Có sẵn dịch vụ để thuê |
+Trả lời hai câu đó cho cửa hàng của sách:
 
-Bảng này cũng được ghi ngay trong code, ở file chú thích gốc của mỗi bản `with-ddd`. Mở
-[package-info.java](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) của bản Hexagonal, bản có
-đủ cả bảy phần, bạn sẽ thấy cùng cách xếp loại này. Ở đó, khuyến mãi được tính chung vào Ordering, còn sản phẩm và tồn kho
-chung vào Inventory.
+| Phần | Làm giỏi hơn thì thêm khách? | Hàng bán sẵn dùng được ngay? | Loại |
+|------|------------------------------|------------------------------|------|
+| Đơn hàng | Có. Đặt dễ, đổi ý dễ thì khách quay lại | (khỏi hỏi) | **Core** |
+| Khuyến mãi | Có. Chương trình hay hơn thì thêm khách | (khỏi hỏi) | **Core** |
+| Tồn kho | Không ai chọn cửa hàng vì đếm kho giỏi | Không. Lúc giữ, lúc thôi giữ phải khớp với từng bước của đơn | Supporting |
+| Sản phẩm | Không | Không đáng: việc nhỏ quá, tự viết nhanh hơn nối với phần mềm ngoài | Supporting |
+| Điểm thưởng | Chưa. Khách chưa mua *vì* điểm | Không. Cộng và thu hồi điểm theo cách của cửa hàng | Supporting |
+| Thu tiền | Không. Nơi nào cũng thu như nhau | Có. Đã có công ty làm rất giỏi | Generic |
+| Báo tin cho khách | Không | Có. Thuê dịch vụ gửi thư | Generic |
+
+Cách xếp loại này cũng được ghi trong code, ở file chú thích gốc. Mở
+[package-info.java](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) của bản Hexagonal và
+**chỉ đọc bảng Subdomain ở đầu file**; phần sau dùng những từ chưa học. Bảng đó có năm dòng chứ không phải bảy, vì chia thô
+hơn: khuyến mãi tính vào Ordering, sản phẩm và tồn kho tính chung vào Inventory. Bản Clean và Onion chỉ có ba dòng, vì không
+có điểm thưởng và phần báo tin.
 
 ### Đừng nhầm với
 
@@ -121,7 +129,8 @@ chung vào Inventory.
 | Phần nhiều code nhất | Có khi phần nhiều code nhất lại là các trang quản trị |
 | **Lõi** ở chương 8 | Chữ *core* ở chương 8 nói về code không dính công nghệ. `StockItem` nằm trong lõi của code, nhưng tồn kho là supporting |
 
-Subdomain cũng không phải là module hay package. Module là thứ bạn tạo ra. Subdomain có sẵn từ hồi cửa hàng còn ghi sổ tay.
+Subdomain cũng không phải là module hay package. Module là thứ bạn tạo ra. Subdomain có sẵn từ hồi cửa hàng còn ghi sổ tay:
+hồi đó đã phải thu tiền và báo tin cho khách rồi, chỉ là bằng tiền mặt và điện thoại.
 
 ### Trước và sau
 
@@ -133,7 +142,7 @@ Trước, ở `n-layer`, mọi thứ viết cùng một kiểu, không phân bi�
 | `Product` | Dữ liệu, getter, setter | 3 |
 | `Stock` | Dữ liệu, getter, setter | 2 |
 
-Sau, ở `clean/with-ddd`, nhìn cách viết là đoán ra loại. **Core** được viết kỹ nhất. `Order` dài 256 dòng, không có method
+Sau, ở `clean/with-ddd`, mỗi loại một mức. **Core** được viết kỹ nhất. `Order` dài 256 dòng, không có method
 `set...` nào. Muốn đổi gì cũng phải qua một method mang tên việc, và method đó tự canh quy tắc:
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java -->
@@ -152,6 +161,12 @@ Sau, ở `clean/with-ddd`, nhìn cách viết là đoán ra loại. **Core** đ�
 ```java
 public record Product(Sku sku, String name, Money price, boolean discontinued, Long version) {
 ```
+
+Nhưng đừng nghĩ supporting thì luôn mỏng. `StockItem` cũng của kho mà dài 102 dòng, kín như `Order`, không có method
+`set...` nào. Vì sao? Vì nó có một quy tắc phải giữ: số đang giữ không bao giờ vượt tồn thật (R9). Hai câu hỏi khác nhau:
+
+- *Loại* cho biết phần này đáng bao nhiêu công.
+- *Có quy tắc phải giữ hay không* cho biết class đó có cần tự canh mình không. Chương 15 nói kỹ.
 
 **Generic** thì gần như không viết gì. Chỉ có một interface nói điều mình cần, phần còn lại là của người ta:
 
@@ -177,7 +192,7 @@ Repo đã cân nhắc ba cách trước khi chọn cách này:
 | Được | Bằng chứng |
 |------|------------|
 | Có lý do để nói "phần này làm đơn giản thôi" | `Product` là một `record`, và lý do được ghi ngay trên đầu class |
-| Phần generic thay được mà không đau | Chương 8: đổi cổng thanh toán, lõi không sửa dòng nào, 67 contract test vẫn pass |
+| Không tự viết thứ mua được | Với cổng thanh toán, repo chỉ có một interface và phần nối vào. (Nối dễ, thay dễ là công của kiến trúc ở chương 8. Công của việc xếp loại là *quyết định không tự viết*) |
 | Biết hỏi ai trước | Core là đơn hàng, nên buổi nói chuyện đầu tiên là với người bán |
 
 | Mất | Bằng chứng |
@@ -198,9 +213,9 @@ Xếp xong thì có người hỏi: "Ở công ty cũ của em, thanh toán là 
 
 | Phần | Với cửa hàng của sách | Với một công ty khác |
 |------|-----------------------|----------------------|
-| Thu tiền thẻ | Generic | Core, nếu công ty đó *là* cổng thanh toán |
+| Thu tiền | Generic | Core, nếu công ty đó *là* cổng thanh toán |
 | Giao hàng | Generic, đi thuê | Core, nếu là công ty chuyển phát |
-| Gửi email | Generic | Core, nếu là công ty bán dịch vụ gửi email |
+| Báo tin cho khách | Generic | Core, nếu là công ty bán dịch vụ gửi thư, nhắn tin |
 
 Loại của một subdomain không nằm trong bản thân nó. Nó nằm ở câu "công ty này sống nhờ cái gì". Vì vậy đừng chép bảng xếp
 loại của công ty khác, kể cả công ty nổi tiếng.
@@ -224,15 +239,18 @@ Phép thử: **cửa hàng ghi sổ tay thì câu này còn đúng không?** Cò
 
 | Bài toán | Lời giải trong repo | Lời giải khác cũng dùng được |
 |----------|---------------------|------------------------------|
-| Không bán quá số hàng đang có | Khoá dòng tồn kho theo mã hàng, rồi mới giữ | Cứ cho đặt quá, thiếu thì gọi xin lỗi và hoàn tiền. Nhiều hãng bay bán vé theo cách này |
-| Khách bấm hai lần không bị thu tiền hai lần | Mã `Idempotency-Key` đi kèm yêu cầu | Chặn nút bấm trên màn hình, và chấp nhận có lúc lọt |
-| Khách cần biết đơn đã được nhận | Gửi email sau khi đơn đã lưu | Nhắn tin, hoặc hiện ngay trên màn hình |
+| Không bán quá số hàng đang có | Khoá dòng tồn kho theo mã hàng, rồi mới giữ | Cho các đơn cùng một mặt hàng xếp hàng, xử lý từng đơn một |
+| Một đơn không bao giờ bị thu tiền hai lần | Mã `Idempotency-Key` đi kèm yêu cầu | Trước khi thu, hỏi cổng thanh toán xem đơn này đã thu chưa |
+| Khách phải biết đơn đã được nhận | Gửi email sau khi đơn đã lưu | Nhắn tin, hoặc gọi điện |
 
 Hai cột bên phải khác nhau rất xa, mà cột đầu không đổi một chữ. Đó là lý do phải tách chúng ra:
 
 - Bài toán thì hỏi người nghiệp vụ. Lời giải thì hỏi lập trình viên. Hỏi thủ kho "có cần khoá dòng không" thì họ không trả lời được.
 - Bài toán sống lâu hơn lời giải. Database đổi mấy lần rồi, cửa hàng vẫn không được bán quá số hàng đang có.
 - Đang cãi nhau về hai lời giải, hãy quay lại đọc to bài toán. Nhiều khi cả hai đang giải hai bài toán khác nhau.
+
+Có một câu dễ nhầm là lời giải: "Cứ cho đặt quá, thiếu thì xin lỗi và hoàn tiền", như nhiều hãng bay vẫn làm. Câu này không
+giải bài toán ở hàng đầu, nó *đổi* bài toán. Đổi được không là do người bán quyết, không phải lập trình viên.
 
 Vậy khi nghe "mình phải có Kafka", hãy hỏi: "Để lo chuyện gì của cửa hàng?"
 
@@ -246,8 +264,8 @@ rồi sửa dần khi hiểu thêm.
 
 > **Cửa hàng của chúng ta sống nhờ cái gì**
 >
-> Khách tới vì đặt hàng ở đây *không phải lo*. Bấm xác nhận xong là chắc chắn có hàng và chắc chắn chỉ bị thu tiền một lần. Đổi ý trước khi
-> hàng đi thì được hoàn đủ tiền.
+> Khách tới vì đặt hàng ở đây *không phải lo*. Đổi ý tới phút cuối vẫn được: hàng chưa rời kho thì huỷ được và nhận lại đủ tiền. Thẻ này không
+> được thì thử thẻ khác, không phải đặt lại từ đầu.
 >
 > Khách quay lại vì các chương trình giảm giá. Người bán nghĩ ra chương trình mới mỗi tháng, và phải đưa ra bán được trong vài ngày, không
 > phải vài tháng.
@@ -257,7 +275,7 @@ rồi sửa dần khi hiểu thêm.
 > Hai bên có lúc muốn ngược nhau. Người bán muốn nhận càng nhiều đơn càng tốt. Thủ kho không muốn hứa thứ không có. Chúng ta chọn: *thà từ chối một
 > đơn còn hơn nhận tiền rồi không có hàng*.
 >
-> Kho phải đúng, nhưng chỉ cần đủ dùng. Thu tiền thẻ và gửi email thì thuê ngoài, không tự viết.
+> Kho phải đếm đúng để đơn hàng giữ được lời hứa, nhưng đúng là đủ, không cần hơn người. Thu tiền và báo tin thì thuê ngoài, không tự viết.
 
 Đọc lại và kiểm tra ba điều:
 
@@ -295,14 +313,14 @@ việc. Chương 11 đi tìm chúng, bằng cách ngồi nói chuyện với ng�
    phố: mượn trả sách, danh mục sách, thẻ bạn đọc, tính tiền phạt.
 2. **Bài toán hay lời giải?** (a) "Khách phải biết đơn đang ở đâu." (b) "Cần một bảng `order_history`." (c) "Phải có nút tải Excel." (d) "Kế toán phải đối chiếu được tiền
    thu mỗi tối." (e) "Dùng Redis để giữ giỏ hàng." (f) "Không được giao thuốc quá hạn."
-3. **Đọc code đoán loại.** Mở `hexagonal/with-ddd`, tìm phần gửi email và phần điểm thưởng. Mỗi phần có bao nhiêu file ở module `domain`? Con số đó có khớp với loại của
+3. **Đọc code đoán loại.** Mở `hexagonal/with-ddd`, tìm package `notification` (báo tin) và `loyalty` (điểm thưởng). Mỗi phần có bao nhiêu file ở module `domain`? Con số đó có khớp với loại của
    chúng không?
 4. **Viết một trang.** Viết trang mô tả phần cốt lõi cho dự án của bạn, dưới 200 chữ, rồi kiểm tra bằng ba câu ở mục 5. Đưa cho một người nghiệp vụ đọc. Họ sửa câu nào?
 
 ## Tự kiểm tra
 
 1. Hai câu hỏi để xếp loại một subdomain là gì?
-2. Vì sao thu tiền thẻ rất quan trọng với cửa hàng mà vẫn là generic?
+2. Vì sao thu tiền rất quan trọng với cửa hàng mà vẫn là generic?
 3. Subdomain khác module ở chỗ nào?
 4. "Khoá dòng tồn kho" là bài toán hay lời giải? Dùng phép thử nào để biết?
 5. Trong repo, vì sao `Product` chỉ là một `record` mà `Order` lại dài 256 dòng?
@@ -311,6 +329,5 @@ việc. Chương 11 đi tìm chúng, bằng cách ngồi nói chuyện với ng�
 
 ## Đọc thêm
 
-- Chương 11 đang được viết. Trong lúc chờ, bạn có thể đọc tiếp [phần DDD chiến lược, bản ngắn](khai-niem/5-ddd-chien-luoc.md).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, phần V: Core Domain, Generic Subdomains, Domain Vision Statement. Mỗi mục một trang.
 - Martin Fowler, [Utility Vs Strategic Dichotomy](https://martinfowler.com/bliki/UtilityVsStrategicDichotomy.html), 2010. Cùng ý này, nói từ phía người quản lý.

@@ -49,12 +49,16 @@ Test xanh. Code sạch, đúng kiến trúc, review không ai chê. Rồi tuần
 | Thứ Năm | Gói 2 áo của An, giao cho bên vận chuyển | **8** | 10 |
 | Thứ Sáu | Bình đặt 10 áo. Máy còn 10 nên nhận đơn, thu tiền | 8 | 0 |
 
-Cửa hàng thu tiền của Bình 10 áo mà trong kho chỉ có 8. Người bán bực: "Phần mềm tính sai!" Bạn mở lại yêu cầu, mở lại test. Không
-có gì sai cả.
+Hỏng ở đâu? Để ý thứ Tư. Nếu thủ kho không sửa máy thì máy vẫn ghi 8, và đơn 10 áo của Bình đã bị từ chối. Nhưng thủ kho có lý:
+kệ có 10 mà máy ghi 8 thì phải sửa chứ. Một con số, hai người đọc hai nghĩa. Máy hiểu là *còn bán được 8 cái*. Thủ kho hiểu là
+*trên kệ có 8 cái*.
+
+Kết quả: cửa hàng thu tiền của Bình 10 áo mà trong kho chỉ có 8. Người bán bực: "Phần mềm tính sai!" Bạn mở lại yêu cầu, mở
+lại test. Không có gì sai cả.
 
 Bạn xuống kho hỏi. Thủ kho cười:
 
-> Khách xác nhận thì mình chỉ **giữ hàng** thôi, để riêng 2 cái ra cho người ta. Lúc **xuất giao**, áo rời kho, mới là **trừ kho**.
+> Khách xác nhận thì mình chỉ **giữ hàng** thôi: dán tên khách lên 2 cái áo, áo vẫn nằm trên kệ. Lúc **xuất giao**, áo rời kho, mới là **trừ kho**.
 
 Hoá ra là hai việc, ở hai thời điểm. Người bán không đứng trong kho nên gọi chung cả hai là "trừ kho". Bạn viết đúng câu người
 bán nói, và câu đó thiếu.
@@ -113,7 +117,8 @@ diff -r clean/with-ddd/entities/src/main/java/com/example/shop \
 Giống hệt
 ```
 
-Hai kiến trúc khác nhau, một model, không lệch một dòng. Model không cần biết nó đang ở trong kiến trúc nào.
+Hai kiến trúc khác nhau, một model, không lệch một dòng. Model không cần biết nó đang ở trong kiến trúc nào. (Bản Hexagonal
+có thêm khuyến mãi và điểm thưởng nên không đem ra so như vậy được.)
 
 ### Trước và sau
 
@@ -143,9 +148,10 @@ Hàng rời kho mới trừ:
     }
 ```
 
-`onHand` là số trên kệ, `reserved` là số đang giữ. Chạy lại tuần vừa rồi với hai con số này:
+`onHand` là tồn thật, tức số trên kệ. `reserved` là đang giữ. Lấy số trước trừ số sau ra khả dụng, tức số còn bán được. Ba
+cái tên này bạn đã gặp ở chương 2. Chạy lại tuần vừa rồi:
 
-| Ngày | Chuyện xảy ra | Trên kệ | Đang giữ | Còn bán được |
+| Ngày | Chuyện xảy ra | Tồn thật | Đang giữ | Khả dụng |
 |------|---------------|---------|----------|--------------|
 | Thứ Hai | Nhập 10 áo | 10 | 0 | 10 |
 | Thứ Ba | An xác nhận 2 áo: **giữ** | 10 | 2 | 8 |
@@ -155,13 +161,17 @@ Hàng rời kho mới trừ:
 
 Phần sửa code chỉ vài dòng. Phần khó là biết phải sửa thành như vậy, và phần đó nằm ở câu nói của thủ kho.
 
+Có phải chỉ bản có DDD mới làm được thế này? Không. `InventoryService` của `n-layer` ở chương 3 cũng có `reserve` và
+`deduct`, vì tác giả đã biết câu trả lời của thủ kho trước khi viết. Hiểu đúng thì viết kiểu nào cũng đúng được. Khác nhau
+là quy tắc nằm *trong* `StockItem` hay nằm ở một service bên ngoài. Đó là chuyện của chương 15.
+
 ### Được gì, mất gì
 
 | Được | Bằng chứng |
 |------|------------|
 | Hiểu sai lộ ra sớm, lúc còn rẻ | "Trừ kho lúc nào?" là một câu hỏi năm phút. Không hỏi thì mất một tuần lệch sổ và một lần xin lỗi khách |
 | Người nghiệp vụ bắt lỗi giúp được | Đọc `reserve`, `deduct` bằng tiếng Việt cho thủ kho nghe thì họ sửa được cho bạn. Đọc `setQuantity` thì không |
-| Quy tắc của đơn có một chỗ để ở | Các use case của `clean/without-ddd` phải tự hỏi trạng thái đơn 11 lần và tự đặt trạng thái 5 lần. Ở `clean/with-ddd`, cả hai là 0: chỉ `Order` làm việc đó |
+| Quy tắc của đơn có một chỗ để ở (nhờ nửa chiến thuật, từ chương 15) | Use case của `clean/without-ddd` tự đọc trạng thái đơn 7 lần để quyết định được làm hay không, và tự đặt trạng thái 5 lần. Ở `clean/with-ddd`, `Order` quyết định, use case chỉ gọi nó bằng những method có tên |
 
 | Mất | Bằng chứng |
 |-----|------------|
@@ -176,8 +186,7 @@ Phần sửa code chỉ vài dòng. Phần khó là biết phải sửa thành n
 
 **Thừa khi** phần mềm chỉ nhập, xem, sửa, xoá. Ở đó không có gì sâu để hiểu, hỏi một buổi là hết.
 
-Mục 4 có thang điểm để bạn chấm dự án của mình. Trước đó cần rõ hai từ đã dùng mấy lần mà chưa giải thích kỹ. Từ đầu tiên là
-*model*.
+Mục 4 có thang điểm để bạn chấm dự án của mình. Trước đó cần rõ một từ đã dùng mấy lần mà chưa giải thích kỹ: *model*.
 
 ## 2. Model
 <!-- khái niệm: Model -->
@@ -209,7 +218,7 @@ Cùng một cái áo, mỗi người giữ một phần khác nhau:
 flowchart LR
     accTitle: Một cái áo ngoài đời, hai model. Mỗi model chỉ giữ điều nó cần
     A["<b>Cái áo ngoài đời</b><br/>chất vải, màu, cân nặng,<br/>tên, giá, chỗ để, số lượng,<br/>nhà cung cấp..."]
-    A --> B["<b>Người bán</b> cần<br/>tên<br/>giá lúc khách đặt"]
+    A --> B["<b>Người bán</b> cần<br/>mã hàng, tên,<br/>giá lúc thêm vào đơn"]
     A --> C["<b>Thủ kho</b> cần<br/>số trên kệ<br/>số đang giữ"]
     classDef doi fill:#ffffff,stroke:#5b6673
     classDef loi fill:#d9efdc,stroke:#2f7d4f
@@ -226,7 +235,7 @@ hỏi không?"
 |-------------|------------|
 | Sơ đồ, hình vẽ | Hình vẽ là một cách *trình bày* model. Model còn sống trong lời nói và trong code |
 | Các bảng trong database | Bảng là cách *lưu*. Cùng một model lưu được bằng nhiều kiểu bảng |
-| "Model" của MVC | Chữ đó chỉ dữ liệu đưa ra màn hình |
+| `Model` trong Spring MVC | Đó là cái túi đựng dữ liệu đưa ra màn hình |
 | Bản sao của đời thật | Model tốt cố ý thiếu. Thiếu đúng chỗ là điểm mạnh của nó |
 
 ### Trước và sau
@@ -303,9 +312,9 @@ flowchart LR
     class A ngoai
 ```
 
-Lập trình viên hay nhảy thẳng vào nửa sau, vì nó có code. Hãy tưởng tượng làm vậy với câu chuyện ở mục 1. Bạn viết một
-Entity `Stock` đúng bài, một Value Object `Quantity` không cho số âm, một Repository gọn gàng. Rồi
-`stock.decrease(quantity)` được gọi lúc khách xác nhận đơn. Đủ pattern, và Bình vẫn bị thu tiền 10 áo.
+Lập trình viên hay nhảy thẳng vào nửa sau, vì nó có code. Hãy tưởng tượng làm vậy với câu chuyện ở mục 1. Bạn viết một class
+`Stock` đúng bài Entity, một class `Quantity` không cho số âm đúng bài Value Object, một interface lưu trữ đúng bài
+Repository. Rồi `stock.decrease(quantity)` được gọi lúc khách xác nhận đơn. Đủ pattern, và Bình vẫn bị thu tiền 10 áo.
 
 Nửa sau giúp viết đúng điều đã hiểu. Nửa trước giúp hiểu đúng. Vì vậy sách dạy nửa trước trước, dù nó ít code.
 
@@ -314,7 +323,10 @@ Nửa sau giúp viết đúng điều đã hiểu. Nửa trước giúp hiểu �
 Trước hết, một câu hỏi bắt buộc: **có ai để hỏi không?** Phải có ít nhất một người làm nghiệp vụ chịu nói chuyện với bạn,
 đều đặn. Không có người đó thì dừng ở đây. Bạn sẽ có class đẹp cho một nghiệp vụ tự đoán.
 
-Có rồi thì trả lời tám câu, mỗi câu "có" được 1 điểm:
+Một lưu ý trước khi chấm. Từ phần III, cửa hàng của sách có thêm ba thứ mà bài toán ở chương 2 chưa có: khuyến mãi, điểm
+thưởng, và tin báo cho khách. Trong code, chỉ bản `hexagonal/with-ddd` có chúng.
+
+Trả lời tám câu, mỗi câu "có" được 1 điểm:
 
 | # | Câu hỏi | Blog cá nhân | Cửa hàng của sách |
 |---|---------|--------------|-------------------|
@@ -357,10 +369,10 @@ tên và giá sản phẩm thì nó chỉ được 1 hoặc 2 điểm. Cùng m�
 
 ## Bài tập
 
-1. **Chấm điểm.** Chấm dự án bạn đang làm bằng bảng ở mục 4. Rồi chấm lại cho *từng phần* của nó. Phần nào điểm cao nhất? Phần nào chỉ được
-   0 hoặc 1?
+1. **Chấm điểm.** Chấm dự án bạn đang làm bằng bảng ở mục 4. Rồi chấm lại cho *từng phần* của nó. ("Phần" ở đây là một mảng việc, ví dụ đơn hàng, kho, danh mục.) Phần nào điểm
+   cao nhất? Phần nào chỉ được 1 hoặc 2?
 2. **Tìm chỗ hổng.** Đây là ba yêu cầu một dòng. Với mỗi câu, viết ra hai câu hỏi bạn sẽ đem đi hỏi, và nói sẽ hỏi ai trong cửa hàng:
-   (a) "Khách huỷ đơn thì trả hàng lại kho." (b) "Đơn trên 500.000đ thì được giảm giá." (c) "Hết hàng thì ẩn sản phẩm."
+   (a) "Khách trả hàng thì cộng lại vào kho." (b) "Đơn trên 500.000đ thì được giảm giá." (c) "Hết hàng thì ẩn sản phẩm."
 3. **Bỏ bớt.** Bạn viết phần mềm cho một phòng khám nhỏ. Bệnh nhân có: họ tên, ngày sinh, cân nặng, số điện thoại, tiền sử dị ứng, nghề
    nghiệp, người giới thiệu, địa chỉ. Chọn trường nào cho người *xếp lịch hẹn*? Cho bác sĩ *kê đơn thuốc*? Trường nào không ai cần?
 
