@@ -1522,7 +1522,9 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    JPA.
 
 2. `X1: Hai đơn giành món cuối cùng thì đúng một đơn được` và
-   `X4: Hai đơn chứa cùng sản phẩm theo thứ tự ngược nhau không khoá chết nhau` đỏ. Test của adapter không đỏ.
+   `X4: Hai đơn chứa cùng sản phẩm theo thứ tự ngược nhau không khoá chết nhau` đỏ. Test của adapter không đỏ. X1 đỏ vì cả
+   hai đơn đều được xác nhận, tức bán quá. X4 không khoá chết, nhưng đỏ ở khúc kiểm số hàng đang giữ: sau mười vòng phải là
+   20 mà chỉ còn 10, vì hai đơn cùng đọc một số cũ rồi ghi đè nhau (mất cập nhật, chương 21).
 
 3. Phải sửa `OrderSummaryOutput` và câu truy vấn trong `OrderJpaRepository`. Use case, interface và controller giữ nguyên. Chỉ
    sửa record thì code vẫn biên dịch, nhưng ứng dụng không khởi động được: Hibernate báo `Missing constructor for type
@@ -1534,4 +1536,5 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 2. Nhắc được những nơi gọi constructor. Không nhắc được phép gán chép sang entity, và chuỗi trong câu truy vấn.
 3. Chỉ ở annotation trên request của web. Kênh dòng lệnh không đi qua đó nên email sai lọt vào.
 4. Bằng tên method và lời ghi trên interface, ví dụ `findAllForUpdate`. Compiler không kiểm; test chạy với database thật kiểm.
-5. Ghi đè chỉ xảy ra khi hai đơn gửi cùng key đúng cùng một lúc, và không contract test nào tạo được khoảnh khắc đó.
+5. Dùng lại key lần lượt thì bước tra key đã chặn, không tới lệnh lưu. Ghi đè chỉ xảy ra khi hai đơn gửi cùng key đúng cùng
+   một lúc, và không contract test nào tạo được khoảnh khắc đó. Chỉ test của adapter, lưu hai kết quả cùng key, bắt được.

@@ -10,10 +10,10 @@
 - nói được lõi đòi khoá bằng cách nào khi nó không biết JPA.
 
 Sách về kiến trúc thường dừng ở "xác nhận đơn". Phần lớn ngày làm việc của bạn lại là thêm một cái cột, một màn hình danh sách,
-một mã lỗi. Chương này đi qua đúng những việc đó, trên ba bản `without-ddd`. Ba bản `with-ddd` làm giống vậy, chỉ chia thêm
-theo vùng `ordering` và `inventory`.
+một mã lỗi. Chương này đi qua đúng những việc đó, trên ba bản `without-ddd`. Ba bản `with-ddd` đặt chúng ở chỗ tương tự, chia
+thêm theo vùng `ordering` và `inventory`, và khác vài chi tiết: `Product` ở đó không có setter, sửa thì tạo object mới.
 
-Một request đi qua bốn chỗ, và mỗi việc trong chương nằm ở một chỗ:
+Một request đi qua bốn chỗ, và mỗi câu hỏi trong chương gắn với một hay vài chỗ đó:
 
 ```mermaid
 flowchart LR
@@ -35,6 +35,13 @@ flowchart LR
 
 Thêm, sửa, xem không có quy tắc đáng kể, nên repo **gom** chúng vào một class thay vì mỗi việc một class như với đơn hàng.
 Kiến trúc không bắt bạn cắt nhỏ mọi thứ.
+
+**Tìm** theo tên là method `search` trên interface lưu sản phẩm, giống nhau ở cả ba:
+
+<!-- trích: hexagonal/without-ddd/application/src/main/java/com/example/shop/application/port/out/ProductRepository.java -->
+```java
+    PageResult<Product> search(String text, boolean includeDiscontinued, int page, int size);
+```
 
 **Xoá mềm** nghĩa là không xoá dòng nào trong database, chỉ đánh dấu "ngừng bán". Đơn cũ vẫn nhắc tới sản phẩm đó.
 
@@ -67,13 +74,15 @@ Kiến trúc không bắt bạn cắt nhỏ mọi thứ.
                     stocks.saveAll(locked);
 ```
 
-Hai dòng cùng SKU trên phiếu được gộp lại trước. `TreeMap` xếp theo SKU, để mọi nơi khoá kho theo cùng một thứ tự
-([chương 21](21-nhieu-nguoi-cung-luc.md#6-bẫy-thứ-hai-khoá-chết)).
+Hai dòng cùng SKU trên phiếu được gộp lại trước, và `TreeMap` xếp chúng theo SKU. Thứ tự **khoá** trong database thì do câu
+truy vấn quyết định (mục 5). Một SKU lạ trên phiếu làm `lockAll` ném `ProductNotFoundException`: transaction rollback, không
+dòng nào được nhập.
 
 ## 2. Thêm một trường: phải mở những đâu
 
-Việc thường gặp nhất: sản phẩm cần thêm `description`, không bắt buộc. Tác giả thêm thật vào bốn project, gọi API tạo rồi đọc
-lại để chắc nó chạy, và đếm:
+Việc thường gặp nhất: sản phẩm cần thêm `description`, không bắt buộc, tối đa 500 ký tự. Database đổi bằng một file
+**migration**: một file SQL đánh số mà Flyway chạy khi ứng dụng khởi động, ở đây là `V2__product_description.sql` đặt cạnh
+`V1__init.sql`. Tác giả thêm thật vào bốn project, gọi API tạo rồi đọc lại để chắc nó chạy, và đếm:
 
 | | `n-layer` | Clean | Hexagonal | Onion |
 |---|-----------|-------|-----------|-------|
@@ -95,16 +104,20 @@ Chín file nguồn ở ba kiến trúc là:
 | Entity của JPA | `ProductJpaEntity` | `ProductJpaEntity` | `ProductJpaEntity` |
 | Chép qua lại giữa hai bên | `JpaProductGateway` | `JpaProductPersistenceAdapter` | `JpaProductRepository` |
 
-Ở `n-layer`, năm file là `Product`, `ProductService`, hai request và `ProductResponse`. `Product` vừa là object nghiệp vụ vừa là
-entity JPA, controller chuyển thẳng request cho service, nên không có khúc chép nào.
+Ở `n-layer`, năm file là `Product`, `ProductService`, hai request và `ProductResponse`. Request vẫn được chép sang `Product`, và
+`Product` chép sang response. Cái không có là khúc chép giữa object nghiệp vụ và entity, vì `Product` đóng cả hai vai.
 
-Ba kiến trúc đắt hơn hai lần rưỡi cho việc này. Đó là giá của việc tách các lớp dữ liệu, và nó trả bằng những lần đổi database
-hay đổi API mà lõi không phải biết. Dự án chủ yếu thêm cột thì cán cân nghiêng về `n-layer`.
+Ba kiến trúc đắt gấp hai lần rưỡi cho việc này (15 file so với 6). Đó là giá của việc tách các lớp dữ liệu, và nó trả bằng
+những lần đổi database mà lõi không phải biết. Phía JSON trả về thì chưa tách: controller sản phẩm trả thẳng `ProductOutput`
+hay `ProductView`, nên đổi tên một trường trong response vẫn phải sửa record của lõi. Dự án chủ yếu thêm cột thì cán cân
+nghiêng về `n-layer`.
 
 Hai điều cần nhớ khi đọc con số:
 
-- 5 file test là vì test tự dựng `Product` bằng constructor. Giữ constructor cũ và thêm setter thì không phải sửa.
-- `n-layer` không phải sửa test nào một phần vì nó có ít test đơn vị dựng tay object hơn.
+- 5 file test là vì test tự dựng `Product` và hai record đầu vào (`CreateProduct...`, `UpdateProduct...`) bằng constructor.
+  Chừa lại constructor cũ cho cả ba thì không phải sửa test nào. Đổi lại, fake trong test chép `Product` bằng constructor cũ
+  sẽ lặng lẽ làm mất mô tả.
+- `n-layer` không phải sửa test nào vì không test nào của nó dựng tay `Product` hay request.
 
 ### Chỗ compiler không nhắc
 
@@ -116,13 +129,21 @@ Xoá dòng này trong `JpaProductPersistenceAdapter` (sau khi đã thêm trườ
 entity.description = product.getDescription();
 ```
 
-Code vẫn biên dịch. Tạo sản phẩm có mô tả `cotton`, rồi `GET /api/products/AO-THUN` để đọc lại, tác giả nhận được:
+Code vẫn biên dịch. Tác giả tạo sản phẩm có mô tả `cotton`, và response của lệnh tạo vẫn hiện `cotton`, vì nó lấy từ object
+trong bộ nhớ:
 
 ```json
-{"sku":"AO-THUN","name":"Ao","price":1,"discontinued":false,"description":null}
+{"sku":"AO-THUN","name":"Áo thun","price":200000,"discontinued":false,"description":"cotton"}
 ```
 
-67 contract test không biết trường này, nên chúng cũng không nói gì. Thêm trường thì thêm một test **ghi rồi đọc lại**.
+Rồi `GET /api/products/AO-THUN` để đọc lại từ database:
+
+```json
+{"sku":"AO-THUN","name":"Áo thun","price":200000,"discontinued":false,"description":null}
+```
+
+67 contract test không biết trường này, nên chúng cũng không nói gì. Thêm trường thì thêm một test **ghi rồi đọc lại qua
+database thật**. Viết test đó bằng fake thì dòng chép kia mất mà test vẫn xanh.
 
 ## 3. Đọc danh sách: đường tắt
 
@@ -151,7 +172,8 @@ Use case chỉ còn một dòng:
 quy tắc nào để hỏi. `n-layer` cũng làm vậy: `OrderService` gọi thẳng `findSummaries`. Khác biệt là ba kiến trúc khai báo cái cửa
 đó **trong lõi**, còn câu truy vấn nằm ngoài.
 
-- **Được:** một câu lấy trang và một câu đếm tổng, không entity nào được nạp; một test ở bản JPA đếm đúng hai câu.
+- **Được:** một câu lấy trang và, khi cần, một câu đếm tổng; không entity nào được nạp. Một test ở bản JPA đếm đúng hai câu
+  cho một trang đầy.
 - **Mất:** thêm một đường đi song song. Câu truy vấn là một **chuỗi** nhắc tên class và field, compiler không đọc được nó. Tổng
   tiền phải lưu thành cột, và đường ghi sai thì danh sách hiện sai.
 
@@ -203,7 +225,7 @@ việc value object làm ở bản `with-ddd` ([chương 16](16-value-object.md)
 
 Lõi không biết JPA, nhưng nó **biết là cần khoá**. Nó đòi bằng tên method và lời ghi trên interface:
 
-<!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/StockGateway.java -->
+<!-- trích: hexagonal/without-ddd/application/src/main/java/com/example/shop/application/port/out/StockRepository.java -->
 ```java
     /**
      * Khoá các dòng tồn cho đến hết transaction. SKU không có thì không nằm trong kết quả.
@@ -214,7 +236,8 @@ Lõi không biết JPA, nhưng nó **biết là cần khoá**. Nó đòi bằng 
     List<Stock> findAllForUpdate(Collection<String> skus);
 ```
 
-Hạ tầng giữ lời:
+Hạ tầng giữ lời. `JpaStockPersistenceAdapter` hiện thực interface trên, và gọi xuống một interface của Spring Data, nơi khoá
+thật nằm (rồi đổi `StockJpaEntity` thành `Stock`):
 
 <!-- trích: hexagonal/without-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/StockJpaRepository.java -->
 ```java
@@ -225,7 +248,7 @@ Hạ tầng giữ lời:
 
 | Lõi đòi gì | Hạ tầng làm thế nào |
 |------------|---------------------|
-| Đưa đơn này, không ai khác sửa tới khi xong | `findByNumberForUpdate`: khoá dòng đơn (`PESSIMISTIC_WRITE`) |
+| Đưa đơn này, không ai khác sửa tới khi xong | `findByNumberForUpdate` gọi `findForUpdate`, có `@Lock(PESSIMISTIC_WRITE)` |
 | Khoá các dòng tồn, theo thứ tự SKU | `findAllForUpdate`: `order by s.sku` cùng khoá |
 | Lưu, và báo nếu đơn đã bị người khác đổi | Cột `version`, đổi lỗi của Hibernate thành `ConcurrentModificationException` |
 | Thêm kết quả của một Idempotency-Key, không bao giờ ghi đè | Khoá chính trên key, và entity luôn tự nhận là "mới" |
@@ -242,7 +265,10 @@ Hạ tầng giữ lời:
 | Ghi key thật | `JpaPaymentAttemptGateway` | `JpaPaymentAttemptAdapter` | `JpaPaymentAttemptRepository` |
 | Mở transaction | `SpringTransactionRunner` | `SpringTransactionRunner` | `SpringTransactionRunner` |
 
-`n-layer` không cần bảng này: service ghi `@Transactional` và gọi thẳng method có `@Lock`.
+Ba class "khoá thật" không tự mang `@Lock`. Nó nằm trên interface Spring Data bên dưới: `OrderJpaRepository` và
+`StockJpaRepository` (ở Onion là `OrderSpringDataRepository` và `StockSpringDataRepository`).
+
+`n-layer` không cần hai bảng này: service ghi `@Transactional` và gọi thẳng method có `@Lock`.
 
 ### Lời hứa không ai kiểm hộ
 
@@ -250,14 +276,16 @@ Compiler chỉ biết `findAllForUpdate` trả một `List`. Nó có khoá thậ
 không khoá gì. Thứ canh lời hứa là test chạy với database thật. Thử trên `hexagonal/without-ddd`, mỗi lần một chỗ, xong chạy
 `git restore hexagonal`:
 
+Trước khi xem dòng thứ hai: khi lưu, Spring Data hỏi entity `isNew()`. Trả `true` thì nó chèn dòng mới, trùng khoá chính là
+lỗi. Trả `false` thì nó coi bản ghi đã có, và ghi đè lên.
+
 | Sửa gì | Test đỏ |
 |--------|---------|
-| Xoá `@Lock` của `findByNumberForUpdate` | 3 contract test (X2, X3, X5) và 1 test của adapter |
+| Xoá `@Lock` trên `findForUpdate` trong `OrderJpaRepository` | 3 contract test (X2, X3, X5) và 1 test của adapter |
 | `PaymentAttemptJpaEntity.isNew()` trả `false` | Chỉ 1 test của adapter; 67 contract test vẫn xanh |
 
-Dòng thứ hai đáng sợ hơn. Trả `false` thì Spring Data tìm bản ghi cũ rồi **ghi đè**, và hai đơn gửi cùng một key đúng lúc sẽ
-cùng được xác nhận bằng một lần thu tiền. Không contract test nào tạo được đúng khoảnh khắc đó. Một test nhỏ ở adapter, lưu hai
-kết quả cùng key, thì bắt được.
+Dòng thứ hai đáng sợ hơn. Với `false`, hai đơn gửi cùng một key đúng lúc sẽ cùng được xác nhận bằng một lần thu tiền. Không
+contract test nào tạo được đúng khoảnh khắc đó. Một test nhỏ ở adapter, lưu hai kết quả cùng key, thì bắt được.
 
 ## Lỗi hay gặp
 
@@ -274,6 +302,8 @@ kết quả cùng key, thì bắt được.
 Bài nào sửa code thì làm xong chạy `git restore` cho thư mục đó và xoá file mới thêm.
 
 1. **Thêm `description`.** Chọn một trong ba bản `without-ddd`. Viết ra danh sách file bạn đoán, rồi làm thật và so với mục 2.
+   Cột `VARCHAR(500)`, cho phép rỗng; `PUT` không gửi `description` thì xoá mô tả, vì `PUT` thay cả bản ghi. Kiểm bằng cách
+   tạo một sản phẩm có mô tả rồi `GET` lại.
 2. **Bỏ khoá kho.** Xoá `@Lock` trong `StockJpaRepository` của `hexagonal/without-ddd`. Đoán test nào đỏ, rồi chạy `check`.
 3. **Thêm cột vào danh sách.** Danh sách đơn của `clean/without-ddd` cần hiện email khách. Kể những file phải sửa. Sau đó chỉ
    thêm field vào `OrderSummaryOutput` rồi chạy `check`: lỗi hiện ở đâu, lúc nào?

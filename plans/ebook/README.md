@@ -81,8 +81,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | 🟡 |
-| [B36](B36-chuong-32.md) | Chương 32 So sánh ba kiến trúc | ⬜ |
+| [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | 🔵 |
+| [B36](B36-chuong-32.md) | Chương 32 So sánh ba kiến trúc | 🟡 |
 | [B37](B37-chuong-33.md) | Chương 33 DDD có đáng không | ⬜ |
 
 ## Chặng 9. Khi nghiệp vụ lớn hơn
