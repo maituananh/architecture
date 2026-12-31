@@ -1571,21 +1571,23 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 
 **Bài tập**
 
-1. `grep -ro 'getStatus()' clean/without-ddd/use-cases/src/main | wc -l` ra 12, bản có DDD ra 0. Bản có DDD không lấy trạng
-   thái ra so, mà hỏi bằng câu nghiệp vụ hoặc nhờ đơn tự kiểm: `ensureEditable()`, `ensureCanBeConfirmed()`,
-   `isPaidAndNotShipped()`.
+1. `grep -rnE 'getStatus\(\) !=|switch \(order\.getStatus\(\)\)' clean/without-ddd/use-cases/src/main | wc -l` ra 7. Bản
+   `clean/with-ddd` không còn chỗ nào: use case nhờ đơn tự kiểm (`ensureEditable()`, `ensureCanBeConfirmed()`) hoặc hỏi bằng
+   câu nghiệp vụ (`isPaidAndNotShipped()`).
 
-2. Chẳng hạn R2 (chỉ đơn nháp mới sửa được dòng), R4 (mỗi dòng tối đa 10.000, tính cả cộng dồn) và R8 (tổng tiền bằng tổng
-   các dòng). R7, mỗi sản phẩm một dòng, cũng bị bỏ qua.
+2. R2 (chỉ đơn nháp mới sửa được dòng): không ai hỏi trạng thái. R5 (không thêm sản phẩm đã ngừng bán): không ai hỏi kho. R8
+   (tổng tiền bằng tổng các dòng): cột `total` mà danh sách đọc bị cũ. R4 và R7 thì database còn đỡ một phần, nhờ `check`
+   số lượng từ 1 đến 10.000 và `unique (order_number, sku)`, nhưng đỡ bằng lỗi ràng buộc chứ không cộng dồn.
 
-3. Phần lớn là không: sản phẩm chỉ thêm, sửa, xem, ngừng bán, không có vòng đời nhiều bước. Điều phải nghĩ thêm: R5 (không thêm
-   sản phẩm đã ngừng bán vào đơn) và R13 (SKU không dùng lại). Một hai quy tắc như vậy đặt vào `Product` là đủ, không cần
-   gì thêm của DDD.
+3. Phần lớn là không: sản phẩm chỉ thêm, sửa, xem, và một bước ngừng bán. R5 đặt vào `Product` là đủ
+   (`ensureAvailable()`). R13 (SKU không dùng lại) thì một object `Product` không tự giữ được, vì nó không biết các sản phẩm
+   khác: repository và ràng buộc của database giữ. Cả hai không cần gì thêm của DDD.
 
 **Tự kiểm tra**
 
-1. Đổi kiến trúc đổi kích thước nhiều hơn một chút; thêm DDD đổi chỗ đặt quy tắc, còn đổi kiến trúc thì không.
-2. Không, số file phải sửa bằng nhau. Cái khác là luật nằm trong object và test nó không cần fake.
+1. Chỉ thêm DDD đổi chỗ đặt quy tắc. Về kích thước không chiều nào thắng rõ: Clean và Hexagonal gần nhau hơn mức thêm DDD, còn
+   Onion chênh nhiều chủ yếu do cách cắt class của repo.
+2. Không: ở luật đã thử, số file phải sửa bằng nhau. Cái khác là luật nằm trong object và test nó không cần fake.
 3. Ví dụ: đổi cách lưu không đụng lõi; use case không còn đặt trạng thái; đơn hàng không đụng được tồn kho.
 4. Thứ tự giữa việc hỏi đơn và việc gọi hệ thống ngoài. Phải có test ở use case.
 5. Ví dụ: không quy tắc nào phải nhớ ở hai nơi; object không có vòng đời.

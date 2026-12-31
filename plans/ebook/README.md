@@ -83,13 +83,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | 🔵 |
 | [B36](B36-chuong-32.md) | Chương 32 So sánh ba kiến trúc | 🔵 |
-| [B37](B37-chuong-33.md) | Chương 33 DDD có đáng không | 🟡 |
+| [B37](B37-chuong-33.md) | Chương 33 DDD có đáng không | 🔵 |
 
 ## Chặng 9. Khi nghiệp vụ lớn hơn
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B38](B38-chuong-34.md) | Chương 34 Domain Service, Policy, Specification | ⬜ |
+| [B38](B38-chuong-34.md) | Chương 34 Domain Service, Policy, Specification | 🟡 |
 | [B39](B39-chuong-35.md) | Chương 35 Sự kiện và đúng trễ | ⬜ |
 | [B40](B40-chuong-36.md) | Chương 36 Ranh giới với bên ngoài | ⬜ |
 
