@@ -49,6 +49,7 @@ chapters = [
     "docs/21-nhieu-nguoi-cung-luc.md",
     "docs/22-repository.md",
     "docs/23-application-service.md",
+    "docs/24-thuc-hanh-phong-kham.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
@@ -72,6 +73,7 @@ chapters = [
     "docs/khai-niem/tra-cuu.md",
     "docs/phu-luc-thuat-ngu.md",
     "docs/phu-luc-dap-an.md",
+    "docs/phu-luc-phong-kham.md",
     "docs/concept-map.md",
     "docs/adr/001-monorepo-mot-gradle-build.md",
     "docs/adr/002-contract-test-qua-http.md",

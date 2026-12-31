@@ -1255,3 +1255,33 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. "Ít nhất 1" chỉ được kiểm bằng `@Min(1)` trên request web.
 4. Khoá trên đơn và tồn kho, và một kết nối database.
 5. Gần như không có luật nào cần nhiều dữ liệu khớp với nhau; thêm lớp chỉ tốn công.
+
+## Chương 24
+
+Bảy bước của chương có bài giải riêng ở [phụ lục bài giải phòng khám](phu-luc-phong-kham.md).
+
+**Bài tập**
+
+1. Một method `reschedule(id, khungMới)` trên `DoctorSchedule`, kiểm cả giờ làm và chồng giờ **trước** khi đổi, và bỏ qua
+   chính lịch đang dời (dời 9:00-9:30 sang 9:15-9:45 phải được). Gọi `cancel` rồi `book` thì hỏng hai chỗ: `book` ném lỗi khi
+   lịch cũ đã bị xoá, và luật huỷ trước 2 giờ bị áp cho việc dời, điều chưa ai nói. Phải hỏi lễ tân xem dời sát giờ có được
+   không.
+
+2. Không còn. Nó chỉ đúng lúc đặt, và lễ tân sửa được bằng cách gọi điện dời hẹn. Model nên có method đổi giờ làm **trả về
+   danh sách lịch hẹn bị lòi ra** để lễ tân gọi, không tự huỷ của ai.
+
+3. Một bảng lịch ngày với khoá chính (bác sĩ, ngày) và một cột phiên bản, một bảng lịch hẹn. Thêm một lịch hẹn chỉ `insert`
+   vào bảng con, nên phải tự buộc tăng phiên bản của lịch ngày, hoặc khoá dòng đó bằng `select ... for update` trước khi nạp.
+   Hai người cùng mở lịch cho một ngày mới thì khoá chính chặn người sau.
+
+4. Hai: lịch thứ Hai và lịch thứ Tư. Hai transaction thì có khoảng hỏng ở giữa: bỏ cũ trước mà đặt mới không được thì bệnh
+   nhân mất chỗ; đặt mới trước mà bỏ cũ hỏng thì giữ hai chỗ. Cách sau đỡ hại hơn, vì chiều rà là thấy. Gộp một transaction
+   cũng được, và là một lần cố ý lệch lời khuyên "mỗi transaction một aggregate".
+
+**Tự kiểm tra**
+
+1. Cùng một từ mà hai người hiểu hai nghĩa, hoặc cùng một thứ mà hai người cần những dữ liệu khác nhau.
+2. "Sai trong năm phút rồi mới sửa thì có sao không?"
+3. Luật không chồng giờ cần thấy mọi lịch hẹn của bác sĩ trong ngày.
+4. Một người không hẹn hai bác sĩ cùng giờ.
+5. Aggregate chỉ đúng trên bản đang cầm; khi lưu vẫn cần khoá hoặc phiên bản.
