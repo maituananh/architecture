@@ -52,8 +52,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B18](B18-chuong-18.md) | Chương 18 Invariant | 🔵 |
 | [B19](B19-chuong-19.md) | Chương 19 Aggregate | 🔵 |
 | [B20](B20-chuong-20.md) | Chương 20 Vẽ ranh giới aggregate | 🔵 |
-| [B21](B21-chuong-21-22.md) | Chương 21 Nhiều người cùng lúc, chương 22 Repository | 🟡 |
-| [B22](B22-chuong-23.md) | Chương 23 Application Service | ⬜ |
+| [B21](B21-chuong-21-22.md) | Chương 21 Nhiều người cùng lúc, chương 22 Repository | 🔵 |
+| [B22](B22-chuong-23.md) | Chương 23 Application Service | 🟡 |
 | [B23](B23-code-phong-kham.md) | Code bài giải mẫu phòng khám | ⬜ |
 | [B24](B24-chuong-24.md) | Chương 24 Thực hành phòng khám | ⬜ |
 
