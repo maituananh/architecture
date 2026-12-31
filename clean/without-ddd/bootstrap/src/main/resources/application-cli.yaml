@@ -1,0 +1,8 @@
+# Kênh dòng lệnh: không mở cổng web, stdout chỉ còn kết quả của lệnh.
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+logging:
+  level:
+    root: warn
