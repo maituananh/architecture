@@ -99,6 +99,24 @@ public class DefaultOrderApplicationService implements OrderApplicationService {
     }
 
     @Override
+    public OrderView addLines(AddOrderLinesCommand command) {
+        return transaction.call(
+                () -> {
+                    Order order = find(command.orderNumber());
+                    order.ensureEditable();
+                    for (Line line : command.lines()) {
+                        SellableProduct product =
+                                inventory.getSellableProduct(new Sku(line.sku()));
+                        order.addLine(
+                                new ProductSnapshot(
+                                        product.sku(), product.name(), product.price()),
+                                new Quantity(line.quantity()));
+                    }
+                    return OrderView.from(orders.save(order));
+                });
+    }
+
+    @Override
     public OrderView removeLine(RemoveOrderLineCommand command) {
         return transaction.call(
                 () -> {

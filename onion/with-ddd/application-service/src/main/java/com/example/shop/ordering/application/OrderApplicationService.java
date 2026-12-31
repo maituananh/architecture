@@ -1,5 +1,6 @@
 package com.example.shop.ordering.application;
 
+import java.util.List;
 import com.example.shop.domainservice.PageResult;
 import com.example.shop.ordering.application.view.OrderSummary;
 import com.example.shop.ordering.application.view.OrderView;
@@ -20,6 +21,14 @@ public interface OrderApplicationService {
     OrderView addLine(AddOrderLineCommand command);
 
     record AddOrderLineCommand(String orderNumber, String sku, int quantity) {}
+
+    /** Thêm tất cả hoặc không thêm gì. */
+    OrderView addLines(AddOrderLinesCommand command);
+
+    record AddOrderLinesCommand(String orderNumber, List<Line> lines) {}
+
+    /** Một dòng muốn thêm. */
+    record Line(String sku, int quantity) {}
 
     OrderView removeLine(RemoveOrderLineCommand command);
 
