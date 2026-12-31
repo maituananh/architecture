@@ -7,9 +7,16 @@ trong cuộc nói chuyện.
 
 | Từ | Nghĩa 1 | Nghĩa 2 | Tên trong code |
 |----|---------|---------|----------------|
-| Lịch | Giờ bác sĩ làm việc trong một ngày (3) | Một lịch hẹn (10, 24) | `DoctorSchedule` và `Appointment` |
-| Ca | Một lịch hẹn, một lượt khám (19) | Một trường hợp bệnh (20, "ca nào khó") | `Appointment`; nghĩa 2 không thuộc vùng đặt lịch |
+| Lịch | Giờ bác sĩ làm việc trong một ngày (3) | Một lịch hẹn (10, 24) | `workingHours` và `Appointment` |
+| Ca | Một lịch hẹn, một lượt khám (19) | Một trường hợp bệnh theo dõi lâu (20, "ca tiểu đường") | `Appointment`; nghĩa 2 không thuộc vùng đặt lịch |
 | Bệnh nhân | Người được ghi tên khi gọi đặt, có thể chưa từng tới (7) | Người đã khám, có bệnh án (8) | `PatientId` trong đặt lịch; hồ sơ nằm ở phần mềm bệnh viện |
+
+`DoctorSchedule` là tên cho cả "trang sổ" (2): giờ làm cùng các lịch hẹn của một bác sĩ trong một ngày.
+
+"Bệnh nhân" lấy nghĩa của lễ tân, vì đây là vùng đặt lịch: mỗi vùng dùng nghĩa của mình (chương 13). `PatientId` là mã của
+một hồ sơ liên hệ gồm tên và số điện thoại (7), được cấp khi người ta gọi lần đầu; mẹ đặt cho con thì hẹn là của con, số
+điện thoại là của mẹ. Bài giải **không viết** hồ sơ đó, vì không luật nào của lịch cần tên hay số. Bản thật phải có, không
+thì lấy gì mà gọi hỏi lại (28).
 
 Ba từ này đáng hỏi lại người nói. "Ca" còn nghĩa thứ ba hay gặp ở Việt Nam, là ca làm việc; trong cuộc nói chuyện này chưa
 ai dùng, nên chưa đưa vào model.
@@ -22,38 +29,51 @@ ai dùng, nên chưa đưa vào model.
 | Bệnh án | Ghi lại bác sĩ đã thấy gì, làm gì (8) | Generic | Đã mua |
 | Thu ngân | Thu tiền sau khám (32) | Generic | Đã có máy riêng |
 
-Việc khiến người ta chọn phòng khám là chuyên môn của bác sĩ, mà chuyên môn đó không nằm trong phần mềm. Đặt lịch giúp phòng
-khám chạy trơn, nên xếp supporting. Nếu phòng khám cạnh tranh bằng chuyện đặt lịch dễ, tức thì, thì nó thành core.
+Người ta chọn phòng khám vì tay nghề (34), mà tay nghề không nằm trong phần mềm. Đặt lịch chỉ cần đừng để người ta ngồi chờ,
+nên xếp supporting. Bài tập chương 10 xét một phòng khám sống nhờ "không phải chờ", và ở đó xếp lịch là core; hồ sơ bệnh án
+ở đó phải sửa theo cách khám riêng nên là supporting. Ở đây họ mua về dùng nguyên (8), nên là generic. Cùng tên việc, khác
+câu trả lời, thì khác loại.
 
 ```mermaid
 flowchart LR
-    accTitle: Đặt lịch đưa danh sách hẹn cho bệnh án và thu ngân
-    D["<b>Đặt lịch</b><br/>tự viết"] -->|"ai tới, mấy giờ"| B["Bệnh án<br/>(mua)"]
-    D -->|"ai đã tới"| T["Thu ngân<br/>(máy riêng)"]
+    accTitle: Đề xuất đặt lịch đưa danh sách hẹn cho phần mềm bệnh án
+    D["<b>Đặt lịch</b><br/>tự viết"] -->|"hẹn hôm nay"| B["Bệnh án<br/>(mua)"]
+    T["Thu ngân<br/>(máy riêng)"]
     classDef ta fill:#d9efdc,stroke:#2f7d4f
     class D ta
 ```
 
-Hai mũi tên là **đề xuất**: cuộc nói chuyện chưa nói các máy có nối với nhau. Việc phải hỏi tiếp: một người "được ghi tên khi
-đặt" và một "bệnh nhân có bệnh án" được nhận ra là cùng một người bằng gì?
+Mũi tên là **đề xuất**: cuộc nói chuyện không nói các máy có nối với nhau. Nếu nối thật, Đặt lịch phải gửi theo khuôn của phần
+mềm đã mua, theo nguyên khuôn hoặc qua một lớp dịch (Conformist và Anticorruption Layer, chương 14). Thu ngân để rời. Việc
+phải hỏi tiếp: một người "được ghi tên khi đặt" và một "bệnh nhân có bệnh án" được nhận ra là cùng một người bằng gì?
 
 ## 3. Phân loại luật
 
 | Mã | Câu | Lượt | Loại |
 |----|-----|------|------|
 | P1 | Hai hẹn cùng bác sĩ không chồng giờ | 15 | Giữ ngay |
-| P2 | Hẹn nối đuôi nhau thì không tính là chồng | 17 | Định nghĩa "chồng" của P1 |
+| P2 | Hẹn nối đuôi nhau thì không tính là chồng | 17 | Ghi chú cho P1: thế nào là "chồng" |
 | P3 | Cả lịch hẹn nằm trong giờ làm của bác sĩ ngày đó | 3, 19 | Điều kiện lúc đặt |
-| P4 | Chỉ huỷ khi còn ít nhất 2 giờ | 22 | Điều kiện lúc huỷ |
-| P5 | Huỷ rồi thì giờ đó đặt lại được | 24 | Hệ quả của P1: hẹn đã huỷ không chiếm chỗ |
+| P4 | Bệnh nhân chỉ huỷ được khi còn ít nhất 2 giờ | 22 | Điều kiện lúc huỷ |
+| P5 | Huỷ rồi thì giờ đó đặt lại được | 24 | Ghi chú cho P1: hẹn đã huỷ không chiếm chỗ |
 | P6 | Một người không hẹn hai bác sĩ cùng giờ | 28 | Sửa sau được |
+| P7 | Ghi tên và số điện thoại người đặt | 7 | Điều kiện lúc đặt, thuộc hồ sơ liên hệ, không thuộc lịch |
 | — | Trẻ con khám lâu hơn | 11, 13 | Không phải luật: là cách ước |
 | — | Đến sớm 10 phút | 26 | Không phải luật của phần mềm: không ai chặn được, và trễ vẫn khám |
 
 P6 là chỗ đáng chú ý. Nó nghe nghiêm như P1, nhưng lễ tân nói chiều rà lại là đủ. Người nghiệp vụ chịu được việc sai vài giờ
 thì không đáng khoá thêm thứ gì để giữ.
 
-P3 đúng lúc đặt. Nếu sau đó bác sĩ đổi giờ làm thì hẹn cũ có thể nằm ngoài (bài tập 2).
+P3 chỉ được kiểm lúc đặt. Nếu sau đó bác sĩ đổi giờ làm thì hẹn cũ có thể nằm ngoài (bài tập 2).
+
+Bài giải còn **giả định** những điều chưa ai nói. Đây là danh sách câu phải hỏi trước khi làm thật:
+
+| Giả định trong code | Câu phải hỏi |
+|---------------------|--------------|
+| Giờ làm là một khoảng liền | Bác sĩ làm "cả ngày" có nghỉ trưa không? |
+| Mọi lần huỷ đều là bệnh nhân huỷ | Phòng khám tự huỷ (bác sĩ về sớm, gỡ hẹn trùng) có bị luật 2 giờ không? |
+| Đặt được cả giờ đã qua, vì `book` không nhận "bây giờ" | Có cần chặn không? Khách đến thẳng thì ghi sau được không? |
+| Huỷ là bỏ hẳn khỏi danh sách | Lễ tân "gạch" chứ không xoá (24). Có cần xem lại ai đã huỷ không? |
 
 ## 4. Ranh giới
 
@@ -107,17 +127,28 @@ Huỷ giữ P4, với "bây giờ" do người gọi đưa vào:
 
 <!-- trích: exercises/clinic/src/main/java/com/example/clinic/DoctorSchedule.java -->
 ```java
+    public void cancel(AppointmentId id, LocalDateTime now) {
+        // ...
         LocalDateTime deadline = day.atTime(appointment.slot().start()).minus(CANCEL_NOTICE);
         if (now.isAfter(deadline)) {
             throw new TooLateToCancelException(appointment.slot());
         }
         appointments.remove(appointment);
+    }
 ```
+
+Bỏ hẳn khỏi danh sách vì không luật nào cần hẹn đã huỷ, nên P5 tự đúng. **Được:** không câu kiểm nào phải nhớ bỏ qua hẹn
+đã huỷ. **Mất:** không còn dấu vết ai đã huỷ. Cần dấu vết thì giữ hẹn lại kèm trạng thái, và P1 phải bỏ qua hẹn đã huỷ.
 
 Và test đáng đọc nhất. Nó **pass**, dù kết quả là hai người cùng được 9 giờ:
 
 <!-- trích: exercises/clinic/src/test/java/com/example/clinic/DoctorScheduleTest.java -->
 ```java
+        TimeSlot hours = slot("08:00", "17:00");
+        DoctorSchedule first = DoctorSchedule.restore(new DoctorId("BS-LAN"), DAY, hours, List.of());
+        DoctorSchedule second =
+                DoctorSchedule.restore(new DoctorId("BS-LAN"), DAY, hours, List.of());
+
         first.book(new AppointmentId("1"), new PatientId("BN-AN"), slot("09:00", "09:30"));
         second.book(new AppointmentId("2"), new PatientId("BN-BINH"), slot("09:00", "09:30"));
 
@@ -133,7 +164,9 @@ phải thêm số phiên bản hoặc khoá cho `DoctorSchedule`, và nhớ rằ
 
 ### Mỗi lịch hẹn một aggregate, database giữ luật
 
-PostgreSQL có **ràng buộc loại trừ**: cấm hai dòng cùng bác sĩ mà khung giờ giao nhau.
+PostgreSQL có **ràng buộc loại trừ**: cấm hai dòng cùng bác sĩ mà khung giờ giao nhau. `tsrange` là kiểu "một khoảng thời
+gian", `&&` nghĩa là "hai khoảng giao nhau", còn `btree_gist` là phần mở rộng cần bật để so được cả mã bác sĩ trong cùng ràng
+buộc đó.
 
 <!-- minh hoạ -->
 ```sql
@@ -172,7 +205,8 @@ Tác giả chạy thử trên PostgreSQL 18:
 | Gắn với PostgreSQL | Database khác có thể không có |
 | P3 và P4 vẫn phải viết trong code | Ràng buộc này không biết giờ làm việc |
 
-Hai cách không loại nhau: giữ luật trong `DoctorSchedule` cho lời báo lỗi rõ, thêm ràng buộc làm lưới cuối.
+Hai cách không loại nhau: giữ luật trong `DoctorSchedule` cho lời báo lỗi rõ, thêm `doctor_not_twice` làm lưới cuối. Đừng thêm
+`patient_not_twice` làm lưới: nó chặn đúng thứ lễ tân muốn cho qua rồi sửa sau (28).
 
 ### Một aggregate cho cả phòng khám trong một ngày
 
@@ -185,7 +219,7 @@ Hai cách không loại nhau: giữ luật trong `DoctorSchedule` cho lời báo
 | Hai lễ tân đặt hai bác sĩ khác nhau cũng đụng nhau | Một số phiên bản cho cả ngày |
 | Đặt một hẹn phải nạp mọi hẹn | Phòng khám càng đông càng nặng |
 
-Đổi để giữ một luật mà người nghiệp vụ nói sửa sau được thì không đáng. Đây là God Aggregate cỡ nhỏ (chương 20).
+Chịu hai cái mất đó chỉ để giữ một luật lễ tân nói sửa sau được thì không đáng. Đây là God Aggregate cỡ nhỏ (chương 20).
 
 ### P6 nên giữ thế nào
 

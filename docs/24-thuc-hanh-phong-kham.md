@@ -55,7 +55,7 @@ thấy khó hiểu, chỗ hai người nói khác nhau.
 | 17 | **Lễ tân:** Được, nối đuôi nhau là bình thường. |
 | 18 | **Bạn:** Hẹn 4 giờ 45 chiều, khám nửa tiếng, mà bác sĩ về lúc 5 giờ? |
 | 19 | **Lễ tân:** Không nhận. Cả ca phải xong trước khi bác sĩ về. |
-| 20 | **Bác sĩ:** Ca nào khó thì tôi ở lại, nhưng đó là chuyện của tôi, đừng ai hẹn lố. |
+| 20 | **Bác sĩ:** Ca tiểu đường thì tôi theo mấy năm, lần nào cũng khám kỹ. Có hôm tôi ở lại, nhưng đó là chuyện của tôi, đừng ai hẹn lố. |
 | 21 | **Bạn:** Bệnh nhân muốn huỷ? |
 | 22 | **Lễ tân:** Báo trước ít nhất hai tiếng. Sát quá thì coi như giữ chỗ, mình không xoá. |
 | 23 | **Bạn:** Huỷ rồi, giờ đó có cho người khác được không? |
@@ -68,6 +68,8 @@ thấy khó hiểu, chỗ hai người nói khác nhau.
 | 30 | **Lễ tân:** Hai đứa mình, hai máy điện thoại. Có lần hai đứa ghi cùng một giờ vì đứa này chưa thấy đứa kia ghi. |
 | 31 | **Bạn:** Khám xong thì sao? |
 | 32 | **Bác sĩ:** Tôi ghi bệnh án. Bệnh nhân qua quầy thu ngân trả tiền, bên đó có máy riêng. |
+| 33 | **Bạn:** Người ta chọn phòng khám này vì gì? |
+| 34 | **Bác sĩ:** Vì tay nghề. Đặt hẹn thì ở đâu cũng đặt được, miễn đừng để người ta ngồi chờ. |
 
 ## 2. Lập bảng từ
 
@@ -85,8 +87,8 @@ Tìm ít nhất ba từ mà hai người dùng theo hai nghĩa, hoặc một ng�
 
 ## 3. Chia vùng và vẽ bản đồ
 
-Trả lời: có mấy vùng nghiệp vụ? Vùng nào là core, supporting, generic? Vùng nào bạn viết, vùng nào đã mua? Vùng nào cần dữ
-liệu của vùng nào?
+Trả lời: có mấy vùng nghiệp vụ? Vùng nào là core, supporting, generic? Vùng nào bạn viết, vùng nào đã mua? Theo bạn, vùng nào
+sẽ cần dữ liệu của vùng nào? Cuộc nói chuyện không nói rõ câu cuối, nên ghi nó là đề xuất và kèm câu cần hỏi.
 
 ```text
 | Vùng | Để làm gì (một vế) | Loại | Viết hay mua |
@@ -94,18 +96,21 @@ liệu của vùng nào?
 |      |                    |      |              |
 ```
 
-**Gợi ý:** những chỗ một từ đổi nghĩa thường là ranh giới. Xem lượt 8 và 32.
+**Gợi ý:** những chỗ một từ đổi nghĩa thường là ranh giới. Xem lượt 8, 32 và 34.
 
 **Dừng lại.** Vẽ bản đồ, rồi mở [bài giải, mục 2](phu-luc-phong-kham.md#2-vùng-và-bản-đồ).
 
 ## 4. Liệt kê và phân loại luật
 
-Gom mọi câu **nghe như luật**, ghi số lượt. Với mỗi câu, hỏi: "Nếu điều này sai trong năm phút rồi mới sửa, có sao không?"
+Gom mọi câu **nghe như luật**, ghi số lượt. Với mỗi câu, hỏi hai câu của chương 18:
+
+- "Nếu điều này sai trong năm phút rồi mới sửa, có sao không?"
+- "Sau này điều kiện đổi, cái đã làm rồi có thành sai không?" Không thì nó chỉ là điều kiện lúc làm.
 
 ```text
-| Câu | Lượt | Loại: giữ ngay / sửa sau được / điều kiện lúc làm / không phải luật |
-|-----|------|--------------------------------------------------------------------|
-|     |      |                                                                    |
+| Câu | Lượt | Loại: giữ ngay / sửa sau được / điều kiện lúc làm / ghi chú cho luật khác / không phải luật |
+|-----|------|---------------------------------------------------------------------------------------------|
+|     |      |                                                                                             |
 ```
 
 **Gợi ý:** có ít nhất hai câu không phải luật của phần mềm, và một luật mà người nghiệp vụ chịu được việc sai vài giờ.
@@ -129,7 +134,15 @@ trên giấy:
 
 Java thuần, không Spring, không database. Viết test trước, mỗi luật "giữ ngay" và mỗi "điều kiện lúc làm" ít nhất một test.
 
-Muốn làm ngay trong repo thì xoá ruột module `exercises/clinic` trên một nhánh riêng, rồi viết lại. Chạy test:
+Muốn làm ngay trong repo thì tạo một nhánh riêng và bỏ code mẫu đi trước khi mở nó ra xem, rồi viết lại trong
+`exercises/clinic/src`:
+
+```bash
+git switch -c tu-lam
+git rm -r -q exercises/clinic/src
+```
+
+Chạy test:
 
 ```bash
 ./gradlew :exercises:clinic:check
@@ -167,18 +180,18 @@ Rồi đọc [bài giải, mục 6](phu-luc-phong-kham.md#6-khác-mà-vẫn-đú
 Làm tiếp trên lời giải của bạn.
 
 1. **Dời hẹn.** Lễ tân muốn dời một hẹn sang giờ khác cùng ngày. Thêm method nào? Vì sao gọi `cancel` rồi `book` chưa đủ?
-2. **Bác sĩ về sớm.** Bác sĩ báo chiều nay về lúc 3 giờ, mà đã có hẹn lúc 4 giờ. Luật "hẹn nằm trong giờ làm" còn là luật
-   phải giữ ngay không? Model nên làm gì?
+2. **Bác sĩ về sớm.** Bác sĩ báo chiều nay về lúc 3 giờ, mà đã có hẹn lúc 4 giờ. Luật "hẹn nằm trong giờ làm" có phải
+   invariant không? Model nên làm gì?
 3. **Lưu xuống database.** Để hai lễ tân không đặt chồng, bảng và câu lệnh lưu cần gì? Dùng cách ở chương 21.
-4. **Đặt khác ngày.** Dời hẹn từ thứ Hai sang thứ Tư chạm mấy aggregate? Nếu làm trong hai transaction thì hỏng ở giữa sẽ ra
+4. **Dời sang ngày khác.** Dời hẹn từ thứ Hai sang thứ Tư chạm mấy aggregate? Nếu làm trong hai transaction thì hỏng ở giữa sẽ ra
    sao?
 
 ## Tự kiểm tra
 
 1. Dấu hiệu nào cho biết nên tách hai vùng?
 2. Câu hỏi nào tách luật phải giữ ngay khỏi luật sửa sau được?
-3. Vì sao aggregate là lịch của một bác sĩ trong một ngày, không phải một lịch hẹn?
-4. Luật nào trong bài không aggregate nào của bài giải giữ được?
+3. Vì sao aggregate của bài giải không phải là một lịch hẹn?
+4. Luật nào trong bài `DoctorSchedule` không giữ được?
 5. Test dựng hai bản của một lịch dạy điều gì?
 
 Đáp án: [phụ lục đáp án, chương 24](phu-luc-dap-an.md#chương-24).

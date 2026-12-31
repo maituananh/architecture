@@ -55,13 +55,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B21](B21-chuong-21-22.md) | Chương 21 Nhiều người cùng lúc, chương 22 Repository | 🔵 |
 | [B22](B22-chuong-23.md) | Chương 23 Application Service | 🔵 |
 | [B23](B23-code-phong-kham.md) | Code bài giải mẫu phòng khám | 🔵 |
-| [B24](B24-chuong-24.md) | Chương 24 Thực hành phòng khám | 🟡 |
+| [B24](B24-chuong-24.md) | Chương 24 Thực hành phòng khám | 🔵 |
 
 ## Chặng 6. Thử nghiệm lấy số liệu
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B25](B25-thu-nghiem-jdbc.md) | Đổi JPA sang Spring JDBC, 4 nhánh | ⬜ |
+| [B25](B25-thu-nghiem-jdbc.md) | Đổi JPA sang Spring JDBC, 4 nhánh | 🟡 |
 | [B26](B26-thu-nghiem-cli.md) | Thêm kênh dòng lệnh, 4 nhánh | ⬜ |
 | [B27](B27-thu-nghiem-quy-tac.md) | Thêm một quy tắc, 6 nhánh | ⬜ |
 | [B28](B28-thu-nghiem-nhieu-dong.md) | Thêm nhiều dòng một lúc, 6 nhánh | ⬜ |

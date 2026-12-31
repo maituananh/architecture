@@ -1267,8 +1267,9 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    lịch cũ đã bị xoá, và luật huỷ trước 2 giờ bị áp cho việc dời, điều chưa ai nói. Phải hỏi lễ tân xem dời sát giờ có được
    không.
 
-2. Không còn. Nó chỉ đúng lúc đặt, và lễ tân sửa được bằng cách gọi điện dời hẹn. Model nên có method đổi giờ làm **trả về
-   danh sách lịch hẹn bị lòi ra** để lễ tân gọi, không tự huỷ của ai.
+2. Không. Nó là điều kiện lúc đặt: giờ làm đổi sau đó thì hẹn cũ thành lệch, và lễ tân sửa được bằng cách gọi điện dời
+   hẹn. Model nên có method đổi giờ làm **trả về danh sách lịch hẹn nằm ngoài giờ mới** để lễ tân gọi, không tự huỷ của ai.
+   Phải hỏi thêm: dời sát giờ do phòng khám thì luật 2 giờ có áp không.
 
 3. Một bảng lịch ngày với khoá chính (bác sĩ, ngày) và một cột phiên bản, một bảng lịch hẹn. Thêm một lịch hẹn chỉ `insert`
    vào bảng con, nên phải tự buộc tăng phiên bản của lịch ngày, hoặc khoá dòng đó bằng `select ... for update` trước khi nạp.
