@@ -127,3 +127,6 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | lưới cuối | database constraint | Ràng buộc trong database, chặn cả khi code bỏ sót | 18 |
 | khối nhất quán | aggregate | Nhóm object phải đúng cùng nhau, chỉ đổi qua một object đứng đầu | 19 |
 | object đứng đầu | aggregate root | Cửa duy nhất vào một aggregate | 19 |
+| invariant giả | false invariant | Ràng buộc do người vẽ object tự đặt, nghiệp vụ không đòi | 20 |
+| aggregate phình to | God Aggregate | Một aggregate ôm mọi thứ liên quan | 20 |
+| canvas của aggregate | Aggregate Design Canvas | Mẫu một trang để cả nhóm cùng mô tả một aggregate | 20 |

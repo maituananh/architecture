@@ -1086,3 +1086,52 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Để hai aggregate không sửa được nhau và không bị nạp, khoá cùng nhau.
 4. "Một transaction một aggregate": xác nhận đơn đổi `Order` và `StockItem` cùng lúc, cho đơn giản vì chung database.
 5. Không. Không có luật nào bắt khách và mọi đơn phải đúng cùng lúc.
+
+## Chương 20
+
+**Bài tập**
+
+1. Một lời giải:
+
+   | Bước | Kết quả |
+   |------|---------|
+   | Luật | Một ghế của một suất chỉ bán một lần. Một lượt mua tối đa 8 ghế. Mua xong được cộng điểm |
+   | Dữ liệu | Luật đầu cần các ghế đã bán của một suất. Luật hai chỉ cần lượt mua. Luật ba cần điểm của khách |
+   | Đúng ngay? | Luật đầu và hai: phải. Luật ba: được trễ |
+   | Việc của ai | Ghế: người đang mua. Điểm: hệ thống |
+   | Độ lớn | Tối đa 100 ghế mỗi suất, không lớn thêm |
+   | Ai tranh nhau | Mọi người mua cùng một suất |
+
+   Hai phương án đều bảo vệ được: `Screening` (suất chiếu) ôm 100 ghế, hoặc mỗi ghế của một suất là một aggregate. Cách đầu dễ
+   viết và giữ được "mua nhiều ghế hoặc không ghế nào", nhưng mọi người mua cùng suất chờ nhau. Cách sau ít tranh hơn, nhưng
+   mua nhiều ghế phải khoá nhiều aggregate theo một thứ tự. Lượt mua và điểm thưởng là hai aggregate khác.
+
+2. R9 (`đang giữ ≤ tồn thật`) cần cả hai con số cùng lúc. Tách ra thì luật trải trên hai aggregate: mỗi lần giữ hàng lại phải
+   khoá cả hai, tức là tách cho có, hoặc không khoá và bán lố. "Hai người làm hai việc" chỉ là lý do để tách khi không luật
+   nào nối hai việc đó.
+
+3. Một cách điền:
+
+   | Ô | `StockItem` |
+   |---|-------------|
+   | Tên | `StockItem` |
+   | Mô tả | Số tồn của một mặt hàng. Tách theo mã để người mua mặt hàng khác nhau không chờ nhau |
+   | Trạng thái | Không có |
+   | Invariant | R9. R10 không nằm ở đây vì trải trên nhiều mặt hàng |
+   | Chính sách sửa lệch | Không có |
+   | Lệnh | `createEmpty`, `receive`, `reserve`, `release`, `deduct` |
+   | Sự kiện | Không có |
+   | Tần suất | *Giả định:* mặt hàng bán chạy có nhiều đơn cùng giữ |
+   | Độ lớn | Một dòng, không lớn thêm |
+
+4. Một bên `commit` được; bên kia nhận `could not serialize access due to read/write dependencies among transactions`, và tổng
+   đã giữ là 1. Code gọi phải bắt lỗi đó và chạy lại cả transaction. Lần chạy lại câu chèn thêm 0 dòng, và đó không phải lỗi:
+   code phải tự đọc số dòng đã chèn để báo "hết hàng".
+
+**Tự kiểm tra**
+
+1. Ràng buộc do người vẽ object tự đặt, không phải luật của nghiệp vụ.
+2. Một luật phải đúng ngay hay được đúng trễ.
+3. Mỗi đơn ghi đè bằng số tính từ giá trị cũ; con số cuối vẫn hợp lệ nên `check` không thấy.
+4. Dễ viết hơn: không phải lo thứ tự khoá, và lưu ít aggregate hơn.
+5. "Một transaction, một aggregate", ở xác nhận, huỷ và xuất giao đơn.

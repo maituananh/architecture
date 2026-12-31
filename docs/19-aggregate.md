@@ -309,7 +309,6 @@ thì mỗi người mua áo phải khoá cả sản phẩm lẫn lịch sử bá
 
 ## Đọc thêm
 
-- Chương 20 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ mục T11 (Domain Service).
 - Martin Fowler, [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html), 2013.
 - Vaughn Vernon, *Effective Aggregate Design*,
   [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf) và
