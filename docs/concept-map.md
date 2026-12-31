@@ -72,7 +72,8 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 
 | Khái niệm | Mã | Class mẫu | Test |
 |-----------|----|-----------|------|
-| Subdomain | S2 | [ordering](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/package-info.java), [inventory](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/package-info.java) | Không có test |
+| Model | S5, [chương 9](09-ddd-la-gi.md#2-model) | [ProductSnapshot](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/ProductSnapshot.java), [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../clean/with-ddd/entities/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
+| Subdomain | S2, [chương 10](10-domain-va-subdomain.md#2-subdomain-và-ba-loại-của-nó) | [ordering](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/package-info.java), [inventory](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/package-info.java); ba mức viết: [Order](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java), [Product](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/Product.java), [PaymentGateway](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/gateway/PaymentGateway.java) | Không có test |
 | Context Map, Event Storming | S7, S12 | [package-info](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) | Không có test |
 | Ubiquitous Language | S4 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Bounded Context | S6 | [ProductSnapshot](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/ProductSnapshot.java), [StockItem](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
@@ -134,7 +135,7 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 | `OrderOutput`, `OrderResponse` (Clean) | DTO ở cửa của lõi; DTO của API |
 | `LegacyPaymentAdapter`, `LegacyPaymentTranslator` | Adapter |
 | `PresenterPerRequestTest` | Presenter không được dùng chung |
-| `ProductSnapshot` | Bounded Context |
+| `ProductSnapshot` | Model; Bounded Context |
 | `StockItem` | Bounded Context, Consistency Boundary |
 | `InventoryApi` | Context Map, Open Host Service |
 | `Sku` | Shared Kernel |

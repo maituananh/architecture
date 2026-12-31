@@ -299,7 +299,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    |-------|-----|
    | `SequenceOrderNumberGenerator` | Adapter phía ra: lấy số từ sequence của PostgreSQL rồi ghép thành mã đơn |
    | `StockGateway` | Cửa ra tới database |
-   | `ApiExceptionHandler` | Phía web, chiều ra: đổi exception của lõi thành mã HTTP. Việc của nó gần với presenter, dù không mang tên đó |
+   | `ApiExceptionHandler` | Adapter phía web, chiều ra: đổi exception của lõi thành mã HTTP. Nói nó gần với presenter cũng đúng |
    | `GetOrderUseCase` | Cửa vào. Coi chừng: ở Hexagonal, `...UseCase` là tên *interface*, class kể các bước là `GetOrderService` |
    | `OrderView` | DTO ở cửa của lõi, đúng vai của `OrderOutput` bên Clean |
    | `JpaStockPersistenceAdapter` | Adapter phía ra, dùng JPA |
@@ -337,7 +337,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    thì trình biên dịch báo `ReceiptPresenter is not abstract and does not override abstract method
    paymentDeclined(String,String)`. Nó nhắc bạn rằng còn một kết cục chưa lo.
 
-4. Kết quả như bảng ở mục 5: chỉ L6, L9, X2, C12 fail, hai module trong thì xanh. Test để bắt sớm hơn, đặt trong `JpaGatewayTest`:
+4. Kết quả như bảng ở mục 5: chỉ L6, L9, X2, C12 fail, test của `use-cases` và `interface-adapters` vẫn xanh hết. Test để bắt sớm hơn, đặt trong `JpaGatewayTest`:
 
    <!-- minh hoạ -->
    ```java
@@ -361,7 +361,68 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 1. Use case phải gọi database mà không được nhắc tên JPA, nên cần một interface đứng giữa. Còn controller gọi vào lõi là hạ tầng nhắc
    tên lõi, mũi tên đã đúng chiều, gọi thẳng class cũng không phạm luật.
 2. Cả hai. Gateway nói nó làm việc gì: che việc nói chuyện với database. Adapter nói nó đứng ở đâu: ở cửa, phía ngoài, để dịch.
-3. Không. Không ai dùng phần mềm chỉ để giữ hàng. Đó là một bước trong "xác nhận đơn".
-4. Lộ thứ không định gửi, như ghi chú nội bộ. Đổi tên một field bên trong là API đổi theo. Hai object trỏ qua trỏ lại thì JSON lặp mãi.
+3. Không. Không người dùng nào yêu cầu riêng việc giữ hàng, cũng không ai thấy kết quả của nó. Đó là một bước trong "xác nhận đơn".
+4. Lỗi 500 vì các dòng đơn được đọc trễ. Lộ thứ không định gửi, như ghi chú nội bộ. Đổi tên một field bên trong là API đổi theo. Hai object trỏ qua trỏ lại thì JSON lặp mãi.
 5. "Service" ở đây là loại nào? Nếu là class giữ quy tắc nghiệp vụ thì đúng. Nếu là class kể các bước của use case thì nó vẫn phải lấy
    và lưu dữ liệu, chỉ là qua một cửa ra.
+
+## Chương 9
+
+**Bài tập**
+
+1. Không có đáp án chung. Dấu hiệu bạn làm đúng: các phần **không** được điểm như nhau. Nếu phần nào cũng 6 hay 7, hãy đọc lại câu 8 và câu 1 cho
+   từng phần. Phần được 0 hoặc 1 thường là nhập danh mục, tài khoản, cấu hình.
+
+2. Ví dụ về câu hỏi tốt. Bạn có thể nghĩ ra câu khác.
+
+   | Yêu cầu | Hỏi gì | Hỏi ai |
+   |---------|--------|--------|
+   | (a) Huỷ đơn thì trả hàng lại kho | Đơn chưa xác nhận thì có gì để trả không? Hàng đã rời kho rồi mà khách đòi huỷ thì sao? | Thủ kho |
+   | (b) Đơn trên 500.000đ thì được giảm | Đúng 500.000đ thì có được không? Tính trước hay sau khi trừ mã giảm giá khác? | Người bán |
+   | (c) Hết hàng thì ẩn sản phẩm | "Hết" là kệ trống, hay là trên kệ còn mà đã giữ hết cho khách khác? Hàng về thì có tự hiện lại không? | Thủ kho, rồi người bán |
+
+   Câu (c) là câu chuyện ở mục 1 quay lại: "hết hàng" cũng có hai nghĩa.
+
+3. Người xếp lịch cần họ tên và số điện thoại. Bác sĩ kê đơn cần ngày sinh, cân nặng (để tính liều), tiền sử dị ứng. Họ tên thì cả hai cùng cần, để khỏi
+   nhầm người. Nghề nghiệp, người giới thiệu, địa chỉ thì chưa thấy câu hỏi nào cần tới. Nhưng đó mới là phỏng đoán: hãy đi hỏi trước khi bỏ. Bác sĩ
+   chuyên về bệnh nghề nghiệp sẽ cần ngay ô "nghề nghiệp".
+
+**Tự kiểm tra**
+
+1. Test do chính người hiểu sai viết ra, nên nó canh đúng điều đã hiểu sai. "Trừ kho" thật ra là hai việc, giữ hàng và trừ kho, ở hai thời điểm.
+2. Tập trung vào phần cốt lõi. Cùng người làm nghiệp vụ khám phá model. Nói một ngôn ngữ chung bên trong một ranh giới rõ ràng.
+3. Kiến trúc trả lời *code đặt ở đâu*. DDD trả lời *code nói về cái gì*. Model của `clean/with-ddd` và `onion/with-ddd` giống hệt nhau, dù hai kiến trúc
+   khác nhau.
+4. Vì người đi tàu chỉ hỏi "ga nào kế tiếp" và "đổi tuyến ở đâu". Bỏ những thứ khác đi thì hai câu đó dễ trả lời hơn.
+5. Ví dụ: "Lần gần nhất các bạn đổi model vì một câu nói của người nghiệp vụ là khi nào?" Có pattern mà không có những lần như vậy thì mới chỉ dùng tên gọi.
+
+## Chương 10
+
+**Bài tập**
+
+1. Đây là phỏng đoán hợp lý, không phải đáp án duy nhất. Quan trọng là lý do của bạn.
+
+   | Ứng dụng | Core | Supporting | Generic |
+   |----------|------|------------|---------|
+   | (a) Gọi xe | Ghép khách với tài xế, tính giá cước | Chấm điểm tài xế | Bản đồ, thu tiền thẻ |
+   | (b) Phòng khám nhỏ | Xếp lịch hẹn, nếu phòng khám sống nhờ "không phải chờ" | Hồ sơ bệnh án | In hoá đơn, nhắn tin nhắc lịch |
+   | (c) Thư viện | Mượn trả sách | Thẻ bạn đọc, tính tiền phạt | Danh mục sách: có chuẩn chung và phần mềm bán sẵn |
+
+   Ở (b), phòng khám chuyên khoa sâu thì hồ sơ bệnh án mới là core. Ở (c), thư viện công không có đối thủ, nên đổi câu hỏi
+   thứ nhất thành "làm tốt ở đây thì có thêm người tới đọc không?"
+
+2. Bài toán: (a), (d), (f). Cửa hàng ghi sổ tay vẫn phải lo ba chuyện đó. Lời giải: (b), (c), (e). Hỏi ngược lại: (b) để lo chuyện gì, có phải là (a) không? (c) ai
+   dùng file Excel đó, để làm gì, có phải là (d) không? (e) giỏ hàng cần sống bao lâu?
+
+3. Phần gửi email: **không** có file nào ở module `domain`. Nó chỉ có một use case, một cửa ra `EmailSender`, và một adapter 34 dòng. Đúng kiểu generic: không có quy tắc riêng
+   để giữ. Phần điểm thưởng: ba class, `LoyaltyAccount`, `CustomerId`, `OrderReference` (cộng một file chú thích). Có quy tắc nhưng ít, đúng kiểu supporting.
+
+4. Không có đáp án chung. Câu mà người nghiệp vụ sửa là câu đáng giá nhất trong cả trang.
+
+**Tự kiểm tra**
+
+1. Làm giỏi hơn đối thủ ở đây thì có thêm khách không? Nếu không: có mua hoặc thuê sẵn được không?
+2. Thiếu nó thì không bán được, nhưng cửa hàng nào cũng thu tiền như nhau. Không ai chọn cửa hàng vì cổng thanh toán.
+3. Subdomain là một phần của bài toán, có từ trước khi có phần mềm. Module là thứ lập trình viên tạo ra, thuộc về lời giải.
+4. Lời giải. Phép thử: cửa hàng ghi sổ tay thì không có dòng nào để khoá. Bài toán là "không bán quá số hàng đang có".
+5. Sản phẩm thuộc phần supporting, gần như không có quy tắc, chỉ để nhập và xem. Đơn hàng thuộc phần core, nhiều quy tắc, nên đáng viết kỹ.

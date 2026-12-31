@@ -63,8 +63,23 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | use case | use case | Một việc mà người dùng muốn làm cho xong | 8 |
 | cửa vào | input port, input boundary | Interface ghi những việc lõi nhận làm | 8 |
 | cửa ra | output port, gateway | Interface ghi những việc lõi cần bên ngoài làm giúp | 8 |
+| cửa trả kết quả | output boundary | Interface để lõi báo kết quả ra ngoài mà không biết ai nhận | 8 |
+| port | port | Tên mà Hexagonal gọi các cửa của lõi: port in là cửa vào, port out là cửa ra | 8 |
+| boundary (của Clean) | boundary | Tên mà Clean gọi cửa vào (input boundary) và cửa trả kết quả (output boundary) | 8 |
 | adapter | adapter | Class đứng ở cửa, phía ngoài, dịch giữa tiếng của lõi và tiếng của công nghệ | 8 |
 | gateway | gateway | Object che việc nói chuyện với một hệ thống ngoài | 8 |
 | repository | repository | Nơi cất và lấy lại, nhìn từ ngoài như một bộ sưu tập trong bộ nhớ | 8 |
 | presenter | presenter | Class đổi kết quả của use case thành thứ sẵn sàng để hiển thị | 8 |
 | view | view | Phần vẽ ra cho người xem: trang HTML, màn hình điện thoại | 8 |
+| DDD | Domain-Driven Design | Cách làm phần mềm lấy nghiệp vụ làm trung tâm, cùng với người làm nghiệp vụ | 9 |
+| model | model | Bức tranh đơn giản hoá của nghiệp vụ, chỉ giữ điều cần dùng | 9 |
+| chiến lược | strategic design | Nửa đầu của DDD: chia bài toán thành vùng, chọn phần đáng công, chọn từ ngữ | 9 |
+| chiến thuật | tactical design | Nửa sau của DDD: viết class bên trong một vùng | 9 |
+| domain | domain | Lĩnh vực mà phần mềm phục vụ. Không phải tên miền của trang web | 10 |
+| người nghiệp vụ | domain expert | Người làm việc đó mỗi ngày và hiểu nó nhất, như thủ kho | 10 |
+| subdomain | subdomain | Một phần của lĩnh vực, lo một loại chuyện | 10 |
+| core (cốt lõi) | core domain | Phần mà làm tốt hơn đối thủ thì có thêm khách | 10 |
+| supporting (hỗ trợ) | supporting subdomain | Phần phải có, làm theo cách riêng, nhưng không tạo lợi thế | 10 |
+| generic (chung) | generic subdomain | Phần công ty nào cũng cần y như nhau, nên mua hoặc thuê | 10 |
+| bài toán, lời giải | problem space, solution space | Chuyện cửa hàng phải lo; cách bạn chọn để lo chuyện đó | 10 |
+| trang mô tả core | domain vision statement | Khoảng một trang, nói phần cốt lõi là gì và đem lại giá trị gì | 10 |
