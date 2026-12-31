@@ -60,3 +60,6 @@ include("clean:with-ddd:entities")
 include("clean:with-ddd:use-cases")
 include("clean:with-ddd:interface-adapters")
 include("clean:with-ddd:bootstrap")
+
+// Bài tập của sách (chương 24), tách khỏi bảy project.
+include("exercises:clinic")
