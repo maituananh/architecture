@@ -30,7 +30,8 @@ trừ mã.
 Nếu code coi hai object cùng nội dung là một, thì đưa hai đơn vào một `Set` còn lại một đơn, và kho chỉ soạn một kiện. An bấm
 huỷ "đơn kia", hệ thống không phân biệt được đơn nào.
 
-Contract test của repo có một ca cho đúng chuyện này: `O2: Hai đơn giống hệt nhau vẫn có hai mã khác nhau`.
+Contract test của repo có một ca gần chuyện này: `O2: Hai đơn giống hệt nhau vẫn có hai mã khác nhau`. Ca đó chỉ kiểm mã,
+chưa kiểm code so hai đơn ra sao.
 
 ### Vì sao nó ra đời
 
@@ -40,6 +41,8 @@ tính có thể đổi mà nó vẫn là *đơn đó*. Eric Evans tách loại n
 ### Nó là gì
 
 **Entity là object được nhận ra bằng định danh, và định danh đó giữ nguyên qua mọi thay đổi.**
+
+**Định danh** (các chương trước gọi là *danh tính*) là thứ cho biết đây là *cái nào*, như mã đơn.
 
 Một người đổi tên, chuyển nhà, cắt tóc vẫn là người đó. Hai người sinh đôi giống hệt vẫn là hai người. Sổ sách theo dõi họ
 bằng số căn cước, không bằng ngoại hình.
@@ -116,23 +119,32 @@ thế. Vì vậy `equals` của Entity đáng có một test riêng, dù chỉ m
 | Mất | Ví dụ |
 |-----|-------|
 | Phải quyết định ai cấp mã, lúc nào | Mục 2 |
-| Phải tự viết `equals`, `hashCode` | `record` so mọi trường, không dùng được |
+| Phải tự viết `equals`, `hashCode` | Cái có sẵn của `record` so mọi trường; dùng `record` thì phải viết đè |
 | Object thay đổi được | Phải canh ai sửa, sửa lúc nào; hai người sửa cùng lúc là chuyện của chương 21 |
 
 ### Khi nào dùng, khi nào thừa
 
 **Dùng khi** nghiệp vụ hỏi "cái *nào*": đơn nào, khách nào, lần thanh toán nào.
 
-**Thừa khi** chỉ cần biết "bao nhiêu, là gì" (dùng Value Object), hay dữ liệu chỉ nhập rồi xem. `Product` của `clean/with-ddd`
-có mã, nhưng cố ý viết bằng `record`:
+**Thừa khi** chỉ cần biết "bao nhiêu, là gì": đó là Value Object.
+
+### Hai trường hợp repo không làm đúng khuôn
+
+**`Product`.** Theo định nghĩa, sản phẩm là Entity: nó có mã, đổi giá vẫn là nó. Nhưng `clean/with-ddd` viết nó bằng `record`:
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/Product.java -->
 ```java
 public record Product(Sku sku, String name, Money price, boolean discontinued, Long version) {
 ```
 
-Nó chỉ có một luật là "ngừng bán thì không dùng nữa", nên repo coi nó là dữ liệu CRUD. `StockItem` bên cạnh, cũng theo mã hàng,
-thì viết `equals` theo `Sku` như một Entity.
+Đây là chỗ cố ý lệch. Sản phẩm chỉ có một luật ("ngừng bán thì không dùng nữa"), nên repo đối xử với nó như dữ liệu CRUD.
+Cái mất: cùng một sản phẩm trước và sau khi đổi giá thì không `equals`. Hiện vô hại vì tác giả không tìm thấy chỗ nào cất
+`Product` vào `Set` hay so hai `Product`. `StockItem` bên cạnh, cũng theo mã hàng, thì viết `equals` theo `Sku`.
+
+**`OrderLine`.** Nghiệp vụ nhận ra một dòng bằng mã hàng, và chỉ *trong một đơn*: dòng áo của đơn này không liên quan gì tới
+dòng áo của đơn khác. Sách vở gọi đó là Entity có định danh cục bộ. Repo viết nó bằng `record` không đổi được: muốn đổi số
+lượng thì `Order` bỏ dòng cũ, đặt dòng mới cùng mã. Mọi chỗ tìm dòng đều so `sku()`, không so cả dòng, nên `equals` theo mọi
+trường của `record` không gây hại. Vì sao dòng chỉ được đổi qua `Order` là chuyện của chương 19.
 
 ## 2. Định danh: ai cấp, lúc nào?
 
@@ -193,7 +205,8 @@ hai dòng chưa lưu bằng nhau: true
 `Set` có một phần tử mà hỏi "có nó không" lại trả lời không: `HashSet` cất nó ở chỗ tính theo `hashCode` cũ. Và hai dòng mới
 tinh bị coi là một.
 
-Cách tránh chắc nhất là định danh **có từ lúc sinh ra và không đổi**. Mã đơn của repo làm đúng như vậy.
+Cách tránh chắc nhất là định danh **có từ lúc sinh ra và không đổi**. Mã đơn của repo làm đúng như vậy. Khi không muốn hỏi
+database, code tự sinh được một mã ngẫu nhiên đủ dài bằng `UUID.randomUUID()`; đổi lại mã dài, khó đọc cho người.
 
 ## 3. Vòng đời là một phần của model
 
@@ -215,7 +228,8 @@ stateDiagram-v2
 ```
 
 Trong model thiếu máu, sơ đồ này nằm rải trong các câu `if` của service. Trong `Order` của `clean/with-ddd`, **mỗi mũi tên đi
-qua một method**, và không còn đường nào khác đổi `status`:
+qua một method**, và không còn đường nào khác đổi `status` của một đơn đang có. (`markPaymentFailed` còn gọi được khi đơn đã
+ở `PAYMENT_FAILED`, tức lần thử thẻ thứ hai lại hỏng; sơ đồ không vẽ mũi tên quay về chính nó.)
 
 | Method | Cho đi từ | Đến |
 |--------|-----------|-----|
@@ -229,7 +243,8 @@ qua một method**, và không còn đường nào khác đổi `status`:
 ### Thất bại cũng là một trạng thái
 
 Thẻ của An bị từ chối. Cách lười là để đơn nguyên `DRAFT` và ném lỗi. Nhưng cửa hàng muốn khác: đơn nhớ rằng đã thử thanh
-toán, không cho sửa dòng nữa, mà vẫn cho thử thẻ khác. Đó là luật riêng, nên nó cần một trạng thái có tên:
+toán, không cho sửa dòng nữa, mà vẫn cho thử thẻ khác. Đó là luật riêng, nên nó cần một trạng thái có tên. Đặt trạng thái
+thì ngắn:
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java -->
 ```java
@@ -239,7 +254,17 @@ toán, không cho sửa dòng nữa, mà vẫn cho thử thẻ khác. Đó là l
     }
 ```
 
-Tác giả thử bỏ từng nửa của luật này:
+Hai nửa của luật nằm ở hai nơi khác. "Không sửa dòng" nằm ở `ensureEditable`, chỉ nhận `DRAFT`. "Được thử lại" nằm ở
+`ensureCanBeConfirmed`:
+
+<!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java -->
+```java
+        if (status != OrderStatus.DRAFT && status != OrderStatus.PAYMENT_FAILED) {
+            throw invalidState("xác nhận");
+        }
+```
+
+Tác giả thử bỏ từng nửa, và thử thêm một mũi tên khác:
 
 | Sửa tạm | Test đỏ |
 |---------|---------|
@@ -254,8 +279,24 @@ Mỗi mũi tên, và mỗi mũi tên *không có*, đáng một test.
 
 ### Chuyện hỏng
 
-Giả sử `Order` có một constructor công khai nhận đủ mọi trường, để repository dựng lại đơn từ database. Người viết mới cần tạo
-đơn, thấy constructor đó, và truyền vào `OrderStatus.CONFIRMED` cho tiện. Đơn vừa sinh ra đã "thu tiền rồi".
+`Order` của `clean/without-ddd` có một constructor công khai nhận đủ mọi trường, để dựng lại đơn từ database:
+
+<!-- trích: clean/without-ddd/entities/src/main/java/com/example/shop/entities/Order.java -->
+```java
+    public Order(
+            String orderNumber,
+            String customerEmail,
+            ShippingAddress shippingAddress,
+            Instant createdAt,
+            List<OrderLine> lines,
+            OrderStatus status,
+            long total,
+            String paymentReference,
+            Long version) {
+```
+
+Người viết mới cần tạo đơn, thấy constructor đó, và truyền vào `OrderStatus.CONFIRMED` cho tiện. Đơn vừa sinh ra đã "thu tiền
+rồi", và không gì ngăn lại.
 
 ### Vì sao nó ra đời
 
@@ -265,8 +306,8 @@ việc nào.
 
 ### Nó là gì
 
-**Factory là nơi tạo ra object hợp lệ trong một lần gọi, với cái tên nói rõ đang tạo kiểu gì.** Không cần class riêng: một
-method `static` là đủ.
+**Factory là nơi tạo ra một object trọn vẹn trong một lần gọi, với cái tên nói rõ đang tạo kiểu gì.** Không cần class riêng:
+một method `static` là đủ. Với đơn mới, "trọn vẹn" nghĩa là đúng luật khai sinh. Với đơn nạp lại, nghĩa là đúng như đã lưu.
 
 Giống bệnh viện: "đăng ký khai sinh" và "chuyển hồ sơ từ viện khác về" là hai quầy, hai bộ giấy tờ.
 
@@ -319,6 +360,9 @@ Sau đó ai cũng `setStatus` được.
 `restore` nhận đủ tám trường và **không kiểm luật nghiệp vụ**. Có chủ ý: dữ liệu đó đã qua luật lúc được ghi. Kiểm lại theo
 luật *hôm nay* thì ngày cửa hàng siết luật (chẳng hạn mỗi dòng tối đa 100 thay vì 10.000), mọi đơn cũ vượt mức sẽ không mở ra
 được nữa. Các Value Object bên trong thì vẫn kiểm, với cái giá đã nói ở chương 16.
+
+"Không kiểm khi nạp" không phải luật chung. `StockItem.restore` đi qua cùng cửa `change()` như mọi thao tác khác, nên dữ liệu
+kho sai R9 bị chặn ngay lúc đọc. Chương 18 đặt hai lựa chọn này cạnh nhau.
 
 ### Thử phá
 
@@ -385,7 +429,7 @@ Chương 8 đã kể tên ba nghĩa. Giờ nhìn ba class thật, cùng tên g�
 | Class | Là Entity của | Vì sao |
 |-------|---------------|--------|
 | `OrderJpaEntity` (`clean/with-ddd`) | JPA | Ứng với một dòng trong bảng. Không có luật, không cần `equals` theo nghiệp vụ |
-| `Order` (`clean/without-ddd`) | Clean | Nằm ở vòng trong cùng, nhưng chỉ có dữ liệu, có constructor công khai và `setStatus` |
+| `Order` (`clean/without-ddd`) | Clean | Nằm ở vòng trong cùng, nhưng chỉ có dữ liệu, có hai constructor công khai và `setStatus` |
 | `Order` (`clean/with-ddd`) | Clean và DDD | Có định danh, có `equals` theo mã, tự giữ vòng đời |
 
 Cùng chữ "Entity", ba câu hỏi khác nhau: *có bảng không*, *nằm ở đâu*, *có phải theo dõi từng cái không*.
@@ -394,7 +438,7 @@ Cùng chữ "Entity", ba câu hỏi khác nhau: *có bảng không*, *nằm ở 
 
 | Lỗi | Hậu quả | Cách đúng |
 |-----|---------|-----------|
-| Entity viết bằng `record` rồi dùng làm khoá `Map` | Đổi một trường là thành khoá khác | Viết `equals` theo định danh |
+| Entity viết bằng `record`, giữ `equals` có sẵn, làm khoá `Map` | Bản đã đổi giá không tìm ra bản cũ | Viết đè `equals`, `hashCode` theo định danh |
 | `equals` theo `id` do database cấp | Object mới bằng nhau hết; `HashSet` lạc phần tử sau khi lưu | Định danh có từ lúc sinh |
 | Để `status` đổi qua setter | Đi tắt mọi mũi tên | Mỗi chuyển trạng thái một method |
 | Thất bại chỉ là exception | Không nhớ được gì, không có chỗ đặt luật cho nó | Trạng thái có tên nếu nghiệp vụ quan tâm |
@@ -405,7 +449,7 @@ Cùng chữ "Entity", ba câu hỏi khác nhau: *có bảng không*, *nằm ở 
 
 1. **Phân loại.** Ở một khách sạn: phòng, lượt đặt phòng, giá một đêm, khoảng ngày ở, khách. Mỗi thứ là Entity hay Value
    Object? Nói rõ bạn giả định gì về nghiệp vụ.
-2. **Sửa `HashTrap`.** Đổi `Line` để cả hai dòng in ra đúng (`contains=true`, hai dòng mới không bằng nhau).
+2. **Sửa `HashTrap`.** Đổi class `Line` để chương trình in `contains=true`, và hai `Line` mới không bằng nhau.
 3. **Thêm trạng thái.** Cửa hàng muốn có "đang đóng gói" giữa `CONFIRMED` và `SHIPPED`; lúc này vẫn huỷ và hoàn tiền được.
    Trong `clean/with-ddd`, chỗ nào phải sửa? Chỗ nào compiler **không** nhắc bạn? Chỉ cần liệt kê.
 4. **Một test còn thiếu.** Viết test cho `Order` sao cho nó đỏ khi ai đó đổi `equals` sang so cả các dòng.
