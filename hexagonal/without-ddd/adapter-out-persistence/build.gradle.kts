@@ -1,11 +1,11 @@
-// Lưu và đọc dữ liệu bằng JPA. Mọi thứ của JPA dừng lại ở module này.
+// Lưu và đọc dữ liệu bằng JDBC. Mọi thứ của SQL dừng lại ở module này.
 plugins {
     id("shop.adapter")
 }
 
 dependencies {
     implementation(project(":hexagonal:without-ddd:application"))
-    implementation(libs.spring.boot.starter.data.jpa)
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation(libs.spring.boot.starter.flyway)
     runtimeOnly(libs.flyway.postgresql)
     runtimeOnly(libs.postgresql)
