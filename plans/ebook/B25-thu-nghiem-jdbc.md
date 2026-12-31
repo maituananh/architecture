@@ -27,15 +27,35 @@
   `core_changed` là số file lõi bị sửa. `rule_places` điền tay, chỉ dùng ở B27, B28. Test: một repo git tạm có một
   file sửa, một file thêm, một file lõi → ra đúng dòng CSV.
 - [x] **B25.2** `exp/jdbc/n-layer`
-- [ ] **B25.3** `exp/jdbc/clean`
-- [ ] **B25.4** `exp/jdbc/hexagonal`
-- [ ] **B25.5** `exp/jdbc/onion`
+- [x] **B25.3** `exp/jdbc/clean`
+- [x] **B25.4** `exp/jdbc/hexagonal`
+- [x] **B25.5** `exp/jdbc/onion`
 
   Mỗi nhánh: bỏ hẳn `spring-boot-starter-data-jpa` và mọi `jakarta.persistence`, viết lại bằng `JdbcClient`, giữ
   nguyên khoá, `version`, Flyway.
-- [ ] **B25.6 Ghi nhận xét** cho từng nhánh vào cột `note`: chỗ nào khó nhất, lỗi nào compiler chỉ ra, lỗi nào chỉ
+- [x] **B25.6 Ghi nhận xét** cho từng nhánh vào cột `note`: chỗ nào khó nhất, lỗi nào compiler chỉ ra, lỗi nào chỉ
   test mới thấy.
 
 ## Xong khi
 - `git grep -l jakarta.persistence` trong project của nhánh không còn gì.
 - 4 nhánh pass 67 contract test; CSV có 4 dòng.
+
+## Đã đối chiếu và chạy thật (31/12/2026)
+
+| Nhánh | Test | File chính sửa / thêm / xoá | File test sửa | File lõi sửa |
+|-------|------|-----------------------------|---------------|--------------|
+| `exp/jdbc/n-layer` | 78 pass, 0 skip | 11 / 4 / 4 | 2 | 9 |
+| `exp/jdbc/clean` | 121 pass, 0 skip | 3 / 5 / 16 | 2 | 0 |
+| `exp/jdbc/hexagonal` | 120 pass, 0 skip | 3 / 5 / 16 | 2 | 0 |
+| `exp/jdbc/onion` | 118 pass, 0 skip | 3 / 5 / 16 | 2 | 0 |
+
+67 contract test chạy trong mỗi nhánh. `git grep -l jakarta.persistence` trong project của nhánh không còn gì.
+
+**Điều chương 36 (so sánh) phải nói kèm, để không thổi phồng:**
+
+- `n-layer` được giữ `spring-data-commons` cho `Page`, `Pageable`. Bỏ nốt thì số file sửa còn cao hơn.
+- Lượt đầu `n-layer` đỏ 34/78 test vì thiếu lệnh lưu, compiler không chỉ ra chỗ nào. Ba bản kia qua ngay vì use case đã gọi
+  `save` từ trước; cái giá đó đã trả lúc viết gateway.
+- Ba bản kia **thêm và xoá** nhiều file hơn hẳn: entity JPA, mapper, interface Spring Data đều biến mất.
+- Comment trong lõi của `hexagonal` còn nhắc chữ JPA; script đếm không tính vì không sửa.
+- Cả bốn lượt do cùng một người viết, bản sau chép bản trước, nên không so được công sức.
