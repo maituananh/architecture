@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B27, thử nghiệm thêm một quy tắc. B08 đến B26 (chương 6 đến 24, code bài phòng khám, hai thử nghiệm đầu) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B28, thử nghiệm thêm nhiều dòng một lúc. B08 đến B27 (chương 6 đến 24, code bài phòng khám, ba thử nghiệm đầu) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B28, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B29, theo [bảng theo dõi](plans/ebook/README.md).
 
 ## Chờ người dùng quyết
 Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa thêm test vì `PLAN.md` chốt 67 mã.
@@ -39,6 +39,8 @@ Hai chỗ lộ ra khi thử thêm kênh dòng lệnh (B26, trên nhánh `exp/cli
 
 - `n-layer`: gọi service không qua web thì số lượng âm được nhận, làm giảm dòng đơn đang có.
 - `n-layer` và ba bản `without-ddd`: email sai, địa chỉ rỗng chỉ bị chặn ở lớp web.
+
+Ở B27, luật mới (trần 100.000.000đ) đụng contract test O10 và test R4. Trên nhánh thử nghiệm đã hạ đơn giá trong dữ liệu các test đó; `main` không đổi.
 
 ## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
 - Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ

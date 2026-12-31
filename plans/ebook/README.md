@@ -63,8 +63,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B25](B25-thu-nghiem-jdbc.md) | Đổi JPA sang Spring JDBC, 4 nhánh | 🔵 |
 | [B26](B26-thu-nghiem-cli.md) | Thêm kênh dòng lệnh, 4 nhánh | 🔵 |
-| [B27](B27-thu-nghiem-quy-tac.md) | Thêm một quy tắc, 6 nhánh | 🟡 |
-| [B28](B28-thu-nghiem-nhieu-dong.md) | Thêm nhiều dòng một lúc, 6 nhánh | ⬜ |
+| [B27](B27-thu-nghiem-quy-tac.md) | Thêm một quy tắc, 6 nhánh | 🔵 |
+| [B28](B28-thu-nghiem-nhieu-dong.md) | Thêm nhiều dòng một lúc, 6 nhánh | 🟡 |
 
 ## Chặng 7. Ba kiến trúc, mỗi cái hai chương
 
