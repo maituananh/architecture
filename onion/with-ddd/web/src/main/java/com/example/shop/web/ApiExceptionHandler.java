@@ -15,6 +15,7 @@ import com.example.shop.ordering.domain.OrderNotFoundException;
 import com.example.shop.inventory.domain.ProductAlreadyExistsException;
 import com.example.shop.inventory.domain.ProductDiscontinuedException;
 import com.example.shop.inventory.domain.ProductNotFoundException;
+import com.example.shop.ordering.domain.OrderTotalLimitExceededException;
 import com.example.shop.ordering.domain.QuantityLimitExceededException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -109,6 +110,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case OrderNotEditableException e -> ErrorCode.ORDER_NOT_EDITABLE;
             case OrderNotFoundException e -> ErrorCode.ORDER_NOT_FOUND;
             case QuantityLimitExceededException e -> ErrorCode.QUANTITY_LIMIT_EXCEEDED;
+            case OrderTotalLimitExceededException e -> ErrorCode.ORDER_TOTAL_LIMIT_EXCEEDED;
         };
     }
 

@@ -27,6 +27,7 @@ import java.util.List;
 public final class Order {
 
     private static final long MAX_QUANTITY_PER_LINE = 10_000;
+    private static final long MAX_ORDER_TOTAL = 100_000_000;
 
     private final OrderNumber number;
     private final EmailAddress customerEmail;
@@ -112,13 +113,22 @@ public final class Order {
         int index = indexOf(product.sku());
         if (index < 0) {
             requireWithinLimit(quantity);
+            requireTotalWithinLimit(product.unitPrice().times(quantity));
             lines.add(
                     new OrderLine(product.sku(), product.name(), product.unitPrice(), quantity));
         } else {
             OrderLine existing = lines.get(index);
             Quantity total = existing.quantity().add(quantity);
             requireWithinLimit(total);
+            requireTotalWithinLimit(existing.unitPrice().times(quantity));
             lines.set(index, existing.withQuantity(total));
+        }
+    }
+
+    /** Kiểm trước khi sửa danh sách dòng, để đơn giữ nguyên khi bị từ chối. */
+    private void requireTotalWithinLimit(Money addedAmount) {
+        if (total().add(addedAmount).amount() > MAX_ORDER_TOTAL) {
+            throw new OrderTotalLimitExceededException(MAX_ORDER_TOTAL);
         }
     }
 

@@ -7,7 +7,8 @@ public abstract sealed class OrderingException extends RuntimeException
                 OrderEmptyException,
                 OrderNotEditableException,
                 InvalidOrderStateException,
-                QuantityLimitExceededException {
+                QuantityLimitExceededException,
+                OrderTotalLimitExceededException {
 
     protected OrderingException(String message) {
         super(message);
