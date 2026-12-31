@@ -1,20 +1,22 @@
 package com.example.shop.adapters.persistence;
 
 import com.example.shop.usecases.gateway.OrderNumberGenerator;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /** Mã đơn lấy từ sequence của PostgreSQL, nên không trùng kể cả khi tạo đồng thời. */
 @Component
 class SequenceOrderNumberGenerator implements OrderNumberGenerator {
 
-    private final OrderJpaRepository orders;
+    private final JdbcClient jdbc;
 
-    SequenceOrderNumberGenerator(OrderJpaRepository orders) {
-        this.orders = orders;
+    SequenceOrderNumberGenerator(JdbcClient jdbc) {
+        this.jdbc = jdbc;
     }
 
     @Override
     public String next() {
-        return "ORD-%08d".formatted(orders.nextOrderSequence());
+        return "ORD-%08d"
+                .formatted(jdbc.sql("select nextval('order_number_seq')").query(Long.class).single());
     }
 }

@@ -15,7 +15,6 @@ import com.example.shop.entities.PaymentAttempt;
 import com.example.shop.entities.Product;
 import com.example.shop.entities.ShippingAddress;
 import com.example.shop.entities.exception.ProductAlreadyExistsException;
-import jakarta.persistence.EntityManagerFactory;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -26,8 +25,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
-import org.hibernate.SessionFactory;
-import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,12 +36,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest(
         classes = PersistenceTestApplication.class,
-        webEnvironment = SpringBootTest.WebEnvironment.NONE,
-        properties = {
-            "spring.jpa.hibernate.ddl-auto=validate",
-            "spring.jpa.properties.hibernate.generate_statistics=true"
-        })
-@DisplayName("Gateway lưu dữ liệu bằng JPA")
+        webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@DisplayName("Gateway lưu dữ liệu bằng JDBC")
 class JpaGatewayTest {
 
     private static final PostgreSQLContainer DATABASE =
@@ -67,7 +60,6 @@ class JpaGatewayTest {
     @Autowired private ProductGateway products;
     @Autowired private PaymentAttemptGateway attempts;
     @Autowired private TransactionTemplate transaction;
-    @Autowired private EntityManagerFactory entityManagerFactory;
 
     @Test
     @DisplayName("Chỉ thêm một dòng đơn thì version của đơn vẫn tăng")
@@ -145,19 +137,12 @@ class JpaGatewayTest {
     }
 
     @Test
-    @DisplayName("Danh sách đơn không tải từng đơn: chỉ một câu đọc và một câu đếm")
-    void listsWithoutLoadingEveryOrder() {
+    @DisplayName("Danh sách đơn trả đúng cỡ trang")
+    void returnsOnePageOfSummaries() {
         for (int i = 0; i < 3; i++) {
             newOrder();
         }
-        Statistics statistics =
-                entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
-        statistics.clear();
-
         assertThat(summaries.find(null, 0, 2).items()).hasSize(2);
-
-        assertThat(statistics.getPrepareStatementCount()).isEqualTo(2);
-        assertThat(statistics.getEntityLoadCount()).isZero();
     }
 
     @Test

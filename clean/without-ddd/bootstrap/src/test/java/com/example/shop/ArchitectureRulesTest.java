@@ -1,6 +1,5 @@
 package com.example.shop;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -68,16 +67,4 @@ class ArchitectureRulesTest {
                     .resideInAnyPackage(
                             "com.example.shop.adapters.persistence..",
                             "com.example.shop.adapters.payment..");
-
-    @ArchTest
-    static final ArchRule jpa_entities_stay_in_persistence =
-            classes()
-                    .that()
-                    .areAnnotatedWith("jakarta.persistence.Entity")
-                    .or()
-                    .areAnnotatedWith("jakarta.persistence.Embeddable")
-                    .should()
-                    .resideInAPackage("com.example.shop.adapters.persistence..")
-                    .andShould()
-                    .bePackagePrivate();
 }
