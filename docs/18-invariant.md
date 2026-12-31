@@ -9,7 +9,9 @@
 - biết vì sao web đã kiểm mà model vẫn kiểm;
 - viết được test cho một invariant.
 
-Chương này dài hơn các chương khác, vì chương 19 dựng cả khái niệm aggregate trên nó.
+Chương này dài hơn các chương khác, vì chương 19 dựng cả khái niệm *aggregate* (nhóm object phải đúng cùng nhau) trên nó.
+
+Trong tên test của repo có các mã như `D9`: đó là số thứ tự tình huống trong tài liệu dự án. Mã `R` là quy tắc ở chương 2.
 
 | Câu hỏi | Mục |
 |---------|-----|
@@ -44,7 +46,7 @@ quên được.
 
 **Invariant là một điều phải đúng mỗi khi một thao tác làm xong, bất kể ai gọi.**
 
-"Luôn" không có nghĩa là ở từng dòng code. Ví dụ nhỏ nhất: `c` luôn bằng `a + b`. Khi đổi `a`, có một khoảnh khắc giữa hai
+"Luôn" không có nghĩa là ở từng dòng code. Ví dụ nhỏ nhất, mượn của Vaughn Vernon: `c` luôn bằng `a + b`. Khi đổi `a`, có một khoảnh khắc giữa hai
 dòng lệnh `c` còn cũ. Không sao, miễn là ra khỏi thao tác thì nó đúng lại. Trong đơn hàng, ví dụ thật là "tổng bằng tổng các
 dòng".
 
@@ -65,7 +67,7 @@ flowchart LR
 |-------------|------------|
 | **Validation** (mục 6) | Kiểm *dữ liệu gửi vào* có đúng dạng không. Invariant nói về *trạng thái của model* |
 | Điều kiện chỉ xét lúc làm | "Không thêm hàng ngừng bán" đúng lúc thêm. Ngừng bán sau đó thì dòng cũ vẫn hợp lệ |
-| Chính sách thay đổi theo đợt | "Đơn trên một triệu được giảm giá" là cách tính, mai đổi được; chương 20 |
+| Chính sách thay đổi theo đợt | Invariant nói trạng thái nào là **sai**. Chính sách như "đơn trên một triệu được giảm giá" chọn **tính bao nhiêu** giữa các trạng thái đều đúng; chương 20 |
 
 ### Trước và sau
 
@@ -112,8 +114,10 @@ API của clean/with-ddd > Đơn nháp > O10: Cộng dồn vượt 10.000 thì b
 {"detail":"Dữ liệu vừa bị người khác thay đổi. Hãy tải lại rồi thử lại.","status":409,"title":"Conflict","type":"about:blank","code":"CONCURRENT_MODIFICATION"}
 ```
 
-Sai hoàn toàn nguyên nhân. Khách tải lại, thử lại, và nhận đúng câu đó mãi. **Lưới cuối giữ được dữ liệu, không giữ được lời
-giải thích.**
+Sai hoàn toàn nguyên nhân. Khách tải lại, thử lại, và nhận đúng câu đó mãi. Lý do: hai class
+[`JpaOrderGateway`](../clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/JpaOrderGateway.java)
+và [`SpringTransactionRunner`](../clean/with-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/SpringTransactionRunner.java)
+đổi mọi `DataIntegrityViolationException` thành lỗi tranh chấp. **Lưới cuối giữ được dữ liệu, không giữ được lời giải thích.**
 
 ### Được gì, mất gì
 
@@ -138,18 +142,19 @@ giải thích.**
 
 ## 2. Phân loại mười bốn quy tắc
 
-Không phải quy tắc nghiệp vụ nào cũng là invariant. Xếp các quy tắc của chương 2 theo *cái gì giữ được chúng*:
+Không phải quy tắc nghiệp vụ nào cũng là invariant. Xếp các quy tắc của chương 2:
 
-| Loại | Quy tắc | Ai giữ trong `clean/with-ddd` |
-|------|---------|-------------------------------|
-| Luật của một giá trị | R4, phần "từ 1 trở lên" | `Quantity` |
-| Luật của một object và các phần của nó | R4 "tối đa 10.000 khi cộng dồn", R7, R8 | `Order` |
-| Luật của một object | R9: đang giữ không âm, không vượt tồn | `StockItem` |
-| Luật chuyển trạng thái | R1, R2, R3 | `Order` |
-| Chỉ cần đúng *lúc làm* | R5: không thêm hàng ngừng bán | `Product.ensureAvailable`, gọi qua vùng kho |
-| Chỉ cần đúng *lúc làm* | R6: giá lúc thêm | `ProductSnapshot` chép giá vào dòng |
-| Luật trên mọi bản ghi | R13: mã hàng không trùng | Khoá chính của database (mục 9) |
-| Luật của một quy trình | R10, R11, R12, R14 | Use case cùng transaction |
+| Quy tắc | Invariant? | Ai giữ trong `clean/with-ddd` |
+|---------|------------|-------------------------------|
+| R4, phần "từ 1 trở lên" | Có, của một giá trị | `Quantity` |
+| R4 "tối đa 10.000 khi cộng dồn", R7, R8 | Có, của đơn và các dòng | `Order` |
+| R9: đang giữ không âm, không vượt tồn | Có, của một mặt hàng | `StockItem` |
+| R1, R2, R3: khi nào được đổi trạng thái, được sửa | Có, theo nghĩa rộng; có người tách riêng thành "luật chuyển trạng thái" | `Order` |
+| R10: giữ cả đơn hoặc không giữ gì | Có, trải trên nhiều mặt hàng | Use case cùng transaction |
+| R13: mã hàng không trùng | Có, trải trên mọi bản ghi | Khoá chính của database (mục 9) |
+| R5: không thêm hàng ngừng bán | **Không**: chỉ xét lúc thêm | `Product.ensureAvailable`, gọi qua vùng kho |
+| R6: giá là giá lúc thêm | **Không**: cách lấy giá lúc thêm | `Order.addLine` chép giá từ `ProductSnapshot` vào dòng |
+| R11, R12, R14: thẻ bị từ chối, gửi lại yêu cầu, hoàn tiền trước khi huỷ | **Không hẳn**: là cách một quy trình phải chạy | Use case cùng transaction |
 
 Ba chỗ đáng tranh luận, không có đáp án duy nhất:
 
@@ -165,8 +170,8 @@ Nghe người làm nghiệp vụ nói, để ý các chữ **luôn**, **không b
 
 > "Nếu điều này sai trong năm phút rồi mới được sửa, có sao không?"
 
-"Có, khách bị trừ tiền hai lần" thì đó là invariant cần giữ ngay. "Không, cuối ngày đối soát là được" thì nó có thể được sửa
-sau, và không đáng khoá cả hệ thống để giữ.
+"Có, khách bị trừ tiền hai lần" thì luật đó phải giữ ngay, trong cùng transaction. "Không, cuối ngày đối soát là được" thì có
+thể sửa sau, và không đáng khoá cả hệ thống để giữ. Vernon dùng chữ invariant cho loại đầu: phải nhất quán ngay.
 
 **Invariant giả** là quan hệ trong dữ liệu bị tưởng là luật. "Một sản phẩm *có* nhiều đơn" đúng là sự thật, nhưng không có gì
 để giữ: không có thao tác nào làm nó sai. Coi nó là luật thì dễ dẫn tới một class `Product` ôm danh sách đơn, mỗi đơn mới phải
@@ -196,7 +201,8 @@ Compiler không đọc nó. Ai gọi `restore` để tạo đơn mới vẫn com
 
 **2. `if` trong service.** Đoạn `n-layer` ở mục 1. Chặn được người đi qua service, không chặn được đường khác.
 
-**3. Method của object.** `Order.addLine` ở mục 1. Mọi đường thêm dòng đều qua đây. Để lọt: người sửa chính class đó.
+**3. Method của object.** `Order.addLine` ở mục 1. Mọi đường thêm dòng vào một đơn đang có đều qua đây. Để lọt: cửa nạp lại
+`restore`, và người sửa chính class đó.
 
 **4. Kiểu không tạo được giá trị sai.**
 
@@ -211,7 +217,7 @@ Compiler không đọc nó. Ai gọi `restore` để tạo đơn mới vẫn com
 
 Method nào nhận `Quantity` cũng khỏi kiểm lại. Để lọt: chỗ vẫn truyền `long` trơn.
 
-**5. Tính ra thay vì lưu.** Cách mạnh nhất cho một invariant: làm cho nó không *thể* sai.
+**5. Tính ra thay vì lưu.** Mạnh nhất trong code: con số sai không có chỗ nào để nằm.
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java -->
 ```java
@@ -230,7 +236,8 @@ Không có trường `total` thì không có chuyện tổng lệch với các d
     quantity     integer      not null check (quantity between 1 and 10000),
 ```
 
-Tác giả dựng một database tạm bằng file migration đó và chèn thẳng một dòng số lượng 0:
+Tác giả dựng một database tạm (một container PostgreSQL, nạp file migration đó, chèn sẵn đơn `ORD-1`) rồi chèn thẳng một
+dòng số lượng 0:
 
 ```bash
 psql -c "insert into ordering.order_lines (order_number, sku, product_name, unit_price, quantity)
@@ -242,9 +249,11 @@ ERROR:  new row for relation "order_lines" violates check constraint "order_line
 DETAIL:  Failing row contains (1, ORD-1, AO-THUN, Áo thun, 200000, 0).
 ```
 
-Mạnh nhất về dữ liệu, yếu nhất về lời giải thích, như mục 1 đã cho thấy.
+Chặn rộng nhất về dữ liệu, yếu nhất về lời giải thích, như mục 1 đã cho thấy. Và không phải luật nào cũng viết được thành
+ràng buộc: file migration của repo không chặn được việc chèn thêm dòng vào đơn đã xác nhận.
 
-Các cách **không thay nhau**: repo dùng cách 3 hoặc 4 để nói lý do cho đúng, và cách 6 để không lối nào lọt.
+Các cách **không thay nhau**: repo dùng cách 3 hoặc 4 để nói lý do cho đúng, và cách 6 đỡ thêm đường sửa thẳng database cho
+những luật như số lượng, tồn kho, mã trùng.
 
 ## 5. Kiểm trước, đổi sau
 
@@ -302,7 +311,7 @@ biết. Bỏ hải quan thì ai lẻn qua quầy là đi được.
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | "Kiểm hai lần là lặp code" | Cùng con số, khác việc và khác người nghe |
-| Kiểm quyền | "Ai được làm" là chuyện khác; kho này không làm phần đăng nhập |
+| Kiểm quyền | "Ai được làm" là chuyện khác; repo này không làm phần đăng nhập |
 
 ### Trước và sau
 
@@ -362,6 +371,9 @@ Khi luật bị vi phạm, model báo bằng cách nào? Có hai trường phái
 Vladimir Khorikov chia theo nguồn: vi phạm invariant là chuyện bất thường nên ném, còn dữ liệu người dùng nhập sai thì trả kết
 quả. Tài liệu kiến trúc microservices của Microsoft chấp nhận cả hai, và giới thiệu mẫu *notification* để gom nhiều lỗi.
 
+("Notification" là gom mọi lỗi vào một object rồi trả một lần.) Repo không tách theo nguồn như Khorikov: dữ liệu nhập sai thì
+web đã gom và trả theo từng trường trước; exception của `Quantity` chỉ là lớp đỡ phía sau.
+
 Repo ném exception cho mọi vi phạm luật, và **trả kết quả** đúng một chỗ: thẻ bị từ chối. Lý do đã nói ở chương 3: đơn phải
 được lưu thành `PAYMENT_FAILED`, mà exception thì làm transaction rollback.
 
@@ -374,8 +386,11 @@ Repo có cả hai lựa chọn:
 | | `Order.restore` | `StockItem.restore` |
 |--|-----------------|---------------------|
 | Kiểm lại khi nạp | Không | Có, qua `change()` |
-| Dữ liệu cũ vi phạm | Mở được, thao tác tiếp mới bị chặn | Không mở được |
+| Dữ liệu cũ vi phạm | Mở được; chỉ thao tác kiểm luật mới đó bị chặn | Không mở được |
 | Hợp với | Hồ sơ lịch sử: đơn đã ký thì giữ nguyên | Số liệu đang sống: sai thì phải biết ngay |
+
+Cẩn thận với cột `Order`: "mở được" không có nghĩa là "bị đóng băng". Giới hạn chỉ được kiểm trong `addLine`, nên siết còn
+100 thì đơn nháp 5.000 cái vẫn **xác nhận và thu tiền được**; chỉ việc thêm đúng mặt hàng đó bị chặn.
 
 Dù chọn gì, việc phải làm **trước** khi siết luật là đếm xem bao nhiêu dòng cũ vi phạm, rồi quyết: sửa dữ liệu, hay cho luật
 mới chỉ áp cho đơn mới. Khorikov đi xa hơn: tách hẳn một class cho luật mới, chạy hai bộ luật song song trong thời gian chuyển
@@ -409,7 +424,7 @@ lời giải thích lạc đề như ở mục 1.
 Ba thói quen:
 
 - **Đặt tên bằng chính câu luật,** kèm mã: `D9, R4: Cộng dồn quá 10.000 thì bị chặn và đơn giữ nguyên`.
-- **Thử ở biên:** đúng 10.000 phải được, 10.001 phải bị chặn.
+- **Thử ở biên:** đúng 10.000 phải được (contract test `O10` thử), 10.001 phải bị chặn.
 - **Kiểm cả hai việc:** bị từ chối, *và* object không đổi.
 
 <!-- trích: clean/with-ddd/entities/src/test/java/com/example/shop/ordering/domain/OrderTest.java -->
@@ -423,7 +438,8 @@ Ba thói quen:
     }
 ```
 
-Dòng `assertThat` cuối là thứ bắt được lỗi "gán trước, kiểm sau". `StockItem` thiếu đúng loại test này.
+Dòng `assertThat` cuối là thứ bắt được lỗi "gán trước, kiểm sau". `StockItem` cũng có test kiểu này cho `reserve`, nhưng không
+có test nào đi tới được câu `if` trong `change()`, tức qua `release` hay `deduct`.
 
 ## Lỗi hay gặp
 
@@ -450,7 +466,7 @@ Dòng `assertThat` cuối là thứ bắt được lỗi "gán trước, kiểm 
 
 1. "Luôn đúng" là đúng ở lúc nào?
 2. Vì sao "không thêm hàng ngừng bán" không phải invariant của đơn?
-3. Cách giữ nào làm cho luật không thể sai?
+3. Cách giữ nào làm cho con số sai không có chỗ để nằm?
 4. Xoá `@Min(1)` mà test vẫn xanh, vậy có nên xoá không?
 5. Vì sao thẻ bị từ chối được trả về thay vì ném?
 

@@ -1007,14 +1007,19 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
        // ...
    ```
 
-   Test thêm 20 mặt hàng khác nhau, rồi thêm cái thứ 21 và kiểm cả hai việc: ném `TooManyLinesException`, và đơn vẫn 20 dòng.
-   Tác giả chạy lại phần model: pass. Để qua API còn phải thêm mã lỗi ở tầng web.
+   Thêm lỗi mới kéo theo ba chỗ. `TooManyLinesException` phải `extends OrderingException`. `OrderingException` là `sealed`,
+   nên phải thêm tên lỗi vào `permits`. Rồi `switch` trong `ApiExceptionHandler` không compile cho tới khi bạn chọn mã lỗi cho
+   nó. `sealed` làm việc của nó: không ai quên được.
 
-4. `JpaOrderGateway` gom `DataIntegrityViolationException` chung với lỗi tranh chấp và ném `ConcurrentModificationException`.
-   Code không ghi lý do; hợp lý nhất là vì hai request cùng thêm một mã hàng có thể ra vi phạm ràng buộc
-   `unique (order_number, sku)`. Nhưng `check` số lượng bị vi phạm cũng ra cùng loại exception. Sửa: phân
-   biệt theo tên ràng buộc, chỉ coi `unique` là tranh chấp; còn lại để thành lỗi hệ thống. Cách tốt hơn cả vẫn là model chặn
-   trước, để database không phải trả lời.
+   Test thêm 20 mặt hàng khác nhau, rồi thêm cái thứ 21 và kiểm cả hai việc: ném `TooManyLinesException`, và đơn vẫn 20 dòng.
+   Tác giả chạy lại toàn bộ `clean/with-ddd` (mượn tạm mã `QUANTITY_LIMIT_EXCEEDED`): pass.
+
+4. Hai nơi gom `DataIntegrityViolationException` chung với lỗi tranh chấp và ném `ConcurrentModificationException`:
+   `JpaOrderGateway` và `SpringTransactionRunner` (nơi này đỡ lỗi chỉ lộ ra lúc commit). Lý do của runner ghi trong comment;
+   lý do gom lỗi ràng buộc thì hợp lý nhất là vì hai request cùng thêm một mã hàng có thể ra vi phạm
+   `unique (order_number, sku)`. Nhưng `check` số lượng bị vi phạm cũng ra cùng loại exception. Sửa **cả hai chỗ**: phân biệt
+   theo tên ràng buộc, chỉ coi `unique` là tranh chấp; còn lại để thành lỗi hệ thống. Cách tốt hơn cả vẫn là model chặn trước,
+   để database không phải trả lời.
 
 **Tự kiểm tra**
 
