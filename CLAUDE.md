@@ -41,6 +41,7 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - `n-layer/`, `hexagonal/`, `onion/`, `clean/`: code, tạo dần theo phase.
 - `contract-tests/`: test API dùng chung, gọi qua HTTP.
 - `docs/`: các chương sách, `adr/`, `concept-map.md`.
+- `exercises/`: bài giải mẫu của bài tập trong sách, Java thuần, không thuộc bảy project.
 - `book/`: script dựng sách, thứ tự chương ở `book/book.toml`.
 - `.claude/rules/`: quy tắc theo loại file, tự nạp khi mở file tương ứng.
 - `.claude/skills/`: `/phase`, `/check-phase`, `/ddd-case`.

@@ -1,6 +1,8 @@
 package com.example.clinic;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +18,8 @@ import java.util.List;
  * </ul>
  */
 public final class DoctorSchedule {
+
+    private static final Duration CANCEL_NOTICE = Duration.ofHours(2);
 
     private final DoctorId doctor;
     private final LocalDate day;
@@ -52,6 +56,21 @@ public final class DoctorSchedule {
             throw new IllegalStateException("Mã lịch hẹn " + id.value() + " đã được dùng.");
         }
         appointments.add(new Appointment(id, patient, slot));
+    }
+
+    /** Huỷ xong thì lịch hẹn biến khỏi danh sách, nên giờ đó đặt lại được. */
+    public void cancel(AppointmentId id, LocalDateTime now) {
+        Appointment appointment =
+                appointments.stream()
+                        .filter(booked -> booked.id().equals(id))
+                        .findFirst()
+                        .orElseThrow(() -> new AppointmentNotFoundException(id));
+        // Giờ hiện tại do người gọi đưa vào, để luật này thử được mà không phải chỉnh đồng hồ.
+        LocalDateTime deadline = day.atTime(appointment.slot().start()).minus(CANCEL_NOTICE);
+        if (now.isAfter(deadline)) {
+            throw new TooLateToCancelException(appointment.slot());
+        }
+        appointments.remove(appointment);
     }
 
     /** Bản chép không sửa được. */
