@@ -474,6 +474,5 @@ có test nào đi tới được câu `if` trong `change()`, tức qua `release`
 
 ## Đọc thêm
 
-- Chương 19 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ T8.
 - Vladimir Khorikov, [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/), 2021.
 - Microsoft, [Designing validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations).

@@ -1028,3 +1028,52 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Tính ra thay vì lưu.
 4. Không. Web báo lỗi rõ từng trường, gom được nhiều lỗi, và chặn sớm.
 5. Đơn phải được lưu thành `PAYMENT_FAILED`; ném exception thì transaction rollback.
+
+## Chương 19
+
+**Bài tập**
+
+1. Luật "không trùng giờ" cần nhìn mọi lịch của **một phòng**, nên aggregate tự nhiên là "lịch của một phòng trong một khoảng
+   thời gian" (chẳng hạn một ngày), bên trong là các lịch đặt. Luật sức chứa nằm trong từng lịch. Chọn "cả phòng, mọi thời
+   gian" thì nhất quán nhưng phình mãi; chọn "một lịch đặt" thì không ai kiểm được chuyện trùng, phải nhờ ràng buộc của
+   database. Cả ba đều bảo vệ được nếu nói rõ cái giá.
+
+2. Đặt ở `Order`:
+
+   <!-- minh hoạ -->
+   ```java
+   public void changeQuantity(Sku sku, Quantity quantity) {
+       ensureEditable();
+       int index = indexOf(sku);
+       if (index < 0) {
+           throw new OrderLineNotFoundException(number.value(), sku.value());
+       }
+       requireWithinLimit(quantity);
+       lines.set(index, lines.get(index).withQuantity(quantity));
+   }
+   ```
+
+   Phải giữ R2 (chỉ đơn nháp), R4 (giới hạn), còn R7 và R8 giữ sẵn vì không thêm dòng và tổng được tính ra. Tác giả chạy lại:
+   đổi 2 áo thành 5 thì tổng 1.000.000, pass.
+
+3. Qua cửa nạp lại:
+
+   <!-- minh hoạ -->
+   ```java
+   OrderLine line = new OrderLine(shirt.sku(), "Áo", shirt.unitPrice(), new Quantity(1));
+   Order broken = Order.restore(/* ... */ List.of(line, line), OrderStatus.DRAFT, null, null);
+   ```
+
+   `restore` không kiểm luật (chương 17). Tác giả chạy lại: đơn có hai dòng cùng mã. Lưu nó xuống thì database chặn bằng
+   `unique (order_number, sku)`.
+
+4. Giữ số dư trong tài khoản, và chỉ tra riêng dòng của đơn đang cộng để biết đã cộng chưa. Mất: số dư và sổ có thể lệch, tức
+   là có thêm một invariant phải canh; và aggregate không còn tự đứng được trong bộ nhớ, việc "đã cộng chưa" phải hỏi database.
+
+**Tự kiểm tra**
+
+1. Object đứng đầu, cửa duy nhất để thay đổi nhóm.
+2. Có nó thì sửa được dòng mà không qua luật của `Order`.
+3. Để hai aggregate không sửa được nhau và không bị nạp, khoá cùng nhau.
+4. "Một transaction một aggregate": xác nhận đơn đổi `Order` và `StockItem` cùng lúc, cho đơn giản vì chung database.
+5. Không. Không có luật nào bắt khách và mọi đơn phải đúng cùng lúc.

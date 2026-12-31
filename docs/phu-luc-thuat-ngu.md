@@ -125,3 +125,5 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | điều luôn đúng | invariant | Điều phải đúng mỗi khi một thao tác xong, bất kể ai gọi | 18 |
 | kiểm dữ liệu vào | validation | Kiểm dữ liệu gửi tới có đúng dạng không, để báo lỗi cho rõ | 18 |
 | lưới cuối | database constraint | Ràng buộc trong database, chặn cả khi code bỏ sót | 18 |
+| khối nhất quán | aggregate | Nhóm object phải đúng cùng nhau, chỉ đổi qua một object đứng đầu | 19 |
+| object đứng đầu | aggregate root | Cửa duy nhất vào một aggregate | 19 |
