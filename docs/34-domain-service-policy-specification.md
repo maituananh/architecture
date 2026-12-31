@@ -77,14 +77,15 @@ public class DiscountService {
 
 `find(code)` tìm chương trình theo mã, mã lạ thì ném lỗi. Một chương trình (`Promotion`) viết thế nào là việc của mục 3.
 
-Ba dấu hiệu của một Domain Service, đều thấy được ở class này:
+Bốn dấu hiệu của một Domain Service, đều thấy được ở class này:
 
+- **Quy tắc cần thứ mà một object không nên giữ:** đơn hàng cộng danh sách chương trình. Đây là dấu hiệu quyết định.
 - **Không nhớ gì giữa các lần gọi.** Trường duy nhất là danh sách chương trình, nạp một lần lúc khởi động. Không có "đơn đang
   xử lý".
 - **Không biết database, transaction, hay cửa ra ngoài.** Nó nằm trong module `domain`, module không có Spring.
 - **Tên là việc của cửa hàng:** tính giảm giá.
 
-Bản tóm tắt của Evans gọi nó là một interface đứng riêng. Ở đây chỉ có một cách làm nên repo viết thẳng một class.
+Bản tóm tắt của Evans gọi nó là một interface đứng riêng. Ở đây chỉ có một bản hiện thực nên repo viết thẳng một class.
 
 ### Đừng nhầm với
 
@@ -104,7 +105,7 @@ Có ba chỗ có thể đặt việc tính giảm giá. Hai chỗ đầu dưới
 ```java
 public void addLine(ProductSnapshot product, Quantity quantity, List<Promotion> promotions) {
     // ... thêm dòng như cũ
-    discount = bestDiscount(promotions);
+    discount = discountForMyCode(promotions);
 }
 ```
 
@@ -116,7 +117,7 @@ public void addLine(ProductSnapshot product, Quantity quantity, List<Promotion> 
 <!-- minh hoạ -->
 ```java
 order.addLine(product, quantity);
-if (code.equals("GIAM10") && order.subtotal().amount() >= 500_000) {
+if (code.equals("GIAM10") && order.subtotal().amount() >= 500_000 && hasThreeOfOneProduct(order)) {
     order.applyDiscount(order.subtotal().percent(10));
 }
 ```
@@ -162,9 +163,11 @@ Khuyến mãi qua HTTP (D17, D25) > bớt hàng làm mất điều kiện thì m
 166 tests completed, 2 failed
 ```
 
-Để ý hai điều:
+Để ý ba điều:
 
-- Chỉ test gọi qua HTTP bắt được. Test của `domain` vẫn xanh, vì `DiscountService` vẫn tính đúng, chỉ là không ai gọi nó.
+- Xoá cùng dòng đó trong `RemoveOrderLineService` thì `check` **vẫn xanh**. Test "bớt hàng làm mất điều kiện" chỉ kiểm trường
+  hợp phần giảm về 0, mà `removeLine` đã tự đặt 0. Không test nào bỏ một dòng khi đơn vẫn còn đủ điều kiện.
+- Ở use case thêm dòng, chỉ test gọi qua HTTP bắt được. Test của `domain` vẫn xanh, vì `DiscountService` vẫn tính đúng, chỉ là không ai gọi nó.
 - Khách bị mất phần giảm chứ không bị giảm sai. `Order.addLine` và `removeLine` đặt phần giảm về 0 mỗi khi dòng đổi, nên quên
   tính lại thì ra 0, không phải số cũ.
 
@@ -220,8 +223,8 @@ public class OrderDomainService {
 }
 ```
 
-Class này đúng cả ba dấu hiệu ở mục 1: không trạng thái, không database, tên nghe rất nghiệp vụ. Nhưng đây là model thiếu máu
-của [chương 15](15-model-biet-giu-luat.md), chỉ đổi tên service. Cách nhận ra:
+Class này không trạng thái, không database, tên nghe rất nghiệp vụ. Nhưng nó trượt dấu hiệu quyết định ở mục 1: mỗi method
+chỉ cần đúng một đơn. Đây là model thiếu máu của [chương 15](15-model-biet-giu-luat.md), chỉ đổi tên service. Cách nhận ra:
 
 - method nào cũng nhận **một** object rồi hỏi và đặt trường của chính object đó;
 - tên class là tên object thêm đuôi `DomainService`, không phải tên một việc;
@@ -254,10 +257,12 @@ theo vùng, theo khách. Loại sau nên đóng gói riêng, để thay một c�
 
 ### Nó là gì
 
-**Policy là một quy tắc kinh doanh đóng thành object, thay được mà không đụng phần còn lại.**
+**Policy là một quy tắc kinh doanh đóng thành object, thay được mà không phải sửa code quanh nó.**
 
 Ngoài đời: mỗi chương trình khuyến mãi là một tờ dán ở quầy. Hết mùa thì gỡ tờ đó, dán tờ khác; cách tính tiền của quầy không
 đổi.
+
+Ở repo này, mỗi `Promotion` là một policy. `DiscountService` thì không: nó tìm đúng policy rồi áp vào đơn.
 
 <!-- trích: hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Promotion.java -->
 ```java
@@ -290,7 +295,7 @@ public sealed interface Discount {
 }
 ```
 
-`sealed` nghĩa là chỉ những kiểu khai ngay trong đó được hiện thực interface này.
+`sealed` như ở [chương 3](03-n-layer.md): chỉ hai kiểu này được hiện thực `Discount`.
 
 ### Đừng nhầm với
 
@@ -306,6 +311,8 @@ public sealed interface Discount {
 
 <!-- trích: hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/DiscountService.java -->
 ```java
+    public static DiscountService standard() {
+        Money halfMillion = new Money(500_000);
         return new DiscountService(
                 List.of(
                         new Promotion(
@@ -322,6 +329,19 @@ public sealed interface Discount {
 Thử thêm mã thứ ba, `GIAM5`: có mặt hàng từ 5 cái thì giảm 5 phần trăm. Chỉ một file đổi, `DiscountService.java`, thêm một
 `new Promotion(...)` vào danh sách, và `check` vẫn xanh. `Order`, `Promotion` và các use case giữ nguyên.
 
+### Thử phá
+
+Thêm thì dễ. **Gỡ** thì khác, vì đơn lưu lại mã khách đã nhập. Thử trên ứng dụng thật: An có đơn nháp dùng `GIAM10`, 3 áo,
+được giảm 60.000đ. Rồi cho đơn mang một mã không còn trong danh sách, coi như chương trình đã bị gỡ.
+
+| An làm gì tiếp | Kết quả |
+|----------------|---------|
+| Thêm một dòng | 400 `VALIDATION_FAILED`: `reprice` không tìm thấy mã. Bỏ dòng cũng đi qua `reprice` |
+| Xác nhận luôn, không sửa dòng | Được, thu 540.000đ: phần giảm cũ đã lưu trong đơn, use case xác nhận không tính lại |
+
+Lưu phần giảm là chủ ý: đơn đã thu tiền không đổi giá khi chương trình đổi. Còn đơn nháp thì xử lý thế nào khi hết mùa là câu
+hỏi của người bán, và repo chưa trả lời. "Thay được" đúng với code, chưa đúng với dữ liệu đang dở.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |
@@ -334,21 +354,24 @@ Thử thêm mã thứ ba, `GIAM5`: có mặt hàng từ 5 cái thì giảm 5 ph�
 |-----|-------|
 | Đọc một chương trình phải đi qua vài file | `Promotion`, `Discount`, hai điều kiện |
 | Người bán vẫn không tự thêm được | Danh sách viết trong code: đổi là phải build và triển khai lại |
-| Chương trình kiểu lạ thì khuôn không đủ | "Mua 2 tặng 1" cần thêm một kiểu `Discount` nhìn được từng dòng, trong khi `on` chỉ nhận tổng tiền |
+| Chương trình kiểu lạ thì khuôn không đủ | "Mua 2 tặng 1" phải nhìn từng dòng, mà `on` chỉ nhận tổng tiền: đổi chữ ký là đổi cả hai kiểu đang có |
+| Điều kiện chỉ nhìn thấy đơn | "Khách mua lần đầu" cần lịch sử khách: phải đổi `isSatisfiedBy`, vướng đúng chỗ đã chê phương án 1 |
+| Gỡ chương trình làm kẹt đơn dở | Thử phá ở trên |
 
 ### Khi nào dùng, khi nào thừa
 
 **Dùng khi** có nhiều quy tắc cùng loại, chọn một trong số đó lúc chạy, và danh sách còn đổi.
 
-**Thừa khi** chỉ có một chương trình và không ai nói sẽ có cái thứ hai. Một method trong `DiscountService` là đủ.
+**Thừa khi** chỉ có một chương trình cố định, không mã, và không ai nói sẽ có cái thứ hai. Khi đó quy tắc chỉ cần dữ liệu của
+đơn, một method của `Order` là đủ (mục 1).
 
 ## 4. Specification
 <!-- khái niệm: Specification -->
 
 ### Chuyện hỏng
 
-"Tiền hàng từ 500.000đ" nằm trong điều kiện của cả hai mã. Viết bằng `if` thì con số ấy được chép hai lần, rồi ba. Đổi mức
-thành 600.000đ mà sót một chỗ thì hai mã hiểu "đủ tiền" theo hai kiểu.
+Người bán nghĩ ra chương trình bằng cách **ghép**: đủ tiền; đủ tiền và đủ số lượng; mùa sau thêm khách ở Hà Nội. Viết bằng `if`
+thì mỗi cách ghép là một nhánh viết lại từ đầu, và danh sách chương trình không còn là danh sách, mà là một chuỗi `if`.
 
 Một câu `if` chưa phải vấn đề. Nó hết đủ dần dần:
 
@@ -421,8 +444,8 @@ hàng 1.100.000đ, dùng `GIAM10` vẫn không được giảm.
 
 ### Trước và sau
 
-**Trước,** ngưỡng 500.000đ viết hai lần trong chuỗi `if`. **Sau,** viết một lần là biến `halfMillion`, và hai chương trình cùng
-dùng `new MinimumSubtotal(halfMillion)`, xem đoạn danh sách ở mục 3.
+**Trước,** mỗi nhánh `if` tự viết lại phép ghép của nó. **Sau,** mỗi chương trình nhận một điều kiện: `GIAM50K` nhận
+`MinimumSubtotal`, `GIAM10` nhận `MinimumSubtotal` ghép thêm `MinimumQuantity`, xem đoạn danh sách ở mục 3.
 
 ### Thử phá
 
@@ -463,11 +486,11 @@ Khuyến mãi > D25: GIAM10 cần CẢ HAI điều kiện: đủ tiền và có 
 
 ### Khi nào dùng, khi nào thừa
 
-**Dùng khi** cùng những điều kiện được ghép theo nhiều cách, hoặc cần đưa điều kiện đi nơi khác như một dữ liệu.
+**Dùng khi** cùng những điều kiện được ghép theo nhiều cách, mỗi chương trình tự chọn.
 
-**Thừa khi** điều kiện chỉ dùng một chỗ và không ghép với gì. Bài của Evans và Fowler cũng cảnh báo lạm dụng: nếu bạn không
-bao giờ gọi `isSatisfiedBy`, hoặc object ấy thật ra là một thứ có thật trong nghiệp vụ chứ không phải tiêu chí đặt lên thứ
-khác, thì nên xét lại.
+**Thừa khi** điều kiện chỉ dùng một chỗ và không ghép với gì. Bài của Evans và Fowler cũng cảnh báo lạm dụng: nếu class bạn gọi
+là specification chỉ để chứa dữ liệu, không ai dùng nó để hỏi "đối tượng kia có khớp không", hoặc nó thật ra là một vật có thật
+trong nghiệp vụ, thì đó không phải specification.
 
 Trong bản tóm tắt *DDD Reference* không có mục Specification; mẫu này ở bài viết riêng nói trên.
 
@@ -511,8 +534,8 @@ Chỗ này repo còn hở hai điều.
 
 ## Bài tập
 
-1. **Thêm một chương trình.** Thêm mã `GIAM5` như mục 3. Bạn sửa những file nào? Viết một test cho thấy 5 cái thì được giảm, 4
-   cái thì không.
+1. **Gỡ mà không kẹt.** Cửa hàng hết mùa `GIAM10` nhưng còn đơn nháp mang mã đó. Dựa vào Thử phá ở mục 3, đề xuất một cách để
+   các đơn đó vẫn sửa dòng được. Bạn sửa gì, và khách của đơn nháp thấy gì?
 2. **Ai giữ?** Đặt mỗi quy tắc vào `Order`, Domain Service hoặc application service, và nói vì sao: (a) mỗi đơn chỉ dùng một mã;
    (b) phí giao hàng tính theo thành phố của đơn và một bảng phí cửa hàng tự đặt; (c) gửi lại một yêu cầu xác nhận thì không thu
    tiền lần hai.
@@ -521,7 +544,7 @@ Chỗ này repo còn hở hai điều.
 
 ## Tự kiểm tra
 
-1. Ba dấu hiệu của một Domain Service là gì?
+1. Dấu hiệu nào quyết định một quy tắc cần Domain Service?
 2. Khi nào một quy tắc **không** cần Domain Service?
 3. Policy và Specification khác nhau ở đâu?
 4. Câu `if` hết đủ từ lúc nào?
@@ -535,5 +558,5 @@ Chỗ này repo còn hở hai điều.
 - Eric Evans và Martin Fowler, [Specifications](https://martinfowler.com/apsupp/spec.pdf). Có ba cách viết specification và mục
   nói khi nào không nên dùng.
 - [ddd-by-examples/library](https://github.com/ddd-by-examples/library): class `PlacingOnHoldPolicy`, một danh sách policy quyết
-  ai được giữ chỗ sách nào.
+  ai được giữ chỗ sách nào. Mỗi cái trả lời cho phép hay từ chối **kèm lý do**, thứ mà `isSatisfiedBy` ở đây không làm được.
 - Chương 35 đang được viết: sự kiện và đúng trễ.

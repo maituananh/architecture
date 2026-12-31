@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B38, chương 34 (Domain Service, Policy, Specification). B08 đến B37 (chương 6 đến 33, code bài phòng khám, bốn thử nghiệm) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B39, chương 35 (sự kiện và đúng trễ). B08 đến B38 (chương 6 đến 34, code bài phòng khám, bốn thử nghiệm) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B39, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B40, theo [bảng theo dõi](plans/ebook/README.md).
 
 ## Chờ người dùng quyết
 Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa thêm test vì `PLAN.md` chốt 67 mã.
@@ -53,6 +53,13 @@ Hai chỗ lộ ra khi thử thêm kênh dòng lệnh (B26, trên nhánh `exp/cli
 - `n-layer` và ba bản `without-ddd`: email sai, địa chỉ rỗng chỉ bị chặn ở lớp web.
 
 Ở B27, luật mới (trần 100.000.000đ) đụng contract test O10 và test R4. Trên nhánh thử nghiệm đã hạ đơn giá trong dữ liệu các test đó; `main` không đổi.
+
+Khuyến mãi (`hexagonal/with-ddd`), chạy thật khi viết chương 34, chưa sửa code hay thêm test:
+
+- Xoá `discounts.reprice(order)` ở use case bỏ dòng mà `check` vẫn xanh.
+- Bỏ câu `if` "giảm không quá tiền hàng" trong `Order.applyDiscount` mà `check` vẫn xanh.
+- Gỡ một chương trình thì đơn nháp đang mang mã đó không sửa dòng được nữa (400), nhưng vẫn xác nhận được với mức giảm cũ.
+- Test `D25` không phân biệt "một mặt hàng từ 3 món" với "tổng số món từ 3".
 
 ## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
 - Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ

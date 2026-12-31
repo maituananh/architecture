@@ -173,8 +173,8 @@ và sự kiện vào model của mình.
 | `Sku` | Shared Kernel |
 | `LegacyPaymentTranslator` | Anticorruption Layer |
 | `Money` | Value Object |
-| `DiscountService` | Domain Service, Policy |
-| `Promotion` | Domain Service, Policy |
+| `DiscountService` | Domain Service |
+| `Promotion` | Policy |
 | `OrderSpecification` | Specification |
 | `OrderMapper` | Persistence Ignorance |
 | `ConfirmOrderService` | Application Service |
