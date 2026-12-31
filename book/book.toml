@@ -22,6 +22,7 @@ chapters = [
     "docs/04-phu-thuoc-va-ranh-gioi.md",
     "docs/05-dao-chieu-phu-thuoc.md",
     "docs/06-lap-rap-va-transaction.md",
+    "docs/07-kiem-thu.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

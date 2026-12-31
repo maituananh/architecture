@@ -48,3 +48,12 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | lớp bọc ngoài | decorator | Class cùng interface, làm thêm việc rồi gọi class thật bên trong | 6 |
 | proxy | proxy | Object mà Spring kẹp bên ngoài object của bạn, để làm thêm việc như mở transaction. Chỉ thấy lời gọi đi từ ngoài vào | 6 |
 | đối soát | reconciliation | Định kỳ so sổ của mình với sổ của hệ thống khác, tìm chỗ lệch | 6 |
+| test double, đồ đóng thế | test double | Object đứng thay cho đồ thật trong lúc chạy test | 7 |
+| stub | stub | Đồ đóng thế trả lời đúng câu đã dặn trước | 7 |
+| mock | mock | Đồ đóng thế kiểm tra xem mình bị gọi thế nào, sai kịch bản là test hỏng | 7 |
+| fake | fake | Đồ đóng thế làm việc thật bằng cách đơn giản, như lưu đơn trong một `Map` | 7 |
+| dummy | dummy | Đồ đưa vào cho đủ tham số, không ai dùng tới | 7 |
+| spy | spy | Stub biết ghi lại những lần nó bị gọi | 7 |
+| Testcontainers | Testcontainers | Thư viện tự bật container Docker cho test, xong thì tự dọn | 7 |
+| test kiến trúc | architecture test | Test hỏi class nào được nhắc tên class nào, không hỏi kết quả đúng hay sai | 7 |
+| kim tự tháp test | test pyramid | Nhiều test nhỏ và nhanh ở dưới, ít test chạy cả hệ thống ở trên | 7 |

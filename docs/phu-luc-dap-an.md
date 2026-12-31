@@ -223,3 +223,70 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Trả lại những gì ghi trong database: đơn về `DRAFT`, hàng không còn bị giữ. Tiền thì không. An bấm lại với cùng key, cổng nhận ra key cũ và trả lại giao dịch cũ, nên đơn được xác nhận mà không thu thêm. Đó là việc của Idempotency-Key, không phải của transaction.
 4. Transaction được mở ở tầng Spring kẹp bên ngoài object. Method trong cùng class gọi nhau thì đi thẳng, không qua tầng đó.
 5. Transaction chỉ khác biệt khi có gì đó hỏng giữa chừng, hoặc khi hai người chen nhau. Hầu hết test nghiệp vụ đi đường êm đẹp và chạy một mình. Contract test thì fail nhiều hơn, vì JPA thật không cho khoá khi không có transaction, còn bản giả thì không khoá gì.
+
+## Chương 7
+
+**Bài tập**
+
+1. (a) **Test nghiệp vụ.** Quên trả hàng là sai trong use case, đồ giả là đủ để thấy.
+   (b) **Test với database.** Thứ tự nằm trong câu truy vấn, fake không chạy câu đó. Repo bắt lỗi này bằng contract test O14, cũng được, chỉ là chậm hơn.
+   (c) **Contract test.** Mã HTTP chỉ có khi đi qua web. Lỗi "hết hàng" ở lõi vẫn đúng, chỗ đổi sang HTTP mới sai.
+   (d) **Test kiến trúc**, nếu hai class nằm chung một module. Ở bản Clean thì không cần test nào: module `use-cases` không nhìn thấy module chứa class JPA, nên compiler chặn trước.
+   (e) **Contract test**, nhóm X. Phải có hai người bấm thật, trên database thật. Đó là test X1.
+
+2. Test mới fail trước: "Expecting code to raise a throwable". Sửa `save` như sau:
+
+   <!-- minh hoạ -->
+   ```java
+   if (rows.putIfAbsent(attempt.idempotencyKey(), attempt) != null) {
+       throw new ConcurrentModificationException("Idempotency-Key vừa được dùng.", null);
+   }
+   ```
+
+   Chạy lại: 36 test pass, không test cũ nào vỡ. Điều đó cho biết không use case nào hôm nay ghi đè key. Bản fake nói thật
+   hơn chỉ giúp cho ngày mai.
+
+3. Luật:
+
+   <!-- minh hoạ -->
+   ```java
+   @ArchTest
+   static final ArchRule core_does_not_read_the_clock =
+           noClasses()
+                   .that()
+                   .resideInAnyPackage("com.example.shop.entities..", "com.example.shop.usecases..")
+                   .should()
+                   .callMethod(Instant.class, "now")
+                   .because("giờ phải đưa từ ngoài vào qua Clock thì test mới chọn được giờ");
+   ```
+
+   Chạy lần đầu thì xanh. Đổi `clock.instant()` trong `CreateOrderInteractor` thành `Instant.now()` rồi chạy lại, luật phải
+   đỏ và chỉ đúng dòng đó. Bài này cho thấy test kiến trúc soi được cả lời gọi method, không chỉ tên class. Nó vẫn có kẽ hở:
+   ai gọi `LocalDateTime.now()` hay `System.currentTimeMillis()` thì luật không thấy.
+
+4. Giờ đơn **đã huỷ** (và đơn đã xuất giao, đã giao xong) lại sửa dòng được. Cả 78 test của `n-layer` vẫn pass: C7 thử đơn bị từ chối thanh toán, C10 thử đơn đã xác nhận, không test nào thử đơn đã huỷ. Test để bắt nó:
+
+   <!-- minh hoạ -->
+   ```java
+   @Test
+   @DisplayName("L10: Đơn đã huỷ thì không thêm dòng được")
+   void rejectsEditingCancelledOrder() {
+       String shirt = given.product(SHIRT_PRICE);
+       String orderNumber = given.draftOrderWith(shirt, 1);
+       shop.cancel(orderNumber).expectStatus(200);
+
+       shop.addLine(orderNumber, shirt, 1).expectProblem(409, "ORDER_NOT_EDITABLE");
+   }
+   ```
+
+   Với `n-layer` đang bị sửa sai, chỉ test này fail. Với `clean/without-ddd` thì pass. Bạn viết một lần mà thử được cho mọi
+   bản: đó là cái lợi của việc chỉ nói chuyện qua HTTP. Bài học thứ hai: viết "khác `DRAFT` thì cấm" an toàn hơn kể tên từng
+   trạng thái bị cấm, vì kể thì có ngày kể thiếu.
+
+**Tự kiểm tra**
+
+1. Phép so sánh đó đang nằm chung với thứ nó không cần, thường là repository hoặc framework. Test khó là tín hiệu để tách, không phải để tìm công cụ test xịn hơn.
+2. Stub chỉ trả lời câu đã dặn. Mock còn kiểm tra nó bị gọi thế nào. Mock bắt được lỗi quên `save`, vì nó chờ lời gọi đó. Stub thì không, nếu kết quả trả về vẫn đúng.
+3. Trả thẳng object đang cất thì use case sửa nó là "dữ liệu đã lưu" đổi theo, dù chưa gọi `save`. Lỗi quên lưu bị che mất: thử thật thì 0 trên 35 test fail, thay vì 24.
+4. Bỏ đoạn buộc tăng `version` khi chỉ dòng đơn đổi: test với database bắt. Cổng thanh toán quên nhớ key: test riêng của cổng bắt. Controller gọi thẳng gateway: test kiến trúc bắt.
+5. Luật gõ nhầm tên package vẫn có thể xanh. Phải thấy nó đỏ một lần thì mới tin được là nó đang canh.

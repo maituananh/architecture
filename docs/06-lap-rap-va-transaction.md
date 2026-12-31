@@ -636,7 +636,6 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer clean`, và xoá
 
 ## Đọc thêm
 
-- Chương 7 đang được viết. Trong lúc chờ, đọc tiếp [phần khái niệm, bản ngắn](khai-niem/1-nen-tang.md), từ mục N11.
 - Mark Seemann, [Composition Root](https://blog.ploeh.dk/2011/07/28/CompositionRoot/), 2011. Ví dụ cho .NET, ý thì dùng cho mọi ngôn ngữ.
 - Jim Gray, [The Transaction Concept: Virtues and Limitations](https://jimgray.azurewebsites.net/papers/theTransactionConcept.pdf), 1981. Hai trang đầu rất dễ đọc.
 - Tài liệu Spring, [Using @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html): đoạn về việc method tự gọi nhau trong cùng class.
