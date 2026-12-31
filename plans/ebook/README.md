@@ -29,8 +29,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B06](B06-chuong-04.md) | Chương 4 Phụ thuộc và ranh giới | ✅ 31/12/2026 |
 | [B07](B07-chuong-05.md) | Chương 5 Đảo chiều phụ thuộc | ✅ 31/12/2026 |
-| [B08](B08-chuong-06.md) | Chương 6 Lắp ráp và transaction | 🟡 |
-| [B09](B09-chuong-07.md) | Chương 7 Kiểm thử | ⬜ |
+| [B08](B08-chuong-06.md) | Chương 6 Lắp ráp và transaction | 🔵 |
+| [B09](B09-chuong-07.md) | Chương 7 Kiểm thử | 🟡 |
 | [B10](B10-chuong-08.md) | Chương 8 Từ vựng chung của ba kiến trúc | ⬜ |
 
 ## Chặng 4. Khái niệm DDD chiến lược

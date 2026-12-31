@@ -17,11 +17,15 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B08, chương 6 Lắp ráp và transaction. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B09, chương 7 Kiểm thử. B08 (chương 6) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B09, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B10, theo [bảng theo dõi](plans/ebook/README.md).
+
+## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
+- Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ
+  đổi thành ✅ khi người dùng đã duyệt. Vẫn không push.
 
 ## Hướng làm từ ngày 30/12/2026 (người dùng yêu cầu)
 - Dạy khái niệm và thuật ngữ trước khi vào kiến trúc. Mỗi khái niệm nói rõ vì sao có, được gì, mất gì, khi nào thừa.
