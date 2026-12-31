@@ -5,7 +5,7 @@
 Đọc xong chương này, bạn:
 - nói được repository khác DAO và Spring Data repository ở đâu;
 - biết vì sao mỗi aggregate root có một repository, và phần tử bên trong thì không;
-- đọc được cặp `Order` và `OrderJpaEntity` cùng người phiên dịch ở giữa, và cái giá của nó;
+- đọc được cặp `Order` và `OrderJpaEntity` cùng mapper (`OrderMapper`) ở giữa, và cái giá của nó;
 - viết được một fake repository không nói dối.
 
 | Câu hỏi | Mục |
@@ -41,9 +41,10 @@ Aggregate được đọc và ghi cả khối, nên cần đúng một cửa là
 
 ### Nó là gì
 
-Martin Fowler định nghĩa repository là thứ đứng giữa model và lớp ánh xạ dữ liệu, "using a collection-like interface for
+Martin Fowler định nghĩa repository là thứ đứng giữa model và lớp ánh xạ dữ liệu (phần đổi object thành dòng trong
+bảng), "using a collection-like interface for
 accessing domain objects", tức là trông như một tập hợp object. Eric Evans yêu cầu gần như vậy: tạo ảo giác rằng mọi
-aggregate đang nằm sẵn trong bộ nhớ.
+aggregate đang nằm sẵn trong bộ nhớ. Ảo giác đó không trọn: ở repo này, sửa xong vẫn phải gọi `save` (mục 3 và 5).
 
 **Repository là một interface cho phép lấy ra và cất vào cả một aggregate, bằng tên gọi của nghiệp vụ.**
 
@@ -103,7 +104,8 @@ khoá xong thì thấy các dòng mới nhất, và `save` ném `ConcurrentModif
 
 **Dùng khi** model có luật và phần lõi không được dính công nghệ lưu trữ.
 
-**Thừa khi** ứng dụng chỉ thêm sửa xoá từng bảng. Spring Data repository dùng thẳng là đủ, như `n-layer`.
+**Thừa khi** ứng dụng chỉ thêm sửa xoá từng bảng, không có luật. Lúc đó gọi thẳng Spring Data repository, theo cách
+`n-layer` làm, là đủ.
 
 ## 2. Mỗi aggregate root một repository
 
@@ -119,10 +121,14 @@ Mọi cửa dữ liệu của `clean/with-ddd`:
 | `OrderNumberGenerator` | Không | Cấp mã đơn |
 | `PaymentGateway` | Không | Dịch vụ ở hệ thống khác, không phải nơi cất object |
 
+Chú thích trong `Product.java` ghi "không làm aggregate", còn chương 19 gọi nó là aggregate một object. Hai câu nói cùng
+một ý: có repository riêng, nhưng không đầu tư mô hình cho nó (chương 23 bàn).
+
 Không có `OrderLineRepository`. Có nó thì ai đó sẽ lưu thẳng một dòng mà không qua `Order` (chương 19). Cũng không có method
 xoá đơn: cửa hàng không xoá đơn, huỷ là một trạng thái.
 
-Tên method nên nói điều nghiệp vụ cần, như `findByNumberForUpdate`, chứ không lộ câu SQL. Interface thuộc về **bên cần nó**,
+Tên method nên nói điều nghiệp vụ cần. `findByNumberForUpdate` nghe giống SQL (`FOR UPDATE`), nhưng điều cửa hàng cần là
+"người sửa sau phải chờ", và đó là lời hứa của method. Interface thuộc về **bên cần nó**,
 tức là lõi (chương 4). Lõi cụ thể là vòng nào thì ba kiến trúc trả lời khác nhau; chương 26, 28 và 30 bàn.
 
 ## 3. Model không biết mình được lưu thế nào
@@ -142,7 +148,10 @@ công cụ lưu quyết định hình dạng model.
 ### Nó là gì
 
 **Persistence Ignorance:** model không chứa dấu vết của việc lưu trữ. Repo có hai class: `Order` giữ luật, `OrderJpaEntity`
-khớp với bảng. Giữa chúng là một người phiên dịch.
+khớp với bảng, gọi là **entity JPA** (khác Entity của DDD ở chương 17). Giữa chúng là
+một mapper, `OrderMapper`.
+
+`entities` là tên module chứa model, theo cách gọi của Clean. Trong đó không có entity JPA nào.
 
 ### Đừng nhầm với
 
@@ -153,7 +162,7 @@ khớp với bảng. Giữa chúng là một người phiên dịch.
 
 ### Trước và sau
 
-**Trước,** `n-layer`: một class làm cả hai việc.
+**Trước,** `n-layer`: một class vừa là model của nghiệp vụ, vừa là ánh xạ bảng. Luật thì nằm ở `OrderService`.
 
 <!-- trích: n-layer/src/main/java/com/example/shop/entity/Order.java -->
 ```java
@@ -168,16 +177,54 @@ public class Order {
 
     /** Dành cho Hibernate. */
     protected Order() {}
+    // ...
 ```
 
-**Sau,** `clean/with-ddd`: `OrderMapper` dựng `Order` từ entity qua cửa nạp lại.
+**Sau,** `clean/with-ddd`: model là [`Order`](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java),
+còn bảng được mô tả bằng một class khác,
+[`OrderJpaEntity`](../clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderJpaEntity.java):
+
+<!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderJpaEntity.java -->
+```java
+@Entity
+@Table(schema = "ordering", name = "orders")
+class OrderJpaEntity {
+
+    @Id String orderNumber;
+    // ...
+    long total;
+    // ...
+    /** Hibernate tự tăng mỗi lần sửa. Null nghĩa là đơn chưa được lưu lần nào. */
+    @Version Long version;
+
+    OrderJpaEntity() {}
+}
+```
+
+Chiều đọc: `OrderMapper` dựng `Order` từ entity JPA qua cửa nạp lại.
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderMapper.java -->
 ```java
         return Order.restore(
                 new OrderNumber(entity.orderNumber),
                 new EmailAddress(entity.customerEmail),
+                // ...
 ```
+
+Chiều ghi: `JpaOrderGateway.save` tìm entity JPA của đơn (chưa có thì tạo mới), chép `Order` sang, rồi ghi xuống.
+
+<!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/JpaOrderGateway.java -->
+```java
+        OrderJpaEntity entity =
+                orders.findById(order.number().value()).orElseGet(OrderJpaEntity::new);
+        // ...
+        boolean linesChanged = OrderMapper.copy(order, entity);
+        // ...
+            return OrderMapper.toDomain(orders.saveAndFlush(entity));
+```
+
+Chỗ lược là hai việc liên quan tới version ở chương 21. Không gọi `save` thì không ai chép gì sang entity JPA, nên database
+không đổi.
 
 ### Thử phá
 
@@ -193,21 +240,21 @@ Order.java:27: error: package jakarta.persistence does not exist
 ```
 
 Module `entities` không có JPA trong danh sách thư viện, nên muốn làm bẩn model thì phải sửa file build trước, và người xem
-lại code sẽ thấy.
+lại code sẽ thấy. Thử xong thì trả code về: `git restore clean`.
 
 ### Được gì, mất gì
 
 | Được | Ví dụ |
 |------|-------|
 | Model giữ nguyên hình nghiệp vụ | `final`, `record`, factory |
-| Đổi bảng không đụng luật | Thêm cột chỉ sửa entity và mapper |
+| Đổi bảng không đụng luật | Thêm cột chỉ sửa entity JPA và mapper |
 | Test model không cần database | 12 test của `entities` |
 
 | Mất | Ví dụ |
 |-----|-------|
-| Gần 300 dòng chỉ để lưu một aggregate | Hai entity, embeddable, mapper, gateway, repository; `Order` và `OrderLine` là 281 dòng |
+| Gần 300 dòng chỉ để lưu một aggregate | Hai entity JPA, embeddable, mapper, gateway, repository; `Order` và `OrderLine` là 281 dòng |
 | Hibernate không tự nhận ra thay đổi | Phải gọi `save`; quên là mất (mục 5) |
-| Mỗi lần thêm trường sửa ba chỗ | Model, entity, mapper |
+| Mỗi lần thêm trường sửa ba chỗ | Model, entity JPA, mapper |
 
 Repo cũng không giấu được hết. `Order` vẫn có trường `version`, và chính file đó ghi là thoả hiệp:
 
@@ -230,21 +277,26 @@ Quyết định của repo ghi ở [ADR 007](adr/007-tach-jpa-entity.md).
 ## 4. Đọc danh sách đi đường khác
 
 Màn hình danh sách cần mã đơn, trạng thái, tổng tiền, số dòng, ngày tạo. Đi qua repository thì phải dựng từng `Order` cùng mọi
-dòng, chỉ để lấy năm thứ. Repo có một cửa riêng, chỉ đọc:
+dòng, chỉ để lấy năm thứ. Repo có một cửa riêng, chỉ đọc, là `OrderSummaryGateway`. Bản JPA của nó dùng câu truy vấn
+sau:
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderJpaRepository.java -->
 ```java
+    @Query(
+            """
             select new com.example.shop.ordering.application.model.OrderSummaryOutput(
                 o.orderNumber, o.status, o.total, size(o.lines), o.createdAt)
             from OrderJpaEntity o
             where :status is null or o.status = :status
             order by o.orderNumber desc
+            """)
+    // ...
 ```
 
 Một test trong `JpaGatewayTest` đếm: lấy một trang hai đơn tốn đúng hai câu SQL (một câu lấy trang, một câu đếm tổng), và
-không entity nào được nạp.
+không entity JPA nào được nạp.
 
-- **Được:** nhanh, và repository không phải mọc thêm method cho từng màn hình.
+- **Được:** nhanh, và `OrderGateway` không phải mọc thêm method cho từng màn hình.
 - **Mất:** `total` phải lưu thành cột cho đường đọc dùng, dù model luôn tính lại từ các dòng. Hai đường có thể lệch nhau nếu
   đường ghi sai.
 
@@ -277,12 +329,25 @@ Trong `ConfirmOrderInteractor`, "quên" lưu đơn đã xác nhận: đổi `con
 | Sửa cho trả thẳng object đang giữ | **8 trên 8 xanh** | 14 đỏ |
 
 Với fake trả thẳng object, `order.confirm(...)` đã sửa luôn "dữ liệu trong kho", nên không gọi `save` cũng không sao. Test
-xanh, còn ứng dụng thật thì mất đơn đã xác nhận.
+xanh, còn ứng dụng thật thì tiền đã thu mà đơn trong database vẫn là nháp.
+
+Cách chạy lại (`bootstrap` cần Docker), rồi trả code về:
+
+```bash
+./gradlew :clean:with-ddd:use-cases:test :clean:with-ddd:bootstrap:test --continue
+git restore clean
+```
 
 ### Lời nói dối còn sót lại
 
-Interface của `PaymentAttemptGateway` hứa: `save` **không bao giờ ghi đè**, key đã dùng thì ném
-`ConcurrentModificationException`. Bản JPA giữ lời, và có test canh. Fake của repo thì không:
+Trả bản chép mới giữ được một điều. Interface còn hứa nhiều thứ khác, và vài fake của repo không giữ:
+
+| Interface hứa | Fake làm gì |
+|---------------|-------------|
+| `OrderGateway.save` ném lỗi khi đơn đã bị người khác sửa | Không so version, lưu bản cũ vẫn được |
+| `PaymentAttemptGateway.save` không bao giờ ghi đè | `put` ghi đè |
+| `ProductGateway.search` không phân biệt hoa thường | `contains` phân biệt hoa thường |
+| `findByNumberForUpdate`, `findAllForUpdate` giữ khoá | Không khoá gì, vì test chỉ có một luồng |
 
 <!-- trích: clean/with-ddd/use-cases/src/test/java/com/example/shop/fake/InMemoryPaymentAttemptGateway.java -->
 ```java
@@ -292,8 +357,11 @@ Interface của `PaymentAttemptGateway` hứa: `save` **không bao giờ ghi đ�
     }
 ```
 
-`put` ghi đè. Không test use case nào hiện có đi tới đó, nên chưa hại. Nhưng ai viết một test cho "hai đơn cùng một key" sẽ
-nhận kết quả sai. Đó là bài tập 3.
+Tác giả viết thử ba test theo ba lời hứa đầu: cả ba đều đỏ. Tám test use case hiện có không đi tới những chỗ đó, nên chưa
+lộ. Ví dụ, gửi **lần lượt** hai đơn cùng một key vẫn cho kết quả đúng, vì use case tìm key trước khi lưu. Fake thứ hai chỉ
+nói dối khi `save` bị gọi hai lần với cùng key: gọi thẳng trong test, hoặc hai yêu cầu cùng qua bước tìm rồi mới lưu.
+
+Lời hứa cuối thì fake một luồng không thể giữ. Nó phải được test với database thật (chương 21).
 
 Fake đúng thì nhanh, nhưng chỉ đúng bằng những lời hứa người viết nó nhớ ra. Bản thật vẫn phải có test chạy với database.
 
@@ -302,19 +370,21 @@ Fake đúng thì nhanh, nhưng chỉ đúng bằng những lời hứa người 
 | Lỗi | Hậu quả | Cách đúng |
 |-----|---------|-----------|
 | Một repository cho mỗi bảng | Sửa được phần tử mà không qua root | Một repository cho mỗi root |
-| Để lõi nhận kiểu của Spring Data (`Page`, `Specification`) | Lõi dính công nghệ | Kiểu riêng của lõi |
+| Để lõi nhận kiểu của Spring Data (`Page`, `Specification` của Spring Data) | Lõi dính công nghệ | Kiểu riêng của lõi |
 | Dùng đường đọc danh sách để quyết định nghiệp vụ | Quyết định trên dữ liệu chưa khoá | Nạp aggregate |
 | Fake trả thẳng object đang giữ | Quên `save` mà test xanh | Chép khi cất và khi lấy |
 | Chỉ test bằng fake | Sai lệch giữa fake và database không lộ | Thêm test cho bản thật |
 
 ## Bài tập
 
-1. **Dọn đơn nháp.** Cửa hàng muốn xoá hẳn đơn nháp bỏ quên quá 30 ngày. Bạn thêm gì vào `OrderGateway`? Vì sao không thêm
+1. **Dọn đơn nháp.** Giả sử cửa hàng đổi ý, muốn xoá hẳn đơn nháp tạo quá 30 ngày. Bạn thêm gì vào `OrderGateway`? Vì sao không thêm
    `deleteLine`?
 2. **Trang quản trị.** Cần "số đơn theo từng trạng thái". Đặt method ở interface nào?
-3. **Giữ lời.** Sửa `InMemoryPaymentAttemptGateway` cho đúng lời hứa của interface, và viết một test cho nó.
-4. **Gộp lại.** Đồng nghiệp muốn bỏ `OrderJpaEntity`, đặt `@Entity` thẳng lên `Order`. Kể ra những thứ phải đổi trong `Order` và
-   trong file build.
+3. **Giữ lời.** Sửa `InMemoryPaymentAttemptGateway` và `InMemoryOrderGateway` cho đúng lời hứa của interface, mỗi cái một
+   test. Đặt test trong `use-cases/src/test/java/com/example/shop/fake/` và gọi thẳng `save`. Lỗi cần ném là
+   `ConcurrentModificationException` của `com.example.shop.application`, không phải class trùng tên trong `java.util`.
+4. **Gộp lại.** Đồng nghiệp muốn bỏ `OrderJpaEntity`, đặt `@Entity` thẳng lên `Order`. Kể ra những thứ phải đổi trong `Order`, trong
+   file build và trong test. Gợi ý: xem `ArchitectureRulesTest` và câu truy vấn ở mục 4.
 
 ## Tự kiểm tra
 

@@ -1177,7 +1177,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 2. Không phải `OrderGateway`. Đây là câu hỏi đọc: thêm vào `OrderSummaryGateway`, hoặc một interface đọc mới, trả số liệu chứ
    không trả aggregate.
 
-3. Sửa `save` của fake:
+3. Sửa `save` của hai fake. Payment:
 
    <!-- minh hoạ -->
    ```java
@@ -1186,12 +1186,29 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    }
    ```
 
-   Test: lưu hai bản ghi cùng key nhưng khác đơn, mong lần thứ hai ném `ConcurrentModificationException`. Tác giả chạy lại:
-   8 test cũ và test mới đều pass.
+   Đơn: so version đang cất với version của đơn đem lưu, trước khi cất.
 
-4. Trong `Order`: bỏ `final` ở class và ở các trường, thêm constructor không tham số, thêm annotation. `OrderLine` không còn là
-   `record`, cần khoá riêng và tham chiếu ngược về đơn. Các value object phải được khai là phần nhúng hoặc viết bộ chuyển đổi.
-   File build của `entities` phải thêm thư viện JPA, và `verifyCoreIsPure` sẽ báo lỗi cho tới khi bạn bỏ luật đó.
+   <!-- minh hoạ -->
+   ```java
+   Order stored = rows.get(order.number().value());
+   Long storedVersion = stored == null ? null : stored.version();
+   if (!Objects.equals(storedVersion, order.version())) {
+       throw new ConcurrentModificationException("Đơn đã bị sửa.", null);
+   }
+   ```
+
+   Test payment: lưu hai bản ghi cùng key nhưng khác đơn, mong lần thứ hai ném lỗi. Test đơn: lưu đơn, rồi lưu hai lần bằng
+   cùng một bản đã lấy ra, mong lần sau ném lỗi. Tác giả chạy lại: 8 test cũ và hai test mới đều pass.
+
+4. Trong `Order`: bỏ `final` ở class và ở các trường, thêm constructor không tham số, thêm annotation, thêm trường `total` cho
+   câu truy vấn đọc danh sách. `record` không làm entity JPA được (nó `final` và không có constructor rỗng), nên
+   `OrderLine` thành class có khoá riêng và tham chiếu ngược về đơn. Cũng có thể giữ `record` bằng cách ánh xạ nó thành
+   `@Embeddable` trong `@ElementCollection`; đường này repo chưa thử. Các value object phải được khai là phần nhúng, hoặc có
+   class đổi chúng thành cột (`AttributeConverter`).
+
+   File build của `entities` phải thêm thư viện JPA, và `verifyCoreIsPure` sẽ báo lỗi cho tới khi bạn bỏ luật đó. Trong
+   `ArchitectureRulesTest`, hai luật cũng phải đổi: `entities_do_not_use_frameworks` cấm `jakarta..`, và
+   `jpa_entities_stay_in_persistence` bắt class `@Entity` nằm ở `adapters.persistence` và package-private.
 
 **Tự kiểm tra**
 

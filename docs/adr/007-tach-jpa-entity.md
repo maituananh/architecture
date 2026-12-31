@@ -12,7 +12,7 @@ class được lưu, một constructor không tham số, và class không `final
 
 - Model (`Order`, `OrderLine`, `StockItem`...) không có annotation nào của JPA.
 - Phần lưu trữ có class entity riêng (`OrderJpaEntity`...) và một mapper đổi qua lại.
-- Dựng lại object đã lưu qua một method riêng (`Order.restore`), không kiểm luật.
+- Dựng lại object đã lưu qua một method riêng. `Order.restore` không kiểm luật; `StockItem.restore` thì vẫn kiểm R9.
 - Thoả hiệp: `version` là một trường của `Order`.
 - `n-layer` đặt annotation thẳng lên class, giữ lại để so sánh.
 
@@ -29,7 +29,7 @@ class được lưu, một constructor không tham số, và class không `final
 - Được: model viết theo nghiệp vụ; test model không cần database; lõi không kéo theo thư viện.
 - Mất: ở `clean/with-ddd`, lưu `Order` tốn gần 300 dòng ngoài lõi.
 - Mất: Hibernate không theo dõi thay đổi của model, nên use case phải gọi `save`. Quên gọi thì vẫn biên dịch.
-- Mất: mapper đọc mọi dòng mỗi lần dựng `Order`, không nạp lười được.
+- Mất: mapper đọc mọi dòng mỗi lần dựng `Order`, không nạp lười (chỉ đọc các dòng khi cần tới) được.
 
 ## Khi nào xem lại
 
