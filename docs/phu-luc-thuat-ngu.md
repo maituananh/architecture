@@ -130,3 +130,5 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | invariant giả | false invariant | Ràng buộc do người vẽ object tự đặt, nghiệp vụ không đòi | 20 |
 | aggregate phình to | God Aggregate | Một aggregate ôm mọi thứ liên quan | 20 |
 | canvas của aggregate | Aggregate Design Canvas | Mẫu một trang để cả nhóm cùng mô tả một aggregate | 20 |
+| ranh giới nhất quán | consistency boundary | Phạm vi mà luật phải đúng ngay trong một transaction | 20 |
+| mức cô lập | isolation level | Mức database che các transaction đang chạy khỏi nhau | 20 |

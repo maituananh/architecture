@@ -21,15 +21,13 @@
 
 ```mermaid
 flowchart LR
-    accTitle: Từ luật đến ranh giới, rồi kiểm lại cái giá
-    L["Viết luật"] --> D["Luật cần<br/>dữ liệu gì"] --> N{"Phải đúng<br/>ngay?"}
-    N -->|"có"| G["Cùng một<br/>aggregate"]
-    N -->|"không"| T["Tách ra,<br/>đúng trễ"]
-    G --> C["Đo độ lớn,<br/>xem ai tranh nhau"]
-    T --> C
-    C -->|"giá quá đắt"| L
+    accTitle: Từ luật đến ranh giới, rồi kiểm cái giá
+    N{"Luật phải<br/>đúng ngay?"} -->|"không"| T["Tách,<br/>đúng trễ"]
+    N -->|"có"| C{"Gom lại<br/>quá đắt?"}
+    C -->|"không"| G["Một<br/>aggregate"]
+    C -->|"có"| X["Tách, giữ bằng<br/>một transaction"]
     classDef k fill:#fff3cd,stroke:#8a6d1d
-    class N k
+    class N,C k
 ```
 
 ## 1. Câu chuyện: một Product ôm mọi thứ
@@ -69,14 +67,14 @@ Chương 19 đã kể bốn lời khuyên của Vernon. Lời đầu, "gom theo 
 
 Vernon đưa một câu hỏi để phân xử, và ghi công nó cho một lần bàn với Eric Evans. Diễn đạt lại: **làm cho dữ liệu khớp nhau
 là việc của ai?** Nếu là việc của chính người đang thao tác thì cho đúng ngay. Nếu là việc của người khác, hay của hệ thống,
-thì cho phép trễ. Tác giả cũng nói câu hỏi này không phải lúc nào cũng phân xử xong.
+thì cho phép trễ. Vernon cũng nói câu hỏi này không phải lúc nào cũng phân xử xong.
 
 Đem hỏi cửa hàng:
 
 | Việc | Ai lo cho khớp | Kết luận |
 |------|----------------|----------|
 | Thêm dòng, tổng phải đổi theo | Người đang đặt, nhìn thấy ngay | Đúng ngay |
-| Xác nhận đơn, hàng phải được giữ | Người bấm xác nhận cần biết còn hàng không trước khi mất tiền | Đúng ngay |
+| Xác nhận đơn, hàng phải được giữ | Người bấm xác nhận | Đúng ngay: phải biết còn hàng trước khi mất tiền |
 | Xác nhận đơn, khách được cộng điểm | Hệ thống | Trễ được |
 | Bán xong, báo cáo doanh thu tăng | Hệ thống, người khác đọc | Trễ được |
 
@@ -85,8 +83,8 @@ hỏi cho người làm nghiệp vụ, không phải cho lập trình viên tự
 
 ## 3. Sáu bước
 
-Sách xếp các ý trên thành một trình tự để làm khi gặp bài mới. Đây là cách trình bày của sách, không phải một quy trình chuẩn
-có tên.
+Sách xếp các ý trên thành một trình tự để làm khi gặp bài mới, là bản mở rộng của bốn bước ở cuối chương 19. Đây là cách trình
+bày của sách, không phải một quy trình chuẩn có tên.
 
 1. **Liệt kê luật** (chương 18).
 2. Với mỗi luật: **cần nhìn dữ liệu nào** để kiểm?
@@ -105,6 +103,9 @@ Làm trọn cho tồn kho:
 | 4. Việc của ai? | Của lần xác nhận đang chạy |
 | 5. Độ lớn | Mỗi mặt hàng một dòng, hai con số. Không lớn thêm theo thời gian |
 | 6. Ai tranh nhau | Mọi người cùng mua một mặt hàng |
+
+Phạm vi mà luật phải đúng ngay trong một transaction gọi là **ranh giới nhất quán** (consistency boundary). Vernon coi aggregate
+và ranh giới nhất quán theo transaction là một.
 
 Đọc bước 2: R9 nằm gọn trong một mặt hàng, nên `StockItem` theo mã là một aggregate. R10 trải trên nhiều mặt hàng. Muốn nó
 nằm trong một aggregate thì aggregate đó phải ôm mọi mặt hàng. Mục sau so cái giá.
@@ -142,7 +143,8 @@ flowchart LR
     O2["Đơn mua quần"] --> Q["StockItem quần"]
 ```
 
-**D. Mỗi lượt giữ hàng là một aggregate:** không có con số "đang giữ"; muốn biết thì cộng các lượt.
+**D. Mỗi lượt giữ hàng là một aggregate:** một lượt là một mặt hàng của một đơn. Không có con số "đang giữ"; muốn biết thì cộng
+các lượt.
 
 ```mermaid
 flowchart LR
@@ -184,7 +186,8 @@ update stock set reserved = 1 where sku = 'AO-THUN';   -- "0 cũ cộng 1"
 commit;
 ```
 
-Không cửa sổ nào báo lỗi. Cả hai đơn đều tin mình đã giữ được áo, mà `reserved` chỉ là 1. Ràng buộc `check` không thấy gì vì
+Câu `update` của cửa sổ 2 sẽ đứng. Gõ `commit` ở cửa sổ 1, nó chạy tiếp và ghi đè: nó có chờ, nhưng chờ sau khi đã đọc số
+cũ. Sau đó `commit` ở cửa sổ 2. Không cửa sổ nào báo lỗi. Cả hai đơn đều tin mình đã giữ được áo, mà `reserved` chỉ là 1. Ràng buộc `check` không thấy gì vì
 con số ghi xuống vẫn hợp lệ. Khoá hay số phiên bản đặt trên *đơn* cũng không giúp: hai đơn khác nhau.
 
 **B và C, một người mua quần trong lúc đơn mua áo chưa xong.** Cửa sổ 1 khoá rồi để đó; cửa sổ 2 đặt giới hạn chờ một giây.
@@ -198,12 +201,15 @@ select * from warehouse where id = 1 for update;
 set lock_timeout = '1s';
 select * from warehouse where id = 1 for update;
 
--- làm lại cho phương án C: commit cửa sổ 1, rồi
+-- làm lại cho phương án C
 -- cửa sổ 1
+commit;                                          -- thả khoá của phương án B
 begin;
 select * from stock where sku = 'AO-THUN' for update;
 -- cửa sổ 2
 select sku from stock where sku = 'QUAN-JEAN' for update;
+-- cửa sổ 1
+commit;
 ```
 
 Ở B, người mua quần nhận lỗi này sau một giây. Ở C thì câu lệnh trả về ngay.
@@ -212,6 +218,31 @@ select sku from stock where sku = 'QUAN-JEAN' for update;
 ERROR:  canceling statement due to lock timeout
 CONTEXT:  while locking tuple (0,1) in relation "warehouse"
 ```
+
+("tuple" là một dòng trong bảng).
+
+**C, hai đơn cùng mua áo.** Đây mới là chỗ C chặn bán lố. Đặt lại số đang giữ, rồi cả hai cùng xin khoá trước khi đọc:
+
+<!-- minh hoạ -->
+```sql
+-- cửa sổ 1
+update stock set reserved = 0;
+begin;
+select reserved from stock where sku = 'AO-THUN' for update;    -- đọc 0
+-- cửa sổ 2
+reset lock_timeout;
+begin;
+select reserved from stock where sku = 'AO-THUN' for update;    -- đứng chờ
+-- cửa sổ 1
+update stock set reserved = 1 where sku = 'AO-THUN';
+commit;                                                          -- cửa sổ 2 chạy tiếp, đọc ra 1
+-- cửa sổ 2
+commit;
+```
+
+Cửa sổ 2 chỉ đọc được sau khi cửa sổ 1 đã xong, nên nó thấy số mới và biết là hết hàng. B và C giữ được R9 vì khoá đặt trên
+đúng dòng chứa con số tồn, và được lấy *trước khi đọc*. Ở A, đơn mang theo bản chép của con số và đọc không khoá. Muốn khoá
+dòng tồn trước khi đọc thì dòng tồn phải là một thứ được nạp và khoá riêng, tức là đã thành C.
 
 **D, hai đơn cùng ghi một lượt giữ.** Gõ ở cả hai cửa sổ, cửa sổ nào cũng chèn xong rồi mới `commit`:
 
@@ -225,21 +256,28 @@ where (select coalesce(sum(quantity), 0) from reservations where sku = 'AO-THUN'
 commit;
 ```
 
-Cả hai câu chèn đều thành công, tổng đã giữ là 2 trong khi tồn thật là 1. Mức cô lập mặc định của PostgreSQL
-(`read committed`) chỉ cho một transaction thấy những gì người khác đã `commit`, nên không bên nào thấy lượt giữ của bên kia.
+Cả hai câu chèn đều thành công, tổng đã giữ là 2 trong khi tồn thật là 1.
+
+**Mức cô lập** là mức database che các transaction đang chạy khỏi nhau. Mức mặc định của PostgreSQL (`read committed`) chỉ cho
+một transaction thấy những gì người khác đã `commit`, nên không bên nào thấy lượt giữ của bên kia. Mức cao nhất
+(`serializable`) bảo đảm kết quả như thể các transaction chạy lần lượt, và báo lỗi cho bên nào không bảo đảm được.
+
+Xong thì xoá database tạm: `docker rm -f thu-ranh-gioi` (làm bài tập 4 trước nếu muốn).
 
 ### Bảng chấm
 
 | Tiêu chí | A. Đơn ôm tồn | B. `Warehouse` | C. `StockItem` | D. Lượt giữ |
 |----------|----------------|----------------|----------------|-------------|
 | Giữ được R9? | **Không** | Được | Được | **Không**, nếu không chặn thêm |
-| Ai phải chờ ai | Không ai chờ đúng chỗ | **Mọi đơn chờ nhau** | Người mua cùng mặt hàng | Không ai |
-| Độ lớn mỗi lần nạp | Đơn, dòng, tồn các mặt hàng | **Cả kho** | Một dòng mỗi mặt hàng | Nhỏ, nhưng muốn biết còn bao nhiêu phải cộng mọi lượt |
+| Giữ R10 bằng gì | Một transaction, nhưng con số đã sai | Một object | Một transaction, nhiều aggregate | Một transaction, nhiều aggregate |
+| Ai phải chờ ai | Chỉ chờ lúc ghi, sau khi đã đọc: quá muộn | **Mọi đơn chờ nhau** | Người mua cùng mặt hàng | Không ai khi không chặn; chặn thì phải chờ hoặc chạy lại |
+| Tồn kho phải nạp khi xác nhận | Tồn các mặt hàng của đơn | **Cả kho** | Một dòng mỗi mặt hàng | Mọi lượt giữ của các mặt hàng đó, để cộng |
 | Số aggregate phải lưu khi xác nhận đơn `k` mặt hàng | 1 | 2 | `1 + k` | `1 + k` |
 | Độ khó | Dễ viết, sai âm thầm | Dễ | Phải khoá theo một thứ tự (chương 21) | Khó: phải có cách chặn hoặc sửa sai |
 
-Không cách nào thắng ở mọi dòng. A đụng ít aggregate nhất, D không bắt ai chờ, B viết dễ và giữ được cả R9 lẫn R10 mà không
-phải nghĩ tới thứ tự khoá. Repo chọn C vì nó giữ được R9 và chỉ bắt người mua cùng mặt hàng chờ nhau.
+Không cách nào thắng ở mọi hàng. A lưu ít aggregate nhất. B giữ R10 ngay trong một object và không phải lo thứ tự khoá. C chỉ
+bắt người mua cùng mặt hàng chờ nhau, đổi lại phải giữ R10 bằng transaction: `InventoryService` sửa lần lượt các `StockItem`,
+thiếu một mặt hàng thì ném lỗi và cả transaction rollback. Repo chọn C.
 
 Đừng coi D là sai hẳn. Khi rất nhiều người giành một mặt hàng, và nghiệp vụ chấp nhận bán lố đôi chút rồi xin lỗi, hoàn
 tiền, thì D đáng cân nhắc. Repo chưa đo tải nào, nên không biết ngưỡng đó ở đâu.
@@ -318,11 +356,12 @@ public class Shipment {
 | Lỗi xung đột giữa hai người làm hai việc không liên quan | Aggregate quá to |
 | Sửa một mẩu mà đọc hàng nghìn dòng | Aggregate quá to |
 | Một transaction hay phải sửa nhiều aggregate | Ranh giới vẽ chưa đúng, hoặc một thao tác đang ôm nhiều việc |
-| Một luật phải viết ở service vì không object nào đủ dữ liệu | Ranh giới quá nhỏ, hoặc luật đó vốn được phép trễ |
+| Một luật phải viết ở service vì không object nào đủ dữ liệu | Ranh giới quá nhỏ, luật được phép trễ, hoặc đã cân nhắc và giữ bằng transaction như R10 |
 
 ### Phá lệ
 
-Lời khuyên "một transaction sửa một aggregate" là mặc định, không phải điều cấm. Vernon nêu bốn lý do có thể làm khác:
+Lời khuyên "một transaction sửa một aggregate" là mặc định, không phải điều cấm. Vernon nêu bốn lý do để làm khác các lời
+khuyên; ba lý do đầu là cho lời này:
 
 | Lý do (diễn đạt lại) | Ví dụ |
 |----------------------|-------|
@@ -331,10 +370,10 @@ Lời khuyên "một transaction sửa một aggregate" là mặc định, khôn
 | Chính sách bắt dùng một transaction toàn cục | Một transaction chung cho nhiều hệ thống |
 | Hiệu năng đọc | Lý do này để phá lời khuyên *khác*: giữ thẳng object thay vì giữ mã |
 
-**Repo đang phá lệ ở đâu:** xác nhận, huỷ và xuất giao đơn sửa `Order` và `k` `StockItem` trong một transaction. Xét theo câu
-hỏi ở mục 2 thì người xác nhận cần biết ngay có giữ được hàng không. Còn về kỹ thuật, repo cố ý không dùng hàng đợi tin, cho
-bài toán đơn giản. Cái giá là hai context chung một database (ADR 008). Bản làm đúng lời khuyên trông ra sao là chuyện của
-chương 35.
+**Repo đang phá lệ ở đâu:** xác nhận, huỷ và xuất giao đơn sửa `Order` và `k` `StockItem` trong một transaction. Với xác nhận,
+câu hỏi ở mục 2 cũng nghiêng về đúng ngay: người bấm cần biết có giữ được hàng không. Với huỷ đơn đã xác nhận và xuất giao thì
+lý lẽ đó yếu hơn, chủ yếu còn lý do kỹ thuật: repo cố ý không dùng hàng đợi tin, cho bài toán đơn giản. Cái giá là hai context
+chung một database (ADR 008). Bản làm đúng lời khuyên trông ra sao là chuyện của chương 35.
 
 ## 7. Aggregate Design Canvas
 
@@ -345,16 +384,16 @@ là chín ô đó, điền cho `Order` của repo, viết bằng lời của sá
 |---|---------|
 | 1. Tên | `Order` |
 | 2. Mô tả | Đơn và các dòng. Gom vì R2, R4, R7, R8 cần mọi dòng cùng trạng thái. Cái giá: hai người sửa hai dòng vẫn đụng nhau |
-| 3. Trạng thái và chuyển | `DRAFT` → `CONFIRMED` → `SHIPPED` → `DELIVERED`. Bị từ chối thẻ: `PAYMENT_FAILED`, được xác nhận lại. Huỷ được từ `DRAFT`, `PAYMENT_FAILED`, `CONFIRMED` |
+| 3. Trạng thái và chuyển | `DRAFT` → `CONFIRMED` → `SHIPPED` → `DELIVERED`. Bị từ chối thẻ: `PAYMENT_FAILED`, được xác nhận lại. Huỷ (`CANCELLED`) được từ `DRAFT`, `PAYMENT_FAILED`, `CONFIRMED` |
 | 4. Invariant phải giữ | R1, R2, R3, R4, R7, R8 |
 | 5. Chính sách sửa lệch | Không có: không luật nào của đơn được nới |
 | 6. Lệnh nhận vào | `createDraft`, `addLine`, `removeLine`, `confirm`, `markPaymentFailed`, `ship`, `deliver`, `cancel` |
-| 7. Sự kiện phát ra | `OrderConfirmed`, `OrderCancelled` ở `hexagonal/with-ddd`; bản `clean/with-ddd` không phát |
+| 7. Sự kiện phát ra | `OrderConfirmed`, `OrderCancelled` ở `hexagonal/with-ddd`; bản Clean và Onion không phát |
 | 8. Tần suất | *Giả định:* mỗi đơn vài lệnh trong đời; hiếm khi hai người sửa cùng lúc |
 | 9. Độ lớn | *Giả định:* thường dưới 10 dòng. Repo không chặn số mặt hàng khác nhau |
 
 "Sự kiện" là một thông báo rằng một việc đã xảy ra; chương 35 dạy kỹ. Ô 8 và 9 của repo là phỏng đoán, vì chưa có số liệu
-thật. Mẫu gốc đo độ lớn bằng số sự kiện mỗi instance; ở đây sách đo bằng số dòng dữ liệu.
+thật. Mẫu gốc đo độ lớn bằng số sự kiện của mỗi object; ở đây sách đo bằng số dòng dữ liệu.
 
 Mẫu trống để bạn chép:
 
@@ -368,7 +407,7 @@ Mẫu trống để bạn chép:
 | 6. Lệnh nhận vào | Người ta bảo nó làm gì? |
 | 7. Sự kiện phát ra | Sau mỗi lệnh, ai cần biết điều gì đã xảy ra? |
 | 8. Tần suất | Bao nhiêu lệnh, bao nhiêu người cùng lúc? |
-| 9. Độ lớn | Một instance lớn tới đâu, có lớn mãi không? |
+| 9. Độ lớn | Một object lớn tới đâu, có lớn mãi không? |
 
 ## Lỗi hay gặp
 
@@ -382,12 +421,13 @@ Mẫu trống để bạn chép:
 
 ## Bài tập
 
-1. **Sáu bước cho rạp phim.** Một suất chiếu có 100 ghế. Một ghế không bán hai lần. Một lượt mua tối đa 8 ghế. Mua xong thì
-   được cộng điểm. Làm đủ sáu bước ở mục 3 và nói bạn chọn aggregate nào.
+1. **Sáu bước cho rạp phim.** Một suất chiếu có 100 ghế. Một ghế không bán hai lần. Một lượt mua tối đa 8 ghế, được đủ cả
+   hoặc không được ghế nào. Mua xong thì được cộng điểm. Làm đủ sáu bước ở mục 3 và nói bạn chọn aggregate nào.
 2. **Tách đôi `StockItem`.** Đồng nghiệp đề xuất `OnHand` (tồn thật) và `Reservation` (đang giữ) thành hai aggregate, vì
    "nhập hàng và giữ hàng là việc của hai người". Bạn trả lời sao?
-3. **Canvas.** Điền chín ô cho `StockItem` của `clean/with-ddd`.
-4. **Cứu phương án D.** Chạy lại thí nghiệm D, đổi `begin;` ở cả hai cửa sổ thành
+3. **Canvas.** Điền chín ô cho
+   [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java) của `clean/with-ddd`.
+4. **Cứu phương án D.** Gõ `delete from reservations;`, rồi chạy lại thí nghiệm D, đổi `begin;` ở cả hai cửa sổ thành
    `begin isolation level serializable;`. Chuyện gì xảy ra, và code gọi phải làm gì thêm?
 
 ## Tự kiểm tra
