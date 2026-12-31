@@ -59,6 +59,12 @@ chapters = [
     "docs/26-clean-co-va-khong-ddd.md",
 ]
 
+[[part]]
+title = "Phần VI. Hexagonal"
+chapters = [
+    "docs/27-hexagonal.md",
+]
+
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
 # trỏ tới. Thứ tự đọc là thứ tự ở đây.
 [[part]]

@@ -71,6 +71,8 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | boundary (của Clean) | boundary | Tên mà Clean gọi cửa vào (input boundary) và cửa trả kết quả (output boundary) | 8 |
 | interactor | interactor | Class thực hiện đúng một use case, tên gọi của Clean | 25 |
 | entity (của Clean) | entity | Object ở vòng trong cùng của Clean, giữ quy tắc chung của nghiệp vụ; khác entity của JPA và của DDD | 25 |
+| phía gọi vào | driving, primary | Phía mở lời với lõi: web, dòng lệnh, test | 27 |
+| phía được gọi | driven, secondary | Phía lõi mở lời nhờ việc: database, cổng thanh toán | 27 |
 | adapter | adapter | Class đứng ở cửa, phía ngoài, dịch giữa tiếng của lõi và tiếng của công nghệ | 8 |
 | gateway | gateway | Object che việc nói chuyện với một hệ thống ngoài | 8 |
 | repository | repository | Nơi cất và lấy lại, nhìn từ ngoài như một bộ sưu tập trong bộ nhớ | 8 |

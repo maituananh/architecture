@@ -502,8 +502,7 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 
 ## Đọc thêm
 
-- Chương 27 đang được viết: kiến trúc thứ hai, Hexagonal. Trong lúc chờ, có
-  [bản ngắn về Hexagonal](khai-niem/2-hexagonal.md).
+- [Chương 27](27-hexagonal.md): kiến trúc thứ hai, Hexagonal.
 - Robert C. Martin, [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html),
   2012, đoạn về Entities.
 - Bản ngắn của cùng so sánh này: [C16 trong bản ngắn về Clean](khai-niem/4-clean.md).

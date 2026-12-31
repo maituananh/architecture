@@ -1382,3 +1382,31 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Mọi dòng, trừ dòng `InventoryApi`. Value object và việc đặt tên theo lời người bán được DDD nhấn mạnh, nhưng dùng được ở
    bất cứ đâu.
 
+## Chương 27
+
+**Bài tập**
+
+1. Ứng dụng không khởi động: `NoUniqueBeanDefinitionException: No qualifying bean of type ... PaymentPort available: expected
+   single matching bean but found 2`. Đúng một test đỏ, `initializationError` của bộ contract test. Port cho phép nhiều adapter,
+   nhưng chỗ lắp ráp phải chọn một. Gắn `@Profile("bao-tri")` lên adapter mới thì `check` xanh lại.
+
+2. `domain`, `application` và `adapter-in-web` biên dịch được. Test của `application` không biên dịch vì gọi `total()`. 6
+   contract test đỏ, vì JSON trả về đổi từ `total` sang `totalAmount`. Muốn giữ API thì web cần dạng dữ liệu riêng, như
+   `OrderResponse` của bản Clean, hoặc ghi tên JSON bằng annotation ở phía web.
+
+3. Gọi vào: `OrderController`, và bài test gọi thẳng `ConfirmOrderService`. Được gọi: `JpaOrderPersistenceAdapter`,
+   `FakePaymentAdapter`, `SpringTransactionRunner` (lõi nhờ nó chạy transaction, dù nó nằm ở `bootstrap`),
+   `InMemoryOrderRepository`.
+
+4. Hình đúng khi: mọi mũi tên nhắc tên đều đi từ ngoài vào lõi, hoặc nằm trong lõi; port nằm trên đường biên của lõi; adapter
+   phía gọi vào **dùng** port vào, adapter phía được gọi **hiện thực** port ra.
+
+**Tự kiểm tra**
+
+1. Port là interface của lõi, nói về một mục đích trò chuyện. Adapter là class ở ngoài, dịch giữa một công nghệ và port đó.
+2. Vì lõi là bên cần. Để interface cạnh adapter thì lõi phải nhắc tên phía ngoài, đúng chiều Dependency Rule cấm.
+3. Phía gọi vào mở lời với lõi: lõi hiện thực port, adapter dùng nó. Phía được gọi thì lõi mở lời: adapter hiện thực port, lõi
+   dùng nó.
+4. Hai output boundary, hai presenter và `OrderResponse`.
+5. Bên trong lõi chia thế nào, và quy tắc nghiệp vụ đặt ở đâu.
+
