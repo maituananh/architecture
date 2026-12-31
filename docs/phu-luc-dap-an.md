@@ -113,17 +113,23 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Bài tập**
 
-1. `ProductService` có 4 dòng `import` của Spring, `InventoryService` có 2. Hai dòng `@Service` và `@Transactional` thì class nào cũng có. `ProductService` thêm `PageRequest`, thứ đi kèm thư viện JPA như ở mục 2, và `DataIntegrityViolationException`: tên lỗi mà database báo khi SKU bị trùng. Dòng cuối cho thấy service đang lo chuyện của database.
+1. `ProductService` có 4 dòng `import` của Spring, `InventoryService` có 2. Hai dòng `@Service` và `@Transactional` thì
+   class nào cũng có. `ProductService` thêm `PageRequest`, thứ đi kèm thư viện JPA như ở mục 2, và
+   `DataIntegrityViolationException`: tên lỗi mà database báo khi SKU bị trùng. Dòng cuối cho thấy service đang lo chuyện
+   của database.
 
-2. Compiler báo 6 lỗi, ở `InventoryService` và `StockResponse`. Sửa xong lại hiện thêm 3 lỗi: với `setReserved(getReserved() + ...)`, nó báo cái bên trong trước. Chỗ nó không thấy là tên cột: khởi động thì gặp
-   `missing column [held] in table [stock]`. Thêm `@Column(name = "reserved")` là xong, tổng cộng 3 file, và 78 test pass. Lần này câu truy
-   vấn trong `StockJpaRepository` không vỡ, vì nó chỉ nhắc tới `sku`. Đó là may, không phải nhờ thiết kế.
+2. Compiler báo 6 lỗi, ở `InventoryService` và `StockResponse`. Sửa xong lại hiện thêm 3 lỗi: với `setReserved(getReserved()
+   + ...)`, nó báo cái bên trong trước. Chỗ nó không thấy là tên cột: khởi động thì gặp `missing column [held] in table
+   [stock]`. Thêm `@Column(name = "reserved")` là xong, tổng cộng 3 file, và 78 test pass. Lần này câu truy vấn trong
+   `StockJpaRepository` không vỡ, vì nó chỉ nhắc tới `sku`. Đó là may, không phải nhờ thiết kế.
 
 3. Ba file: `PaymentClient` mới, `FakePaymentClient` thêm `implements`, và `OrderService` đổi tên kiểu. 78 test vẫn pass.
-   `OrderService` vẫn phụ thuộc package `payment`, vì cả `PaymentClient` lẫn `ChargeResult` đều nằm ở đó. Nó không còn biết *class nào* thu tiền,
-   nhưng vẫn phải chạy theo package của cổng thanh toán. Chương 5 giải quyết nốt nửa còn lại.
+   `OrderService` vẫn phụ thuộc package `payment`, vì cả `PaymentClient` lẫn `ChargeResult` đều nằm ở đó. Nó không còn biết
+   *class nào* thu tiền, nhưng vẫn phải chạy theo package của cổng thanh toán. Chương 5 giải quyết nốt nửa còn lại.
 
-4. `InventoryService` ngắn đi 13 dòng, `Stock` dài thêm 17 dòng. Code dời chỗ chứ không biến mất, cái được là quy tắc nằm cạnh dữ liệu của nó. Không còn `setOnHand` thì đoạn `stocktake` ở mục 5 cũng không biên dịch được nữa: muốn kiểm kê phải vào `Stock` mà viết.
+4. `InventoryService` ngắn đi 13 dòng, `Stock` dài thêm 17 dòng. Code dời chỗ chứ không biến mất, cái được là quy tắc nằm
+   cạnh dữ liệu của nó. Không còn `setOnHand` thì đoạn `stocktake` ở mục 5 cũng không biên dịch được nữa: muốn kiểm kê phải
+   vào `Stock` mà viết.
 
    R10 vẫn đúng nhờ transaction: món thứ hai không đủ thì `reserve` ném exception, và rollback bỏ luôn phần đã giữ của món
    thứ nhất. 78 test vẫn pass, có cả C4. Đổi lại, `Stock` giờ biết `BusinessException`, và R10 dựa vào người gọi có mở
@@ -131,25 +137,31 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Tự kiểm tra**
 
-1. Vì phụ thuộc gián tiếp. `OrderService` gọi `findById` của `OrderJpaRepository`, method đó thừa kế từ `JpaRepository`. Các entity nó
-   dùng cũng mang annotation của JPA. Nó cần những thứ cần JPA, nên nó cũng cần JPA.
+1. Vì phụ thuộc gián tiếp. `OrderService` gọi `findById` của `OrderJpaRepository`, method đó thừa kế từ `JpaRepository`. Các
+   entity nó dùng cũng mang annotation của JPA. Nó cần những thứ cần JPA, nên nó cũng cần JPA.
 2. Độ dính đo giữa hai phần, độ gắn kết đo bên trong một phần. Ta muốn độ dính thấp và độ gắn kết cao.
-3. Tên cột chỉ được ghi ở hai nơi: file tạo bảng, và `Order`. Mọi chỗ khác nói chuyện với `Order`. Còn tên trường của `Order` thì
-   `OrderService`, `OrderResponse` và câu truy vấn trong `OrderJpaRepository` đều gọi thẳng. JSON của khách không đổi nhờ `OrderResponse`: nó có trường `status` của riêng nó.
-4. Chưa. `Stock` là ví dụ: `reserved` là `private`, nhưng `setReserved` cho phép ghi số giữ lớn hơn tồn. Đóng gói nghĩa là không có
-   đường nào từ bên ngoài đưa object vào trạng thái sai.
-5. Vì nó thừa kế trọn bộ method của Spring Data: phải viết 33 method, dù ứng dụng chỉ dùng vài cái. `OrderGateway` chỉ ghi ba việc mà nghiệp vụ cần. Thêm hai interface nhỏ đi cùng nó thì cũng mới 5 method.
+3. Tên cột chỉ được ghi ở hai nơi: file tạo bảng, và `Order`. Mọi chỗ khác nói chuyện với `Order`. Còn tên trường của
+   `Order` thì `OrderService`, `OrderResponse` và câu truy vấn trong `OrderJpaRepository` đều gọi thẳng. JSON của khách
+   không đổi nhờ `OrderResponse`: nó có trường `status` của riêng nó.
+4. Chưa. `Stock` là ví dụ: `reserved` là `private`, nhưng `setReserved` cho phép ghi số giữ lớn hơn tồn. Đóng gói nghĩa là
+   không có đường nào từ bên ngoài đưa object vào trạng thái sai.
+5. Vì nó thừa kế trọn bộ method của Spring Data: phải viết 33 method, dù ứng dụng chỉ dùng vài cái. `OrderGateway` chỉ ghi
+   ba việc mà nghiệp vụ cần. Thêm hai interface nhỏ đi cùng nó thì cũng mới 5 method.
 
 ## Chương 5
 
 **Bài tập**
 
 1. Ba chỗ:
-   - (a) **Chưa.** `StockJpaRepository` là interface, nhưng nằm ở package `repository` và kế thừa `JpaRepository`. Xoá phía lưu trữ đi thì `InventoryService` không biên dịch được.
-   - (b) **Rồi.** `TransactionRunner` nằm trong module `use-cases` và chỉ nhắc tới `Supplier` của Java. `SpringTransactionRunner` nằm ở `bootstrap` và làm theo nó.
-   - (c) **Rồi.** `PaymentPort` và `ChargeResult` nằm ở module `application`, `FakePaymentAdapter` nằm ở module riêng. Tên khác bản Clean, cách làm giống hệt.
+   - (a) **Chưa.** `StockJpaRepository` là interface, nhưng nằm ở package `repository` và kế thừa `JpaRepository`. Xoá phía
+     lưu trữ đi thì `InventoryService` không biên dịch được.
+   - (b) **Rồi.** `TransactionRunner` nằm trong module `use-cases` và chỉ nhắc tới `Supplier` của Java.
+     `SpringTransactionRunner` nằm ở `bootstrap` và làm theo nó.
+   - (c) **Rồi.** `PaymentPort` và `ChargeResult` nằm ở module `application`, `FakePaymentAdapter` nằm ở module riêng. Tên
+     khác bản Clean, cách làm giống hệt.
 
-2. Trước khi sửa: 6 chỗ sai. Sau bước 2: **vẫn 6 chỗ**. Sau bước 3: 0. Con số ở bước 2 nói đúng điều hình vẽ nói: chưa có gì đảo chiều. Luật thêm vào là:
+2. Trước khi sửa: 6 chỗ sai. Sau bước 2: **vẫn 6 chỗ**. Sau bước 3: 0. Con số ở bước 2 nói đúng điều hình vẽ nói: chưa có gì
+   đảo chiều. Luật thêm vào là:
 
    <!-- minh hoạ -->
    ```java
@@ -165,21 +177,32 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
    Có luật này thì lỗi tự `new` ở mục 2 cũng bị bắt. Không có nó, 78 test đều pass.
 
-3. Ba file: `StockStore` mới, `StockJpaRepository` kế thừa thêm nó, và `InventoryService` đổi tên kiểu. 78 test pass. `InventoryService` **chưa** thoát hẳn khỏi JPA, vì `StockStore` trả về `Stock`, mà `Stock` mang annotation của JPA. Đó là câu hỏi thứ ba ở mục 8: kiểu dữ liệu mà interface nhắc tới nằm ở phía nào. Muốn thoát hẳn phải tách `Stock` thành hai class, một cho nghiệp vụ, một cho JPA. Chương 22 làm việc đó.
+3. Ba file: `StockStore` mới, `StockJpaRepository` kế thừa thêm nó, và `InventoryService` đổi tên kiểu. 78 test pass.
+   `InventoryService` **chưa** thoát hẳn khỏi JPA, vì `StockStore` trả về `Stock`, mà `Stock` mang annotation của JPA. Đó là
+   câu hỏi thứ ba ở mục 8: kiểu dữ liệu mà interface nhắc tới nằm ở phía nào. Muốn thoát hẳn phải tách `Stock` thành hai
+   class, một cho nghiệp vụ, một cho JPA. Chương 22 làm việc đó.
 
-4. **Không file nào.** Chỉ có một file mới và năm dòng thêm vào `FakePaymentGateway`, đều ở module `interface-adapters`. Cả 73 test của module `bootstrap` pass với từng cổng.
+4. **Không file nào.** Chỉ có một file mới và năm dòng thêm vào `FakePaymentGateway`, đều ở module `interface-adapters`. Cả
+   73 test của module `bootstrap` pass với từng cổng.
 
    Hai chỗ dễ vấp:
-   - Cả hai class cùng ghi `matchIfMissing = true`. Khi không có cấu hình, Spring tạo cả hai rồi dừng lại: `expected single matching bean but found 2: fakePaymentGateway,newPaymentGateway`. Chỉ cổng mặc định mới ghi dòng đó.
-   - Quên `--rerun`. Test xanh rất nhanh, bạn tưởng cổng mới đã chạy, trong khi chưa hề. Muốn chắc, tìm chữ `NewPaymentGateway` trong nhật ký của test.
+   - Cả hai class cùng ghi `matchIfMissing = true`. Khi không có cấu hình, Spring tạo cả hai rồi dừng lại: `expected single
+     matching bean but found 2: fakePaymentGateway,newPaymentGateway`. Chỉ cổng mặc định mới ghi dòng đó.
+   - Quên `--rerun`. Test xanh rất nhanh, bạn tưởng cổng mới đã chạy, trong khi chưa hề. Muốn chắc, tìm chữ
+     `NewPaymentGateway` trong nhật ký của test.
 
 **Tự kiểm tra**
 
-1. Vì interface nằm trong package `payment`, nên `OrderService` vẫn `import` từ phía công nghệ. Dời package đó đi, số lỗi vẫn là 12 như lúc chưa có interface.
-2. Vẫn gọi. Cái bị đảo là chiều nhắc tên trong mã nguồn: trước là nghiệp vụ nhắc tên cổng, sau là cổng nhắc tên interface của nghiệp vụ.
-3. `OrderService` ở `n-layer`. Spring đưa `FakePaymentClient` vào constructor, nhưng kiểu của tham số là class cụ thể nằm ở package công nghệ.
-4. Task `verifyCoreIsPure`, lúc chạy `check`. Compiler không chặn vì thư viện đã được khai báo đàng hoàng: với compiler, đã khai báo là được dùng.
-5. Nó quên lời hứa "cùng key thì không thu lần hai". Compiler không đọc chú thích, contract test thì không dựng được cảnh thu tiền xong mới hỏng. Chỉ có test viết riêng cho bản hiện thực đó, hỏi thẳng lời hứa đó, mới thấy.
+1. Vì interface nằm trong package `payment`, nên `OrderService` vẫn `import` từ phía công nghệ. Dời package đó đi, số lỗi
+   vẫn là 12 như lúc chưa có interface.
+2. Vẫn gọi. Cái bị đảo là chiều nhắc tên trong mã nguồn: trước là nghiệp vụ nhắc tên cổng, sau là cổng nhắc tên interface
+   của nghiệp vụ.
+3. `OrderService` ở `n-layer`. Spring đưa `FakePaymentClient` vào constructor, nhưng kiểu của tham số là class cụ thể nằm ở
+   package công nghệ.
+4. Task `verifyCoreIsPure`, lúc chạy `check`. Compiler không chặn vì thư viện đã được khai báo đàng hoàng: với compiler, đã
+   khai báo là được dùng.
+5. Nó quên lời hứa "cùng key thì không thu lần hai". Compiler không đọc chú thích, contract test thì không dựng được cảnh
+   thu tiền xong mới hỏng. Chỉ có test viết riêng cho bản hiện thực đó, hỏi thẳng lời hứa đó, mới thấy.
 
 ## Chương 6
 
@@ -196,7 +219,8 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
    Quy luật: class của lõi thì lắp tay, class của phần công nghệ thì Spring tự tìm.
 
-2. Biên dịch được. Bốn use case cần nó: `manageStock`, `confirmOrder`, `shipOrder`, `cancelOrder`. Nhưng lỗi chỉ nhắc cái đầu tiên Spring gặp, rồi dừng:
+2. Biên dịch được. Bốn use case cần nó: `manageStock`, `confirmOrder`, `shipOrder`, `cancelOrder`. Nhưng lỗi chỉ nhắc cái
+   đầu tiên Spring gặp, rồi dừng:
 
    ```text
    Parameter 1 of method manageStock in com.example.shop.bootstrap.UseCaseConfiguration required
@@ -207,32 +231,44 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    không đoán được bằng cách đọc file cấu hình, nên đoán sai tên cũng không sao. "Parameter 1" là tham số thứ hai, vì đếm từ 0.
    Sửa xong chỗ này thì ba chỗ kia cũng hết lỗi.
 
-3. Rollback đưa database về trước lúc bấm huỷ: đơn vẫn là `CONFIRMED`, hàng vẫn bị giữ. Còn tiền thì đã về túi An, vì lệnh hoàn tiền nằm ở hệ thống khác. Kết quả là một đơn đã hoàn tiền mà vẫn chờ xuất giao.
-   An bấm huỷ lại thì sao? Đơn vẫn là `CONFIRMED`, nên ứng dụng gọi `refund` lần nữa. Khác với `charge`, method `refund` không
-   nhận key và không hứa gì về việc gọi lại, nên có thể hoàn tiền hai lần. Cổng thật thường nhận key cho cả việc hoàn tiền.
-   Lưu đơn trước rồi mới hoàn tiền thì khá hơn: lưu hỏng thì chưa hoàn đồng nào. Cách này chỉ có ích vì `JpaOrderGateway.save` bắt
-   Hibernate ghi xuống ngay bằng `saveAndFlush`. Nếu để Hibernate tự chọn lúc, nó sẽ ghi lúc commit, tức là sau khi đã hoàn tiền.
-   Nhưng vẫn còn một khe nhỏ, là lúc commit hỏng sau khi đã hoàn tiền. Không thứ tự nào bịt được hết khe đó, vì hai hệ thống không cùng nằm trong một transaction. Vậy vẫn cần đối soát.
+3. Rollback đưa database về trước lúc bấm huỷ: đơn vẫn là `CONFIRMED`, hàng vẫn bị giữ. Còn tiền thì đã về túi An, vì lệnh
+   hoàn tiền nằm ở hệ thống khác. Kết quả là một đơn đã hoàn tiền mà vẫn chờ xuất giao. An bấm huỷ lại thì sao? Đơn vẫn là
+   `CONFIRMED`, nên ứng dụng gọi `refund` lần nữa. Khác với `charge`, method `refund` không nhận key và không hứa gì về việc
+   gọi lại, nên có thể hoàn tiền hai lần. Cổng thật thường nhận key cho cả việc hoàn tiền. Lưu đơn trước rồi mới hoàn tiền
+   thì khá hơn: lưu hỏng thì chưa hoàn đồng nào. Cách này chỉ có ích vì `JpaOrderGateway.save` bắt Hibernate ghi xuống ngay
+   bằng `saveAndFlush`. Nếu để Hibernate tự chọn lúc, nó sẽ ghi lúc commit, tức là sau khi đã hoàn tiền. Nhưng vẫn còn một
+   khe nhỏ, là lúc commit hỏng sau khi đã hoàn tiền. Không thứ tự nào bịt được hết khe đó, vì hai hệ thống không cùng nằm
+   trong một transaction. Vậy vẫn cần đối soát.
 
-4. Bản có `@Transactional`: 35 test nghiệp vụ và 73 test của `bootstrap` đều pass. Xoá annotation đi: 35 test nghiệp vụ **vẫn pass hết**, còn ba contract test fail, đều là test có bước giao hàng: L2, L4, L7. Ba test đó fail vì bước đầu của việc giao hàng là khoá đơn, mà JPA không cho khoá khi không có transaction. Còn lớp bọc nằm ngoài lõi, nên test của lõi không thấy nó. Đó là cái giá của cách 2.
+4. Bản có `@Transactional`: 35 test nghiệp vụ và 73 test của `bootstrap` đều pass. Xoá annotation đi: 35 test nghiệp vụ
+   **vẫn pass hết**, còn ba contract test fail, đều là test có bước giao hàng: L2, L4, L7. Ba test đó fail vì bước đầu của
+   việc giao hàng là khoá đơn, mà JPA không cho khoá khi không có transaction. Còn lớp bọc nằm ngoài lõi, nên test của lõi
+   không thấy nó. Đó là cái giá của cách 2.
 
 **Tự kiểm tra**
 
-1. Với compiler, mọi class đều đúng kiểu. Việc ai đưa object nào cho ai chỉ được quyết định lúc Spring khởi động, nên lúc đó mới lộ ra là thiếu.
-2. Mất người gác cửa. Lõi kéo theo chín thư viện, và từ đó compiler coi mọi thứ trong chín thư viện ấy là hợp lệ trong lõi. Ứng dụng hôm nay chạy y hệt, cái mất là sự bảo đảm cho những lần sửa sau.
-3. Trả lại những gì ghi trong database: đơn về `DRAFT`, hàng không còn bị giữ. Tiền thì không. An bấm lại với cùng key, cổng nhận ra key cũ và trả lại giao dịch cũ, nên đơn được xác nhận mà không thu thêm. Đó là việc của Idempotency-Key, không phải của transaction.
+1. Với compiler, mọi class đều đúng kiểu. Việc ai đưa object nào cho ai chỉ được quyết định lúc Spring khởi động, nên lúc đó
+   mới lộ ra là thiếu.
+2. Mất người gác cửa. Lõi kéo theo chín thư viện, và từ đó compiler coi mọi thứ trong chín thư viện ấy là hợp lệ trong lõi.
+   Ứng dụng hôm nay chạy y hệt, cái mất là sự bảo đảm cho những lần sửa sau.
+3. Trả lại những gì ghi trong database: đơn về `DRAFT`, hàng không còn bị giữ. Tiền thì không. An bấm lại với cùng key, cổng
+   nhận ra key cũ và trả lại giao dịch cũ, nên đơn được xác nhận mà không thu thêm. Đó là việc của Idempotency-Key, không
+   phải của transaction.
 4. Transaction được mở ở tầng Spring kẹp bên ngoài object. Method trong cùng class gọi nhau thì đi thẳng, không qua tầng đó.
-5. Transaction chỉ khác biệt khi có gì đó hỏng giữa chừng, hoặc khi hai người chen nhau. Hầu hết test nghiệp vụ đi đường êm đẹp và chạy một mình. Contract test thì fail nhiều hơn, vì JPA thật không cho khoá khi không có transaction, còn bản giả thì không khoá gì.
+5. Transaction chỉ khác biệt khi có gì đó hỏng giữa chừng, hoặc khi hai người chen nhau. Hầu hết test nghiệp vụ đi đường êm
+   đẹp và chạy một mình. Contract test thì fail nhiều hơn, vì JPA thật không cho khoá khi không có transaction, còn bản giả
+   thì không khoá gì.
 
 ## Chương 7
 
 **Bài tập**
 
-1. (a) **Test nghiệp vụ.** Quên trả hàng là sai trong use case, đồ giả là đủ để thấy.
-   (b) **Test công nghệ**, chạy với database thật. Thứ tự nằm trong câu truy vấn, fake không chạy câu đó. Repo bắt lỗi này bằng contract test O14, cũng được, chỉ là chậm hơn.
-   (c) **Contract test.** Mã HTTP chỉ có khi đi qua web. Lỗi "hết hàng" ở lõi vẫn đúng, chỗ đổi sang HTTP mới sai.
-   (d) **Test kiến trúc**, nếu hai class nằm chung một module. Ở bản Clean thì không cần test nào: module `use-cases` không nhìn thấy module chứa class JPA, nên compiler chặn trước.
-   (e) **Contract test**, nhóm X. Phải có hai người bấm thật, trên database thật. Đó là test X1.
+1. (a) **Test nghiệp vụ.** Quên trả hàng là sai trong use case, đồ giả là đủ để thấy. (b) **Test công nghệ**, chạy với
+   database thật. Thứ tự nằm trong câu truy vấn, fake không chạy câu đó. Repo bắt lỗi này bằng contract test O14, cũng được,
+   chỉ là chậm hơn. (c) **Contract test.** Mã HTTP chỉ có khi đi qua web. Lỗi "hết hàng" ở lõi vẫn đúng, chỗ đổi sang HTTP
+   mới sai. (d) **Test kiến trúc**, nếu hai class nằm chung một module. Ở bản Clean thì không cần test nào: module
+   `use-cases` không nhìn thấy module chứa class JPA, nên compiler chặn trước. (e) **Contract test**, nhóm X. Phải có hai
+   người bấm thật, trên database thật. Đó là test X1.
 
 2. Test mới fail trước: "Expecting code to raise a throwable". Sửa `save` như sau:
 
@@ -264,7 +300,8 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    đỏ và chỉ đúng dòng đó. Bài này cho thấy test kiến trúc soi được cả lời gọi method, không chỉ tên class. Nó vẫn có kẽ hở:
    ai gọi `LocalDateTime.now()` hay `System.currentTimeMillis()` thì luật không thấy.
 
-4. Giờ đơn **đã huỷ** (và đơn đã xuất giao, đã giao xong) lại sửa dòng được. Cả 78 test của `n-layer` vẫn pass: C7 thử đơn bị từ chối thanh toán, C10 thử đơn đã xác nhận, không test nào thử đơn đã huỷ. Test để bắt nó:
+4. Giờ đơn **đã huỷ** (và đơn đã xuất giao, đã giao xong) lại sửa dòng được. Cả 78 test của `n-layer` vẫn pass: C7 thử đơn
+   bị từ chối thanh toán, C10 thử đơn đã xác nhận, không test nào thử đơn đã huỷ. Test để bắt nó:
 
    <!-- minh hoạ -->
    ```java
@@ -285,10 +322,14 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Tự kiểm tra**
 
-1. Phép so sánh đó đang nằm chung với thứ nó không cần, thường là repository hoặc framework. Giả các thứ đó bằng Mockito thì thử được, nhưng càng đi xa càng phải bắt chước nhiều. Test khó là tín hiệu để tách.
-2. Stub chỉ trả lời câu đã dặn. Mock còn kiểm tra nó bị gọi thế nào. Mock bắt được lỗi quên `save`, vì nó chờ lời gọi đó. Stub thì không, nếu kết quả trả về vẫn đúng.
-3. Trả thẳng object đang cất thì use case sửa nó là "dữ liệu đã lưu" đổi theo, dù chưa gọi `save`. Lỗi quên lưu bị che mất: thử thật thì 0 trên 35 test fail, thay vì 24.
-4. Đơn 2 áo chỉ thu tiền 1 áo: test nghiệp vụ bắt, vì API không cho biết đã thu bao nhiêu. Bỏ đoạn buộc tăng `version`, hoặc cổng thanh toán quên nhớ key: test công nghệ bắt. Controller gọi thẳng gateway: test kiến trúc bắt.
+1. Phép so sánh đó đang nằm chung với thứ nó không cần, thường là repository hoặc framework. Giả các thứ đó bằng Mockito thì
+   thử được, nhưng càng đi xa càng phải bắt chước nhiều. Test khó là tín hiệu để tách.
+2. Stub chỉ trả lời câu đã dặn. Mock còn kiểm tra nó bị gọi thế nào. Mock bắt được lỗi quên `save`, vì nó chờ lời gọi đó.
+   Stub thì không, nếu kết quả trả về vẫn đúng.
+3. Trả thẳng object đang cất thì use case sửa nó là "dữ liệu đã lưu" đổi theo, dù chưa gọi `save`. Lỗi quên lưu bị che mất:
+   thử thật thì 0 trên 35 test fail, thay vì 24.
+4. Đơn 2 áo chỉ thu tiền 1 áo: test nghiệp vụ bắt, vì API không cho biết đã thu bao nhiêu. Bỏ đoạn buộc tăng `version`, hoặc
+   cổng thanh toán quên nhớ key: test công nghệ bắt. Controller gọi thẳng gateway: test kiến trúc bắt.
 5. Luật gõ nhầm tên package vẫn có thể xanh. Phải thấy nó đỏ một lần thì mới tin được là nó đang canh.
 
 ## Chương 8
@@ -304,9 +345,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    | `OrderView` | DTO ở cửa của lõi, đúng vai của `OrderOutput` bên Clean |
    | `JpaStockPersistenceAdapter` | Adapter phía ra, dùng JPA |
 
-2. (a) Nên: dữ liệu rời khỏi chương trình, và ứng dụng trên máy khách không cập nhật cùng lúc với bạn. (b) Không: chép thêm mà không
-   ngăn được gì. (c) Nên: file CSV là một lời hứa với kế toán, đổi tên field bên trong không được làm vỡ nó. (d) Nên, dù cùng chương
-   trình: hình dạng màn hình cần khác hẳn dữ liệu bên trong. Đây là ngoại lệ mà Fowler nói tới.
+2. (a) Nên: dữ liệu rời khỏi chương trình, và ứng dụng trên máy khách không cập nhật cùng lúc với bạn. (b) Không: chép thêm
+   mà không ngăn được gì. (c) Nên: file CSV là một lời hứa với kế toán, đổi tên field bên trong không được làm vỡ nó. (d)
+   Nên, dù cùng chương trình: hình dạng màn hình cần khác hẳn dữ liệu bên trong. Đây là ngoại lệ mà Fowler nói tới.
 
 3. Không phải sửa gì trong `use-cases`.
 
@@ -337,7 +378,8 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    thì trình biên dịch báo `ReceiptPresenter is not abstract and does not override abstract method
    paymentDeclined(String,String)`. Nó nhắc bạn rằng còn một kết cục chưa lo.
 
-4. Kết quả như bảng ở mục 5: chỉ L6, L9, X2, C12 fail, test của `use-cases` và `interface-adapters` vẫn xanh hết. Test để bắt sớm hơn, đặt trong `JpaGatewayTest`:
+4. Kết quả như bảng ở mục 5: chỉ L6, L9, X2, C12 fail, test của `use-cases` và `interface-adapters` vẫn xanh hết. Test để
+   bắt sớm hơn, đặt trong `JpaGatewayTest`:
 
    <!-- minh hoạ -->
    ```java
@@ -358,20 +400,22 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Tự kiểm tra**
 
-1. Use case phải gọi database mà không được nhắc tên JPA, nên cần một interface đứng giữa. Còn controller gọi vào lõi là hạ tầng nhắc
-   tên lõi, mũi tên đã đúng chiều, gọi thẳng class cũng không phạm luật.
+1. Use case phải gọi database mà không được nhắc tên JPA, nên cần một interface đứng giữa. Còn controller gọi vào lõi là hạ
+   tầng nhắc tên lõi, mũi tên đã đúng chiều, gọi thẳng class cũng không phạm luật.
 2. Cả hai. Gateway nói nó làm việc gì: che việc nói chuyện với database. Adapter nói nó đứng ở đâu: ở cửa, phía ngoài, để dịch.
-3. Không. Không người dùng nào yêu cầu riêng việc giữ hàng, cũng không ai thấy kết quả của nó. Đó là một bước trong "xác nhận đơn".
-4. Lỗi 500 vì các dòng đơn được đọc trễ. Lộ thứ không định gửi, như ghi chú nội bộ. Đổi tên một field bên trong là API đổi theo. Hai object trỏ qua trỏ lại thì JSON lặp mãi.
-5. "Service" ở đây là loại nào? Nếu là class giữ quy tắc nghiệp vụ thì đúng. Nếu là class kể các bước của use case thì nó vẫn phải lấy
-   và lưu dữ liệu, chỉ là qua một cửa ra.
+3. Không. Không người dùng nào yêu cầu riêng việc giữ hàng, cũng không ai thấy kết quả của nó. Đó là một bước trong "xác
+   nhận đơn".
+4. Lỗi 500 vì các dòng đơn được đọc trễ. Lộ thứ không định gửi, như ghi chú nội bộ. Đổi tên một field bên trong là API đổi
+   theo. Hai object trỏ qua trỏ lại thì JSON lặp mãi.
+5. "Service" ở đây là loại nào? Nếu là class giữ quy tắc nghiệp vụ thì đúng. Nếu là class kể các bước của use case thì nó
+   vẫn phải lấy và lưu dữ liệu, chỉ là qua một cửa ra.
 
 ## Chương 9
 
 **Bài tập**
 
-1. Không có đáp án chung. Dấu hiệu bạn làm đúng: các phần **không** được điểm như nhau. Nếu phần nào cũng 6 hay 7, hãy đọc lại câu 8 và câu 1 cho
-   từng phần. Phần được 1 hoặc 2 thường là nhập danh mục, tài khoản, cấu hình.
+1. Không có đáp án chung. Dấu hiệu bạn làm đúng: các phần **không** được điểm như nhau. Nếu phần nào cũng 6 hay 7, hãy đọc
+   lại câu 8 và câu 1 cho từng phần. Phần được 1 hoặc 2 thường là nhập danh mục, tài khoản, cấu hình.
 
 2. Ví dụ về câu hỏi tốt. Bạn có thể nghĩ ra câu khác.
 
@@ -383,18 +427,20 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
    Câu (a) và câu (c) đều là câu chuyện ở mục 1 quay lại. Ở (a), một câu giấu hai thời điểm. Ở (c), một từ có hai nghĩa.
 
-3. Người xếp lịch cần họ tên và số điện thoại. Bác sĩ kê đơn cần ngày sinh, cân nặng (để tính liều), tiền sử dị ứng. Họ tên thì cả hai cùng cần, để khỏi
-   nhầm người. Nghề nghiệp, người giới thiệu, địa chỉ thì chưa thấy câu hỏi nào cần tới. Nhưng đó mới là phỏng đoán: hãy đi hỏi trước khi bỏ. Bác sĩ
-   chuyên về bệnh nghề nghiệp sẽ cần ngay ô "nghề nghiệp".
+3. Người xếp lịch cần họ tên và số điện thoại. Bác sĩ kê đơn cần ngày sinh, cân nặng (để tính liều), tiền sử dị ứng. Họ tên
+   thì cả hai cùng cần, để khỏi nhầm người. Nghề nghiệp, người giới thiệu, địa chỉ thì chưa thấy câu hỏi nào cần tới. Nhưng
+   đó mới là phỏng đoán: hãy đi hỏi trước khi bỏ. Bác sĩ chuyên về bệnh nghề nghiệp sẽ cần ngay ô "nghề nghiệp".
 
 **Tự kiểm tra**
 
-1. Test do chính người hiểu sai viết ra, nên nó canh đúng điều đã hiểu sai. "Trừ kho" thật ra là hai việc, giữ hàng và trừ kho, ở hai thời điểm.
+1. Test do chính người hiểu sai viết ra, nên nó canh đúng điều đã hiểu sai. "Trừ kho" thật ra là hai việc, giữ hàng và trừ
+   kho, ở hai thời điểm.
 2. Tập trung vào phần cốt lõi. Cùng người làm nghiệp vụ khám phá model. Nói một ngôn ngữ chung bên trong một ranh giới rõ ràng.
-3. Kiến trúc trả lời *code đặt ở đâu*. DDD trả lời *code nói về cái gì*. Model của `clean/with-ddd` và `onion/with-ddd` giống hệt nhau, dù hai kiến trúc
-   khác nhau.
+3. Kiến trúc trả lời *code đặt ở đâu*. DDD trả lời *code nói về cái gì*. Model của `clean/with-ddd` và `onion/with-ddd`
+   giống hệt nhau, dù hai kiến trúc khác nhau.
 4. Vì người đi tàu chỉ hỏi "ga nào kế tiếp" và "đổi tuyến ở đâu". Bỏ những thứ khác đi thì hai câu đó dễ trả lời hơn.
-5. Ví dụ: "Lần gần nhất các bạn đổi model vì một câu nói của người nghiệp vụ là khi nào?" Có pattern mà không có những lần như vậy thì mới chỉ dùng tên gọi.
+5. Ví dụ: "Lần gần nhất các bạn đổi model vì một câu nói của người nghiệp vụ là khi nào?" Có pattern mà không có những lần
+   như vậy thì mới chỉ dùng tên gọi.
 
 ## Chương 10
 
@@ -411,22 +457,27 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    Ở (b), phòng khám chuyên khoa sâu thì hồ sơ bệnh án mới là core. Ở (c), thư viện công không có đối thủ, nên đổi câu hỏi
    thứ nhất thành "làm tốt ở đây thì có thêm người tới đọc không?"
 
-2. Bài toán: (a), (d), (f). Cửa hàng ghi sổ tay vẫn phải lo ba chuyện đó. Lời giải: (b), (c), (e). Hỏi ngược lại: (b) để lo chuyện gì, có phải là (a) không? (c) ai
-   dùng file Excel đó, để làm gì, có phải là (d) không? (e) giỏ hàng cần sống bao lâu?
+2. Bài toán: (a), (d), (f). Cửa hàng ghi sổ tay vẫn phải lo ba chuyện đó. Lời giải: (b), (c), (e). Hỏi ngược lại: (b) để lo
+   chuyện gì, có phải là (a) không? (c) ai dùng file Excel đó, để làm gì, có phải là (d) không? (e) giỏ hàng cần sống bao
+   lâu?
 
-3. Phần báo tin: **không** có file nào ở module `domain`. Nó chỉ có một use case, một cửa ra `EmailSender`, và hai adapter ngắn (34 dòng để gửi thư, 46 dòng để nghe
-   tin "đơn đã xác nhận"). Đúng kiểu generic: không có quy tắc riêng để giữ. Phần điểm thưởng: ba class, `LoyaltyAccount`, `CustomerId`, `OrderReference` (cộng một file chú thích). Có quy tắc nhưng ít, đúng kiểu supporting.
+3. Phần báo tin: **không** có file nào ở module `domain`. Nó chỉ có một use case, một cửa ra `EmailSender`, và hai adapter
+   ngắn (34 dòng để gửi thư, 46 dòng để nghe tin "đơn đã xác nhận"). Đúng kiểu generic: không có quy tắc riêng để giữ. Phần
+   điểm thưởng: ba class, `LoyaltyAccount`, `CustomerId`, `OrderReference` (cộng một file chú thích). Có quy tắc nhưng ít,
+   đúng kiểu supporting.
 
 4. Không có đáp án chung. Câu mà người nghiệp vụ sửa là câu đáng giá nhất trong cả trang.
 
 **Tự kiểm tra**
 
-1. Làm giỏi hơn đối thủ ở đây thì có thêm khách không? Nếu không: hàng bán sẵn có dùng được ngay không, hay phải sửa theo cách của mình?
+1. Làm giỏi hơn đối thủ ở đây thì có thêm khách không? Nếu không: hàng bán sẵn có dùng được ngay không, hay phải sửa theo
+   cách của mình?
 2. Thiếu nó thì không bán được, nhưng cửa hàng nào cũng thu tiền như nhau. Không ai chọn cửa hàng vì cổng thanh toán.
 3. Subdomain là một phần của bài toán, có từ trước khi có phần mềm. Module là thứ lập trình viên tạo ra, thuộc về lời giải.
 4. Lời giải. Phép thử: cửa hàng ghi sổ tay thì không có dòng nào để khoá. Bài toán là "không bán quá số hàng đang có".
-5. Có hai lý do cộng lại. Sản phẩm là phần supporting *và* gần như không có quy tắc nào phải giữ, chỉ để nhập và xem. Đơn hàng là phần core *và* có nhiều
-   quy tắc. Chỉ riêng loại thì chưa đủ để đoán: `StockItem` cũng là supporting mà vẫn viết kín, vì nó phải giữ R9.
+5. Có hai lý do cộng lại. Sản phẩm là phần supporting *và* gần như không có quy tắc nào phải giữ, chỉ để nhập và xem. Đơn
+   hàng là phần core *và* có nhiều quy tắc. Chỉ riêng loại thì chưa đủ để đoán: `StockItem` cũng là supporting mà vẫn viết
+   kín, vì nó phải giữ R9.
 
 ## Chương 11
 
@@ -458,8 +509,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    nào thử đúng lúc hàng vừa đủ. Example Mapping hay tìm ra những lỗ như vậy. Câu còn treo, ví dụ: "Có nên hỏi khách bỏ món
    thiếu rồi mua tiếp không?" Câu đó hiện chưa có trong 14 quy tắc.
 
-3. Không có đáp án chung. Kiểm tra bằng ba câu: mọi tờ đều ở thì quá khứ chưa? Người không biết lập trình đọc có hiểu không? Sự kiện bản lề có phải là chỗ đổi người lo việc
-   không? Với việc đi khám bệnh, "Bác sĩ đã kê đơn thuốc" là một bản lề: trước đó là chuyện khám, sau đó là chuyện của nhà thuốc và quầy thu tiền.
+3. Không có đáp án chung. Kiểm tra bằng ba câu: mọi tờ đều ở thì quá khứ chưa? Người không biết lập trình đọc có hiểu không?
+   Sự kiện bản lề có phải là chỗ đổi người lo việc không? Với việc đi khám bệnh, "Bác sĩ đã kê đơn thuốc" là một bản lề:
+   trước đó là chuyện khám, sau đó là chuyện của nhà thuốc và quầy thu tiền.
 
 4. Một đoạn hội thoại có thể đã sinh ra `LoyaltyAccount`:
 
@@ -476,11 +528,14 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Tự kiểm tra**
 
-1. Vì chỗ đáng giá nhất là chỗ hai người không đồng ý. Hỏi riêng thì mỗi người cho một câu trả lời trọn vẹn, và bạn không biết chúng trái nhau.
+1. Vì chỗ đáng giá nhất là chỗ hai người không đồng ý. Hỏi riêng thì mỗi người cho một câu trả lời trọn vẹn, và bạn không
+   biết chúng trái nhau.
 2. Một việc đã xảy ra mà người nghiệp vụ quan tâm, viết ở thì quá khứ: "Đơn đã xác nhận".
-3. Đánh dấu chỗ cãi nhau hoặc chưa ai biết. Không giải ngay để cả phòng còn đi tiếp hết quy trình; nhiều câu tự có lời giải khi thấy bức tranh đủ.
+3. Đánh dấu chỗ cãi nhau hoặc chưa ai biết. Không giải ngay để cả phòng còn đi tiếp hết quy trình; nhiều câu tự có lời giải
+   khi thấy bức tranh đủ.
 4. Khi quy trình đã rõ và bạn sắp viết một tính năng nhỏ, cần chắc là mọi người hiểu quy tắc giống nhau.
-5. Được: kho chỉ phải nhớ một con số cho mỗi mặt hàng, và chừng đó đủ để không bán quá. Mất: nhìn vào kho không biết 2 cái đang giữ là của ai, phải đi xem đơn hàng.
+5. Được: kho chỉ phải nhớ một con số cho mỗi mặt hàng, và chừng đó đủ để không bán quá. Mất: nhìn vào kho không biết 2 cái
+   đang giữ là của ai, phải đi xem đơn hàng.
 
 ## Chương 12
 
@@ -504,8 +559,10 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    Chỗ dễ trùng nhất là "về tới kho". Áo khách trả có thể bị rách, nên chưa chắc được cộng vào số bán được. Gọi thẳng `receive` là
    trộn hai việc khác nhau, y như chuyện "trừ kho".
 
-3. Ở đó việc này được gọi là *trả lại hàng*, *trả hàng*: "Trả lại hàng đã giữ", "Huỷ đơn đã xác nhận thì hoàn tiền và trả hàng". Hai từ, một nghĩa: dấu hiệu số 3. Hiện giờ chưa ai lẫn. Tới ngày có tính năng ở bài 2 thì "trả hàng" sẽ có
-   hai nghĩa: khách mang áo về trả, và kho thôi giữ áo cho một đơn. Đó là dấu hiệu số 2, tệ hơn. Cách chữa: sửa mấy dòng chữ đó thành "thôi giữ" *trước* khi làm tính năng mới. Đó là chú thích và tên test, nên sửa bây giờ gần như không tốn gì.
+3. Ở đó việc này được gọi là *trả lại hàng*, *trả hàng*: "Trả lại hàng đã giữ", "Huỷ đơn đã xác nhận thì hoàn tiền và trả
+   hàng". Hai từ, một nghĩa: dấu hiệu số 3. Hiện giờ chưa ai lẫn. Tới ngày có tính năng ở bài 2 thì "trả hàng" sẽ có hai
+   nghĩa: khách mang áo về trả, và kho thôi giữ áo cho một đơn. Đó là dấu hiệu số 2, tệ hơn. Cách chữa: sửa mấy dòng chữ đó
+   thành "thôi giữ" *trước* khi làm tính năng mới. Đó là chú thích và tên test, nên sửa bây giờ gần như không tốn gì.
 
 4. Một luật cấm cả ba kiểu tên:
 
@@ -525,13 +582,16 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    code gốc và fail khi có `updateStatus`. Nhưng `modifyStatus` vẫn lọt. Luật so chữ thì luôn có đường vòng; nó chỉ nhắc được
    người vô ý, không cản được người cố ý.
 
-5. Không có đáp án mẫu cho bốn bước đầu; bảng ở mục 5 cho biết mỗi bước phải thấy gì. Với *thôi giữ*: test là "giữ 2, thôi giữ 2, thì khả dụng về lại 10 và trên kệ vẫn 10", method là `release`, thân là `reserved -= n`. Tên test bạn đặt có chữ "trả hàng" không?
+5. Không có đáp án mẫu cho bốn bước đầu; bảng ở mục 5 cho biết mỗi bước phải thấy gì. Với *thôi giữ*: test là "giữ 2, thôi
+   giữ 2, thì khả dụng về lại 10 và trên kệ vẫn 10", method là `release`, thân là `reserved -= n`. Tên test bạn đặt có chữ
+   "trả hàng" không?
 
 **Tự kiểm tra**
 
 1. *Chung* cho mọi người và *bám vào model*. Thiếu nửa đầu thì mỗi lần nói chuyện là một lần dịch. Thiếu nửa sau thì chỉ có một
    từ điển mà code không biết tới.
-2. Lý do thứ nhất là của ngôn ngữ: người bán nghe hiểu nên bắt lỗi giúp được. Lý do thứ hai là của đóng gói: mã thanh toán đi cùng trong một lời gọi, nên khó quên hơn hai dòng `set...` rời nhau.
+2. Lý do thứ nhất là của ngôn ngữ: người bán nghe hiểu nên bắt lỗi giúp được. Lý do thứ hai là của đóng gói: mã thanh toán
+   đi cùng trong một lời gọi, nên khó quên hơn hai dòng `set...` rời nhau.
 3. Test kiểm tra code *làm gì*, không kiểm tra code *nói gì*. Ngôn ngữ hỏng thì chương trình vẫn chạy đúng, nên chỉ con người
    mới phát hiện được.
 4. Không. Hai nghĩa trong cùng một vùng thì là lỗi. Hai nghĩa ở hai vùng thì bình thường: "sản phẩm" của kho và của bán hàng.
@@ -554,9 +614,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    không cần biết giáo viên là ai. Người giữ chìa khoá không cần biết học phí. Bạn vẽ khác vẫn có thể đúng, miễn là trong
    mỗi vùng chữ *lớp* chỉ có một nghĩa.
 
-2. Compiler không kêu, vì `StockItem` và `Order` cùng module `entities`. Luật `inventory_does_not_know_ordering` fail. Chiều này
-   bị cấm vì kho không cần biết đơn hàng là gì: nó chỉ cần nghe "giữ 2 áo". Nếu kho biết `Order` thì mỗi lần đơn hàng đổi, kho phải
-   sửa theo. Tệ hơn, hai vùng biết lẫn nhau thì thành một vòng tròn, và một vòng tròn thì thật ra là một vùng.
+2. Compiler không kêu, vì `StockItem` và `Order` cùng module `entities`. Luật `inventory_does_not_know_ordering` fail. Chiều
+   này bị cấm vì kho không cần biết đơn hàng là gì: nó chỉ cần nghe "giữ 2 áo". Nếu kho biết `Order` thì mỗi lần đơn hàng
+   đổi, kho phải sửa theo. Tệ hơn, hai vùng biết lẫn nhau thì thành một vòng tròn, và một vòng tròn thì thật ra là một vùng.
 
 3. Một trang cho vùng điểm thưởng:
 
@@ -595,9 +655,70 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 1. Vùng có đường ranh rõ, trong đó mỗi *từ* có đúng một *nghĩa* và một model.
 2. Subdomain là phần của bài toán, có sẵn dù không có phần mềm. Bounded context là đường ranh bạn vẽ trong lời giải, và bạn có thể
    vẽ khác đi.
-3. Để mỗi bên có từ và model riêng, đổi bên này không lan sang bên kia. Tách nghĩa của từ không bắt buộc phải tách chương trình hay
-   tách transaction.
+3. Để mỗi bên có từ và model riêng, đổi bên này không lan sang bên kia. Tách nghĩa của từ không bắt buộc phải tách chương
+   trình hay tách transaction.
 4. `SellableProduct` ở vòng use case, còn `Order` ở vòng trong cùng nên không được nhắc tên nó. Và hai thứ đổi vì hai chuyện khác
    nhau: một cái là lời kho nói hôm nay, cái kia là thứ được chép vào đơn.
 5. Vì `n-layer` chỉ có một vùng, không cắt gì, mà vẫn vậy. Đó là nhờ quy tắc R6: chép tên và giá lúc thêm vào đơn. Kể sai công thì
    sau này bạn chọn cách làm vì một lợi ích nó không đem lại.
+
+## Chương 14
+
+**Bài tập**
+
+1. Ai ở đầu nguồn:
+
+   | Cặp | Đầu nguồn | Vì sao |
+   |-----|-----------|--------|
+   | (a) Bạn và API thời tiết | API thời tiết | Họ đổi câu trả lời thì bạn sửa. Bạn đổi gì họ cũng không biết |
+   | (b) Trường học và thư viện | Trường học | Trường đặt ra định dạng file. Thư viện không gọi ai, chỉ nhận, mà vẫn phải chạy theo |
+   | (c) `OrderGateway` và `JpaOrderGateway` | `OrderGateway` | Interface đổi thì adapter phải sửa. Đây là đảo chiều phụ thuộc ở chương 5. Nhưng cả hai cùng một vùng, nên không vẽ lên context map |
+   | (d) Trang web và ứng dụng điện thoại | Không bên nào | Câu này gài bẫy. Hai bên không ảnh hưởng nhau. Cả hai cùng là cuối nguồn của API |
+
+2. (a) **Conformist.** Cơ quan thuế không nghe ai, và phần nộp thuế không phải cốt lõi. (b) **Big Ball of Mud**: khoanh nó
+   lại, và đặt một ACL ở giữa. (c) **Customer/Supplier.** Đội danh mục nghe và có hẹn. (d) **Separate Ways.** Ba con số một
+   quý thì gõ tay.
+
+3. Hai test fail, cả hai của *bán hàng*: "D9, R4: Cộng dồn quá 10.000 thì bị chặn" trong `OrderTest`, và O10 trong contract
+   test. Đơn vẫn bị chặn đúng, nhưng sai lỗi: `Quantity` kêu trước, nên khách nhận một câu lỗi chung chung thay vì mã lỗi
+   riêng của giới hạn này.
+
+   Test của *kho* thì xanh hết. Nhưng thủ kho có bị: tác giả gửi thử phiếu nhập 50.000 cái, trước khi sửa thì nhận 200, sau
+   khi sửa thì nhận 400. Chưa ai viết test cho phiếu nhập lớn, nên không ai biết. Đó là cái giá của mẩu chung: bạn sửa cho
+   mình, người khác chịu, và chưa chắc có cái đỏ nào báo.
+
+4. Một bài giải, không phải bài duy nhất.
+
+   Bảng từ:
+
+   | Từ | Nghĩa | Vùng |
+   |----|-------|------|
+   | bánh đặt | Cỡ, vị, chữ ghi, giờ lấy, của một khách | Nhận đơn |
+   | cọc | Một nửa tiền, trả trước | Nhận đơn |
+   | nhận đơn | Tiệm hứa làm, sau khi có cọc | Nhận đơn |
+   | mẻ | Một lần làm bánh: giờ vào lò, cốt, kem | Bếp |
+   | kín giờ | Bếp không nhận thêm mẻ vào giờ đó | Bếp |
+   | ra lò | Mẻ đã xong, lấy được | Bếp |
+
+   Hai vùng: **Nhận đơn** và **Bếp**. Dấu hiệu rõ nhất là chữ *cái bánh* có hai nghĩa. *Giao Nhanh* là hệ thống bên ngoài.
+
+   Bản đồ:
+
+   | Đầu nguồn | Cuối nguồn | Kiểu | Cách nói chuyện |
+   |-----------|------------|------|-----------------|
+   | Bếp | Nhận đơn | Customer/Supplier | Gọi thẳng: "ba giờ chiều còn làm được không?". Phải có câu trả lời mới nhận đơn |
+   | Bếp | Nhận đơn | Published Language | Báo tin: "bánh ra lò" là tiếng chuông, ai cần thì nghe |
+   | Giao Nhanh | Nhận đơn | ACL | Đổi "địa chỉ khách" thành "điểm B" ở một chỗ. Chỉ giao vài đơn một ngày thì Conformist cũng được |
+
+   Bếp đứng đầu nguồn trong cả hai hàng, dù hàng một là bị hỏi, hàng hai là tự báo.
+
+**Tự kiểm tra**
+
+1. Đầu nguồn là bên mà khi nó đổi thì bên kia bị ảnh hưởng. Bên gọi hàm có thể là cuối nguồn (bán hàng gọi kho), cũng có thể
+   là đầu nguồn (bán hàng báo tin cho điểm thưởng). Phải hỏi ai đặt ra từ ngữ ở chỗ nối.
+2. Customer/Supplier: hai bên đối xử với nhau thế nào. Open Host Service: vào bằng đường nào. Published Language: nói với
+   nhau bằng từ gì.
+3. Khi đầu nguồn không nghe mình. Conformist dùng luôn từ của họ, ít code nhưng họ đổi thì mình đổi. ACL dịch sang từ của
+   mình, tốn một lớp dịch nhưng từ lạ dừng ở đó.
+4. Y hệt một nghĩa ở cả hai vùng không? Gần như không bao giờ đổi không? Lần tới phải đổi, hai bên có chịu ngồi lại không?
+5. Giữ hàng thì phải có câu trả lời mới được xác nhận đơn. Cộng điểm thì không: điểm có lỗi, đơn vẫn phải bán được.

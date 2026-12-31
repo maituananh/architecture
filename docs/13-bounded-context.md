@@ -623,8 +623,6 @@ quan hệ có một cái giá riêng. Đó là chương 14.
 
 ## Đọc thêm
 
-- Chương 14 đang được viết. Trong lúc chờ, bạn có thể đọc tiếp [phần DDD chiến lược, bản
-  ngắn](khai-niem/5-ddd-chien-luoc.md), từ S7.
 - Martin Fowler, [BoundedContext](https://martinfowler.com/bliki/BoundedContext.html), 2014. Ngắn, có chuyện cái đồng hồ điện.
 - Mathias Verraes, Rebecca Wirfs-Brock, [Splitting a Domain Across Multiple Bounded
   Contexts](https://verraes.net/2021/06/split-domain-across-bounded-contexts/), 2021. Vì sao một mảng có thể có nhiều vùng.

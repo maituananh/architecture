@@ -101,3 +101,16 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | cửa của một vùng | context API | Interface duy nhất mà vùng khác được gọi, như `InventoryApi` | 13 |
 | danh mục | catalog | Phần lo cửa hàng đang bán gì, tên gì, giá bao nhiêu | 13 |
 | bảng mô tả vùng | bounded context canvas | Một trang ghi mục đích, từ vựng, quy tắc, ai nhờ và nhờ ai của một vùng | 13 |
+| context map, bản đồ các vùng | context map | Bản đồ các vùng, ghi rõ bên nào đổi thì bên nào chạy theo, và hai bên sống với nhau kiểu gì | 14 |
+| đầu nguồn | upstream | Bên mà khi nó đổi thì bên kia bị ảnh hưởng | 14 |
+| cuối nguồn | downstream | Bên phải chạy theo khi đầu nguồn đổi | 14 |
+| Partnership | Partnership | Hai đội cùng thành cùng bại nên đi chung một kế hoạch | 14 |
+| mẩu chung | shared kernel | Mẩu model nhỏ hai vùng cùng dùng, không ai tự ý đổi một mình | 14 |
+| Customer/Supplier | Customer/Supplier | Bên dưới nêu nhu cầu, bên trên xếp vào lịch của mình | 14 |
+| Conformist | Conformist | Bên dưới dùng luôn model của bên trên, không dịch | 14 |
+| lớp chống nhiễm, ACL | anticorruption layer | Lớp dịch giữ cho từ của hệ thống khác không lọt vào model của mình | 14 |
+| cửa mở chung | open host service | Một cửa duy nhất phục vụ mọi bên muốn dùng | 14 |
+| ngôn ngữ công bố | published language | Bộ từ có tài liệu, dùng ở cửa hoặc trong tờ tin, ai cũng đọc được | 14 |
+| Separate Ways | Separate Ways | Không nối hai vùng, vì nối tốn hơn cái nó đem lại | 14 |
+| Big Ball of Mud | Big Ball of Mud | Cụm code lộn xộn không vẽ được ranh giới bên trong; khoanh lại và đứng ngoài | 14 |
+| báo tin | event notification | Phát một tờ tin rồi đi tiếp, không chờ trả lời và không biết ai nghe | 14 |
