@@ -66,6 +66,12 @@ chapters = [
     "docs/28-hexagonal-co-va-khong-ddd.md",
 ]
 
+[[part]]
+title = "Phần VII. Onion"
+chapters = [
+    "docs/29-onion.md",
+]
+
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
 # trỏ tới. Thứ tự đọc là thứ tự ở đây.
 [[part]]

@@ -1454,3 +1454,31 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Đổi: câu `if` kiểm đơn thành `ensureCanBeConfirmed()`, giữ và trả hàng đi qua `InventoryApi`, đổi trạng thái thành
    `confirm` và `markPaymentFailed`. Giữ: khoá đơn, tra key, thứ tự các bước, hai nhánh, ghi `PaymentAttempt`.
 
+## Chương 29
+
+**Bài tập**
+
+1. `check` xanh. Theo đúng Onion thì không sai: vòng ngoài được gọi thẳng mọi vòng trong. Luật kia là quyết định riêng của
+   repo, để việc kiểm quy tắc trong use case không bị đi vòng qua. Bỏ nó đi thì chỉ còn người đọc code để ý.
+
+2. Onion: sửa `Order` (thêm cách đổi địa chỉ), `OrderApplicationService`, `DefaultOrderApplicationService`,
+   `OrderController`; thêm một class request ở `web/dto`. Hexagonal: sửa `Order`, `OrderController`, `UseCaseConfiguration`;
+   thêm interface `...UseCase`, class `...Service` và class request. `OrderMapper` ở cả hai đã chép địa chỉ sẵn. Onion thêm ít
+   file hơn, đổi lại class vốn đã to lại to thêm.
+
+3. Vòng 1: `Order`. Vòng 2: `StockRepository`. Vòng 3: `PaymentService`, `StockOperations`, `OrderView`. Vòng ngoài:
+   `FakePaymentService`, `ArchitectureRulesTest` (test cũng là vòng ngoài).
+
+4. Hình đúng khi mọi mũi tên đi từ vòng ngoài vào vòng trong, không mũi nào ngược lại, và interface lưu trữ nằm trong khi
+   class hiện thực nằm ngoài.
+
+**Tự kiểm tra**
+
+1. Domain Model, Domain Services, Application Services, vòng ngoài (giao diện, hạ tầng, test).
+2. Giống Clean: lõi cũng chia thành vòng, phụ thuộc hướng vào trong. Giống Hexagonal: công nghệ ở ngoài hiện thực interface
+   của lõi, và use case trả kết quả chứ không đẩy qua presenter.
+3. *Domain Services* của Onion là tên một vòng, ở repo này chứa interface lưu trữ. Domain Service của DDD là object giữ một
+   quy tắc nghiệp vụ không thuộc riêng entity nào.
+4. Từ việc gom 11 use case vào 3 application service.
+5. Model ở tâm chỉ có dữ liệu; quy tắc nằm trong use case. Palermo đặt hành vi trong model.
+

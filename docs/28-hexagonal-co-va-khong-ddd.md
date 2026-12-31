@@ -373,5 +373,5 @@ Bài nào sửa code thì làm xong chạy `git restore hexagonal`.
 
 ## Đọc thêm
 
-- Chương 29 đang được viết: kiến trúc thứ ba, Onion. Trong lúc chờ, có [bản ngắn về Onion](khai-niem/3-onion.md).
+- [Chương 29](29-onion.md): kiến trúc thứ ba, Onion.
 - [README của hexagonal/with-ddd](../hexagonal/with-ddd/README.md): đường đọc code theo khái niệm.

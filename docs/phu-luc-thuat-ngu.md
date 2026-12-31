@@ -73,6 +73,9 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | entity (của Clean) | entity | Object ở vòng trong cùng của Clean, giữ quy tắc chung của nghiệp vụ; khác entity của JPA và của DDD | 25 |
 | phía gọi vào | driving, primary | Phía mở lời với lõi: web, dòng lệnh, test | 27 |
 | phía được gọi | driven, secondary | Phía lõi mở lời nhờ việc: database, cổng thanh toán | 27 |
+| Domain Model (vòng của Onion) | Domain Model | Vòng ở tâm: object của nghiệp vụ, không biết gì về bên ngoài | 29 |
+| Domain Services (vòng của Onion) | Domain Services | Vòng quanh tâm: interface lưu và lấy object; khác Domain Service của DDD | 29 |
+| Application Core | Application Core | Ba vòng trong của Onion, biên dịch và chạy được không cần hạ tầng | 29 |
 | adapter | adapter | Class đứng ở cửa, phía ngoài, dịch giữa tiếng của lõi và tiếng của công nghệ | 8 |
 | gateway | gateway | Object che việc nói chuyện với một hệ thống ngoài | 8 |
 | repository | repository | Nơi cất và lấy lại, nhìn từ ngoài như một bộ sưu tập trong bộ nhớ | 8 |
