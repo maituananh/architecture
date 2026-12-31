@@ -840,9 +840,27 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    }
    ```
 
-   Ba file ngoài test phải sửa: `Address` (đổi kiểu trường, bỏ dòng `require` của số điện thoại), `ShippingAddressRequest`
-   (bọc khi nhận từ web), `OrderMapper` (bọc khi đọc, bóc bằng `.value()` khi ghi). Bốn file test dựng `Address` cũng phải sửa.
-   Tác giả chạy lại: mọi test pass.
+   Sửa `Address` (đổi kiểu trường, bỏ dòng `require` của số điện thoại), `ShippingAddressRequest` (bọc khi nhận từ web),
+   `OrderMapper` (bọc khi đọc, bóc bằng `.value()` khi ghi).
+
+   **Cái bẫy:** đến đây mọi test đã xanh, nhưng JSON trả về đổi từ `"phone":"0901234567"` thành
+   `"phone":{"value":"0901234567"}`. `OrderOutput` và `OrderResponse` đang trả thẳng object `Address` ra ngoài, nên đổi model
+   là đổi luôn API, và contract test không kiểm số điện thoại nên không ai báo. Sửa bằng cách cho `OrderOutput` một record
+   địa chỉ riêng, giống `Line`:
+
+   <!-- minh hoạ -->
+   ```java
+   public record ShippingAddress(String recipientName, String phone, String street, String city) {
+
+       private static ShippingAddress from(Address address) {
+           return new ShippingAddress(
+                   address.recipientName(), address.phone().value(), address.street(), address.city());
+       }
+   }
+   ```
+
+   Tổng cộng 5 file ngoài test và `PhoneNumber` mới, thêm bốn file test dựng địa chỉ. Tác giả tạm thêm một dòng kiểm số
+   điện thoại vào contract test `O1` để xác nhận: trước khi có record địa chỉ thì đỏ, sau đó mọi test pass.
 
    Trước khi làm việc này trên hệ thống thật, phải rà dữ liệu cũ: dòng nào có số không đạt sẽ làm đơn đó không đọc được.
 

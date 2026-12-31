@@ -17,11 +17,17 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B16, chương 15 và 16. B08 đến B15 (chương 6 đến 14) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B17, chương 17. B08 đến B16 (chương 6 đến 16) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B17, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B18, theo [bảng theo dõi](plans/ebook/README.md).
+
+## Chờ người dùng quyết
+Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa thêm test vì `PLAN.md` chốt 67 mã.
+- Sửa dòng của đơn đã huỷ: không mã nào kiểm.
+- Xoá lời `ensureCanBeConfirmed()` trong service (bản `n-layer` sau khi chuyển): đơn đã xác nhận bị thu tiền lần nữa mà test xanh.
+- Số điện thoại trong JSON trả về đổi hình dạng mà test xanh: chỉ `shippingAddress.city` được kiểm.
 
 ## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
 - Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ

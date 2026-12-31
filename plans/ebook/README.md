@@ -47,8 +47,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B16](B16-chuong-15-16.md) | Chương 15 Model biết giữ luật, chương 16 Value Object | 🟡 |
-| [B17](B17-chuong-17.md) | Chương 17 Entity và vòng đời | ⬜ |
+| [B16](B16-chuong-15-16.md) | Chương 15 Model biết giữ luật, chương 16 Value Object | 🔵 |
+| [B17](B17-chuong-17.md) | Chương 17 Entity và vòng đời | 🟡 |
 | [B18](B18-chuong-18.md) | Chương 18 Invariant | ⬜ |
 | [B19](B19-chuong-19.md) | Chương 19 Aggregate | ⬜ |
 | [B20](B20-chuong-20.md) | Chương 20 Vẽ ranh giới aggregate | ⬜ |

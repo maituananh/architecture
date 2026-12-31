@@ -67,7 +67,7 @@ flowchart TD
     accTitle: Ba tính chất của Value Object, và chuyện xảy ra khi thiếu từng cái
     VO["<b>Value Object</b>"]
     A["Bằng nhau theo giá trị<br/><i>thiếu: không tìm ra dòng</i>"]
-    B["Không bao giờ đổi<br/><i>thiếu: đơn mới đã có tiền</i>"]
+    B["Không bao giờ đổi<br/><i>thiếu: đơn trống cũng có tiền</i>"]
     C["Đã tạo được là hợp lệ<br/><i>thiếu: số âm lọt vào</i>"]
     VO --> A
     VO --> B
@@ -113,7 +113,8 @@ là Entity.
 public record OrderLine(Sku sku, String productName, Money unitPrice, Quantity quantity) {
 ```
 
-`productName` vẫn là `String`, có chủ ý; mục "Khi nào dùng" nói vì sao.
+`productName` vẫn là `String`, có chủ ý; mục "Khi nào dùng" nói vì sao. Còn bản thân `OrderLine` cũng là `record`, nhưng trong
+đơn nó được nhận ra bằng mã hàng chứ không bằng toàn bộ giá trị. Loại đó được bàn ở chương 17.
 
 ### Thử phá
 
@@ -155,20 +156,23 @@ compiler không biết.
 |------|-------|
 | Truyền nhầm thì không compile được | Hai lỗi ở mục "Thử phá" |
 | Chữ ký method tự nói ý nghĩa | `addLine(ProductSnapshot product, Quantity quantity)` |
-| Kiểm tra viết một lần, ở đúng kiểu | "Số tiền không được âm" nằm trong `Money` |
+| Trong lõi, kiểm tra viết một lần | "Số tiền không được âm" chỉ nằm trong `Money` |
 | Phép tính có nhà | `unitPrice.times(quantity)`, không phải phép nhân rải rác |
 
 | Mất | Ví dụ |
 |-----|-------|
 | Thêm file | Sáu kiểu giá trị của `clean/with-ddd`: 6 file, 131 dòng |
-| Phải bọc và bóc ở rìa | `.value()` và `.amount()` xuất hiện 56 lần, trong 17 file |
-| Phải viết mapper khi lưu | Mục 6 |
+| Phải bọc và bóc | `.value()` và `.amount()` xuất hiện 55 lần, trong 16 file |
+| Lưu xuống database phải trải ra | Mục 6 |
 | Thêm một bước khi đọc code | Muốn biết `Sku` chứa gì phải mở file |
 
 ### Khi nào dùng, khi nào thừa
 
 **Dùng khi** giá trị có luật (không âm, đúng định dạng), có phép tính (cộng tiền), hoặc dễ truyền nhầm với giá trị khác cùng
 kiểu (hai mã, hai số).
+
+Đây là tiêu chí để cân, không phải luật. Bốn trường của `Address` và `paymentReference` cũng là `String` dễ nhầm, mà repo để
+nguyên: chúng đi thẳng từ chỗ nhập tới chỗ lưu, ít nơi truyền tay. Người khác bọc chúng lại cũng có lý.
 
 **Thừa khi** giá trị chỉ để hiển thị, không luật, không phép tính. Tên sản phẩm trong dòng đơn là `String` vì không ai tính
 toán hay quyết định gì dựa trên nó. Ngày nó có luật riêng thì bọc lại cũng chưa muộn.
@@ -196,7 +200,7 @@ Giờ `new Sku("AO-THUN").equals(new Sku("AO-THUN"))` là `false`: Java so xem c
 |------|---------|
 | Use case với kho và đơn giả | 8 trên 8 đỏ |
 | Contract test | 34 trên 78 đỏ |
-| Test đơn vị của model | 1 trên 12 đỏ |
+| Test đơn vị của model | 1 trên 12 đỏ: test so hai `StockItem` cùng mã |
 
 Vì sao nhiều thế? Mã hàng là khoá tra cứu: giữ hàng tra số lượng theo `Sku`, xoá dòng so `Sku` của dòng với `Sku` người dùng
 gửi lên. Hai object được tạo ở hai nơi nên không bao giờ "bằng nhau".
@@ -235,7 +239,8 @@ expected: 0L
 ```
 
 Một đơn vừa tạo, chưa có dòng nào, báo 148.900.000 đồng: tiền của mọi đơn đã tính trước đó. Bảy trên 78 contract test đỏ.
-Còn test đơn vị của model **xanh cả 12**, vì mỗi test chỉ tính một đơn và không ai nhìn lại `ZERO`.
+Còn test đơn vị của model **xanh cả 12**: cả bộ chỉ có một chỗ gọi `total()`, nên lúc đó `ZERO` còn nguyên là 0. Lỗi này chỉ
+lộ khi tính tổng từ lần thứ hai.
 
 Fowler gọi loại lỗi này là *aliasing*: hai nơi cùng giữ một object, một nơi sửa thì nơi kia đổi theo. Ví dụ của ông là hai
 biến ngày cùng trỏ một `Date`: đổi ngày tiệc thì ngày nghỉ hưu đổi theo. Object không đổi được thì dùng chung thoải mái.
@@ -245,7 +250,7 @@ biến ngày cùng trỏ một `Date`: đổi ngày tiệc thì ngày nghỉ hư
 Bỏ đoạn kiểm tra trong `Quantity`, để `new Quantity(0)` hay `new Quantity(-5)` đi qua:
 
 ```bash
-./gradlew -p clean/with-ddd test
+./gradlew -p clean/with-ddd test --continue
 ```
 
 ```text
@@ -297,11 +302,11 @@ luật của *dòng đơn*; một phiếu nhập kho được phép lớn hơn. 
 
 Năm dấu hiệu, kèm ví dụ:
 
-| Dấu hiệu | Ví dụ trong code | Thành |
+| Dấu hiệu | Ví dụ | Thành |
 |----------|------------------|-------|
 | Vài trường luôn đi cùng nhau | Tên người nhận, số điện thoại, đường, thành phố | `Address` |
 | Cùng một đoạn kiểm tra lặp lại | `@Min(1)` trên số lượng ở hai request | `Quantity` |
-| Con số có đơn vị | Đồng, gam, phút | `Money` |
+| Con số có đơn vị | Tiền tính bằng đồng | `Money` |
 | Chuỗi có định dạng hay là mã | Email, mã hàng, mã đơn | `EmailAddress`, `Sku`, `OrderNumber` |
 | Hai giá trị chỉ có nghĩa khi đi cặp | Ngày bắt đầu và ngày kết thúc (repo không có) | Một "khoảng thời gian" |
 
@@ -359,7 +364,7 @@ array: false
 | Bẫy | Chuyện xảy ra | Cách tránh |
 |-----|---------------|------------|
 | Trường là `List` sửa được | Người giữ list gốc sửa được "giá trị"; `HashSet` còn không tìm lại được nó | `List.copyOf` trong constructor |
-| Trường là `BigDecimal` | `1.0` và `1.00` không `equals` nhau | Đưa về một số chữ số thập phân cố định trong constructor |
+| Trường là `BigDecimal` | `1.0` và `1.00` không `equals` nhau | Trong constructor đưa về số chữ số cố định, ví dụ `amount.setScale(2, RoundingMode.HALF_UP)` |
 | Trường là mảng | So theo object, không theo nội dung | Dùng `List` |
 
 Repo này tránh bẫy thứ hai bằng cách đơn giản hơn: tiền Việt không có phần lẻ, nên `Money` giữ `long`.
@@ -369,10 +374,11 @@ Repo này tránh bẫy thứ hai bằng cách đơn giản hơn: tiền Việt k
 Bảng không có cột kiểu `Money`. Value Object được trải ra thành cột thường: `Money` thành một cột số, `Address` thành bốn cột.
 Có hai cách làm việc trải ra đó.
 
-- **Để JPA làm:** đánh `@Embeddable` lên `record`, như `ShippingAddress` của `n-layer`. Ngắn, nhưng model mang annotation của
-  JPA.
-- **Tự viết mapper:** `clean/with-ddd` chọn cách này để model không biết gì về JPA (chương 5). Khi đọc, mapper bọc cột thành
-  Value Object; khi ghi, nó bóc ra.
+- **Để JPA làm ngay trên model:** đánh `@Embeddable` lên `record`, như `ShippingAddress` của `n-layer`. Ngắn, nhưng model mang
+  annotation của JPA.
+- **Tách model khỏi lớp lưu trữ:** `clean/with-ddd` chọn cách này để model không biết gì về JPA (chương 5). Tầng lưu trữ có
+  class JPA riêng (kể cả một `record` `@Embeddable` riêng cho địa chỉ) và một mapper viết tay. Khi đọc, mapper bọc cột thành
+  Value Object; khi ghi, nó bóc ra. Cái giá của mapper là giá của việc tách model, không phải của riêng Value Object.
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderMapper.java -->
 ```java
@@ -401,7 +407,7 @@ không đạt sẽ làm đơn đó không mở được nữa. Thêm luật cho 
 ## Bài tập
 
 1. **Số điện thoại.** Trong `clean/with-ddd`, `Address` giữ số điện thoại bằng `String`. Viết `PhoneNumber` (10 chữ số, bắt
-   đầu bằng 0), dùng nó trong `Address`, rồi chạy `./gradlew -p clean/with-ddd test`. Ghi lại những file phải sửa. Xong thì
+   đầu bằng 0), dùng nó trong `Address`, rồi chạy `./gradlew -p clean/with-ddd test`. Ghi lại những file phải sửa. Test xanh rồi thì kiểm thêm: JSON của một đơn có còn như cũ không? Xong thì
    `git restore clean` và xoá `PhoneNumber.java`.
 2. **Khoảng thời gian.** Viết `record Period(LocalDate from, LocalDate to)` sao cho đã tạo được là hợp lệ, có method
    `overlaps(Period other)`. Nói rõ hai khoảng chạm nhau đúng một ngày có tính là chồng không.
