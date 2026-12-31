@@ -17,7 +17,7 @@
 - [x] **B39.4 D28:** tin đến hai lần, tin đến sai thứ tự, đọc `LoyaltyAccount`. Nói thật lỗ hổng đã biết: chưa có
   test cho hai tin "xác nhận" và "huỷ" chạy đua.
 - [x] **B39.5 Lỗ hổng mất sự kiện,** Outbox chỉ giải thích. ADR 011 `docs/adr/011-domain-event-sau-commit.md`.
-- [ ] **B39.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
+- [x] **B39.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá
 
@@ -28,3 +28,17 @@
 
 ## Xong khi
 - Người đọc kể được ba điều có thể sai với một tin nhắn và cách code này xử lý từng điều.
+
+## Đã đối chiếu và chạy thật (31/12/2026)
+
+| Việc | Kết quả |
+|------|---------|
+| `earn` cộng dồn thay vì nhớ theo đơn | 2 test `domain` đỏ; test HTTP xanh |
+| Listener email đổi sang `@EventListener` | "Chỉ gửi sau khi commit" đỏ |
+| Listener email đổi sang `BEFORE_COMMIT` | `check` vẫn xanh; test tạm với commit hỏng: email vẫn được gửi |
+| Bỏ `REQUIRES_NEW` ở listener điểm | 1 test đỏ; log `No active transaction for update or delete query` |
+| Bỏ `@Lock` ở tài khoản điểm | `check` vẫn xanh |
+| `revoke` xoá dòng thay vì ghi 0 | 2 test đỏ (một `domain`, một HTTP) |
+
+Người đọc thử nêu 3 chỗ nặng, 8 chỗ vừa, 9 chỗ nhẹ; đã sửa. Một đáp án sai (bài 2) vì mới chạy test của `domain`, đã chạy lại
+cả project. Chưa cho đọc lại lần hai.

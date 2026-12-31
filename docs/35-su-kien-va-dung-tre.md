@@ -31,7 +31,7 @@ sequenceDiagram
     U->>DB: lưu đơn
     U-->>L: phát bản tin (còn chờ)
     U->>DB: commit
-    DB-->>L: commit xong
+    U->>L: commit xong, Spring gọi
     L->>L: gửi email, cộng điểm
 ```
 
@@ -70,7 +70,8 @@ public record OrderConfirmed(OrderNumber orderNumber, EmailAddress customerEmail
         implements OrderEvent {}
 ```
 
-`Order` ghi sự kiện đúng lúc việc xảy ra, vào một danh sách của riêng nó:
+`OrderEvent` là interface chung cho các sự kiện của đơn; repo có hai: `OrderConfirmed` và `OrderCancelled`. `Order` ghi sự kiện
+đúng lúc việc xảy ra, vào một danh sách của riêng nó:
 
 <!-- trích: hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java -->
 ```java
@@ -95,7 +96,7 @@ Bản tóm tắt của Evans nói sự kiện thường mang cả thời điểm
 
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
-| Lệnh (command), như `ConfirmOrder` | Lệnh là việc **muốn** làm, gửi tới đúng một nơi, từ chối được. Sự kiện là việc **đã** xong, ai nghe cũng được, không từ chối được |
+| Lệnh (command), như `ConfirmOrderCommand` | Lệnh là việc **muốn** làm, gửi tới đúng một nơi, từ chối được. Sự kiện là việc **đã** xong, ai nghe cũng được, không từ chối được |
 | Dòng log | Log để người đọc khi tìm lỗi. Code không chạy theo nó |
 | Sự kiện của Spring (`ApplicationEventPublisher`) | Đó là **phương tiện chở**. Ở repo, `SpringOrderNoticePublisher` dùng nó; `Order` không biết Spring |
 
@@ -108,6 +109,18 @@ Bản tóm tắt của Evans nói sự kiện thường mang cả thời điểm
                 Order saved = orders.save(order);
                 OrderNotices.publishEventsOf(order, notices);
 ```
+
+`publishEventsOf` lấy sự kiện ra khỏi đơn và phát từng cái:
+
+<!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/OrderNotices.java -->
+```java
+    static void publishEventsOf(Order order, OrderNoticePublisher publisher) {
+        order.pullEvents().forEach(event -> publisher.publish(toNotice(event)));
+    }
+```
+
+`OrderNoticePublisher` là một cửa ra (port) của use case. Lớp `SpringOrderNoticePublisher` ở module `bootstrap` hiện thực nó bằng
+`ApplicationEventPublisher` của Spring. `toNotice` là việc của mục 2.
 
 Người nghe nằm ở một module khác:
 
@@ -130,7 +143,7 @@ Nó vẫn chạy trên thread của request, nên khách chờ cả thời gian 
 
 ### Thử phá
 
-Thay chú thích trên method bằng `@EventListener` (chạy ngay lúc phát tin), rồi:
+Thay annotation trên method bằng `@EventListener` (chạy ngay lúc phát tin), rồi:
 
 ```bash
 ./gradlew :hexagonal:with-ddd:bootstrap:test --tests '*OrderConfirmationEmailTest*'
@@ -147,7 +160,8 @@ Email đi khi transaction còn chưa xong. Giờ thử chế độ nửa vời h
 `./gradlew -p hexagonal/with-ddd check` **vẫn xanh**. Test ở trên không phân biệt được hai chế độ, vì transaction bị rollback
 thì listener `BEFORE_COMMIT` cũng không chạy.
 
-Khác nhau ở trường hợp code chạy hết mà chính lệnh commit hỏng. Tác giả dựng chuyện đó bằng một test tạm (không có trong repo):
+Hai chế độ khác nhau ở hai chỗ. Với `BEFORE_COMMIT`, email được gửi khi transaction còn mở, nên khoá bị giữ suốt lúc gửi
+([chương 6](06-lap-rap-va-transaction.md)). Nặng hơn là khi code chạy hết mà chính lệnh commit hỏng. Tác giả dựng chuyện đó bằng một test tạm (không có trong repo):
 một ràng buộc database chỉ kiểm lúc commit, rồi phát tin trong transaction.
 
 | Listener chạy lúc | Commit hỏng, email đã gửi |
@@ -159,9 +173,13 @@ Nhớ hoàn lại.
 
 ### Được gì, mất gì
 
+Có một cách rẻ hơn cần so trước: gọi thẳng bộ gửi email **sau khi** `transaction.call(...)` trả về, bọc trong `try`. Cách đó cũng
+gửi sau commit và email hỏng cũng không kéo đơn theo. Hai cái được ấy đến từ "sau commit", không phải từ sự kiện. Cái sự kiện
+thêm vào là: use case không cần biết ai làm gì tiếp.
+
 | Được | Ví dụ |
 |------|-------|
-| Thêm việc theo sau không sửa đơn và use case xác nhận | Điểm thưởng thêm bằng một listener nữa |
+| Thêm người nghe cho tin **đã có sẵn** không sửa đơn và use case | [Chương 14](14-context-map.md) làm thử: 0 file. Thêm điểm thưởng thì phải sửa 10 file, vì lúc đó chưa có tin "đơn đã huỷ" |
 | Việc phụ hỏng không kéo đơn hỏng theo | Email lỗi, đơn vẫn `CONFIRMED` |
 | Đơn không biết ai quan tâm | `Order` không import gì của email |
 
@@ -169,14 +187,14 @@ Nhớ hoàn lại.
 |-----|-------|
 | Đọc use case không thấy hết chuyện gì xảy ra | Phải đi tìm listener |
 | Việc phụ hỏng thì không ai làm lại | Mục 5 |
-| Đúng hay sai nằm ở một chú thích | Đổi `AFTER_COMMIT` thành `BEFORE_COMMIT` mà test xanh |
+| Đúng hay sai nằm ở một annotation | Đổi `AFTER_COMMIT` thành `BEFORE_COMMIT` mà test xanh |
 
 ### Khi nào dùng, khi nào thừa
 
 **Dùng khi** có việc đi sau được phép trễ hoặc hỏng riêng, và danh sách các việc đó còn dài ra.
 
-**Thừa khi** chỉ có một việc theo sau và nó phải thành công cùng với đơn. Gọi thẳng cho dễ đọc. Giữ hàng ở repo này là như
-vậy (mục 3).
+**Thừa khi** chỉ có một việc theo sau, gọi thẳng cho dễ đọc. Việc phải thành công cùng đơn thì càng không dùng sự kiện: giữ
+hàng ở repo này được gọi thẳng, trong cùng transaction (mục 3).
 
 ## 2. Integration Event
 <!-- khái niệm: Integration Event -->
@@ -184,7 +202,7 @@ vậy (mục 3).
 ### Chuyện hỏng
 
 Email và điểm thưởng là hai vùng khác ([chương 13](13-bounded-context.md)). Nếu chúng nhận thẳng `OrderConfirmed` thì chúng cầm
-`OrderNumber`, `EmailAddress`, `Money` của vùng đơn hàng. Vùng đơn hàng sửa model của mình, hai vùng kia phải sửa theo.
+`OrderNumber`, `EmailAddress` của vùng đơn hàng. Vùng đơn hàng sửa model của mình, hai vùng kia phải sửa theo.
 
 ### Vì sao nó ra đời
 
@@ -211,7 +229,7 @@ Nó nằm trong package `ordering.api`, đúng cái "tờ tin" đã gặp ở [c
 |---|------------------|------------------------|
 | Là | Domain Event | Integration Event |
 | Ai đọc | Chỉ vùng đơn hàng | Vùng khác |
-| Kiểu dữ liệu | Value object của vùng | `String`, `long` |
+| Kiểu dữ liệu | Value object | `String`, `long` |
 | Đổi có phải báo ai không | Không | Có |
 
 "Integration" không có nghĩa là phải có hệ thống hàng đợi tin. Ở đây bản tin đi trong bộ nhớ của một ứng dụng.
@@ -236,13 +254,13 @@ Nó nằm trong package `ordering.api`, đúng cái "tờ tin" đã gặp ở [c
     }
 ```
 
-`OrderEvent` là `sealed`, nên thêm một sự kiện mới mà quên đổi nó thành bản tin thì `switch` này không compile.
+`OrderNotice` là interface chung của các bản tin. `OrderEvent` là `sealed`, nên thêm một sự kiện mới mà quên đổi nó thành bản tin thì `switch` này không compile.
 
 ### Được gì, mất gì
 
 | Được | Ví dụ |
 |------|-------|
-| Model đổi mà bên nghe không phải sửa | Đổi ruột `Money` chỉ sửa `toNotice` |
+| Model đổi mà bên nghe không phải sửa | Vùng đơn hàng đổi `OrderNumber` thì email và điểm không biết |
 | Bên nghe không phụ thuộc model của đơn | Luật ArchUnit cấm vùng khác dùng `ordering.domain` |
 | Sẵn hình dạng nếu sau này tách ứng dụng | Toàn `String` và `long` |
 
@@ -270,9 +288,10 @@ flowchart TB
     accTitle: Xác nhận đơn khi mỗi transaction chỉ sửa một aggregate
     T1["T1: đơn thành<br/>'chờ giữ hàng'"] --> T2["T2, T3...: giữ<br/>từng mặt hàng"]
     T2 -->|"đủ cả"| P["Thu tiền"]
-    P --> T4["T cuối: đơn<br/>CONFIRMED"]
-    T2 -->|"thiếu một món"| B["Bù: nhả những<br/>món đã giữ"]
-    B --> H["Đơn thành<br/>'hết hàng'"]
+    P -->|"thu được"| T4["T cuối: đơn<br/>CONFIRMED"]
+    P -->|"thẻ bị từ chối"| B["Bù: nhả những<br/>món đã giữ"]
+    T2 -->|"thiếu một món"| B
+    B --> H["Đơn ghi<br/>lý do hỏng"]
 ```
 
 Nối giữa các transaction là sự kiện. **Bước bù** là thao tác ngược để gỡ một việc đã commit, vì lúc đó không còn rollback được
@@ -286,6 +305,7 @@ nữa.
 
 | Mất | Ví dụ |
 |-----|-------|
+| R10 không còn đúng ngay | Có lúc đơn mới giữ được một nửa, và người khác có thể bị báo hết hàng oan. [Chương 20](20-ranh-gioi-aggregate.md) kết luận R10 phải đúng ngay |
 | Thêm trạng thái mà khách nhìn thấy | "Chờ giữ hàng", "hết hàng" |
 | Phải viết và test bước bù | Cả trường hợp bước bù cũng hỏng |
 | Khách không có kết quả ngay | API phải trả "đang xử lý", hợp đồng hiện tại trả luôn `CONFIRMED` |
@@ -312,6 +332,9 @@ Cộng điểm là việc của hệ thống, An không đứng chờ nó. Việ
 **Eventual consistency (đúng trễ) là chấp nhận hai phần dữ liệu lệch nhau một lúc, với một cơ chế đưa chúng về khớp.**
 
 Ngoài đời: mua hàng xong ra về, điểm thẻ thành viên tối mới cộng.
+
+Repo mới có nửa sau của định nghĩa ở mức tối thiểu: tin được đưa đi **đúng một lần thử**. Lần đó hỏng thì không có gì làm lại,
+và hai bên lệch mãi (mục 5). Hệ thống thật cần cơ chế làm lại.
 
 ### Đừng nhầm với
 
@@ -375,7 +398,7 @@ là một dòng `ERROR` trong log, và khách không có điểm. Nhớ hoàn l�
 
 | Mất | Ví dụ |
 |-----|-------|
-| Có lúc đơn đã xác nhận mà chưa có điểm | Rất ngắn ở đây, dài nếu có hàng đợi |
+| Có lúc đơn đã xác nhận mà chưa có điểm | Rất ngắn khi mọi thứ ổn; mãi mãi nếu listener hỏng |
 | Phải lo tin lặp, tin sai thứ tự, tin mất | Mục 5 |
 | Phải cấu hình transaction đúng | Thử phá ở trên |
 
@@ -383,7 +406,7 @@ là một dòng `ERROR` trong log, và khách không có điểm. Nhớ hoàn l�
 
 **Dùng khi** nghiệp vụ trả lời được "trễ một lúc có sao không?" là không sao, và hỏng phần sau không được làm hỏng phần trước.
 
-**Thừa khi** phải đúng ngay, như giữ hàng; hoặc khi một transaction đơn giản đã đủ và chẳng ai giành khoá.
+**Thừa khi** phải đúng ngay, như giữ hàng; hoặc khi phần sau hỏng thì cả việc **nên** hỏng theo.
 
 ## 5. Ba điều có thể sai với một tin nhắn
 
@@ -460,10 +483,10 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
 
 | Điều có thể sai | Code xử lý | Canh bằng test |
 |-----------------|------------|----------------|
-| Đến hai lần | Điểm: nhớ theo đơn. Email: không | Test `domain` |
+| Đến hai lần | Điểm: nhớ theo đơn. Email: không | Điểm: test `domain` |
 | Sai thứ tự | Ghi 0 thay vì xoá | Test `domain` |
 | Đến cùng lúc | Khoá dòng tài khoản | Không |
-| Không đến | Không xử lý, chỉ ghi log | Không |
+| Không đến | Không làm lại. Listener lỗi thì có dòng log; ứng dụng tắt thì không có gì | Chỉ có test rằng đơn vẫn `CONFIRMED` |
 
 ## Lỗi hay gặp
 
@@ -477,8 +500,8 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
 
 ## Bài tập
 
-1. **Thêm một việc.** Cửa hàng muốn báo cho bộ phận đóng gói khi đơn được xác nhận, hỏng cũng không sao. Kể những thứ phải thêm,
-   và những file **không** phải sửa.
+1. **Thêm một việc.** Cửa hàng muốn báo cho bộ phận đóng gói **mã đơn** khi đơn được xác nhận, hỏng cũng không sao. Kể những thứ
+   phải thêm, và những file **không** phải sửa. Nếu họ cần biết cả danh sách hàng thì thêm chỗ nào?
 2. **Xoá thay vì ghi 0.** Đổi `revoke` thành `pointsByOrder.remove(order)`. Test nào đỏ? Vì sao?
 3. **Đúng ngay hay được trễ?** Với mỗi việc, chọn và nói vì sao: giữ hàng, thu tiền, gửi email xác nhận, cộng điểm.
 

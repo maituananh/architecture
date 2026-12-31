@@ -1638,13 +1638,15 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 
 1. Thêm: một listener nghe `OrderConfirmedNotice`, một inbound port và service cho việc báo đóng gói, một outbound port và
    adapter nếu phải gửi ra ngoài, và chỗ lắp trong `bootstrap`. Không sửa `Order`, `OrderConfirmed`, `ConfirmOrderService` hay
-   bản tin.
+   bản tin, vì mã đơn đã có trong đó. Cần cả danh sách hàng thì phải thêm các dòng vào `OrderConfirmedNotice` và sửa
+   `toNotice`: listener không được gọi ngược vào `ordering.application` để hỏi.
 
-2. Test "Tin huỷ đến trước tin xác nhận thì đơn vẫn không được điểm": xoá dòng thì tài khoản không còn nhớ đơn đã bị huỷ, nên
-   tin xác nhận tới muộn vẫn được cộng 20 điểm. Test huỷ theo thứ tự thường vẫn xanh.
+2. Hai test đỏ. Test `domain` "Tin huỷ đến trước tin xác nhận": tài khoản không còn nhớ đơn đã huỷ, nên tin tới muộn vẫn được
+   cộng 20 điểm. Test HTTP "Huỷ đơn đã xác nhận thì mất điểm": lớp lưu dữ liệu chỉ ghi đè những dòng còn trong object, không
+   xoá dòng nào, nên 20 điểm cũ vẫn nằm trong database.
 
-3. Giữ hàng: đúng ngay, không thì hai khách cùng mua món cuối. Thu tiền: phải biết kết quả ngay vì đơn chỉ được xác nhận khi
-   thu được. Email và điểm: được trễ, khách không đứng chờ, hỏng cũng không được làm mất đơn.
+3. Giữ hàng: đúng ngay, không thì hai khách cùng mua món cuối. Thu tiền: không được để trễ, vì đơn chỉ xác nhận khi đã
+   thu được; nhưng tiền nằm ở hệ thống ngoài, nên transaction không bảo đảm được hai bên khớp ([chương 6](06-lap-rap-va-transaction.md)). Email và điểm: được trễ, khách không đứng chờ, hỏng cũng không được làm mất đơn.
 
 **Tự kiểm tra**
 

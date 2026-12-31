@@ -137,7 +137,7 @@ lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-
 | Anticorruption Layer | Lớp phiên dịch, không cho từ ngữ của hệ thống ngoài lọt vào | 36 |
 | Read Model | Dữ liệu sắp sẵn để đọc, tách khỏi model để ghi | 36 |
 | Modular Monolith, Vertical Slice, Microservices, Microkernel | Những cách khác để chia một hệ thống thành phần | 37 |
-| Event-Driven, CQRS, Event Sourcing, Saga, Outbox | Những cách khác để lưu dữ liệu và báo tin cho nhau | 37 |
+| Event-Driven, CQRS, Event Sourcing, Saga, Outbox | Những cách khác để lưu dữ liệu và báo tin cho nhau | 35 (Outbox), 37 |
 
 Bây giờ tới việc đầu tiên.
 
