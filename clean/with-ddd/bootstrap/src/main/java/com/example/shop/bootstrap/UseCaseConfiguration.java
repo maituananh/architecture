@@ -1,5 +1,7 @@
 package com.example.shop.bootstrap;
 
+import com.example.shop.ordering.application.boundary.BulkAddOrderLinesInputBoundary;
+import com.example.shop.ordering.application.interactor.BulkAddOrderLinesInteractor;
 import com.example.shop.application.TransactionRunner;
 import com.example.shop.inventory.api.InventoryApi;
 import com.example.shop.inventory.application.boundary.ManageProductsInputBoundary;
@@ -96,6 +98,12 @@ class UseCaseConfiguration {
     AddOrderLineInputBoundary addOrderLine(
             OrderGateway orders, InventoryApi inventory, TransactionRunner transaction) {
         return new AddOrderLineInteractor(orders, inventory, transaction);
+    }
+
+    @Bean
+    BulkAddOrderLinesInputBoundary bulkAddOrderLines(
+            OrderGateway orders, InventoryApi inventory, TransactionRunner transaction) {
+        return new BulkAddOrderLinesInteractor(orders, inventory, transaction);
     }
 
     @Bean
