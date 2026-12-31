@@ -11,7 +11,8 @@
 Chương 9 nói phải hỏi thủ kho. Chương 10 nói nên hỏi về phần nào trước. Chương này ngồi xuống hỏi thật.
 
 Evans gọi việc này là *knowledge crunching*, nhào nặn kiến thức: lập trình viên và người nghiệp vụ cùng ngồi, hỏi, vẽ, thử,
-bỏ, làm lại, cho tới khi ra được một model dùng được. Có vài cách làm quen thuộc. Ta đi từ cách đơn giản nhất:
+bỏ, làm lại, cho tới khi ra được một model dùng được. Có vài cách làm quen thuộc. Bắt đầu bằng cách ai cũng làm được, là
+ngồi nói chuyện:
 
 | Cách | Hợp khi | Mục |
 |------|---------|-----|
@@ -19,14 +20,15 @@ bỏ, làm lại, cho tới khi ra được một model dùng được. Có vài
 | Event Storming | Cả nhóm phải cùng thấy một quy trình dài | 3 |
 | Domain Storytelling | Chưa rõ ai làm gì với ai | 4 |
 | Example Mapping | Sắp viết code cho một tính năng nhỏ | 5 |
-| Từ giấy tới code | Đã hỏi xong | 6 |
+
+Hỏi xong thì mục 6 đi từ giấy tới code.
 
 ## 1. Một buổi nói chuyện
 
 Một tuần sau vụ bán lố cho Bình ở chương 9, bạn mời người bán và thủ kho ngồi lại một tiếng. Bạn mời **cả hai cùng lúc**.
 Đọc xong bạn sẽ thấy vì sao.
 
-Cột bên phải là điều bạn ghi vào sổ. Đừng lướt qua nó: mỗi dòng ở đó sẽ thành một thứ trong code ở mục 6.
+Cột bên phải là điều bạn ghi vào sổ. Đừng lướt qua nó: phần lớn các dòng ở đó sẽ thành một thứ trong code ở mục 6.
 
 **Cảnh 1. Kể một đơn, từ đầu tới cuối**
 
@@ -46,8 +48,8 @@ Cột bên phải là điều bạn ghi vào sổ. Đừng lướt qua nó: mỗ
 
 | | Lời | Ghi vào sổ |
 |---|-----|------------|
-| 10 | **Bạn:** Tuần trước mình viết "xác nhận thì trừ kho" rồi bán lố. Lúc khách xác nhận, trong kho có chuyện gì xảy ra? | |
-| 11 | **Thủ kho:** Chẳng có gì. Áo vẫn nằm trên kệ. | |
+| 10 | **Bạn:** Hôm trước thủ kho bảo mình: khách xác nhận thì áo vẫn nằm trên kệ. Bên bán hàng có biết vậy không? | |
+| 11 | **Người bán:** Ủa, mình tưởng bấm xác nhận là trừ kho luôn? | **Hiểu khác nhau** từ lâu, mà không ai biết |
 | 12 | **Bạn:** Hồi chưa có phần mềm, làm sao biết áo nào có người mua rồi? | |
 | 13 | **Thủ kho:** Mình dán tên khách lên áo. Dán rồi là hàng giữ, đừng ai lấy. | Từ mới: *giữ hàng* |
 | 14 | **Bạn:** Còn "trừ kho" là lúc nào? | |
@@ -91,38 +93,41 @@ Cột bên phải là điều bạn ghi vào sổ. Đừng lướt qua nó: mỗ
 | 42 | **Bạn:** Khách cần 20.000 cái thật thì gọi cho ai? | |
 | 43 | **Người bán:** Chưa ai hỏi bao giờ. Để mình nghĩ. | **Chưa biết** |
 
-**Cảnh 5. Khi không thu được tiền**
+**Cảnh 5. Thu tiền, và khi không thu được**
 
 | | Lời | Ghi vào sổ |
 |---|-----|------------|
-| 44 | **Bạn:** Không thu được tiền thì sao? | |
-| 45 | **Người bán:** Báo khách là thẻ bị từ chối, thử thẻ khác. | Từ mới: *bị từ chối* |
-| 46 | **Bạn:** Có phải đặt lại từ đầu không? | |
-| 47 | **Người bán:** Không, đơn vẫn còn đó. | |
-| 48 | **Thủ kho:** Nhưng gỡ tên khách ra khỏi áo nhé. Chưa có tiền thì thôi giữ. | Từ mới: *thôi giữ*. Quy tắc R11 |
-| 49 | **Bạn:** Còn nếu ngân hàng không trả lời? Không biết thu được hay chưa. | |
-| 50 | **Người bán:** Cái đó khác chứ, đâu phải tại thẻ! Mà đừng thu thêm lần nữa. Khách mất tiền hai lần là chết. | *Bị từ chối* khác *không trả lời*. Quy tắc R12 |
-| 51 | **Bạn:** Vậy lúc đó đơn đang ở bước nào, có giữ hàng không? | |
-| 52 | **Người bán:** ... Chịu. Để hỏi kế toán. | **Chưa biết** |
+| 44 | **Bạn:** Thu tiền trước, hay giữ hàng trước? | |
+| 45 | **Thủ kho:** Giữ trước. Thu rồi mới biết hết hàng thì lại phải đi trả tiền. | Thứ tự: giữ hàng, rồi mới thu tiền |
+| 46 | **Bạn:** Không thu được tiền thì sao? | |
+| 47 | **Người bán:** Báo khách là thẻ bị từ chối, thử thẻ khác. | Từ mới: *bị từ chối* |
+| 48 | **Bạn:** Có phải đặt lại từ đầu không? | |
+| 49 | **Người bán:** Không, đơn vẫn còn đó. | |
+| 50 | **Thủ kho:** Nhưng gỡ tên khách ra khỏi áo nhé. Chưa có tiền thì thôi giữ. | Từ mới: *thôi giữ*. Quy tắc R11 |
+| 51 | **Bạn:** Còn nếu ngân hàng không trả lời? Không biết thu được hay chưa. | |
+| 52 | **Người bán:** Cái đó khác chứ, đâu phải tại thẻ! Mà đừng thu thêm lần nữa. Khách mất tiền hai lần là chết. | *Bị từ chối* khác *không trả lời*. Quy tắc R12 |
+| 53 | **Bạn:** Vậy lúc đó đơn đang ở bước nào, có giữ hàng không? | |
+| 54 | **Người bán:** ... Chịu. Để hỏi kế toán. | **Chưa biết** |
 
 **Cảnh 6. Kể lại**
 
 | | Lời | Ghi vào sổ |
 |---|-----|------------|
-| 53 | **Bạn:** Để mình kể lại. Khách xác nhận thì giữ hàng, rồi thu tiền. Thu được thì đơn chốt, kho xuất giao. Thẻ bị từ chối thì thôi giữ. Đúng không? | Kể lại, để họ sửa giúp |
-| 54 | **Thủ kho:** Đúng. Thiếu đoạn cuối: khách nhận được hàng thì đánh dấu là giao xong. | Từ mới: *giao xong*, một bước mình bỏ sót |
-| 55 | **Người bán:** Với lại, huỷ đơn đã thu tiền thì hoàn tiền xong mới được huỷ. | Quy tắc: hoàn tiền trước, huỷ sau (R14) |
+| 55 | **Bạn:** Để mình kể lại. Khách xác nhận thì giữ hàng, rồi thu tiền. Thu được thì đơn chốt, kho xuất giao. Thẻ bị từ chối thì thôi giữ. Đúng không? | Kể lại, để họ sửa giúp |
+| 56 | **Thủ kho:** Đúng. Thiếu đoạn cuối: khách nhận được hàng thì đánh dấu là giao xong. | Từ mới: *giao xong*, một bước mình bỏ sót |
+| 57 | **Người bán:** Với lại, huỷ đơn đã thu tiền thì hoàn tiền xong mới được huỷ. | Quy tắc: hoàn tiền trước, huỷ sau (R14) |
 
-Hôm sau kế toán trả lời câu 51: "Không biết thì coi như chưa xác nhận. Đơn về nháp, gỡ tên ra khỏi áo, rồi gửi lại **đúng
-yêu cầu cũ**. Bên cổng thanh toán nhận ra yêu cầu cũ thì báo lại kết quả cũ, không thu thêm." Bạn đã thấy phần mềm làm đúng
-như vậy ở chương 2, tình huống 2.
+Hôm sau bạn hỏi kế toán câu 53. Kế toán chỉ biết phần tiền: "Cứ gửi lại **đúng yêu cầu cũ**. Bên cổng thanh toán nhận ra thì
+báo lại kết quả cũ, không thu thêm." Nghe vậy, người bán chốt phần còn lại: "Thế thì coi như khách chưa bấm gì. Đơn đang ở
+đâu thì ở đó, áo thì gỡ tên ra." Hai người, mỗi người một nửa câu trả lời. Phần mềm làm đúng như vậy ở chương 2, tình huống
+2.
 
 ### Buổi này được việc nhờ đâu?
 
-- **Hai người cùng ngồi.** Ba chỗ hay nhất (lượt 9, 22, 26) đều là lúc thủ kho nghe người bán nói rồi chen vào. Hỏi riêng từng người
-  thì mỗi người cho bạn một câu trả lời trọn vẹn, và trái nhau.
+- **Hai người cùng ngồi.** Bốn chỗ hay nhất (lượt 9, 11, 22, 26) đều là lúc người này nghe người kia nói, rồi mới biết hai
+  bên hiểu khác nhau. Hỏi riêng từng người thì mỗi người cho bạn một câu trả lời trọn vẹn, và trái nhau.
 - **Hỏi bằng con số.** "Có giới hạn không?" thì nhận được "càng nhiều càng tốt". "Một triệu cái?" thì mới ra 10.000.
-- **Ghi lại cả chỗ chưa biết.** Lượt 43 và 52 không phải thất bại. Lập trình viên tự đoán hai chỗ đó mới là thất bại.
+- **Ghi lại cả chỗ chưa biết.** Lượt 43 và 54 không phải thất bại. Lập trình viên tự đoán hai chỗ đó mới là thất bại.
 - **Kể lại.** Bạn tưởng đã hiểu hết. Kể lại một lần thì lòi ra hai thứ còn thiếu.
 
 Buổi này cũng không lộ ra hết. Trong 14 quy tắc ở chương 2, chưa ai nhắc tới đơn trống (R1), cách tính tổng (R8), mã hàng
@@ -141,9 +146,9 @@ Bạn không cần tài ăn nói. Bạn cần vài câu hỏi dùng đi dùng l�
 | 5 | Ví dụ có 10 cái, đã giữ 2, thì...? | Quy tắc tính toán | 16 |
 | 6 | Hai người cùng làm một lúc thì sao? | Tranh nhau | 18 |
 | 7 | Nhiều nhất là bao nhiêu? Ngay tại mép thì sao? | Giới hạn | 35, 40 |
-| 8 | Không làm được thì sao? | Đường hỏng | 44 |
-| 9 | Không biết là được hay chưa thì sao? | Đường hỏng ít ai nghĩ tới | 49 |
-| 10 | Để mình kể lại, đúng không? | Chỗ còn thiếu | 53 |
+| 8 | Không làm được thì sao? | Đường hỏng | 46 |
+| 9 | Không biết là được hay chưa thì sao? | Đường hỏng ít ai nghĩ tới | 51 |
+| 10 | Để mình kể lại, đúng không? | Chỗ còn thiếu | 55 |
 
 Vài câu nghe hợp lý nhưng nên tránh:
 
@@ -160,8 +165,9 @@ Vài câu nghe hợp lý nhưng nên tránh:
 
 Buổi nói chuyện rất tốt, nhưng chỉ có ba người. Bạn chép lại thành 12 trang và gửi cho cả công ty. Không ai đọc hết.
 
-Tuần sau, người trực điện thoại hỏi: "Khách gọi lên bảo thẻ bị từ chối, mình nói gì với họ?" Người bán tưởng phần mềm đã báo
-khách. Bạn tưởng người bán sẽ gọi. Mỗi người biết một khúc, và không ai thấy cả con đường, nên không ai thấy chỗ đứt.
+Tuần sau, người trực điện thoại hỏi: "Khách gọi lên bảo thẻ bị từ chối, mình nói gì với họ?" Bạn, người bán và thủ kho đều
+biết câu trả lời; nó nằm ở trang 9. Năm người còn lại trong công ty thì không. Mỗi người biết một khúc của mình, và không ai
+thấy cả con đường.
 
 ### Vì sao nó ra đời
 
@@ -204,26 +210,31 @@ Trên tường thật, thời gian chạy từ trái sang phải. Trang sách h�
 ```mermaid
 flowchart LR
     accTitle: Bước 1. Dán hết sự kiện, chưa cần thứ tự
-    a["Đơn đã xuất giao"] ~~~ b["Đơn đã tạo"] ~~~ c["Hàng đã giữ"]
-    d["Áo đã vào đơn"] ~~~ e["Đơn đã xác nhận"] ~~~ f["Hàng đã thôi giữ"]
-    g["Hàng đã rời kho"] ~~~ h["Đơn đã huỷ"]
+    a["Hàng đã rời kho"] ~~~ b["Đơn đã tạo"] ~~~ c["Hàng đã giữ"]
+    d["Tiền đã thu"] ~~~ e["Đơn đã giao xong"] ~~~ f["Hàng đã thôi giữ"]
+    g["Đơn đã huỷ"] ~~~ h["Áo đã vào đơn"] ~~~ i["Tiền đã hoàn"]
+    k["Đơn đã xác nhận"] ~~~ l["Đơn đã xuất giao"]
     classDef sukien fill:#fbd2a5,stroke:#c07a2c
-    class a,b,c,d,e,f,g,h sukien
+    class a,b,c,d,e,f,g,h,i,k,l sukien
 ```
 
-**Bước 2. Xếp theo thời gian.** Bây giờ mới cãi nhau: "đơn xác nhận trước hay giữ hàng trước?" Trả lời được câu đó là đã
-hiểu thêm nghiệp vụ rồi.
+**Bước 2. Xếp theo thời gian.** Bây giờ mới cãi nhau: "thu tiền trước hay giữ hàng trước?" Có người bán và thủ kho ở đó nên
+câu này xong trong một phút (lượt 45), và cả phòng cùng nghe được lý do.
 
 ```mermaid
 flowchart LR
-    accTitle: Bước 2. Xếp theo thời gian, từ trên xuống
+    accTitle: Bước 2. Xếp theo thời gian, từ trên xuống. Hàng "huỷ" là lối rẽ
     a1["Đơn đã tạo"] --> a2["Áo đã vào đơn"]
-    b1["Hàng đã giữ"] --> b2["Đơn đã xác nhận"]
-    c1["Đơn đã xuất giao"] --> c2["Hàng đã rời kho"]
-    d1["Đơn đã huỷ"] --> d2["Hàng đã thôi giữ"]
+    b1["Hàng đã giữ"] --> b2["Tiền đã thu"] --> b3["Đơn đã xác nhận"]
+    d1["Hàng đã thôi giữ"] --> d2["Tiền đã hoàn"] --> d3["Đơn đã huỷ"]
+    c1["Hàng đã rời kho"] --> c2["Đơn đã xuất giao"]
+    f1["Đơn đã giao xong"]
     classDef sukien fill:#fbd2a5,stroke:#c07a2c
-    class a1,a2,b1,b2,c1,c2,d1,d2 sukien
+    class a1,a2,b1,b2,b3,c1,c2,d1,d2,d3,f1 sukien
 ```
+
+Hàng thứ ba, *huỷ*, là một lối rẽ, không phải bước tiếp theo của hàng thứ hai. Nó nằm trên hàng *xuất giao* vì hàng rời kho
+rồi thì không huỷ được nữa.
 
 **Bước 3. Hỏi "vì đâu mà có việc này?"** Trước mỗi nhóm sự kiện, dán thêm tờ xanh (lệnh) và tờ vàng (người ra lệnh). Đọc to
 từng hàng: *khách xác nhận, hàng được giữ, đơn được xác nhận*. Nghe xuôi tai là được.
@@ -232,41 +243,46 @@ từng hàng: *khách xác nhận, hàng được giữ, đơn được xác nh�
 flowchart LR
     accTitle: Bước 3. Thêm người (vàng) và lệnh (xanh)
     p1["Khách"] --> l1["Đặt đồ"] --> a1["Đơn đã tạo"] --> a2["Áo đã vào đơn"]
-    p2["Khách"] --> l2["Xác nhận"] --> b1["Hàng đã giữ"] --> b2["Đơn đã xác nhận"]
-    p3["Thủ kho"] --> l3["Xuất giao"] --> c1["Đơn đã xuất giao"] --> c2["Hàng đã rời kho"]
-    p4["Khách"] --> l4["Huỷ đơn"] --> d1["Đơn đã huỷ"] --> d2["Hàng đã thôi giữ"]
+    p2["Khách"] --> l2["Xác nhận"] --> b1["Hàng đã giữ"] --> b2["Tiền đã thu"] --> b3["Đơn đã xác nhận"]
+    p3["Khách"] --> l3["Huỷ đơn"] --> d1["Hàng đã thôi giữ"] --> d2["Tiền đã hoàn"] --> d3["Đơn đã huỷ"]
+    p4["Thủ kho"] --> l4["Xuất giao"] --> c1["Hàng đã rời kho"] --> c2["Đơn đã xuất giao"]
+    p5["Thủ kho"] --> l5["Báo giao xong"] --> f1["Đơn đã giao xong"]
     classDef sukien fill:#fbd2a5,stroke:#c07a2c
     classDef lenh fill:#cfe3fb,stroke:#4a78b0
     classDef nguoi fill:#fff7c2,stroke:#b7a53a
-    class a1,a2,b1,b2,c1,c2,d1,d2 sukien
-    class l1,l2,l3,l4 lenh
-    class p1,p2,p3,p4 nguoi
+    class a1,a2,b1,b2,b3,c1,c2,d1,d2,d3,f1 sukien
+    class l1,l2,l3,l4,l5 lenh
+    class p1,p2,p3,p4,p5 nguoi
 ```
 
 **Bước 4. Đánh dấu chỗ nóng.** Chỗ nào cãi quá hai phút, hoặc ai cũng nhìn nhau, thì dán tờ hồng rồi đi tiếp. Đừng giải
-ngay, kẻo cả phòng kẹt ở một chỗ.
+ngay, kẻo cả phòng kẹt ở một chỗ. Nhiều tờ hồng sẽ tự có lời giải khi bức tường đã đủ. (Hình chỉ vẽ hai hàng có tờ hồng.)
 
 ```mermaid
 flowchart LR
-    accTitle: Bước 4. Chỗ cãi nhau, chỗ chưa biết: giấy hồng
-    p1["Khách"] --> l1["Đặt đồ"] --> a1["Đơn đã tạo"] --> a2["Áo đã vào đơn"]
-    p2["Khách"] --> l2["Xác nhận"] --> b1["Hàng đã giữ"] --> b2["Đơn đã xác nhận"]
-    l2 -.-> h1["Không thu được tiền thì sao?"]
-    p3["Thủ kho"] --> l3["Xuất giao"] --> c1["Đơn đã xuất giao"] --> c2["Hàng đã rời kho"]
-    p4["Khách"] --> l4["Huỷ đơn"] --> d1["Đơn đã huỷ"] --> d2["Hàng đã thôi giữ"]
-    l4 -.-> h2["Xuất giao rồi có huỷ được?"]
+    accTitle: Bước 4. Chỗ nóng: giấy hồng
+    p2["Khách"] --> l2["Xác nhận"] --> b1["Hàng đã giữ"] --> b2["Tiền đã thu"] --> b3["Đơn đã xác nhận"]
+    l2 -.-> h1["Thẻ bị từ chối thì nói gì với khách?"]
+    p3["Khách"] --> l3["Huỷ đơn"] --> d1["Hàng đã thôi giữ"] --> d2["Tiền đã hoàn"] --> d3["Đơn đã huỷ"]
+    l3 -.-> h2["Gói rồi mà khách huỷ thì ai mở gói?"]
     classDef sukien fill:#fbd2a5,stroke:#c07a2c
     classDef lenh fill:#cfe3fb,stroke:#4a78b0
     classDef nguoi fill:#fff7c2,stroke:#b7a53a
     classDef hoi fill:#f9c6d3,stroke:#b5476a
-    class a1,a2,b1,b2,c1,c2,d1,d2 sukien
-    class l1,l2,l3,l4 lenh
-    class p1,p2,p3,p4 nguoi
+    class b1,b2,b3,d1,d2,d3 sukien
+    class l2,l3 lenh
+    class p2,p3 nguoi
     class h1,h2 hoi
 ```
 
-Tờ hồng thứ nhất là câu của người trực điện thoại. Cả nhóm bàn, và một sự kiện chưa ai dán hiện ra: **Thẻ đã bị từ chối**.
-Tờ thứ hai thủ kho trả lời được ngay: không.
+Dán hết một vòng rồi mới quay lại hai tờ hồng:
+
+- **Tờ thứ nhất** là câu của người trực điện thoại. Cả phòng nhìn quanh: trên tường chưa có tờ nào tên là *Thẻ đã bị từ
+  chối*. Người bán dán nó lên, thủ kho dán tiếp *Hàng đã thôi giữ* ngay sau đó. Giờ thì người trực điện thoại tự đọc được
+  câu trả lời: "Đơn của mình vẫn còn, anh chị thử thẻ khác nhé. Nhưng nhanh giúp em, vì cửa hàng không giữ áo nữa."
+- **Tờ thứ hai** là của người gói hàng. Buổi nói chuyện hôm trước không ai nghĩ tới, vì hôm đó không có người gói hàng. Hôm
+  nay cũng chưa ai trả lời được. Ghi lên tờ giấy: "thủ kho, trước thứ Sáu", rồi để đó. Trong repo cũng chưa có câu trả lời
+  cho nó.
 
 **Bước 5. Tìm sự kiện bản lề.** Tạm cất giấy vàng, giấy xanh. Nhìn cả dòng và hỏi: qua tờ nào thì câu chuyện sang chương
 mới, người khác vào việc?
@@ -274,50 +290,56 @@ mới, người khác vào việc?
 ```mermaid
 flowchart LR
     accTitle: Bước 5. Sự kiện bản lề, viền đậm: qua đó thì câu chuyện sang chương mới
-    a1["Đơn<br/>đã tạo"] --> a2["Áo đã<br/>vào đơn"] --> b1["Hàng<br/>đã giữ"] --> b2["Đơn đã<br/>xác nhận"] --> c1["Đơn đã<br/>xuất giao"] --> c2["Hàng đã<br/>rời kho"]
-    b1 --> x1["Thẻ đã bị<br/>từ chối"] --> d2["Hàng đã<br/>thôi giữ"]
-    b2 --> d1["Đơn<br/>đã huỷ"] --> d2
+    a2["Áo đã<br/>vào đơn"] --> b1["Hàng<br/>đã giữ"] --> b3["Đơn đã<br/>xác nhận"] --> c2["Đơn đã<br/>xuất giao"] --> f1["Đơn đã<br/>giao xong"]
+    b1 --> x1["Thẻ đã bị<br/>từ chối"] --> d1["Hàng đã<br/>thôi giữ"]
+    b3 --> d3["Đơn<br/>đã huỷ"]
     classDef sukien fill:#fbd2a5,stroke:#c07a2c
     classDef banle fill:#f39a3d,stroke:#7a3d00,stroke-width:4px
-    class a1,a2,b1,c2,d1,d2,x1 sukien
-    class b2,c1 banle
+    class a2,b1,f1,x1,d1,d3 sukien
+    class b3,c2 banle
 ```
 
-*Đơn đã xác nhận* là một bản lề: trước đó là chuyện của khách, sau đó kho bắt đầu gói hàng. *Đơn đã xuất giao* là bản lề thứ
-hai: qua đó thì không quay lại được nữa. Tiếng Anh gọi chúng là *pivotal events*. Mỗi quy trình thường chỉ có vài cái.
+(Hình lược bớt vài tờ cho vừa trang.) *Đơn đã xác nhận* là một bản lề: trước đó là chuyện của khách, sau đó kho bắt đầu gói
+hàng. *Đơn đã xuất giao* là bản lề thứ hai: qua đó thì không quay lại được nữa. Tiếng Anh gọi chúng là *pivotal events*. Mỗi
+quy trình thường chỉ có vài cái.
 
-**Bước 6. Khoanh vùng.** Gom những tờ dùng chung một bộ từ, do cùng một người lo.
+**Bước 6. Khoanh vùng.** Bản lề cắt câu chuyện theo *thời gian*. Bước này cắt theo *từ ngữ*: gom những tờ nói về cùng một thứ.
 
 ```mermaid
 flowchart LR
     accTitle: Bước 6. Khoanh vùng: mỗi vùng có một bộ từ riêng
     subgraph BH["Bán hàng, nói về đơn"]
         direction TB
-        a1["Đơn đã tạo"] ~~~ a2["Áo đã vào đơn"] ~~~ b2["Đơn đã xác nhận"] ~~~ c1["Đơn đã xuất giao"] ~~~ d1["Đơn đã huỷ"]
+        a1["Đơn đã tạo"] ~~~ a2["Áo đã vào đơn"] ~~~ b3["Đơn đã xác nhận"] ~~~ d3["Đơn đã huỷ"] ~~~ c2["Đơn đã xuất giao"] ~~~ f1["Đơn đã giao xong"]
     end
     subgraph K["Kho, nói về hàng"]
         direction TB
-        b1["Hàng đã giữ"] ~~~ d2["Hàng đã thôi giữ"] ~~~ c2["Hàng đã rời kho"]
+        b1["Hàng đã giữ"] ~~~ d1["Hàng đã thôi giữ"] ~~~ c1["Hàng đã rời kho"]
     end
-    subgraph T["Cổng thu tiền, bên ngoài"]
+    subgraph T["Cổng thanh toán, bên ngoài"]
         direction TB
-        t1["Tiền đã thu"] ~~~ x1["Thẻ đã bị từ chối"]
+        b2["Tiền đã thu"] ~~~ x1["Thẻ đã bị từ chối"] ~~~ d2["Tiền đã hoàn"]
     end
     BH -->|"nhờ giữ, nhờ xuất"| K
-    BH -->|"nhờ thu"| T
+    BH -->|"nhờ thu, nhờ hoàn"| T
     classDef sukien fill:#fbd2a5,stroke:#c07a2c
     classDef banle fill:#f39a3d,stroke:#7a3d00,stroke-width:4px
     classDef vung fill:#eef7ef,stroke:#2f7d4f
     classDef ngoai fill:#ffffff,stroke:#5b6673
-    class a1,a2,b1,c2,d1,d2,x1,t1 sukien
-    class b2,c1 banle
+    class a1,a2,b1,b2,c1,d1,d2,d3,x1,f1 sukien
+    class b3,c2 banle
     class BH,K vung
     class T ngoai
 ```
 
-Bên trái, mọi tờ đều nói về *đơn*. Bên phải phía trên, mọi tờ đều nói về *hàng*. Đây là lần thứ hai ranh giới giữa bán hàng
-và kho hiện ra; lần đầu là lượt 26, khi thủ kho nói "giá thì mình không quan tâm". Hai cách tìm khác nhau cùng chỉ vào một
-chỗ thì đáng tin hơn. Chương 13 dựng ranh giới đó thành code.
+Bên trái, mọi tờ đều nói về *đơn*. Bên phải phía trên, mọi tờ đều nói về *hàng*. Để ý *Đơn đã xuất giao*: thủ kho là người
+bấm nút, nhưng tờ giấy nói về đơn, nên nó nằm bên bán hàng. Ai làm và nói về cái gì mà lệch nhau thì theo *nói về cái gì*.
+
+Hai cách cắt gặp nhau ở bản lề. Tới *xác nhận*, bán hàng phải nhờ kho giữ và nhờ cổng thu. Tới *xuất giao*, lại nhờ kho
+xuất. Bản lề là chỗ các vùng phải nói chuyện với nhau, nên cũng là chỗ đáng thiết kế kỹ nhất.
+
+Đây là lần thứ hai ranh giới giữa bán hàng và kho hiện ra; lần đầu là lượt 26, khi thủ kho nói "giá thì mình không quan
+tâm". Hai cách tìm khác nhau cùng chỉ vào một chỗ thì đáng tin hơn. Chương 13 dựng ranh giới đó thành code.
 
 ### Đừng nhầm với
 
@@ -325,12 +347,12 @@ chỗ thì đáng tin hơn. Chương 13 dựng ranh giới đó thành code.
 |-------------|------------|
 | Sơ đồ luồng xử lý (flowchart) | Flowchart vẽ *máy làm gì, rẽ nhánh nào*. Tường giấy kể *chuyện gì đã xảy ra*, và ai cũng dán được |
 | Buổi họp lấy yêu cầu | Ở đó một người hỏi, một người trả lời. Ở đây mọi người cùng dán, cùng cãi |
-| Phần mềm chạy bằng sự kiện | Dán giấy cam không có nghĩa là code phải gửi tin. Trong bản Clean, mọi tờ cam ở trên chỉ thành trạng thái, dòng hàng hoặc con số, không có class sự kiện nào |
+| Phần mềm chạy bằng sự kiện | Dán giấy cam không có nghĩa là code phải gửi tin. Trong bản Clean, mọi tờ cam ở trên chỉ thành trạng thái, dòng hàng hoặc con số. (Bản Hexagonal có thêm class riêng cho vài sự kiện, như `OrderConfirmed`; chương 35 dạy cách đó) |
 | Thiết kế database | Giấy ghi *hành vi*, không ghi bảng và cột |
 
 ### Trước và sau
 
-Trước, nhóm chỉ có một câu:
+Trước, ai không dự buổi nói chuyện thì chỉ biết một câu:
 
 > Khách xác nhận đơn thì trừ kho.
 
@@ -363,14 +385,14 @@ Và hai lối ra đó có mặt trong code, đúng thứ tự trên tường:
         };
 ```
 
-Nhánh `Declined` chính là tờ giấy hồng ở bước 4.
+Nhánh `Declined` chính là hai tờ cam vừa dán thêm ở bước 4.
 
 ### Được gì, mất gì
 
 | Được | Bằng chứng |
 |------|------------|
-| Thấy chỗ thiếu trước khi viết code | Yêu cầu một dòng không nhắc tới thẻ bị từ chối. Tờ hồng ở bước 4 thì có |
-| Mọi người nhìn cùng một bức tranh | Người trực điện thoại thấy được khúc trước và khúc sau của mình |
+| Thấy chỗ thiếu trước khi viết code | "Gói rồi mà khách huỷ thì ai mở gói?" Câu này buổi nói chuyện ba người không lộ ra |
+| Điều ba người biết thành điều tám người thấy | Người trực điện thoại tự đọc ra câu trả lời cho khách, khỏi mở trang 9 |
 | Gợi ý được ranh giới | Bước 6 tách bán hàng khỏi kho, trước khi có class nào |
 
 | Mất | Bằng chứng |
@@ -418,13 +440,15 @@ hàng. Bốn luật nhỏ:
 - **Kể một trường hợp cụ thể**, đường suôn sẻ trước. Không có hình thoi "nếu". Trường hợp khác thì vẽ thành truyện khác.
 - **Mỗi người chỉ vẽ một lần**, dù họ làm nhiều việc.
 - **Dùng đúng chữ của người kể**, không dùng chữ của bạn.
-- **Nói rõ đang vẽ hiện tại hay tương lai**: "bây giờ đang làm thế này", hay "có phần mềm thì sẽ thế này". Đừng trộn hai thứ trong một hình.
+- **Nói rõ đang vẽ hiện tại hay tương lai**: "bây giờ đang làm thế này", hay "có phần mềm thì sẽ thế này". Đừng trộn hai thứ
+  trong một hình.
 
 Cách này được gì, mất gì:
 
 - **Được:** rất nhẹ. Một người kể, một người vẽ là bắt đầu được.
 - **Được:** thấy ngay ai phụ thuộc ai. Trong hình, khách không bao giờ nói chuyện thẳng với thủ kho trước khi nhận hàng.
-- **Mất:** mỗi truyện chỉ là một trường hợp. Lượt 45, thẻ bị từ chối, không có mặt trong hình trên. Phải nhớ hỏi rồi vẽ truyện thứ hai.
+- **Mất:** mỗi truyện chỉ là một trường hợp. Lượt 47, thẻ bị từ chối, không có mặt trong hình trên. Phải nhớ hỏi rồi vẽ
+  truyện thứ hai.
 - **Mất:** không thấy quy tắc. Hình không nói "nhiều nhất 10.000".
 
 **Thừa khi** nhóm đã làm việc với nhau lâu và ai cũng biết ai làm gì.
@@ -458,7 +482,8 @@ flowchart TB
     class Q hoi
 ```
 
-- **Vàng:** tính năng đang bàn. **Xanh dương:** một quy tắc. **Xanh lá:** một ví dụ của quy tắc. **Hồng** (bài gốc dùng đỏ): câu chưa ai trả lời được.
+- **Vàng:** tính năng đang bàn. **Xanh dương:** một quy tắc. **Xanh lá:** một ví dụ của quy tắc. **Hồng** (bài gốc dùng đỏ):
+  câu chưa ai trả lời được. Coi chừng: vàng và xanh dương ở đây khác nghĩa với mục 3.
 - Người cần có mặt: ít nhất một người viết code, một người lo kiểm thử, một người hiểu nghiệp vụ.
 - Hết 25 phút, nhóm của ông giơ ngón tay cái để biểu quyết: đủ rõ để làm chưa?
 
@@ -468,7 +493,8 @@ to quá, cắt nhỏ. Một quy tắc mà quá nhiều ví dụ: có khi là hai
 Một ví dụ tốt phải có con số và có kết quả. Wynne có một câu đáng nhớ: khi chưa rõ kết quả, bạn không có một ví dụ, bạn có
 một *câu hỏi*. Chuyển nó sang thẻ hồng.
 
-Thẻ xanh lá gần như là một bài test viết sẵn. Đây là thẻ "có 9.999, thêm 2" trong repo:
+Thẻ xanh lá gần như là một bài test viết sẵn. Đây là thẻ "có 9.999, thêm 2" trong repo (`D9` trong tên test là mã một chủ đề
+DDD của repo, bạn bỏ qua cũng được):
 
 <!-- trích: clean/with-ddd/entities/src/test/java/com/example/shop/ordering/domain/OrderTest.java -->
 ```java
@@ -487,7 +513,7 @@ hay dừng ở "bị từ chối", và quên kiểm tra đơn có bị sửa d�
 
 - **Được:** 25 phút, và ra ngay danh sách test.
 - **Được:** câu chưa biết được viết ra giấy, thay vì để lập trình viên tự đoán lúc 5 giờ chiều.
-- **Mất:** chỉ nhìn được một tính năng. Bốn thẻ trên bàn không cho thấy kho có liên quan.
+- **Mất:** chỉ nhìn được một tính năng. Mặt bàn này không cho thấy sau đó, lúc xác nhận, kho phải giữ hàng.
 - **Mất:** cần người nghiệp vụ có mặt thường xuyên, gần như mỗi tính năng một lần.
 
 **Thừa khi** tính năng không có quy tắc nào, ví dụ đổi màu nút.
@@ -514,7 +540,8 @@ Bạn có một cuốn sổ, một bức tường giấy, vài tấm thẻ. Gi�
 | Một danh từ có quy tắc riêng, có thứ phải nhớ | Class |
 | Một động từ: xác nhận, giữ, xuất giao | Method, và có khi một use case |
 | "Không được", "phải", "nhiều nhất" | Một điều kiện, nằm trong class giữ dữ liệu đó |
-| "Đã...": đã xác nhận, đã giao | Một trạng thái, hoặc một class sự kiện |
+| "Đã...": đã xác nhận, đã giao | Một trạng thái |
+| "Xong cái này mới tới cái kia" | Thứ tự các bước trong một use case |
 | Một từ mà hai người hiểu hai kiểu | Hai class, ở hai vùng |
 | Một *người*: khách, thủ kho | Thường không là class. Họ đứng ngoài và ra lệnh |
 
@@ -527,17 +554,22 @@ Bạn có một cuốn sổ, một bức tường giấy, vài tấm thẻ. Gi�
 | Xuất giao rồi thì không huỷ | 9 | Điều kiện | `Order.cancel` |
 | Giữ hàng | 13 | Method | `StockItem.reserve` |
 | Xuất giao, áo ra khỏi kho | 15 | Hai method, ở hai class | `Order.ship`, `StockItem.deduct` |
+| Không hứa một cái cho hai người | 19 | Điều kiện | `StockItem.change` |
+| Giữ cả đơn, hoặc không giữ gì | 23 | Thứ tự các bước | `InventoryService.reserve` |
 | Sản phẩm của thủ kho | 26 | Class | `StockItem` |
 | Sản phẩm trong đơn, bản chụp | 30 | Class | `ProductSnapshot` |
 | Thêm lại thì cộng dồn | 32 | Method | `Order.addLine` |
+| Ngừng bán, không xoá | 34 | Một ô nhớ và một điều kiện | `Product.ensureAvailable` |
 | Nhiều nhất 10.000 mỗi món | 39 | Điều kiện | `Order.requireWithinLimit` |
-| Thẻ bị từ chối | 45 | Một kết quả trả về | `ChargeResult.Declined` |
-| Thôi giữ | 48 | Method | `StockItem.release` |
-| Ngân hàng không trả lời | 50 | Một lỗi | `PaymentUnavailableException` |
-| Giao xong | 54 | Method và trạng thái | `Order.deliver` |
+| Giữ hàng trước, thu tiền sau | 45 | Thứ tự các bước | `ConfirmOrderInteractor` |
+| Thẻ bị từ chối | 47 | Một kết quả trả về | `ChargeResult.Declined` |
+| Thôi giữ | 50 | Method | `StockItem.release` |
+| Cổng thanh toán không trả lời | 52 | Một lỗi | `PaymentUnavailableException` |
+| Giao xong | 56 | Method và trạng thái | `Order.deliver` |
+| Hoàn tiền xong mới được huỷ | 57 | Thứ tự các bước | `CancelOrderInteractor` |
 
-Nhìn hai dòng "bị từ chối" và "không trả lời". Nếu ở lượt 49 bạn không hỏi thêm một câu, cả hai đã thành một `catch` duy
-nhất. Khách mất mạng sẽ nhận tin "thẻ của bạn bị từ chối".
+Nhìn hai dòng "bị từ chối" và "không trả lời". Nếu ở lượt 51 bạn không hỏi thêm một câu, cả hai đã thành một nhánh duy nhất.
+Cổng thanh toán hỏng mà khách lại nhận tin "thẻ của bạn bị từ chối", rồi đi đổi thẻ oan.
 
 ### Cái gì bỏ?
 
@@ -558,8 +590,10 @@ Bạn học một mình, hoặc công ty không cho gặp người dùng. Vẫn 
 
 1. **Tự làm việc đó một lần.** Đặt một đơn thật ở một cửa hàng thật, rồi huỷ. Đếm số bước, chép lại từng chữ họ dùng.
 2. **Tìm một người đã từng làm.** Ai cũng quen một người từng bán hàng qua mạng. Mười câu hỏi ở mục 2 dùng được qua điện thoại.
-3. **Đọc thứ người nghiệp vụ viết cho nhau:** hoá đơn, phiếu xuất kho, chính sách đổi trả, email phàn nàn của khách. Chính sách đổi trả thường là một danh sách quy tắc viết sẵn.
-4. **Tự đóng hai vai trái nhau.** Người bán muốn nhận mọi đơn. Thủ kho không muốn hứa thứ không có. Cho hai vai cãi nhau trên giấy.
+3. **Đọc thứ người nghiệp vụ viết cho nhau:** hoá đơn, phiếu xuất kho, chính sách đổi trả, email phàn nàn của khách. Chính
+   sách đổi trả thường là một danh sách quy tắc viết sẵn.
+4. **Tự đóng hai vai trái nhau.** Người bán muốn nhận mọi đơn. Thủ kho không muốn hứa thứ không có. Cho hai vai cãi nhau
+   trên giấy.
 
 Hỏi một chatbot thì sao? Nó cho bạn câu trả lời trung bình của nhiều cửa hàng, và nói rất trôi chảy. Dùng nó để nghĩ ra *câu
 hỏi* thì tốt. Đừng coi câu trả lời của nó là của cửa hàng bạn.
@@ -572,7 +606,8 @@ sẵn mười câu để hỏi.
 Kịch bản ở mục 1 do tác giả viết ra, khi đã biết trước 14 quy tắc. Người thật nói lan man hơn, quên nhiều hơn, và có hôm
 không tới. Bảng Event Storming ghi trong
 [package-info.java](../clean/with-ddd/entities/src/main/java/com/example/shop/package-info.java) của repo cũng được dựng lại
-*sau* khi có code. Tức là cuốn sách này đi ngược con đường nó khuyên bạn đi, vì nó bắt đầu từ một bài toán đã biết trước lời
+*sau* khi có code. (Mở file thì chỉ xem bảng cuối cùng, và bỏ qua cột Aggregate, tới chương 19 mới học. File đó gọi thủ kho
+là "Nhân viên".) Tức là cuốn sách này đi ngược con đường nó khuyên bạn đi, vì nó bắt đầu từ một bài toán đã biết trước lời
 giải.
 
 Thứ đáng học là thứ tự: câu nói, rồi từ, rồi quy tắc, rồi code. Đừng học theo độ gọn của kịch bản.
@@ -595,12 +630,18 @@ Cuốn sổ của bạn bây giờ đầy những từ mới: đơn nháp, giữ
 
 ## Bài tập
 
-1. **Hỏi thêm.** Người bán đưa bạn một câu: "Khách được trả hàng trong 7 ngày." Dùng mười câu hỏi ở mục 2, viết ra ít nhất sáu câu cụ thể, và ghi sẽ hỏi ai. Câu nào bạn đoán là chưa ai biết?
-2. **Bốn màu thẻ.** Làm Example Mapping cho quy tắc "giữ cả đơn hoặc không giữ gì" (lượt 20 tới 23): một thẻ quy tắc, ít nhất ba ví dụ có con số và kết quả, một câu hỏi còn treo. Rồi mở
-   [OrderConfirmationContract](../contract-tests/src/main/java/com/example/shop/contract/OrderConfirmationContract.java) xem ví dụ nào của bạn đã có test.
-3. **Dán giấy một mình.** Chọn một việc bạn làm hằng tuần (đi khám bệnh, mượn sách, gọi xe). Viết ít nhất tám sự kiện ở thì quá khứ, xếp theo thời gian, tìm một hai sự kiện bản lề, rồi khoanh vùng.
-4. **Đi ngược từ code.** Mở [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) ở bản Hexagonal. Đọc tên method và chú thích, rồi viết lại đoạn hội thoại 6 tới 8 lượt mà
-   từ đó class này có thể đã ra đời.
+1. **Hỏi thêm.** Người bán đưa bạn một câu: "Khách được trả hàng trong 7 ngày." Dùng mười câu hỏi ở mục 2, viết ra ít nhất
+   sáu câu cụ thể, và ghi sẽ hỏi ai. Câu nào bạn đoán là chưa ai biết?
+2. **Bốn màu thẻ.** Làm Example Mapping cho quy tắc "giữ cả đơn hoặc không giữ gì" (lượt 20 tới 23): một thẻ quy tắc, ít
+   nhất ba ví dụ có con số và kết quả, một câu hỏi còn treo. Rồi mở
+   [OrderConfirmationContract](../contract-tests/src/main/java/com/example/shop/contract/OrderConfirmationContract.java) xem
+   ví dụ nào của bạn đã có test.
+3. **Dán giấy một mình.** Chọn một việc bạn làm hằng tuần (đi khám bệnh, mượn sách, gọi xe). Viết ít nhất tám sự kiện ở thì
+   quá khứ, xếp theo thời gian, tìm một hai sự kiện bản lề, rồi khoanh vùng.
+4. **Đi ngược từ code.** Mở
+   [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) ở bản
+   Hexagonal. Đọc tên method và chú thích của từng method (bỏ qua đoạn chú thích đầu class, có nhiều từ chưa học), rồi viết
+   lại đoạn hội thoại 6 tới 8 lượt mà từ đó class này có thể đã ra đời.
 
 ## Tự kiểm tra
 
@@ -614,8 +655,13 @@ Cuốn sổ của bạn bây giờ đầy những từ mới: đơn nháp, giữ
 
 ## Đọc thêm
 
-- Chương 12 đang được viết. Trong lúc chờ, bạn có thể đọc tiếp [phần DDD chiến lược, bản ngắn](khai-niem/5-ddd-chien-luoc.md), từ S4.
-- Alberto Brandolini, [Introducing Event Storming](https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html), 2013. Bài đầu tiên. Nhớ đọc dòng ghi thêm ở đầu bài.
-- DDD Crew, [EventStorming Glossary & Cheat Sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet). Đủ các màu giấy và các kiểu buổi làm việc.
-- Stefan Hofer, Henning Schwentner, [Domain Storytelling: Quick Start Guide](https://domainstorytelling.org/quick-start-guide). Có ví dụ vẽ từng bước.
-- Matt Wynne, [Introducing Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/), 2015. Ngắn, có ảnh chụp mặt bàn thật.
+- Chương 12 đang được viết. Trong lúc chờ, bạn có thể đọc tiếp [phần DDD chiến lược, bản
+  ngắn](khai-niem/5-ddd-chien-luoc.md), từ S4.
+- Alberto Brandolini, [Introducing Event Storming](https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html),
+  2013. Bài đầu tiên. Nhớ đọc dòng ghi thêm ở đầu bài.
+- DDD Crew, [EventStorming Glossary & Cheat Sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet). Đủ các
+  màu giấy và các kiểu buổi làm việc.
+- Stefan Hofer, Henning Schwentner, [Domain Storytelling: Quick Start
+  Guide](https://domainstorytelling.org/quick-start-guide). Có ví dụ vẽ từng bước.
+- Matt Wynne, [Introducing Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/), 2015. Ngắn, có ảnh
+  chụp mặt bàn thật.

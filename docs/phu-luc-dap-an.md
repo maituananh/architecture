@@ -436,7 +436,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
    | Câu hỏi | Dựa trên câu số | Hỏi ai |
    |---------|-----------------|--------|
-   | 7 ngày tính từ lúc nào: lúc đặt, lúc xuất giao, hay lúc khách nhận? | 2 | Người bán |
+   | 7 ngày tính từ lúc nào: lúc đặt, lúc xuất giao, hay lúc khách nhận? | 7 | Người bán |
    | Đơn 3 áo, trả 1 áo có được không? | 5 | Người bán, kế toán |
    | Áo về bị rách thì có nhận không? Có cộng vào kho không? | 8 | Thủ kho |
    | Đúng ngày thứ 7, lúc 23 giờ, có được không? | 7 | Người bán |
@@ -454,8 +454,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    | 10 áo, 1 quần | 2 áo, 5 quần | Không giữ gì. Đang giữ của áo vẫn là 0 |
    | 10 áo, 5 quần | 2 áo, 5 quần | Giữ hết, quần vừa đủ (ngay tại mép) |
 
-   Ví dụ thứ hai là test C4. Câu còn treo, ví dụ: "Có nên hỏi khách bỏ món thiếu rồi mua tiếp không?" Câu đó hiện chưa có
-   trong 14 quy tắc.
+   Ví dụ thứ hai là test C4. Ví dụ thứ nhất và thứ ba **chưa** có contract test riêng: C1 chỉ thử đơn một món, và không test
+   nào thử đúng lúc hàng vừa đủ. Example Mapping hay tìm ra những lỗ như vậy. Câu còn treo, ví dụ: "Có nên hỏi khách bỏ món
+   thiếu rồi mua tiếp không?" Câu đó hiện chưa có trong 14 quy tắc.
 
 3. Không có đáp án chung. Kiểm tra bằng ba câu: mọi tờ đều ở thì quá khứ chưa? Người không biết lập trình đọc có hiểu không? Sự kiện bản lề có phải là chỗ đổi người lo việc
    không? Với việc đi khám bệnh, "Bác sĩ đã kê đơn thuốc" là một bản lề: trước đó là chuyện khám, sau đó là chuyện của nhà thuốc và quầy thu tiền.
