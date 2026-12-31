@@ -1681,3 +1681,31 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 5. Giúp biết phải sửa ở đâu, vì bên bán hàng chỉ đi qua cửa đó. Phải thêm mã chống lặp vào `reserve`, đưa các lỗi của kho vào
    cửa, và chấp nhận không còn transaction chung, lời gọi có thể không có trả lời.
 
+## Chương 37
+
+**Bài tập**
+
+1. Hai cái không cùng loại: Hexagonal nói về xếp code trong một ứng dụng, Event-Driven nói về các phần báo tin cho nhau. Không
+   "chuyển" từ cái này sang cái kia. Viết lại: "Trong ứng dụng viết theo Hexagonal, chúng tôi đổi vài lời gọi trực tiếp giữa
+   các vùng thành sự kiện."
+
+2. Microkernel: lõi đặt một điểm cắm "tính phí giao hàng", mỗi chuỗi viết một plug-in. Cái giá lớn nhất là điểm cắm thành lời
+   hứa với người ngoài, đổi nó là vỡ plug-in của họ. Nhận định thêm của người viết: code của họ chạy trong tiến trình của bạn,
+   nên một plug-in viết ẩu làm chậm hoặc sập cả lõi.
+
+3. Ngược thứ tự: hoàn tiền, rồi nhả hàng và đánh dấu đơn không thành. Hoàn tiền cũng có thể hỏng, nên phải ghi lại đang ở bước
+   nào để thử lại, và không được nhả hàng rồi quên khoản tiền. Trước khi bù, nên hỏi người bán: đặt xe hỏng thì huỷ đơn, hay
+   giữ đơn và đặt lại sau?
+
+4. Không. Một bảng ghi "giá cũ, giá mới, ai, lúc nào" mỗi lần đổi giá là đủ. Event Sourcing đáng tính khi trạng thái phải được
+   giải trình và dựng lại từ lịch sử.
+
+**Tự kiểm tra**
+
+1. Code trong một ứng dụng xếp thế nào; chạy mấy ứng dụng; dữ liệu lưu và truyền thế nào.
+2. Theo từng yêu cầu của người dùng, mỗi lát đi từ web tới database.
+3. Vì ranh giới đúng khó thấy lúc đầu, và sửa ranh giới giữa các service đắt hơn nhiều so với trong một ứng dụng.
+4. Transaction tự rollback. Saga đã commit từng bước, nên phải chạy hành động bù do mình viết, và người khác có thể đã thấy
+   trạng thái giữa chừng.
+5. Domain Event là tin báo một chuyện đã xảy ra, dữ liệu gốc vẫn là trạng thái. Event Sourcing lấy chính chuỗi sự kiện làm dữ
+   liệu gốc.

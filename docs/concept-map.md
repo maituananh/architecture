@@ -130,6 +130,7 @@ và sự kiện vào model của mình.
 | Eventual Consistency (D28) | M3, [chương 35](35-su-kien-va-dung-tre.md#4-eventual-consistency) | [LoyaltyPointsListener](../hexagonal/with-ddd/adapter-in-event/src/main/java/com/example/shop/adapter/event/LoyaltyPointsListener.java) | [LoyaltyPointsTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/LoyaltyPointsTest.java) |
 | Aggregate nhỏ, sửa riêng một transaction (D28) | T9, M7 | [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) | [LoyaltyAccountTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/loyalty/domain/LoyaltyAccountTest.java) |
 | Read Model | M2, [chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model) | [JpaSalesReportQuery](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/reporting/JpaSalesReportQuery.java) | [SalesReportApiTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/SalesReportApiTest.java) |
+| Modular Monolith (mới đi một phần) | M13, [chương 37](37-cac-kien-truc-khac.md#2-modular-monolith) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) | chính nó |
 
 ## Từ code tới khái niệm
 

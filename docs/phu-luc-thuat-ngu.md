@@ -153,3 +153,14 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | bước bù | compensation | Thao tác ngược để gỡ một việc đã commit | 35 |
 | Outbox | Transactional Outbox | Ghi bản tin cùng transaction với dữ liệu, gửi sau | 35 |
 | Read Model | Read Model | Dữ liệu nặn đúng theo câu hỏi để xem, đọc không qua aggregate | 36 |
+| monolith | monolith | Hệ thống đóng gói và triển khai thành một khối | 37 |
+| Modular Monolith | Modular Monolith | Monolith bên trong chia module theo nghiệp vụ, mỗi module có cửa riêng | 37 |
+| lát cắt | Vertical Slice | Mọi thứ của một yêu cầu, từ web tới SQL, để chung một chỗ | 37 |
+| Microkernel | Microkernel, plug-in architecture | Lõi nhỏ đặt điểm cắm, tính năng cắm thêm vào | 37 |
+| Microservices | Microservices | Nhiều service chạy riêng, nói chuyện qua mạng, triển khai độc lập | 37 |
+| Saga | Saga | Chuỗi transaction cục bộ, bước sau hỏng thì chạy bước bù | 37 |
+| hướng sự kiện | Event-Driven | Các phần báo tin cho nhau thay vì gọi nhau | 37 |
+| message broker | message broker | Máy chủ riêng nhận và giao tin giữa các ứng dụng | 37 |
+| CQRS | Command Query Responsibility Segregation | Một model để ghi, model khác để đọc | 37 |
+| Event Sourcing | Event Sourcing | Lưu chuỗi thay đổi, trạng thái được tính ra từ đó | 37 |
+| snapshot | snapshot | Ảnh chụp trạng thái tại một điểm, để khỏi tính lại từ đầu | 37 |

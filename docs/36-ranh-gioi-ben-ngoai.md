@@ -431,4 +431,4 @@ danh mục ở [chương 13](13-bounded-context.md), và đó là tách package,
 
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Anticorruption Layer và Conformist.
 - [ADR 008](adr/008-ranh-gioi-context.md): ranh giới hai vùng của repo, và khi nào xem lại.
-- Chương 37 đang được viết: bản đồ các kiến trúc khác.
+- [Chương 37](37-cac-kien-truc-khac.md): bản đồ các kiến trúc khác.

@@ -819,9 +819,14 @@ Vẫn giữ từ ngày 29/12/2026:
 | Hofer, Schwentner, [Domain Storytelling Quick Start](https://domainstorytelling.org/quick-start-guide) và [trích đoạn sách](https://www.informit.com/articles/article.aspx?p=3129449&seqNum=2); Matt Wynne, [Introducing Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/) (2015) | Chương 11 (đã đọc ngày 31/12/2026) |
 | Vladimir Khorikov: [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/), [Email uniqueness](https://enterprisecraftsmanship.com/posts/email-uniqueness-as-aggregate-invariant/), [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) | Chương 18 |
 | Microsoft, [Validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations) | Chương 18, đối chiếu với Khorikov |
+| Kamil Grzybek, [Modular Monolith: A Primer](https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer) (2019); Jimmy Bogard, [Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/) (2018) | Chương 37 (đã đọc ngày 31/12/2026) |
+| Lewis và Fowler, [Microservices](https://martinfowler.com/articles/microservices.html); Fowler: [Microservice Premium](https://martinfowler.com/bliki/MicroservicePremium.html), [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html), [CQRS](https://martinfowler.com/bliki/CQRS.html), [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html), [Event-Driven](https://martinfowler.com/articles/201701-event-driven.html) | Chương 37 (đã đọc ngày 31/12/2026) |
+| Chris Richardson: [Saga](https://microservices.io/patterns/data/saga.html), [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) | Chương 37 (đã đọc ngày 31/12/2026) |
+| Fowler, [Plugin](https://martinfowler.com/eaaCatalog/plugin.html); Java, [ServiceLoader](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html); Eclipse, [Platform Architecture](https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/guide/arch.htm) | Chương 37, phần Microkernel (đã đọc ngày 31/12/2026) |
 
 Chưa đọc được: *Learning Domain-Driven Design* của Khononov, và hai cuốn sách đầy đủ
-của Evans và Vernon.
+của Evans và Vernon. Cũng chưa đọc được chương Microkernel trong *Software Architecture Patterns* của Mark Richards (trang
+của O'Reilly từ chối máy đọc).
 
 Khi viết: diễn đạt lại bằng lời của sách này và ghi nguồn. Bài của Vernon không cho phép phát hành bản sửa đổi, nên không chép hình
 và không dịch nguyên đoạn.

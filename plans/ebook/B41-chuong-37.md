@@ -8,10 +8,10 @@
 
 ## Việc
 
-- [ ] **B41.1 Ba nhóm:** tổ chức code trong một ứng dụng; chia thành nhiều phần chạy riêng; cách lưu và truyền dữ
+- [x] **B41.1 Ba nhóm:** tổ chức code trong một ứng dụng; chia thành nhiều phần chạy riêng; cách lưu và truyền dữ
   liệu. Một hình cho thấy chúng dùng chung được.
-- [ ] **B41.2 Nhóm một:** Modular Monolith, Vertical Slice, Microkernel.
-- [ ] **B41.3 Nhóm hai và ba:** Microservices, Event-Driven, CQRS, Event Sourcing. Saga và Outbox giải thích ngắn.
+- [x] **B41.2 Nhóm một:** Modular Monolith, Vertical Slice, Microkernel.
+- [x] **B41.3 Nhóm hai và ba:** Microservices, Event-Driven, CQRS, Event Sourcing. Saga và Outbox giải thích ngắn.
 - [ ] **B41.4 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 Mỗi kiến trúc hai tới ba trang, cùng khuôn: vấn đề, sơ đồ, ví dụ với cửa hàng này, ưu, nhược, dấu hiệu cần đến,
