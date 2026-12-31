@@ -8,11 +8,11 @@
 
 ## Việc
 
-- [ ] **B38.1 D17:** ba phương án đặt luật khuyến mãi: trong `Order`, trong application service, trong Domain
+- [x] **B38.1 D17:** ba phương án đặt luật khuyến mãi: trong `Order`, trong application service, trong Domain
   Service. Vì sao chọn cách thứ ba.
-- [ ] **B38.2 Domain Service bị lạm dụng:** một ví dụ kéo hết luật ra khỏi `Order` (minh hoạ), cách nhận ra.
-- [ ] **B38.3 D25:** từ một câu `if` tới Specification, chỉ ra đúng lúc câu `if` hết đủ.
-- [ ] **B38.4 `Order` vẫn giữ luật cuối cùng:** giảm giá không vượt tiền hàng.
+- [x] **B38.2 Domain Service bị lạm dụng:** một ví dụ kéo hết luật ra khỏi `Order` (minh hoạ), cách nhận ra.
+- [x] **B38.3 D25:** từ một câu `if` tới Specification, chỉ ra đúng lúc câu `if` hết đủ.
+- [x] **B38.4 `Order` vẫn giữ luật cuối cùng:** giảm giá không vượt tiền hàng.
 - [ ] **B38.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá

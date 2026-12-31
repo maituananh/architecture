@@ -144,3 +144,6 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | Persistence Ignorance | Persistence Ignorance | Model không chứa dấu vết của việc lưu trữ | 22 |
 | Application Service | Application Service | Class kể các bước của một use case, không tự quyết luật nghiệp vụ | 23 |
 | ràng buộc loại trừ | exclusion constraint | Ràng buộc của PostgreSQL cấm hai dòng "giao nhau", ví dụ hai khung giờ | 24 |
+| Domain Service | Domain Service | Class của model giữ một quy tắc cần nhiều object, không thuộc riêng object nào | 34 |
+| Policy | Policy | Một quy tắc kinh doanh đóng thành object, thay được | 34 |
+| Specification | Specification | Một điều kiện đúng hay sai, có tên, ghép được | 34 |

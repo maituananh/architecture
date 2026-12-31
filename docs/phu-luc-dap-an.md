@@ -1591,3 +1591,40 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 3. Ví dụ: đổi cách lưu không đụng lõi; use case không còn đặt trạng thái; đơn hàng không đụng được tồn kho.
 4. Thứ tự giữa việc hỏi đơn và việc gọi hệ thống ngoài. Phải có test ở use case.
 5. Ví dụ: không quy tắc nào phải nhớ ở hai nơi; object không có vòng đời.
+
+## Chương 34
+
+**Bài tập**
+
+1. Chỉ `DiscountService.java`: thêm một `new Promotion(...)` trong `standard()`, với điều kiện
+   `new MinimumQuantity(new Quantity(5))` và `new Discount.PercentOff(5)`. Test viết cạnh `DiscountServiceTest`, gọi
+   `reprice` trên đơn 4 cái rồi 5 cái.
+
+2. (a) `Order`: chỉ cần dữ liệu của một đơn, và nó chỉ có một trường cho mã. (b) Domain Service: cần địa chỉ của đơn và bảng phí,
+   bảng phí không phải của đơn. Nếu phí phải hỏi hãng vận chuyển qua mạng thì đó là một cửa ra ngoài, application service gọi.
+   (c) Application service cùng với `PaymentAttemptRepository`: phải tra các lần thử đã lưu và canh thứ tự với việc thu tiền.
+
+3. Một record mới hiện thực `OrderSpecification`:
+
+<!-- minh hoạ -->
+```java
+public record MinimumTotalQuantity(Quantity minimum) implements OrderSpecification {
+
+    @Override
+    public boolean isSatisfiedBy(Order order) {
+        return order.lines().stream().mapToLong(line -> line.quantity().value()).sum() >= minimum.value();
+    }
+}
+```
+
+Sửa thêm một chỗ: trong `standard()`, thay `MinimumQuantity` của `GIAM10` bằng điều kiện mới. Test của `domain` vẫn xanh sau khi
+đổi, kể cả test `D25` có tên "một mặt hàng từ 3 món": không đơn nào trong đó có hai dòng, nên nó không phân biệt được hai cách
+hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được.
+
+**Tự kiểm tra**
+
+1. Không nhớ gì giữa các lần gọi; không biết database hay transaction; tên là một việc của nghiệp vụ.
+2. Khi nó chỉ cần dữ liệu của một object hay một aggregate, hoặc khi việc đó chỉ là xếp thứ tự các bước.
+3. Specification chỉ trả lời đúng hay sai. Policy quyết làm gì, ở đây là giảm bao nhiêu.
+4. Khi các điều kiện phải được ghép theo nhiều cách, do từng chương trình chọn.
+5. `DiscountService` tính; `Order.applyDiscount` giữ luật.

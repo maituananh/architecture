@@ -281,4 +281,4 @@ Bảng này là kinh nghiệm, rút từ một bài toán nhỏ. Nó không ph�
 
 - Martin Fowler, [AnemicDomainModel](https://martinfowler.com/bliki/AnemicDomainModel.html), 2003: vì sao model chỉ có
   getter, setter là chịu chi phí mà không được lợi.
-- Chương 34 đang được viết: quy tắc không thuộc riêng object nào.
+- [Chương 34](34-domain-service-policy-specification.md): quy tắc không thuộc riêng object nào.
