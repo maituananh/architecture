@@ -29,10 +29,10 @@ flowchart LR
 |-----|-----------|-------|-----------|-------|
 | Cửa vào của lõi | Không có | `ConfirmOrderInputBoundary` | `ConfirmOrderUseCase` | `OrderApplicationService` |
 | Kể các bước | `OrderService` | `ConfirmOrderInteractor` | `ConfirmOrderService` | `DefaultOrderApplicationService` |
-| Cửa lưu đơn | `OrderJpaRepository` | `OrderGateway` | `OrderRepository` | `OrderRepository` |
-| Lưu đơn thật | Spring Data sinh ra | `JpaOrderGateway` | `JpaOrderPersistenceAdapter` | `JpaOrderRepository` |
+| Cửa lưu đơn | Không có | `OrderGateway` | `OrderRepository` | `OrderRepository` |
+| Đứng sau cửa đó | `OrderJpaRepository`, service gọi thẳng | `JpaOrderGateway` | `JpaOrderPersistenceAdapter` | `JpaOrderRepository` |
 | Cửa thu tiền | Không có | `PaymentGateway` | `PaymentPort` | `PaymentService` |
-| Thu tiền thật | `FakePaymentClient` | `FakePaymentGateway` | `FakePaymentAdapter` | `FakePaymentService` |
+| Cổng thanh toán giả | `FakePaymentClient` | `FakePaymentGateway` | `FakePaymentAdapter` | `FakePaymentService` |
 
 Và các vai đó nằm trong module nào:
 
@@ -41,11 +41,12 @@ Và các vai đó nằm trong module nào:
 | Object đơn hàng | `entities` | `domain` | `domain-model` |
 | Cửa lưu đơn | `use-cases` | `application` | `domain-service` |
 | Cửa thu tiền | `use-cases` | `application` | `application-service` |
-| Bản JPA | `interface-adapters` | `adapter-out-persistence` | `infrastructure` |
+| Class dùng JPA | `interface-adapters` | `adapter-out-persistence` | `infrastructure` |
 | Controller | `interface-adapters` | `adapter-in-web` | `web` |
 | Lắp ráp | `bootstrap` | `bootstrap` | `bootstrap` |
 
-`n-layer` chỉ có một module; mọi thứ cách nhau bằng package.
+`n-layer` chỉ có một module; mọi thứ cách nhau bằng package. Nó không có module lõi, nên khi chương này nói "file lõi" của
+`n-layer` thì đó là `service` và `entity`.
 
 ## 2. Xác nhận đơn, bốn bản
 
@@ -61,10 +62,13 @@ sequenceDiagram
     participant D as Jpa<br/>Repository
     participant T as FakePayment<br/>Client
     W->>S: confirm
-    S->>D: khoá đơn, tra key
-    S->>D: giữ hàng
-    S->>T: charge
-    S->>D: lưu
+    S->>D: 1. Khoá đơn
+    S->>D: 2. Tra key
+    Note over S: 3. Kiểm tra đơn
+    S->>D: 4. Giữ hàng
+    S->>T: 5. Thu tiền
+    Note over S: 6. Đổi trạng thái
+    S->>D: 7. Lưu đơn và key
     S-->>W: kết quả
 ```
 
@@ -78,11 +82,14 @@ sequenceDiagram
     participant D as Order<br/>Gateway
     participant T as Payment<br/>Gateway
     W->>S: confirm
-    S->>D: khoá đơn, tra key
-    S->>D: giữ hàng
-    S->>T: charge
-    S->>D: lưu
-    S-->>W: gọi presenter
+    S->>D: 1. Khoá đơn
+    S->>D: 2. Tra key
+    Note over S: 3. Kiểm tra đơn
+    S->>D: 4. Giữ hàng
+    S->>T: 5. Thu tiền
+    Note over S: 6. Đổi trạng thái
+    S->>D: 7. Lưu đơn và key
+    S-->>W: qua presenter
 ```
 
 Hexagonal:
@@ -95,10 +102,13 @@ sequenceDiagram
     participant D as Order<br/>Repository
     participant T as Payment<br/>Port
     W->>S: confirm
-    S->>D: khoá đơn, tra key
-    S->>D: giữ hàng
-    S->>T: charge
-    S->>D: lưu
+    S->>D: 1. Khoá đơn
+    S->>D: 2. Tra key
+    Note over S: 3. Kiểm tra đơn
+    S->>D: 4. Giữ hàng
+    S->>T: 5. Thu tiền
+    Note over S: 6. Đổi trạng thái
+    S->>D: 7. Lưu đơn và key
     S-->>W: trả kết quả
 ```
 
@@ -112,15 +122,20 @@ sequenceDiagram
     participant D as Order<br/>Repository
     participant T as Payment<br/>Service
     W->>S: confirm
-    S->>D: khoá đơn, tra key
-    S->>D: giữ hàng
-    S->>T: charge
-    S->>D: lưu
+    S->>D: 1. Khoá đơn
+    S->>D: 2. Tra key
+    Note over S: 3. Kiểm tra đơn
+    S->>D: 4. Giữ hàng
+    S->>T: 5. Thu tiền
+    Note over S: 6. Đổi trạng thái
+    S->>D: 7. Lưu đơn và key
     S-->>W: trả kết quả
 ```
 
-Bốn hình gần như một. Thứ tự sáu bước (khoá đơn, tra key, kiểm trạng thái, giữ hàng, thu tiền, lưu) không do kiến trúc quyết,
-mà do bài toán. Cái khác nhìn thấy được trên hình: ba hình sau, giữa use case và database có một cái tên do **lõi** đặt.
+Bốn hình gần như một. Bảy bước, cùng tên như ở [chương 3](03-n-layer.md), không do kiến trúc quyết mà do bài toán. Cái khác
+nhìn thấy được trên hình: ba hình sau, giữa use case và database có một cái tên do **lõi** đặt. Mũi tên "qua presenter" của
+Clean vẽ kỹ ra thì interactor gọi presenter, rồi controller mới hỏi presenter
+([chương 25](25-clean.md#7-đi-theo-một-request-xác-nhận-đơn)).
 
 ## 3. Giống và khác thật sự
 
@@ -187,7 +202,8 @@ khác: GetOrderService
 đã so 13 class
 ```
 
-13 class chứa toàn bộ quy tắc, chỉ 2 khác thật, và đó đúng là hai chỗ Clean dùng presenter.
+13 class chứa gần hết quy tắc nghiệp vụ, chỉ 2 khác thật, và đó đúng là hai chỗ Clean dùng presenter. Bản Onion gom các use
+case thành ba class, nên không so từng class được.
 
 ### Khác nhau ba kiểu
 
@@ -195,24 +211,28 @@ khác: GetOrderService
 |-----------|-------|--------------------------|
 | Tên gọi | `...Interactor` và `...Service`; `...Gateway`, `...Port`, `...Repository` | Không. Đổi tên là xong |
 | Chỗ đặt | Cửa lưu đơn ở `use-cases`, `application` hay `domain-service`; adapter gộp một module hay tách | Có, vì module quyết định compiler chặn được gì |
-| Bản chất | Bên dưới | Có |
+| Bản chất: đổi tên hay chuyển thư mục không xoá được | Bảng dưới | Có |
 
-Những chỗ khác về bản chất, và nguồn của mỗi chỗ:
+Khác về bản chất là khác do **bài gốc** đòi:
 
 | Chỗ khác | Clean | Hexagonal | Onion |
 |----------|-------|-----------|-------|
 | Kết quả đi ra | Use case **gọi** output boundary | Trả về | Trả về |
-| Bên trong lõi | Bài gốc chia vòng: entity, use case | Bài gốc không nói | Bài gốc chia vòng: model, domain service, application |
-| Controller đi thẳng tới cửa lưu | Luật `controllers_do_not_call_gateways` chặn | Không luật nào chặn | Vòng ngoài được gọi mọi vòng trong; repo thêm luật để chặn riêng chỗ này |
+| Bên trong lõi | Chia vòng: entity, use case | Không nói | Chia vòng: model, domain service, application |
+| Vòng ngoài được gọi ai | Vòng trong, theo hình là qua cửa vào | Qua port | Mọi vòng trong |
 
-Ở repo này lõi Hexagonal cũng tách `domain` và `application`, nên nhìn code thì Clean và Hexagonal gần như một. Khác biệt nằm ở
-điều bài gốc **bắt buộc**, không phải ở điều một repo cụ thể đã làm. Còn việc bản Onion gom use case thành ba class là lựa chọn
-của repo, Onion không đòi.
+Còn **máy canh** được gì thì là chuyện của từng repo. Ở đây, bản Clean có luật `controllers_do_not_call_gateways` chặn
+controller đi thẳng tới cửa lưu; bản Onion có luật `web_does_not_call_repositories`; bản Hexagonal thiếu luật tương ứng, nên
+controller tiêm thẳng `OrderRepository` mà build vẫn xanh. Đó là lỗ của repo, không phải của Hexagonal.
+
+Lõi Hexagonal ở đây cũng tách `domain` và `application`, nên nhìn code thì Clean và Hexagonal gần như một. Việc bản Onion gom
+use case thành ba class cũng là lựa chọn của repo, Onion không đòi.
 
 ## 4. Hai thử nghiệm bằng số
 
 Mỗi thử nghiệm làm thật trên một nhánh riêng, không nằm trên `main`. Số lấy từ
-[book/data/experiments.csv](../book/data/experiments.csv). "File" gồm cả file build và cấu hình.
+[book/data/experiments.csv](../book/data/experiments.csv). Cột "file sửa, thêm, xoá" đếm file ngoài test trong thư mục của
+project, gồm cả file build và cấu hình; `settings.gradle.kts` ở gốc repo không được đếm.
 
 ### Đổi JPA sang Spring JDBC
 
@@ -225,17 +245,21 @@ Mỗi thử nghiệm làm thật trên một nhánh riêng, không nằm trên `
 
 Vì sao ra số đó:
 
-- **`n-layer`:** object nghiệp vụ chính là entity JPA, nên bỏ JPA là sửa cả sáu entity. Ba service dựa vào việc Hibernate tự
-  lưu, nên phải thêm lệnh lưu, và compiler không chỉ ra chỗ nào: chỉ test đỏ mới chỉ.
+- **`n-layer`:** object nghiệp vụ chính là entity JPA, nên bỏ JPA là sửa năm entity và một class nhúng. `InventoryService` và
+  `ProductService` dựa vào việc Hibernate tự lưu, nên phải thêm lệnh lưu, và compiler không chỉ ra chỗ nào: chỉ test đỏ mới
+  chỉ.
 - **Ba kiến trúc:** xoá 16 file entity, mapper, interface Spring Data và adapter cũ, viết 5 class mới, sửa build, cấu hình,
-  class cấp mã đơn. Lõi không đổi vì use case đã gọi `save` từ trước; cái giá đó đã trả khi viết gateway.
-- `n-layer` được giữ `spring-data-commons` cho `Page`, `Pageable`. Bỏ nốt thì số của nó còn cao hơn.
+  class cấp mã đơn. Lõi không đổi vì entity JPA là class riêng, và use case vốn đã gọi `save`.
+- `n-layer` được giữ lại thư viện chứa `Page`, `Pageable` của Spring Data. Bỏ nốt thì phải sửa thêm.
 
-Đọc cả hai cột: tổng số file đụng tới, `n-layer` **ít hơn** (19 so với 24).
+Đừng chỉ đọc cột file lõi. Tính tổng số file đụng tới, `n-layer` **ít hơn**: 19 so với 24, trong đó 16 của ba bản kia là file
+xoá.
 
 ### Thêm kênh dòng lệnh
 
-| Bản | File sửa, thêm | File test sửa | File lõi sửa | `add-line -3` |
+Ba lệnh mới: tạo đơn, thêm dòng, xác nhận.
+
+| Bản | File sửa, thêm | File test sửa | File lõi sửa | Thêm -3 cái vào dòng đang có 5 |
 |-----|----------------|---------------|--------------|---------------|
 | `n-layer` | 1, 2 | 1 | 0 | Được nhận |
 | Clean | 1, 3 | 1 | 0 | Bị chặn |
@@ -246,13 +270,24 @@ Vì sao ra số đó:
 
 - **Không bản nào phải sửa lõi**, kể cả `n-layer`: service của nó gọi được từ dòng lệnh y như từ controller.
 - Clean thêm một presenter riêng, vì presenter của web trả body JSON và ném lỗi HTTP.
-- Hexagonal và Onion thêm một **module** mới, nên phải viết file build và khai phụ thuộc. Clean đặt lớp dòng lệnh chung module
+- Hexagonal và Onion thêm một **module** mới, nên phải viết file build và khai phụ thuộc. Clean đặt class nhận lệnh chung module
   `interface-adapters`.
 - Onion phải khai thêm vòng ngoài `cli` cho luật ArchUnit, nên sửa thêm một file test.
-- `n-layer` nhận số lượng âm vì câu kiểm nằm ở annotation trên request của web. Viết câu đó trong service thì cũng chặn được:
-  đây là chỗ đặt câu kiểm, không phải giới hạn của N-Layer. Email sai và địa chỉ rỗng thì lọt ở **cả bốn**.
+- `n-layer` để dòng đơn giảm còn 2, vì câu kiểm "ít nhất 1" nằm ở annotation trên request của web. Dòng **mới** với số âm thì
+  database chặn. Viết câu kiểm trong service thì cũng chặn được: đây là chỗ đặt câu kiểm, không phải giới hạn của N-Layer.
+  Email sai và địa chỉ rỗng thì lọt ở **cả bốn**.
 
-Hai thử nghiệm còn lại, thêm luật mới và thêm chức năng mới, thuộc chuyện DDD, ở chương 33.
+### Thêm luật và thêm chức năng
+
+Hai thử nghiệm nữa làm trên ba kiến trúc; `n-layer` không được thử. Chương 33 đặt chúng cạnh bản có DDD.
+
+| Bản | Thêm luật "đơn không quá 100.000.000đ": file sửa, thêm | Thêm "nhiều dòng một lần": file sửa, thêm |
+|-----|--------------------------------------------------------|-------------------------------------------|
+| Clean | 4, 1 | 3, 4 |
+| Hexagonal | 4, 1 | 3, 4 |
+| Onion | 4, 1 | 3, 1 |
+
+Onion đỡ ba file ở thử nghiệm sau, vì các việc về đơn đã gom vào một class nên không phải tách phần dùng chung ra file mới.
 
 ## 5. Kết luận
 
@@ -273,19 +308,21 @@ onion/without-ddd: 79 file, 1571 dòng code
 
 | Bản | Thắng ở đâu | Thua ở đâu |
 |-----|-------------|------------|
-| `n-layer` | 39 file. Thêm một trường: 6 file, ba bản kia 15 ([chương 31](31-viec-hang-ngay.md#2-thêm-một-trường-phải-mở-những-đâu)). Đổi JPA đụng ít file hơn | Đổi JPA phải sửa 9 file lõi và đỏ 34 test. Test quy tắc cần database |
-| Clean | Lõi không đổi khi đổi JPA. Test use case không cần Spring. Controller đi tắt bị luật chặn | Nhiều file nhất. Presenter không khớp cách Spring MVC trả kết quả |
-| Hexagonal | Như Clean, bớt năm class. Mỗi adapter một module nên adapter không gọi nhau được | Web đi tắt được tới database mà build vẫn xanh |
-| Onion | Ít file nhất trong ba (79) | Ít file là nhờ gom, nên class gom to. Vòng `domain-service` gần rỗng |
+| `n-layer` | 39 file, ít code. Thêm một trường: 6 file kể cả test, ba bản kia 15 ([chương 31](31-viec-hang-ngay.md#2-thêm-một-trường-phải-mở-những-đâu)). Đổi JPA đụng ít file hơn | Đổi JPA phải sửa 9 file lõi và đỏ 34 test. Test quy tắc phải giả repository của Spring Data hoặc bật database |
+| Clean | Lõi không đổi khi đổi JPA. Test use case bằng fake, không cần Spring. Controller đi tắt bị luật chặn | Nhiều file nhất. Presenter không khớp cách Spring MVC trả kết quả |
+| Hexagonal | Lõi và test như Clean, bớt năm class. Mỗi adapter một module nên adapter không gọi nhau được | Controller đi tắt được tới database mà build vẫn xanh |
+| Onion | Ít file nhất trong ba (79). Thêm "nhiều dòng một lần" đụng ít file nhất | Ít file là nhờ gom, nên class gom to. Vòng `domain-service` gần rỗng |
 
-Nói thẳng: ở bài toán cỡ này, **`n-layer` rẻ hơn**: 994 dòng code so với 1571 đến 1799, và thêm một trường chỉ đụng 6 file.
-Ba kiến trúc thắng rõ ở hai việc: đổi cách lưu mà lõi không đổi, và thử quy tắc mà không cần hạ tầng. Dự án không cần hai việc
-đó thì không có số đo nào ở đây ủng hộ việc trả thêm.
+Nói thẳng: ở bài toán cỡ này, **`n-layer` ít code hơn** (994 dòng so với 1571 đến 1799) và thêm một trường rẻ hơn. Ba kiến trúc
+thắng ở hai việc: đổi cách lưu mà lõi không đổi, và thử quy tắc bằng fake đơn giản, 35 test chạy dưới nửa giây
+([chương 25](25-clean.md#10-ưu-điểm)). `n-layer` cũng thử được bằng Mockito, nhưng object giả phải bắt chước Hibernate
+([chương 7](07-kiem-thu.md)). Dự án không cần hai việc đó thì không có số đo nào ở đây ủng hộ việc trả thêm.
 
-Còn chọn **giữa** ba kiến trúc: số đo gần như không phân thắng bại. Chúng khác nhau ở tên gọi, ở điều bài gốc bắt buộc, và ở
-luật bạn chịu viết thêm. Chọn cái nhóm bạn đọc hiểu được, rồi viết luật kiến trúc cho nó.
+Còn chọn **giữa** ba kiến trúc: số đo gần như không phân thắng bại. Chỗ chênh đáng kể là Onion ở "nhiều dòng một lần" và ở số
+file, và cả hai đến từ việc repo gom use case, thứ Clean hay Hexagonal cũng làm được. Chọn cái nhóm bạn đọc hiểu được, rồi viết
+luật kiến trúc cho nó.
 
-Cả bốn lượt thử do một người viết, lượt sau chép lượt trước, trên một bài toán nhỏ. Đừng dùng các con số này để đo công sức.
+Các thử nghiệm đều do một người làm, bản sau chép bản trước, trên một bài toán nhỏ. Đừng dùng các con số này để đo công sức.
 
 ## Lỗi hay gặp
 
@@ -301,8 +338,8 @@ Cả bốn lượt thử do một người viết, lượt sau chép lượt tr�
 1. **Sáu class còn lại.** Sửa lệnh đếm 52 class ở mục 3 để in tên các class **không** giống hệt. Mở chúng ra: khác gì?
 2. **Đổi cổng thanh toán.** Cần thay cổng giả bằng cổng thật. Ở mỗi bản trong bốn bản, bạn viết class gì và phải sửa file nào
    đang có?
-3. **Chỗ đặt câu kiểm.** Ở `n-layer`, sửa để `add-line` với số lượng âm bị từ chối dù gọi từ đâu. Viết test gọi thẳng service
-   trước, thấy nó đỏ.
+3. **Chỗ đặt câu kiểm.** Ở `n-layer`, sửa để `OrderService.addLine` từ chối số lượng âm dù gọi từ đâu. Trước đó viết test gọi
+   thẳng service, thêm -3 cái vào một dòng đang có 5, và thấy nó đỏ.
 
 ## Tự kiểm tra
 

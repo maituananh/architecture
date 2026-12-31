@@ -1544,16 +1544,18 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 **Bài tập**
 
 1. Thêm nhánh `else echo $n` vào câu `if`. Ra `InventoryController`, `OrderController`, `ProductController`,
-   `ReceiveStockResponse`, `SequenceOrderNumberGenerator`, `StockOperations`. Chúng chỉ khác ở tên kiểu mà chúng nhắc tới.
-   Riêng `OrderController` còn khác ở hai method `confirm` và `get`: bản Clean tạo presenter rồi hỏi lại nó.
+   `ReceiveStockResponse`, `SequenceOrderNumberGenerator`, `StockOperations` (tên in ra có đuôi `.java`). Chúng khác ở tên kiểu
+   mà chúng nhắc tới. Riêng `OrderController` còn khác ở cấu trúc: bản Clean tạo presenter ở `confirm` và `get` rồi hỏi lại nó,
+   còn bản Onion nhận một service thay cho nhiều cửa vào.
 
-2. Ở ba kiến trúc: viết một class mới hiện thực `PaymentGateway`, `PaymentPort` hay `PaymentService` ở vòng ngoài, rồi bỏ
-   `@Component` trên class giả. Không file lõi nào đổi. Ở `n-layer` không có interface: `OrderService` khai báo thẳng
-   `FakePaymentClient`, nên hoặc đổi kiểu trong `OrderService`, hoặc tách interface trước rồi mới thay.
+2. Ở ba kiến trúc: viết một class mới hiện thực `PaymentGateway`, `PaymentPort` hay `PaymentService` ở vòng ngoài, đánh dấu
+   `@Component`, và chọn giữa nó và cổng giả bằng profile (cách ở bài tập 1 chương 27). Đừng xoá cổng giả: contract test cần
+   nó. Không file lõi nào đổi. Ở `n-layer` không có interface: `OrderService` khai báo thẳng `FakePaymentClient`, nên phải tách
+   interface trước, hoặc đổi kiểu trong `OrderService`.
 
 3. Trong `OrderService.addLine`, ném `BusinessException` khi `request.quantity()` nhỏ hơn 1, cạnh phép kiểm số lượng tối đa.
-   Test phải bật Spring và database, gọi thẳng `OrderService` với số lượng âm trên một dòng đang có. Annotation trên request vẫn
-   giữ: qua web thì nó trả 400 trước khi tới service.
+   Test dùng `mock()` như bài tập 3 chương 3, dặn `findById` trả một đơn đã có dòng 5 cái; hoặc bật Spring và database.
+   Annotation trên request vẫn giữ: qua web thì nó trả 400 trước khi tới service.
 
 **Tự kiểm tra**
 
