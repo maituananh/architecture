@@ -1038,6 +1038,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    gian" thì nhất quán nhưng phình mãi; chọn "một lịch đặt" thì không ai kiểm được chuyện trùng, phải nhờ ràng buộc của
    database. Cả ba đều bảo vệ được nếu nói rõ cái giá.
 
+   Phòng là một aggregate khác, giữ sức chứa; lịch giữ mã phòng. Sức chứa chỉ được xét lúc đặt, nên đó là điều kiện trước của
+   thao tác đặt, không phải invariant (chương 18): use case hỏi phòng rồi đưa sức chứa vào.
+
 2. Đặt ở `Order`:
 
    <!-- minh hoạ -->
@@ -1064,8 +1067,14 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    Order broken = Order.restore(/* ... */ List.of(line, line), OrderStatus.DRAFT, null, null);
    ```
 
-   `restore` không kiểm luật (chương 17). Tác giả chạy lại: đơn có hai dòng cùng mã. Lưu nó xuống thì database chặn bằng
-   `unique (order_number, sku)`.
+   `restore` không kiểm luật (chương 17). Chuyện lúc lưu thì tuỳ đơn, và tác giả đã chạy thử:
+
+   - Đơn chưa lưu lần nào: database chặn bằng `unique (order_number, sku)`. Gateway báo ra thành
+     `ConcurrentModificationException`, tức "bị người khác sửa": đúng là bị chặn, nhưng lời báo lạc đề.
+   - Đơn đã lưu và đã có dòng mã đó: tệ hơn. Mapper ghép dòng theo mã nên chỉ còn một dòng, trong khi cột `total` ghi tổng của
+     cả hai (dòng giá 1.000 thì cột ghi 2.000). Không có lỗi nào.
+
+   Đường này chỉ đi được qua `restore`, là cửa dành cho repository. API không tới được.
 
 4. Giữ số dư trong tài khoản, và chỉ tra riêng dòng của đơn đang cộng để biết đã cộng chưa. Mất: số dư và sổ có thể lệch, tức
    là có thêm một invariant phải canh; và aggregate không còn tự đứng được trong bộ nhớ, việc "đã cộng chưa" phải hỏi database.

@@ -22,8 +22,9 @@
 
 ### Chuyện hỏng
 
-Ba luật của chương 18 nói về *đơn và các dòng cùng lúc*: mỗi dòng tối đa 10.000, mỗi mặt hàng một dòng, tổng bằng tổng các
-dòng. Một `OrderLine` không tự kiểm được: nó không biết có dòng nào khác.
+Ba luật của chương 18 nói về *đơn và các dòng cùng lúc*: mỗi dòng tối đa 10.000 tính cả khi cộng dồn, mỗi mặt hàng một dòng,
+tổng bằng tổng các dòng. Một `OrderLine` không tự lo được: nó không biết đơn đã có dòng nào cùng mặt hàng, cũng không biết
+các dòng khác giá bao nhiêu.
 
 Vậy nếu code khác cầm được một dòng và sửa thẳng số lượng thì sao? Chương 15 đã cho xem: số lượng đổi, tổng đứng yên, đơn đã
 xác nhận cũng đổi được.
@@ -48,7 +49,7 @@ flowchart LR
         O["<b>Order</b><br/>root"] --> L1["dòng AO-THUN"]
         O --> L2["dòng QUAN-JEAN"]
     end
-    UC -.-x L1
+    UC -. "không sửa thẳng" .-x L1
     classDef r fill:#d9efdc,stroke:#2f7d4f
     class O r
 ```
@@ -67,7 +68,7 @@ flowchart LR
 **Trước,** `n-layer`: `getLines()` trả đúng danh sách bên trong, và `OrderLine` có `setQuantity` công khai. Ai cầm `Order` là
 cầm luôn từng dòng.
 
-**Sau,** `clean/with-ddd`: ba chốt.
+**Sau,** `clean/with-ddd`: hai chốt.
 
 Chốt 1, danh sách lấy ra là bản chép không sửa được:
 
@@ -78,9 +79,9 @@ Chốt 1, danh sách lấy ra là bản chép không sửa được:
     }
 ```
 
-Chốt 2, dòng đơn là `record`, không có setter.
+Chốt 2, dòng đơn là `record`: cầm được một dòng cũng không đổi được gì bên trong nó.
 
-Chốt 3, method duy nhất tạo ra dòng với số lượng mới thì không công khai:
+`OrderLine` còn có `withQuantity`, method cho ra dòng mới với số lượng khác, để không công khai:
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/OrderLine.java -->
 ```java
@@ -89,29 +90,23 @@ Chốt 3, method duy nhất tạo ra dòng với số lượng mới thì không
     }
 ```
 
+Đó là cho gọn, không phải thứ giữ luật: gọi được thì cũng chỉ nhận về một dòng rời, đơn không đổi.
+
 ### Thử phá
 
-Gọi `withQuantity` từ một use case thì không compile được:
+Bỏ chốt 1: cho `lines()` trả thẳng danh sách bên trong (`return lines;`), rồi chạy test của module `entities`:
 
 ```bash
-./gradlew :clean:with-ddd:use-cases:compileJava
+./gradlew :clean:with-ddd:entities:test
 ```
-
-```text
-RemoveOrderLineInteractor.java:26: error: withQuantity(Quantity) is not public in OrderLine; cannot be accessed from outside package
-                    order.lines().getFirst().withQuantity(new com.example.shop.sharedkernel.Quantity(5));
-                                            ^
-```
-
-Còn nếu `lines()` trả thẳng danh sách bên trong (`return lines;`), chạy toàn bộ test:
 
 ```text
 Aggregate Order > D8: Danh sách dòng lấy ra không sửa được FAILED
 12 tests completed, 1 failed
 ```
 
-Chỉ test `D8` đỏ. Contract test vẫn xanh, vì hôm nay không use case nào sửa danh sách đó. Cửa mở thì hôm nay chưa hại, hại là
-ngày có người đi qua.
+Chỉ test `D8` đỏ. Tác giả chạy thêm 78 test của module `bootstrap`, gồm cả contract test: vẫn pass hết, vì hôm nay không use
+case nào sửa danh sách đó. Cửa mở thì hôm nay chưa hại, hại là ngày có người đi qua.
 
 Cũng phải nói thật: constructor của `OrderLine` công khai, ai cũng tạo được một dòng rời. Dòng rời đó không nhét vào đơn đang
 có được, vì không method nào nhận nó, trừ cửa nạp lại `restore` (chương 17).
@@ -122,7 +117,7 @@ có được, vì không method nào nhận nó, trừ cửa nạp lại `restor
 |------|-------|
 | Luật của cả nhóm kiểm ở một chỗ | `Order.addLine` |
 | Biết đơn vị để lưu, khoá và phát hiện sửa chồng | Mục 2 |
-| Bên ngoài khó làm nhóm lệch | Hai lỗi ở mục "Thử phá" |
+| Bên ngoài khó làm nhóm lệch | Chốt 1 và chốt 2 |
 
 | Mất | Ví dụ |
 |-----|-------|
@@ -134,7 +129,8 @@ có được, vì không method nào nhận nó, trừ cửa nạp lại `restor
 
 **Dùng khi** có luật cần nhiều object đúng cùng lúc.
 
-**Thừa khi** mỗi object tự đứng được. Một aggregate chỉ có một object là chuyện bình thường, như `StockItem`.
+**Thừa khi** gom nhiều object mà không luật nào bắt chúng đúng cùng lúc. Một object đứng một mình vẫn là aggregate, chỉ có mỗi
+root, như `StockItem`.
 
 ## 2. Luật chơi của người ngoài
 
@@ -143,7 +139,8 @@ có được, vì không method nào nhận nó, trừ cửa nạp lại `restor
 **Đổi gì cũng qua root.** Đã thấy ở trên.
 
 **Nạp và lưu cả khối.** Chỉ có `OrderGateway`, không có gateway hay repository nào cho dòng đơn. Có nó thì người ta nạp một
-dòng, sửa, lưu, và mọi luật ở `Order` bị đi vòng. Trong JPA, ý này hiện ra ở cách ánh xạ: dòng được lưu và xoá theo đơn.
+dòng, sửa, lưu, và mọi luật ở `Order` bị đi vòng. Trong JPA, ý này hiện ra ở cách ánh xạ: `cascade` là lưu đơn thì lưu luôn các dòng, `orphanRemoval` là bỏ một dòng khỏi danh
+sách thì dòng đó bị xoá khỏi bảng.
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderJpaEntity.java -->
 ```java
@@ -152,8 +149,9 @@ dòng, sửa, lưu, và mọi luật ở `Order` bị đi vòng. Trong JPA, ý n
     List<OrderLineJpaEntity> lines = new ArrayList<>();
 ```
 
-**Một số phiên bản cho cả khối.** Hai người cùng sửa một đơn phải phát hiện ra nhau, dù mỗi người chỉ đụng một dòng. Gateway
-tự buộc tăng phiên bản của đơn khi chỉ các dòng đổi:
+**Một số phiên bản cho cả khối.** Hai người cùng sửa một đơn phải phát hiện ra nhau, dù mỗi người chỉ đụng một dòng. Phiên
+bản (`version`, chương 3) nằm ở đơn, mà Hibernate chỉ tăng nó khi cột của bảng `orders` đổi (chương 7). Thường thì `total` đổi
+theo dòng. Nhưng đổi một món lấy món khác cùng giá thì không, nên gateway tự buộc tăng:
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/JpaOrderGateway.java -->
 ```java
@@ -162,7 +160,7 @@ tự buộc tăng phiên bản của đơn khi chỉ các dòng đổi:
             }
 ```
 
-Vì sao cần làm vậy là chuyện của chương 21.
+Test `D13` trong `JpaGatewayTest` kiểm đúng trường hợp đó. Chuyện hai người sửa cùng lúc được dạy trọn ở chương 21.
 
 **Một transaction, một aggregate?** Lời khuyên thường gặp, và Fowler cũng viết vậy: transaction không nên vượt qua ranh giới
 aggregate. **Repo không theo trọn lời này.** Xác nhận đơn đổi `Order` và nhiều `StockItem` trong cùng một transaction, vì hai
@@ -210,8 +208,8 @@ Giống phiếu đặt hàng ghi "mã AO-THUN". Phiếu không dán kèm cả c�
 public record OrderLine(Sku sku, String productName, Money unitPrice, Quantity quantity) {
 ```
 
-`n-layer` cũng giữ mã hàng bằng `String`, nên chuyện này không phải phát minh của DDD. Cái DDD thêm là làm nó thành quy tắc có
-chủ ý, giữa hai vùng không được cầm object của nhau.
+`n-layer` cũng giữ mã hàng bằng `String`, nên chuyện này không phải phát minh của DDD. Cái DDD thêm là biến nó thành quy tắc
+có chủ ý: hai aggregate không cầm object của nhau.
 
 ### Thử phá
 
@@ -220,16 +218,18 @@ Không có gì để gọi: `OrderLine` không có đường tới `StockItem`. 
 
 ### Được gì, mất gì
 
-- **Được:** sửa đơn không thể lỡ tay sửa kho; nạp đơn không kéo theo kho; hai phần tách ra được.
-- **Mất:** database không còn kiểm giúp. File migration ghi rõ cái giá:
+- **Được:** sửa đơn không thể lỡ tay sửa kho; nạp đơn không kéo theo kho; hai phần tách được về code (transaction chung vẫn
+  còn buộc chúng, mục 2).
+- **Mất:** không đi thẳng từ object này sang object kia được, cần gì phải hỏi thêm một lần, hoặc chép sẵn.
+
+Repo còn chọn thêm một điều: bỏ khoá ngoại giữa hai vùng, nên database cũng không kiểm giúp. Đó là lựa chọn riêng, không phải
+hệ quả bắt buộc của việc giữ mã. File migration ghi rõ cái giá:
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/resources/db/migration/V1__init.sql -->
 ```sql
 -- Mỗi bounded context một schema. Cố ý không có khoá ngoại nối hai schema: hai context chỉ nói chuyện
 -- qua InventoryApi. Cái giá: database không còn chặn được một dòng đơn trỏ tới SKU không tồn tại.
 ```
-
-Mất nữa: muốn hiện thêm thông tin sản phẩm thì phải hỏi thêm một lần, hoặc chép sẵn.
 
 ### Khi nào dùng, khi nào thừa
 
@@ -248,11 +248,14 @@ Mất nữa: muốn hiện thêm thông tin sản phẩm thì phải hỏi thêm
 | Có ở | Mọi bản `with-ddd` | Mọi bản `with-ddd` | Chỉ `hexagonal/with-ddd` |
 
 `LoyaltyAccount` đáng nhìn: sổ điểm **lớn mãi**. Khách quen có hàng nghìn đơn thì cộng điểm cho một đơn mới phải đọc hàng
-nghìn dòng. Hôm nay không sao. Ngày thành vấn đề thì cách quen thuộc là giữ số dư và chỉ tra riêng đơn đang xét.
+nghìn dòng. Hôm nay không sao, nhưng nó lớn dần.
+
+Repo còn `ProductGateway` và `PaymentAttemptGateway`. `Product` là một aggregate một object, được đối xử như dữ liệu CRUD
+(chương 17). `PaymentAttempt` là bản ghi của use case về một lần thử thẻ. Cả hai đơn giản nên bảng không kể.
 
 ## 5. Vẽ ranh giới
 
-Vaughn Vernon, trong loạt bài *Effective Aggregate Design*, đưa bốn lời khuyên. Đặt cạnh repo:
+Vaughn Vernon, trong loạt bài *Effective Aggregate Design*, đưa bốn lời khuyên. Đặt cạnh repo ("nhất quán" ở đây là dữ liệu khớp với luật):
 
 | Lời khuyên (diễn đạt lại) | Repo |
 |---------------------------|------|
@@ -261,7 +264,7 @@ Vaughn Vernon, trong loạt bài *Effective Aggregate Design*, đưa bốn lời
 | Tham chiếu aggregate khác **bằng mã** | `OrderLine` giữ `Sku` |
 | Ngoài ranh giới thì **nhất quán cuối cùng** | Chỉ điểm thưởng làm vậy; xác nhận đơn thì không |
 
-"Nhất quán cuối cùng" nghĩa là cho phép lệch một lúc rồi đuổi kịp (chương 6).
+"Nhất quán cuối cùng" nghĩa là cho phép lệch một lúc rồi đuổi kịp (chương 4 đã kể tên, chương 35 học kỹ).
 
 Cách làm khi gặp bài mới:
 
@@ -286,10 +289,13 @@ thì mỗi người mua áo phải khoá cả sản phẩm lẫn lịch sử bá
 ## Bài tập
 
 1. **Ranh giới.** Phòng họp: một phòng không có hai lịch trùng giờ; một lịch có danh sách người dự, tối đa bằng sức chứa
-   phòng. Aggregate là gì? Nói rõ luật nào khiến bạn chọn vậy.
+   phòng. Lịch không kéo qua ngày. Sức chứa phòng có thể đổi, lịch đã đặt vẫn giữ nguyên. Aggregate là gì? Nói rõ luật nào
+   khiến bạn chọn vậy.
 2. **Thêm một thao tác.** `clean/with-ddd` cần "đổi số lượng của một dòng". Viết method ở `Order`. Nó phải giữ những luật nào?
-3. **Tìm chỗ hở.** Viết một đoạn code tạo ra một đơn có hai dòng cùng mã hàng. Vì sao làm được?
-4. **Sổ điểm.** Đề xuất cách sửa `LoyaltyAccount` để không phải đọc mọi đơn cũ. Cái gì mất đi?
+3. **Tìm chỗ hở.** Viết một đoạn code tạo ra một đơn có hai dòng cùng mã hàng. Đoán xem lưu đơn đó thì chuyện gì xảy ra.
+4. **Sổ điểm.** Đề xuất cách sửa
+   [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) để không
+   phải đọc mọi đơn cũ. Cái gì mất đi?
 
 ## Tự kiểm tra
 
@@ -303,7 +309,7 @@ thì mỗi người mua áo phải khoá cả sản phẩm lẫn lịch sử bá
 
 ## Đọc thêm
 
-- Chương 20 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ T11.
+- Chương 20 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ mục T11 (Domain Service).
 - Martin Fowler, [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html), 2013.
 - Vaughn Vernon, *Effective Aggregate Design*,
   [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf) và
