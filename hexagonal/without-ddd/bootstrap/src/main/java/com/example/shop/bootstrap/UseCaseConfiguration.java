@@ -1,5 +1,7 @@
 package com.example.shop.bootstrap;
 
+import com.example.shop.application.port.in.BulkAddOrderLinesUseCase;
+import com.example.shop.application.service.BulkAddOrderLinesService;
 import com.example.shop.application.port.in.AddOrderLineUseCase;
 import com.example.shop.application.port.in.CancelOrderUseCase;
 import com.example.shop.application.port.in.ConfirmOrderUseCase;
@@ -89,6 +91,12 @@ class UseCaseConfiguration {
     AddOrderLineUseCase addOrderLine(
             OrderRepository orders, ProductRepository products, TransactionRunner transaction) {
         return new AddOrderLineService(orders, products, transaction);
+    }
+
+    @Bean
+    BulkAddOrderLinesUseCase bulkAddOrderLines(
+            OrderRepository orders, ProductRepository products, TransactionRunner transaction) {
+        return new BulkAddOrderLinesService(orders, products, transaction);
     }
 
     @Bean
