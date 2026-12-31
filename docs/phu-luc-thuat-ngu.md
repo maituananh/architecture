@@ -117,3 +117,5 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | model thiếu máu | anemic domain model | Class chỉ giữ dữ liệu, còn luật về dữ liệu đó nằm ở nơi khác | 15 |
 | model dày | rich domain model | Class vừa giữ dữ liệu vừa tự canh luật của dữ liệu đó | 15 |
 | bảo, đừng hỏi | Tell, Don't Ask | Bảo object làm việc, không lấy dữ liệu ra rồi quyết thay nó | 15 |
+| đối tượng giá trị | Value Object | Object được nhận ra bằng giá trị, không bao giờ đổi, đã tạo được thì hợp lệ | 16 |
+| dùng chung nhầm | aliasing | Hai nơi cùng giữ một object, một nơi sửa thì nơi kia đổi theo | 16 |

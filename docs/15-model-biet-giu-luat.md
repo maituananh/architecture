@@ -571,6 +571,5 @@ Làm xong bài 1, 2, 4 thì `git restore n-layer` và xoá file test bạn thêm
 
 ## Đọc thêm
 
-- Chương 16 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ T2.
 - Martin Fowler, [AnemicDomainModel](https://martinfowler.com/bliki/AnemicDomainModel.html), 2003.
 - Martin Fowler, [TellDontAsk](https://martinfowler.com/bliki/TellDontAsk.html), 2013.

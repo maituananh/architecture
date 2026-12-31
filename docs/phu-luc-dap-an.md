@@ -821,3 +821,66 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    Hibernate đọc lên.
 4. `Order` không có số tồn kho; kho mới có, nên `StockItem` và service kho giữ.
 5. Không. Model dày làm được trong N-Layer. DDD cho thêm tên gọi và ranh giới.
+
+## Chương 16
+
+**Bài tập**
+
+1. Kiểu mới:
+
+   <!-- minh hoạ -->
+   ```java
+   public record PhoneNumber(String value) {
+
+       public PhoneNumber {
+           if (value == null || !value.matches("0[0-9]{9}")) {
+               throw new InvalidValueException("Số điện thoại không hợp lệ.");
+           }
+       }
+   }
+   ```
+
+   Ba file ngoài test phải sửa: `Address` (đổi kiểu trường, bỏ dòng `require` của số điện thoại), `ShippingAddressRequest`
+   (bọc khi nhận từ web), `OrderMapper` (bọc khi đọc, bóc bằng `.value()` khi ghi). Bốn file test dựng `Address` cũng phải sửa.
+   Tác giả chạy lại: mọi test pass.
+
+   Trước khi làm việc này trên hệ thống thật, phải rà dữ liệu cũ: dòng nào có số không đạt sẽ làm đơn đó không đọc được.
+
+2. Ví dụ, coi hai đầu đều nằm trong khoảng:
+
+   <!-- minh hoạ -->
+   ```java
+   public record Period(LocalDate from, LocalDate to) {
+
+       public Period {
+           if (from == null || to == null || to.isBefore(from)) {
+               throw new IllegalArgumentException("Khoảng thời gian không hợp lệ.");
+           }
+       }
+
+       public boolean overlaps(Period other) {
+           return !to.isBefore(other.from) && !other.to.isBefore(from);
+       }
+   }
+   ```
+
+   Với cách viết này, chạm nhau đúng một ngày **là** chồng. Nghiệp vụ có thể muốn ngược lại (ngày trả phòng cũng là ngày người
+   sau nhận phòng). Đó là câu phải hỏi người làm nghiệp vụ, và câu trả lời nên thành một test.
+
+3. | Thứ | Thường là | Đổi khi |
+   |-----|-----------|---------|
+   | Tờ tiền | Value Object với cửa hàng | Ngân hàng phát hành theo dõi từng số sê-ri thì là Entity |
+   | Ghế rạp phim | Entity nếu vé ghi số ghế: ghế A5 khác ghế A6 dù giống hệt | Vé vào cửa không số ghế thì chỉ cần đếm |
+   | Màu áo | Value Object | Gần như không |
+   | Số tài khoản | Value Object; **tài khoản** mới là Entity | |
+
+4. `Set` truyền vào vẫn sửa được từ bên ngoài, và `names()` trả đúng `Set` đó. Chép trong constructor:
+   `Permissions { names = Set.copyOf(names); }`.
+
+**Tự kiểm tra**
+
+1. Bằng nhau theo giá trị; không bao giờ đổi; đã tạo được thì hợp lệ.
+2. Test tạo `Sku` một lần rồi dùng lại đúng object đó, nên so theo object cũng đúng.
+3. `Money.ZERO` dùng chung; `add` sửa chính nó nên mỗi lần tính tổng cộng dồn vào đó.
+4. Web chỉ là một cửa. Kiểm trong kiểu bảo đảm mọi đường vào; web để báo lỗi cho rõ.
+5. Không ai tính hay quyết định gì dựa trên nó.
