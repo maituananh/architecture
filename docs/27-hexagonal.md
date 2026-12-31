@@ -542,4 +542,4 @@ Bài nào sửa code thì làm xong chạy `git restore hexagonal`, và xoá nh�
 - Alistair Cockburn, [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/), 2005. Bản gốc, đáng đọc
   đoạn về hình lục giác và phía trái, phải.
 - [Bản ngắn về Hexagonal](khai-niem/2-hexagonal.md).
-- Chương 28 đang được viết: cùng kiến trúc này, lõi viết theo DDD.
+- [Chương 28](28-hexagonal-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.

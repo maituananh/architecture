@@ -1413,3 +1413,43 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Hai output boundary, hai presenter và `OrderResponse`.
 5. Bên trong lõi chia thế nào, và quy tắc nghiệp vụ đặt ở đâu.
 
+## Chương 28
+
+**Bài tập**
+
+1. `OrderRepository`, `OrderNumberGenerator`, `OrderSummaryQuery`, `PaymentAttemptRepository`, `PaymentPort`,
+   `PaymentUnavailableException` về `ordering`. `ProductRepository` và `StockRepository` (nay là `StockItemRepository`) về
+   `inventory`. `TransactionRunner` và `ConcurrentModificationException` không thuộc vùng nào, nằm ở `application`.
+
+2. `loyalty` (điểm thưởng), `notification` (gửi email), `reporting` (báo cáo bán hàng). Thêm thư mục `ordering/api`: những
+   thông báo đơn hàng phát ra cho vùng khác nghe.
+
+3. Luật cấm mọi thứ trong `port.out` đỏ ngay trên code chưa sửa, hai chỗ vi phạm: `ApiExceptionHandler` phải bắt
+   `PaymentUnavailableException`, một lỗi khai cạnh port. Chỉ cấm **interface** thì đúng ý:
+
+   <!-- minh hoạ -->
+   ```java
+   noClasses()
+           .that()
+           .resideInAPackage("com.example.shop.adapter.web..")
+           .should()
+           .dependOnClassesThat(
+                   JavaClass.Predicates.resideInAPackage("..port.out..")
+                           .and(JavaClass.Predicates.INTERFACES));
+   ```
+
+   Luật này xanh với code hiện tại, và đỏ khi bạn tiêm `OrderRepository` vào `OrderController`.
+
+4. Thêm method vào `InventoryApi`, trả một số hoặc một record riêng đặt trong `inventory/api`, rồi hiện thực ở
+   `InventoryService`. Nếu trả `StockItem` và đơn hàng gọi method trên nó, `ordering_uses_inventory_only_through_its_api`
+   đỏ, vì `StockItem` nằm trong `inventory.domain`.
+
+**Tự kiểm tra**
+
+1. Bên trong lõi chia thế nào. DDD: chia theo vùng nghiệp vụ trước, mỗi vùng có model và port riêng.
+2. Người gọi là use case của vùng khác, không phải adapter; nó nói bằng kiểu riêng của cửa, không bằng `Command`, `View`; nó
+   chạy trong transaction của bên gọi.
+3. Cả 13 ở `domain` và `application`. Adapter vẫn nói cùng những cuộc trò chuyện với bên ngoài, chỉ dịch sang kiểu mới.
+4. Hai vùng chung một module Gradle, nên compiler thấy cả hai. Chỉ luật ArchUnit chặn.
+5. Thứ tự giữa việc hỏi và việc làm ra ngoài: xoá câu hỏi trước khi thu tiền thì test xanh mà tiền bị thu lần nữa.
+
