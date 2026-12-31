@@ -1140,9 +1140,10 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Bài tập**
 
-1. Không. Request chiều đọc đơn mới nhất rồi mới bỏ dòng, nên không có gì "cũ" để phát hiện. Muốn chặn, request phải mang
-   theo số phiên bản An đã thấy (trong thân, hoặc header `If-Match` của HTTP), use case so với `order.version()` và từ chối
-   nếu lệch. Đó là đổi API, nên phải đổi cả contract test; repo chưa làm.
+1. Repo hôm nay không chặn: request đọc đơn mới nhất rồi mới bỏ dòng. Một thiết kế: `GET` trả `version` như hiện có; request bỏ
+   dòng gửi lại số đó (một tham số, hoặc header `If-Match` của HTTP); use case so với `order.version()` trước khi sửa; lệch thì
+   trả `409` (hoặc `412` nếu dùng `If-Match`) với mã lỗi riêng để màn hình biết phải tải lại. Đây là đổi API, nên phải đổi cả
+   contract test; repo chưa làm.
 
 2. Đổi hàng khoá quần (để trả), đơn mua khoá áo rồi quần theo thứ tự mã. Đổi hàng xin áo và chờ đơn mua; đơn mua xin quần và
    chờ đổi hàng. `order by` không cứu được vì đó là hai câu đọc riêng. Cách sửa: gom mọi mã cần đụng vào *một* lần khoá, rồi
@@ -1150,9 +1151,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 3. | Việc | Phát hiện muộn thì mất gì | Chọn |
    |------|---------------------------|------|
-   | Đổi địa chỉ giao | Người dùng nhập lại | Lạc quan trên đơn |
-   | Nhập thêm hàng | Ít, nhưng nó ghi đúng dòng tồn mà các đơn đang tranh | Bi quan, cùng khoá với mọi đường ghi dòng đó |
-   | Đổi giá sản phẩm | Nhân viên làm lại | Lạc quan trên sản phẩm, như repo (cột `version` của `products`) |
+   | Đổi địa chỉ giao của đơn nháp | Người dùng nhập lại | Lạc quan trên đơn |
+   | Đổi giá một sản phẩm | Nhân viên làm lại | Lạc quan trên sản phẩm; repo đã đặt `@Version` trên `ProductJpaEntity` |
+   | Cộng điểm thưởng | Không có người nào để bấm lại | Bi quan, như `hexagonal/with-ddd` (`findForUpdate` của tài khoản điểm). Lạc quan cũng được nếu code tự thử lại, vì việc này không gọi ra ngoài |
 
 4. Mỗi request nạp một object `StockItem` riêng, nên `synchronized` trên method của object đó không chặn được gì cả. Kể cả
    khoá ở mức class cũng chỉ trong một tiến trình, và nhả ra trước khi transaction commit.

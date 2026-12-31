@@ -85,8 +85,8 @@ Số phiên bản là **một cho cả aggregate**. Sửa một dòng cũng là 
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | Khoá bi quan (mục 3) | Bi quan chặn người khác *trước*. Lạc quan phát hiện *sau* |
-| Cột "sửa lần cuối lúc" | Hai lần ghi có thể trùng thời gian ghi được. Số đếm thì không |
-| Chống sửa trên màn hình đã cũ | Muốn vậy, request phải mang theo số phiên bản người dùng đã thấy |
+| Cột "sửa lần cuối lúc" | Hai lần ghi có thể rơi vào đúng một mốc giờ. Số đếm thì không lặp |
+| Chống sửa trên màn hình đã cũ | Cùng cơ chế, nhưng số phiên bản phải đi ra màn hình rồi quay về trong request |
 
 Dòng cuối đáng nói rõ. Câu trả lời của API có trường `version`, nhưng **không request nào của repo nhận lại nó**. Mỗi request
 đọc đơn mới nhất rồi mới sửa, nên khoá này chỉ chặn hai request *chạy chồng nhau*. Người mở màn hình từ sáng, chiều mới bấm,
@@ -115,10 +115,13 @@ Và một câu so trong gateway:
         }
 ```
 
+(Chú thích trong code nói "mỗi lần sửa"; mục 5 có một trường hợp ngoại lệ. `ConcurrentModificationException` ở đây là class
+của repo, không phải của `java.util`.)
+
 Hai lưới này bắt hai tình huống khác nhau. `@Version` làm Hibernate ghi kèm điều kiện "`version` vẫn là số tôi đã đọc", bắt
 được người chen vào giữa lúc đọc và lúc ghi trong cùng một transaction. Câu so bằng tay bắt trường hợp `Order` được đọc ở một
 transaction khác rồi mang về lưu: `save` đọc lại dòng mới nhất, nên nếu không so thì bản cũ sẽ đè lên mà không ai biết. Vì thế
-`version` phải đi theo `Order` ra khỏi repository (chương 22).
+`version` phải đi theo `Order` ra khỏi gateway, tức repository (chương 22).
 
 Cả hai lưới không phải của riêng DDD: bản `n-layer` cũng có `@Version`. Cái DDD thêm là quy định *số đó thuộc về root*.
 
@@ -137,7 +140,7 @@ Qua API thì đọc và lưu luôn chung một transaction, nên contract test k
 
 | Được | Ví dụ |
 |------|-------|
-| Không ai phải xin khoá trước | Hai đơn khác nhau không đụng gì nhau |
+| Không ai phải xin khoá trước | Request sửa đơn không đứng chờ từ lúc đọc |
 | Sửa chồng bị phát hiện | Request thêm quần nhận `409` |
 
 | Mất | Ví dụ |
@@ -166,8 +169,9 @@ khi đọc**.
 
 ### Nó là gì
 
-**Khoá bi quan:** đọc aggregate kèm yêu cầu database khoá dòng của nó. Ai muốn khoá cùng dòng phải chờ tới khi transaction
-này kết thúc, rồi mới đọc được, và đọc được bản mới.
+**Khoá bi quan:** đọc aggregate kèm yêu cầu database khoá dòng của **root** trong bảng. Ai muốn khoá cùng dòng đó phải chờ
+tới khi transaction này kết thúc, rồi mới đọc được, và đọc được bản mới. Các bảng con không bị khoá; vẫn an toàn vì mọi đường
+ghi đều đi qua root.
 
 Giống phòng thử đồ: người vào trước cài chốt, người sau đứng ngoài chờ.
 
@@ -190,7 +194,7 @@ sequenceDiagram
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | `@Transactional` là đủ | Transaction gom việc ghi lại. Ở mức cô lập mặc định, nó không cấm hai bên cùng đọc số cũ (chương 20) |
-| `synchronized` trong Java | Chỉ chặn luồng trong một tiến trình. Chạy hai bản ứng dụng là lọt |
+| `synchronized` trong Java | Khoá trên object trong bộ nhớ. Mỗi request có `StockItem` riêng (mục 1) nên không chặn được gì |
 | Ràng buộc `check` | Con số bị ghi đè vẫn hợp lệ, `check` không thấy |
 
 ### Trước và sau
@@ -206,11 +210,30 @@ sequenceDiagram
     List<StockItemJpaEntity> findAllForUpdate(Collection<String> skus);
 ```
 
-Đơn cũng có câu tương tự, `findForUpdate`, cho xác nhận, huỷ, xuất giao và giao xong.
+Với PostgreSQL, `PESSIMISTIC_WRITE` sinh ra đúng kiểu `for update` đã thử ở chương 20.
+
+Đơn cũng có câu tương tự, `findForUpdate`, cho xác nhận, huỷ, xuất giao và giao xong. Các dòng đơn được đọc bằng câu riêng,
+*sau* khi đã có khoá (ADR 006).
 
 ### Thử phá
 
-Xoá dòng `@Lock` của `findAllForUpdate`, chạy nhóm test đua năm lần:
+Nhóm test đua nằm ở `contract-tests`, class `ConcurrencyContract`, mỗi test gửi hai request cùng lúc:
+
+| Mã | Tình huống |
+|----|------------|
+| `X1` | Hai đơn giành món cuối cùng |
+| `X2` | Bấm xác nhận hai lần, cùng một key |
+| `X3` | Cùng một đơn, hai key khác nhau |
+| `X4` | Hai đơn chứa hai mặt hàng theo thứ tự ngược nhau |
+| `X5` | Thêm dòng đúng lúc đang xác nhận |
+
+Chạy riêng nhóm này:
+
+```bash
+./gradlew :clean:with-ddd:bootstrap:test --tests '*Concurrency*'
+```
+
+Xoá dòng `@Lock` của `findAllForUpdate`, chạy lệnh đó năm lần:
 
 | Test | Đỏ | Thấy gì |
 |------|----|---------|
@@ -245,8 +268,16 @@ Câu hỏi để chọn: **nếu chỉ phát hiện lúc lưu thì đã mất g�
 | Thao tác | Nếu phát hiện muộn | Repo dùng |
 |----------|--------------------|-----------|
 | Thêm, bỏ dòng đơn nháp | Người dùng bấm lại | Lạc quan trên đơn |
-| Xác nhận, huỷ, xuất giao, giao xong | Đã thu hoặc hoàn tiền | Bi quan trên đơn |
+| Xác nhận, huỷ | Đã thu hoặc hoàn tiền | Bi quan trên đơn |
+| Xuất giao, giao xong | Xuất giao chạy đua với huỷ: tiền đã hoàn mà đơn vẫn đi | Bi quan trên đơn, cùng khoá với huỷ |
 | Giữ, trả, xuất, nhập hàng | Bán lố, số tồn sai | Bi quan trên tồn |
+
+Thêm một quy tắc: **mọi đường ghi cùng một dữ liệu phải cùng một cơ chế**. Nhập hàng tự nó làm lại cũng được, nhưng nó ghi
+đúng dòng tồn mà các đơn đang khoá, và dòng đó không có số phiên bản; nên nó cũng khoá bi quan.
+
+Hai loại khoá gặp nhau thì sao? Request thêm món đọc đơn **không** xin khoá, và một câu `select` thường không bị `for update`
+chặn. Nên lúc đơn đang xác nhận, request thêm món vẫn đọc được đơn, tới lúc ghi thì phải chờ, rồi bị `version` từ chối.
+Ngược lại, đang ghi dở món mới thì request xác nhận phải chờ ngay ở câu khoá. Test `X5` canh chỗ này.
 
 Đo thử: xoá `@Lock` của `findForUpdate` trên **đơn**, rồi gửi hai yêu cầu xác nhận cùng một đơn với hai key khác nhau (`X3`).
 
@@ -258,13 +289,14 @@ Câu hỏi để chọn: **nếu chỉ phát hiện lúc lưu thì đã mất g�
 Khoá lạc quan vẫn còn đó và vẫn phát hiện ra. Nhưng lúc phát hiện thì tiền đã đi hai lần, còn khách được báo "thử lại". Nhóm
 test đua đỏ ở `X2`, `X3`, `X5`, cả năm lần chạy.
 
-Cũng vì vậy, khoá lạc quan cộng "tự thử lại" không cứu được: thử lại một việc có thu tiền thì phải rất cẩn thận.
+(400.000đ là tiền của đơn hai áo trong test.) Cũng vì vậy, khoá lạc quan cộng "tự thử lại" không cứu được: lần trước có thể đã
+thu tiền rồi, nên muốn thử lại thì phải giữ nguyên Idempotency-Key.
 
 ## 5. Bẫy thứ nhất: chỉ các dòng đổi
 
-Hibernate chỉ tăng `version` khi cột của bảng `orders` đổi. Đổi một món lấy món khác cùng giá thì `total`, `status` đứng yên,
+Với cách ánh xạ của repo, Hibernate chỉ tăng `version` khi cột của bảng `orders` đổi. Đổi một món lấy món khác cùng giá thì `total`, `status` đứng yên,
 chỉ bảng `order_lines` đổi, và khoá lạc quan coi như không có chuyện gì. Gateway buộc tăng (chương 7 và 19 đã trích đoạn
-`PESSIMISTIC_FORCE_INCREMENT`).
+`PESSIMISTIC_FORCE_INCREMENT`; ở đây nó chỉ có việc buộc số phiên bản tăng).
 
 Tắt đoạn đó đi (đổi điều kiện thành `if (false)`): chỉ `D13: Đổi dòng này lấy dòng khác cùng giá, tổng không đổi, version vẫn
 tăng` đỏ. 78 test của `bootstrap` vẫn pass, vì qua API mỗi lần thêm hay bỏ một món có giá thì tổng đều đổi.
@@ -289,12 +321,17 @@ sequenceDiagram
 ```
 
 Đây là **khoá chết** (deadlock, chương 3). PostgreSQL tự phát hiện và huỷ một trong hai transaction. Cách tránh: **mọi người
-khoá theo cùng một thứ tự**. Repo sắp theo mã hàng ngay trong câu đọc (`order by s.sku`), và mọi đường cũng khoá đơn trước,
-tồn sau.
+khoá theo cùng một thứ tự**. Một câu `select ... for update` nhiều dòng vẫn khoá **lần lượt từng dòng**, theo thứ tự trả về,
+nên thứ tự trong câu đó cũng quan trọng.
+
+Repo sắp mã hàng ở hai nơi: `InventoryService` gom mã vào một `TreeMap`, và câu đọc có `order by s.sku`. Mọi đường cũng khoá
+đơn trước, tồn sau.
 
 ### Thử phá
 
-Sửa để gateway khoá từng mặt hàng một, theo thứ tự các dòng trong đơn, rồi chạy `X4` năm lần: đỏ cả năm. Log của PostgreSQL:
+Phải đổi **cả hai** chỗ: trong `InventoryService`, đổi `TreeMap` thành `LinkedHashMap` để giữ thứ tự các dòng của đơn; trong
+`JpaStockItemGateway`, khoá từng mặt hàng một theo thứ tự nhận được. Chỉ sửa gateway thì mã vẫn đến theo thứ tự đã sắp. Chạy
+`X4` năm lần: đỏ cả năm. Log của ứng dụng ghi lại lỗi PostgreSQL trả về:
 
 ```text
 ERROR: deadlock detected
@@ -304,9 +341,10 @@ Process 73 waits for ShareLock on transaction 767; blocked by process 72.
   Where: while locking tuple (0,2) in relation "stock_items"
 ```
 
-Khách bị huỷ transaction nhận `409 CONCURRENT_MODIFICATION`.
+`ShareLock on transaction 768` nghĩa là đang chờ transaction kia kết thúc. Request có transaction bị huỷ nhận
+`409 CONCURRENT_MODIFICATION`.
 
-Thử nhẹ hơn: chỉ bỏ chữ `order by s.sku`, giữ nguyên việc khoá trong một câu. Năm lần chạy, không test nào đỏ. **Đừng kết
+Thử nhẹ hơn: chỉ bỏ chữ `order by s.sku`, giữ `TreeMap` và việc khoá trong một câu. Năm lần chạy, không test nào đỏ. **Đừng kết
 luận là bỏ được.** Bảng chỉ có vài dòng nên database tình cờ trả về cùng một thứ tự; không có gì hứa nó luôn như vậy. Test
 chạy đua chứng minh được là *có* lỗi, không chứng minh được là *hết* lỗi.
 
@@ -315,19 +353,19 @@ chạy đua chứng minh được là *có* lỗi, không chứng minh được 
 | Lỗi | Hậu quả | Cách đúng |
 |-----|---------|-----------|
 | Tin `@Transactional` là đủ | Mất cập nhật | Khoá lạc quan hoặc bi quan |
-| Đọc không khoá rồi mới khoá | Quyết định dựa trên số cũ | Khoá ngay ở câu đọc đầu |
+| Đọc các dòng chung một câu với câu khoá | Chờ xong nhận đơn mới nhưng dòng cũ (ADR 006) | Khoá root trước, đọc dòng sau |
 | Dùng khoá lạc quan cho việc có thu tiền | Thu hai lần | Khoá bi quan trước khi gọi ra ngoài |
 | Khoá mỗi nơi một thứ tự | Khoá chết | Một thứ tự chung, ghi ra |
 | Thấy test đua xanh một lần là yên tâm | Lỗi vẫn còn | Chạy nhiều lần, và đọc code khoá |
 
 ## Bài tập
 
-1. **Màn hình cũ.** An mở đơn từ sáng. Chiều An bỏ một dòng, không biết nhân viên đã sửa đơn lúc trưa. Khoá lạc quan của repo
-   có chặn không? Muốn chặn thì API phải đổi gì?
+1. **Màn hình cũ.** Cửa hàng muốn: ai bỏ một dòng dựa trên màn hình đã cũ thì bị từ chối. Thiết kế request, câu trả lời khi
+   bị từ chối, và chỗ kiểm trong code.
 2. **Vẽ khoá chết.** Một thao tác mới "đổi hàng" trả quần vào kho rồi giữ áo, bằng hai lần gọi riêng trong một transaction.
    Vẽ từng bước cách nó khoá chết với một đơn mua cả hai, và nêu cách sửa.
-3. **Chọn khoá.** Với mỗi việc, hỏi "phát hiện muộn thì mất gì" rồi chọn: khách đổi địa chỉ giao; nhân viên kho nhập thêm
-   hàng; nhân viên đổi giá sản phẩm.
+3. **Chọn khoá.** Với mỗi việc, hỏi "phát hiện muộn thì mất gì" rồi chọn: khách đổi địa chỉ giao của đơn nháp; nhân viên đổi
+   giá một sản phẩm; hệ thống tự cộng điểm thưởng khi hai đơn của cùng một khách xong cùng lúc.
 4. **`synchronized`.** Đồng nghiệp đề xuất thêm `synchronized` vào `StockItem.reserve` thay cho khoá database. Trả lời họ.
 
 ## Tự kiểm tra
@@ -335,7 +373,7 @@ chạy đua chứng minh được là *có* lỗi, không chứng minh được 
 1. "Mất cập nhật" là gì?
 2. Khoá lạc quan phát hiện xung đột vào lúc nào?
 3. Vì sao xác nhận đơn dùng khoá bi quan?
-4. Khi nào chỉ sửa dòng đơn mà `version` không tự tăng?
+4. Sửa dòng đơn kiểu nào thì `version` không tự tăng?
 5. Cách đơn giản nhất để tránh khoá chết là gì?
 
 Đáp án: [phụ lục đáp án, chương 21](phu-luc-dap-an.md#chương-21).
