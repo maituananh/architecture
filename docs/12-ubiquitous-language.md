@@ -396,7 +396,7 @@ Evans khuyên kể các tình huống thành lời, bằng đúng các từ tron
 > Kho *giữ* các món. Cổng *thu* tổng tiền của đơn. Nếu *được chấp nhận*, đơn *xác nhận* với mã thanh toán. Nếu *bị từ chối*, kho *thôi giữ*, đơn *đánh dấu là thanh toán hỏng*.
 
 Đọc tới chữ cuối thì vấp. Mấy câu trước trôi, câu cuối gượng: bị từ chối thì là bị từ chối, sao lại "hỏng"? Tai nghe ra đúng
-chỗ mà 112 test bỏ qua. (Tác giả đã bỏ bớt lời gọi đầu tiên, `ensureConfirmable`. Đọc to nó lên thử xem: nó cũng gượng.)
+chỗ mà 112 test bỏ qua. (Tác giả đã bỏ bớt lời gọi đầu tiên, `ensureCanBeConfirmed`. Đọc to nó lên thử xem: nó cũng gượng.)
 
 ## 5. Từ đổi thì model đổi
 

@@ -107,7 +107,7 @@ Quay lại cửa hàng. Cùng một chiếc áo, hai vùng thấy hai thứ:
 flowchart LR
     accTitle: Cùng một chiếc áo AO-THUN, hai vùng nhìn hai cách
     subgraph O["Vùng bán hàng"]
-        P["<b>ProductSnapshot</b><br/>AO-THUN, Áo thun<br/>giá lúc mua 200.000đ"]
+        P["<b>ProductSnapshot</b><br/>AO-THUN, Áo thun<br/>giá lúc thêm 200.000đ"]
     end
     subgraph I["Vùng kho"]
         S["<b>StockItem</b><br/>AO-THUN<br/>trên kệ 10, đang giữ 2"]
@@ -119,7 +119,12 @@ flowchart LR
     class S kho
 ```
 
-Hai class không biết nhau. Sợi dây duy nhất là mã `AO-THUN`. Không chỉ "sản phẩm" như vậy. Đây là ba từ quen, qua ba vùng có thật
+Hai class không biết nhau. Sợi dây duy nhất là mã `AO-THUN`.
+
+(Mở code ra bạn sẽ thấy cả hai cùng dùng ba kiểu nhỏ: `Sku`, `Quantity`, `Money`, để ở package `sharedkernel`. Đó là phần
+hai bên cố ý thoả thuận dùng chung. Chương 14 nói vì sao được phép, và vì sao nó phải thật nhỏ.)
+
+Không chỉ "sản phẩm" như vậy. Đây là ba từ quen, qua ba vùng có thật
 trong repo (vùng điểm thưởng nằm ở bản Hexagonal):
 
 | Từ | Bán hàng (`ordering`) | Kho (`inventory`) | Điểm thưởng (`loyalty`) |
@@ -130,8 +135,8 @@ trong repo (vùng điểm thưởng nằm ở bản Hexagonal):
 
 Để ý những ô "không quan tâm". Đó không phải thiếu sót. Biết ít đi chính là điều một vùng cần.
 
-Ở dự án ngoài cũng vậy. [library](https://github.com/ddd-by-examples/library) là một dự án mẫu về thư viện cho mượn sách, và nó
-có hai class cùng tên gần như nhau. Ở vùng *biên mục*, sách là một đầu sách:
+Ở dự án ngoài cũng vậy. [library](https://github.com/ddd-by-examples/library) là một dự án mẫu về thư viện cho mượn sách, và
+nó có hai class tên gần giống nhau. Ở vùng *biên mục*, sách là một đầu sách:
 
 <!-- nguồn ngoài: library src/main/java/io/pillopl/library/catalogue/Book.java -->
 ```java
@@ -165,7 +170,7 @@ Không tên sách, không tác giả. Người đứng quầy cho mượn cần 
 | Module Gradle | Module là chỗ để file, và compiler canh nó. Vùng là chỗ một từ có một nghĩa | Bản Clean có bốn module chia theo vòng. Cả hai vùng nằm trong từng module |
 | Microservice | Microservice là chương trình chạy riêng. Vùng thì có thể ở chung một chương trình | Repo có hai vùng, một ứng dụng, một database |
 | Đội nhóm | Mỗi vùng nên có một đội chịu trách nhiệm. Nhưng một đội lo được nhiều vùng | Một người viết cả repo này, vẫn có hai vùng |
-| Schema của database | Schema là một cách *giữ* đường ranh. Có schema riêng mà từ vẫn hai nghĩa thì chưa phải | `ordering` và `inventory` có schema riêng *sau khi* đã tách model |
+| Schema của database (một ngăn có tên, chứa một nhóm bảng) | Schema là một cách *giữ* đường ranh. Có schema riêng mà từ vẫn hai nghĩa thì chưa phải | `ordering` và `inventory` có schema riêng *sau khi* đã tách model |
 
 ### Trước và sau
 
@@ -205,7 +210,7 @@ flowchart LR
         B["<b>SellableProduct</b><br/>mã, tên, giá"]
     end
     subgraph O["Vùng bán hàng"]
-        D["<b>ProductSnapshot</b><br/>mã, tên,<br/>giá lúc mua"]
+        D["<b>ProductSnapshot</b><br/>mã, tên,<br/>giá lúc thêm"]
     end
     A --> B --> D
     classDef ban fill:#cfe3fb,stroke:#4a78b0
@@ -216,14 +221,16 @@ flowchart LR
     class D ban
 ```
 
-Qua mỗi vạch, chiếc áo bớt đi một phần: kho chỉ đưa ra vừa đủ, bán hàng chép lại thành của mình.
+Qua vạch thứ nhất, chiếc áo bớt đi một phần: kho chỉ đưa ra vừa đủ. Qua vạch thứ hai, nó không bớt gì, chỉ đổi chủ.
+(`InventoryApi` là một *cửa vào* của vùng kho, như ở chương 8. Chỉ khác là người gọi không phải web mà là vùng bên cạnh. Còn
+`Product` có giá mà lại nằm trong kho là một chỗ chưa gọn; mục 3 bàn.)
 
-Hai điều đã đổi. Câu hỏi "ngừng bán chưa?" (R5) giờ do kho trả lời, vì kho là nơi biết. Và thứ bán hàng cầm trong tay chỉ có
-ba ô, không có nút nào để sửa.
+Điều đã đổi: câu hỏi "ngừng bán chưa?" (R5) giờ do kho trả lời, vì kho là nơi biết. Bán hàng không còn cầm `Product` trong tay.
 
-`SellableProduct` và `ProductSnapshot` trông giống hệt nhau. Sao không dùng một? Vì chúng đổi vì hai lý do khác nhau. Cái đầu là
-lời kho nói *hôm nay*. Cái sau là điều đơn hàng *nhớ mãi*. Mai kho thêm "giá khuyến mãi" vào lời của mình, đơn cũ không việc gì
-phải biết.
+`SellableProduct` và `ProductSnapshot` trông giống hệt nhau. Sao không dùng một? Có hai lý do:
+
+- `Order` nằm ở vòng trong cùng, `SellableProduct` nằm ở vòng use case. Vòng trong không được nhắc tên vòng ngoài (chương 7).
+- Hai thứ đổi vì hai chuyện khác nhau. Mai kho thêm "giá khuyến mãi" vào lời của mình, đơn hàng không việc gì phải biết.
 
 ### Thử phá
 
@@ -280,17 +287,18 @@ database thì ghi được.
 
 | Được | Bằng chứng |
 |------|------------|
-| Mỗi vùng một model gọn | `ProductSnapshot` có ba ô, `StockItem` có ba ô. Class chung ở đầu chương (minh hoạ) có 40 |
-| Đổi bên trong một vùng, vùng kia đứng yên | Tác giả tách thử phần sản phẩm ra khỏi kho (mục 3): 33 file đổi, bên bán hàng đổi đúng 1 |
-| Đường tắt bị máy chặn | Thử 1 |
-| Biết hỏi ai | Chuyện giữ hàng hỏi thủ kho, chuyện giá trong đơn hỏi người bán |
+| Đường tắt bị máy chặn | Thử 1. Viết đoạn tương tự ở `clean/without-ddd`, cho `Order` đọc thẳng `Stock`, thì cả sáu luật đều pass |
+| Ít thứ phải nhớ cùng lúc | Với vùng bán hàng, cả cái kho chỉ là bốn method của `InventoryApi`. Không cần biết `StockItem`, `Product`, hay chuyện khoá dòng |
+| Biết hỏi ai | Chuyện giữ hàng hỏi thủ kho, chuyện đơn hỏi người bán |
+
+Còn lợi ích hay được kể nhất, "đổi bên này thì bên kia đứng yên"? Ở cỡ của repo thì chưa đo được. Mục 3 nói thật chuyện đó.
 
 | Mất | Bằng chứng |
 |-----|------------|
 | Phải dịch ở ranh giới | Năm kiểu chỉ để đi qua cửa: `InventoryApi`, `SellableProduct`, `StockRequest`, `StockRequests`, `ProductSnapshot` |
 | Database không canh giúp | Thử 3: "Hàng ma" lọt vào đơn |
 | Một việc đi qua hai vùng thì khó lần hơn | Muốn hiểu việc xác nhận đơn, bạn phải mở cả `ordering` lẫn `inventory` |
-| Vẽ sai thì sửa đắt | Dời một class sang vùng khác là dời cả bảng, cửa và mọi chỗ dịch |
+| Vẽ sai thì phải dời | Dời phần sản phẩm ra vùng riêng (mục 3): 33 file, chưa kể dữ liệu đã lưu |
 
 ### Khi nào dùng, khi nào thừa
 
@@ -310,16 +318,17 @@ và bức tường giấy ở chương 11, giữa hai phía bán hàng và kho:
 |---|----------|--------|------------|----------|
 | 1 | Từ đổi nghĩa | Cùng một chữ mà hai người hiểu khác? | Lượt 25, 26: người bán nói "tên với giá", thủ kho nói "số trên kệ" | Có |
 | 2 | Người biết việc đổi | Phải quay sang hỏi người khác? | Đơn hàng hỏi người bán. Giữ hàng hỏi thủ kho | Có |
-| 3 | Sự kiện bản lề | Qua việc này thì chuyện sang chương mới? | "Đơn đã xác nhận", rồi "Đơn đã xuất giao" | Có |
+| 3 | Sự kiện bản lề | Tới việc này có phải nhờ người khác vào làm không? | Có. Tới "xác nhận" phải nhờ kho giữ, tới "xuất giao" phải nhờ kho xuất | Có, và đây là chỗ hai vùng gặp nhau |
 | 4 | Tin đi một chiều | Bên này báo, bên kia nghe, khỏi trả lời? | Không. Bán hàng hỏi "đủ hàng không?" và phải chờ câu trả lời | Chưa chắc |
-| 5 | Nhịp đổi khác nhau | Phần này đổi hằng tháng, phần kia cả năm không đổi? | Khuyến mãi, giới hạn mỗi đơn thì hay đổi. Cách đếm hàng trên kệ thì không | Có |
+| 5 | Nhịp đổi khác nhau | Phần này đổi hằng tháng, phần kia cả năm không đổi? | Chưa ai nói. Các bước của đơn và cách đếm hàng đều ít đổi | Chưa chắc |
 | 6 | Quy tắc cần cả hai bên cùng lúc | Có luật nào phải đúng *ngay*, mà cần dữ liệu của cả hai? | Có. Đơn chỉ được xác nhận khi kho giữ đủ hàng | **Coi chừng** |
 
-Bốn dấu hiệu bảo cắt. Dấu hiệu 4 lưng chừng. Dấu hiệu 6 kéo ngược lại: hai phần này dính nhau ở một chỗ, là lúc xác nhận đơn.
+Ba dấu hiệu đầu bảo cắt. Dấu hiệu 4 và 5 lưng chừng. Dấu hiệu 6 kéo ngược lại: hai phần này dính nhau mỗi khi đơn cần tới
+hàng thật.
 
 Vậy cắt hay không? Repo **cắt model, nhưng giữ hai vùng trong một ứng dụng và một transaction**. Mỗi bên có từ riêng, class
-riêng, schema riêng. Riêng lúc xác nhận thì cả hai cùng được lưu, hoặc cùng bị bỏ. Cắt nghĩa của từ không bắt buộc phải cắt
-luôn chương trình.
+riêng, schema riêng. Riêng lúc xác nhận, huỷ và xuất giao thì cả hai cùng được lưu, hoặc cùng bị bỏ. Cắt nghĩa của từ không
+bắt buộc phải cắt luôn chương trình.
 
 So với vùng điểm thưởng ở bản Hexagonal thì thấy ngay khác biệt:
 
@@ -327,7 +336,7 @@ So với vùng điểm thưởng ở bản Hexagonal thì thấy ngay khác bi�
 |----------|-----------------|-------------------------|
 | 4. Tin đi một chiều? | Không, phải chờ trả lời | Có. "Đơn đã xác nhận", điểm thưởng nghe rồi tự cộng |
 | 6. Luật cần cả hai ngay lập tức? | Có | Không. Điểm tới trễ vài giây cũng được |
-| Nên tách xa tới đâu | Hai vùng, chung một transaction | Hai vùng, hai transaction. Sau này tách thành hai chương trình cũng dễ |
+| Nên tách xa tới đâu | Hai vùng, chung một transaction | Hai vùng, hai transaction. Sau này tách thành hai chương trình cũng dễ hơn, nhưng phải lo chuyện tin báo bị mất (chương 35) |
 
 Mẹo: khi các dấu hiệu cãi nhau, hãy tin dấu hiệu 1 để quyết *có hai model hay không*, và tin dấu hiệu 6 để quyết *hai model
 đó nằm xa nhau tới đâu*.
@@ -378,7 +387,7 @@ flowchart LR
 ```
 
 - **Được:** đơn hàng và tồn kho tách hẳn. Chỉ có một cửa phải giữ.
-- **Mất:** giá nằm nhầm chỗ. Người lo giá là người bán, mà class lại ở vùng kho.
+- **Mất:** giá nằm nhầm chỗ. Người lo giá là người bán, mà class lại ở vùng kho. Trong vùng kho, "sản phẩm" có hai nghĩa.
 
 **Cách 3. Ba vùng.** Thêm vùng *danh mục*: cửa hàng đang bán gì, tên gì, giá bao nhiêu.
 
@@ -412,12 +421,18 @@ Chấm ba cách bằng những câu cụ thể:
 
 | Câu hỏi | Một vùng | Hai vùng | Ba vùng |
 |---------|----------|----------|---------|
-| Trong một vùng, "sản phẩm" có mấy nghĩa? | Ba | Ở kho: hai | Một |
+| Trong một vùng, "sản phẩm" có mấy nghĩa? | Ba: thứ trong đơn, thứ đang bán, thứ trên kệ | Ở kho: hai | Một |
 | Có mấy cửa phải giữ? | 0 | 1 | 2 |
 | Tạo một sản phẩm mới đụng tới mấy vùng? | 1 | 1 | 2 |
 | Đổi cách tính giá thì sửa ở đâu? | Cùng chỗ với mọi thứ | Trong vùng kho, hơi kỳ | Trong vùng danh mục |
 
+**Còn cách thứ tư: đưa giá về vùng bán hàng?** Người lo giá là người bán mà. Repo có nghĩ tới và loại sớm: khi đó vùng bán
+hàng, phần cốt lõi, phải gánh luôn việc nhập và sửa sản phẩm. "Người bán" ở đây làm hai việc khác nhau, nhận đơn và quản lý
+danh mục. Cùng một người không có nghĩa là cùng một vùng.
+
 ### Vậy sao repo không chọn cách đúng nhất?
+
+Định nghĩa ở mục 1 nói mỗi từ một nghĩa. Đó là đích để nhắm tới. Vùng kho của repo đang lệch đích, có chủ ý.
 
 Vì phần sản phẩm của cửa hàng này gần như không có quy tắc: ngừng bán thì không bán nữa (R5), mã chỉ dùng một lần (R13), hết. Dựng
 thêm một vùng cho nó là thêm một cửa, một schema, một bộ class dịch, để giữ hai quy tắc. Chưa đáng.
@@ -427,14 +442,19 @@ sao của `clean/with-ddd`:
 
 | Đo gì | Kết quả |
 |-------|---------|
-| File bị đổi, tính cả test và file chỉ dời chỗ | 33 |
-| Trong đó, file của vùng bán hàng | **1**: `AddOrderLineInteractor` đổi từ hỏi kho sang hỏi danh mục |
+| File bị đổi, trên khoảng 140 file | 33, trong đó 12 file chủ yếu là dời chỗ |
+| File của vùng bán hàng bị đổi | 1: `AddOrderLineInteractor`, từ hỏi kho sang hỏi danh mục |
 | Test sau khi tách | 112 pass |
-| Thứ phải viết mới | Cửa `CatalogApi`, và một method cho kho mở sổ tồn khi có mặt hàng mới |
+| Thứ phải viết mới | Cửa `CatalogApi`, và một method để kho mở sổ tồn khi có mặt hàng mới |
 
-Con số 1 là nhờ bán hàng chỉ nói chuyện với kho qua một cửa. Đường ranh thứ nhất vẽ gọn thì đường thứ hai vẽ sau được.
+Một phần tư số file, làm trong một buổi. Không rẻ, nhưng chịu được.
 
-Nói cho công bằng: lần tách này làm lúc chưa có dữ liệu thật. Nếu cửa hàng đã chạy hai năm thì còn phải dời bảng `products`
+Đừng vội khen con số 1. Tác giả soi lại `clean/without-ddd`, bản không có đường ranh nào: bên đơn hàng cũng chỉ có đúng một
+file dùng `Product`. Dời đi cũng chỉ sửa một file. Vậy ở cỡ này, con số 1 là do *chỉ có một chỗ cần hỏi giá*, không phải do
+đường ranh. Việc của đường ranh là giữ cho con số đó **không lớn lên** khi có thêm mười người cùng viết, và repo một người
+làm thì không chứng minh được điều đó.
+
+Cũng nói cho công bằng: lần tách này làm lúc chưa có dữ liệu thật. Cửa hàng đã chạy hai năm thì còn phải dời bảng `products`
 sang schema mới, và việc đó mới tốn công.
 
 **Khi nào nên tách?** Khi giá bắt đầu có quy tắc của riêng nó: giá theo mùa, giá cho khách quen. Hoặc khi có một người chỉ
@@ -465,7 +485,7 @@ vi* của vùng và *cách đo* xem ranh giới có ổn không.
 |---|----------|
 | Để làm gì | Biết còn bao nhiêu hàng để hứa với khách, *và* đang bán gì, giá bao nhiêu |
 | Loại (chương 10) | Supporting |
-| Ai nhờ nó, việc gì | Vùng bán hàng: qua `InventoryApi`. Nhân viên: thêm, sửa, ngừng bán sản phẩm; nhập kho |
+| Ai nhờ nó, việc gì | Vùng bán hàng: qua `InventoryApi`. Người bán: thêm, sửa, ngừng bán sản phẩm. Thủ kho: nhập kho |
 | Nó nhờ ai, việc gì | Không nhờ ai |
 | Từ của riêng nó | Tồn thật, đang giữ, khả dụng, nhập kho, trừ kho, ngừng bán |
 | Quy tắc nó giữ | R5, R9, R10, R13 |
@@ -473,7 +493,8 @@ vi* của vùng và *cách đo* xem ranh giới có ổn không.
 | Còn chưa biết | Khi giá có quy tắc riêng thì ai giữ? |
 
 Nhìn ô đầu của vùng kho: có một chữ **và** in nghiêng. Một vùng mà không nói được mục đích bằng một vế thì có lẽ đang chứa
-hai vùng. Đây là điểm yếu ở mục 3, và lần này nó tự hiện ra khi bạn điền giấy, không cần ai chỉ.
+hai vùng. Ô thứ ba cũng nói vậy: hai người khác nhau cùng dùng vùng này, cho hai việc khác nhau. Đây là điểm yếu ở mục 3, và
+lần này nó tự hiện ra khi bạn điền giấy, không cần ai chỉ.
 
 Mẫu trống để chép:
 
@@ -504,6 +525,8 @@ là một package, có mặt ở mỗi vòng:
 | `interface-adapters` | `adapters.persistence.ordering` | `adapters.persistence.inventory` |
 | Database | schema `ordering` | schema `inventory` |
 
+(Ba kiểu dùng chung `Sku`, `Quantity`, `Money` nằm ở `sharedkernel`, trong vòng `entities`.)
+
 Đọc theo hàng là *vòng*, của chương 7 và 8. Đọc theo cột là *vùng*, của chương này. Hai cách chia cắt ngang nhau, không cách
 nào thay cách nào.
 
@@ -512,7 +535,7 @@ Ai canh đường ranh? Có ba người gác, và họ gác được những th�
 | Người gác | Chặn được | Không chặn được |
 |-----------|-----------|-----------------|
 | Compiler | Vòng trong gọi ra vòng ngoài, vì mỗi vòng là một module | `Order` gọi `StockItem`, vì cả hai cùng module `entities` |
-| Luật ArchUnit | `Order` gọi `StockItem` (thử 1) | Người ghi thẳng vào bảng của vùng kia |
+| Luật ArchUnit | `Order` gọi `StockItem` (thử 1) | Chỗ luật không nhắc tên: luật này chỉ canh phần lõi, chưa canh `adapters.persistence.ordering` |
 | Schema riêng | Nhìn là biết bảng nào của ai | Tự nó không cấm ai cả |
 
 Luật ở hàng giữa chỉ có vài dòng:
@@ -531,8 +554,8 @@ Luật ở hàng giữa chỉ có vài dòng:
                             "com.example.shop.inventory.application..");
 ```
 
-Đọc thành lời: không class nào của bán hàng được dùng ruột của kho. Chữ `inventory.api` không có trong danh sách cấm, nên nó là
-đường đi duy nhất.
+Đọc thành lời: không class nào trong lõi của bán hàng được dùng ruột của kho. Chữ `inventory.api` không có trong danh sách
+cấm, nên nó là đường đi duy nhất.
 
 Muốn chính compiler chặn thì tách mỗi vùng thành module riêng:
 - **Được:** không ai lỡ tay `import` được nữa.
@@ -569,23 +592,24 @@ quan hệ có một cái giá riêng. Đó là chương 14.
 | Mỗi bảng một vùng | Mười vùng, việc gì cũng phải đi qua năm | Cắt theo nghĩa của từ, không theo bảng |
 | Chia vùng xong là tách microservice luôn | Trả giá của mạng khi chưa biết ranh giới có đúng không | Để chung một ứng dụng trước. Ranh giới đứng vững thì tách sau |
 | Có package riêng nhưng vẫn `import` thẳng của nhau | Hai vùng trên giấy, một vùng trong code | Một cửa, và một luật ArchUnit canh cửa đó |
-| Dùng chung object cho cả hai vùng "vì giống nhau" | Bên này thêm trường thì bên kia phải theo | Giống nhau hôm nay chưa chắc giống nhau ngày mai. Chép thành class của mình |
+| Dùng chung object cho cả hai vùng "vì giống nhau" | Bên này thêm trường thì bên kia phải theo | Giống nhau hôm nay chưa chắc giống nhau ngày mai. Chép thành class của mình, trừ vài kiểu rất nhỏ hai bên đã thoả thuận (chương 14) |
 | Coi ranh giới lần đầu là mãi mãi | Giá có quy tắc riêng rồi vẫn cố nhét trong kho | Xem lại khi ô "để làm gì" có thêm một chữ "và" |
 | Cãi nhau để thống nhất một nghĩa cho cả công ty | Họp mãi, ra một class 40 trường | Hai nghĩa thì hai vùng |
 
 ## Bài tập
 
 1. **Một từ, mấy nghĩa.** Một trung tâm tiếng Anh có ba nhóm người: phòng đào tạo xếp lịch và giáo viên, phòng thu ngân thu
-   học phí, và người giữ chìa khoá phòng học. Với mỗi nhóm, chữ *lớp* là gì? Cần nhớ gì về nó? Vẽ các vùng, và chỉ ra thứ
-   duy nhất chúng nên chung nhau.
+   học phí, và người giữ chìa khoá phòng học. Với mỗi nhóm, chữ *lớp* là gì? Cần nhớ gì về nó? Vẽ các vùng, và chỉ ra ít
+   nhất chúng phải chung nhau những gì.
 2. **Thử phá chiều ngược.** Trong `clean/with-ddd`, viết vào `StockItem` một method `reserveFor(Order order)`. Đoán xem
-   compiler có kêu không, luật nào fail, rồi chạy thử. Vì sao chiều này cũng bị cấm? Xong thì `git restore clean`.
+   compiler có kêu không, luật nào fail, rồi chạy lệnh ở thử 1. Vì sao chiều này cũng bị cấm? Xong thì `git restore clean`.
 3. **Điền một trang.** Mở
    [LoyaltyAccount](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/LoyaltyAccount.java) và
-   [CustomerId](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/CustomerId.java) (bỏ qua các từ
-   chưa học trong chú thích). Điền tám ô ở mục 4 cho vùng điểm thưởng.
-4. **Yêu cầu mới.** Người bán nói: "Từ tháng sau, khách quen được giảm giá, cuối tuần có giá riêng." Dùng sáu dấu hiệu ở mục
-   2, xem giá có nên ra vùng riêng chưa. Nếu tách, class nào của vùng bán hàng phải sửa?
+   [CustomerId](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/loyalty/domain/CustomerId.java) và
+   [UpdateLoyaltyPointsService](../hexagonal/with-ddd/application/src/main/java/com/example/shop/loyalty/application/service/UpdateLoyaltyPointsService.java),
+   chỗ tin báo của bán hàng đi vào. Bỏ qua các từ chưa học trong chú thích. Điền tám ô ở mục 4 cho vùng điểm thưởng.
+4. **Yêu cầu mới.** Người bán nói: "Từ tháng sau, khách quen được giảm giá, cuối tuần có giá riêng." Đặt sáu dấu hiệu ở mục
+   2 vào giữa *giá* và *kho*, xem giá có nên ra vùng riêng chưa. Nếu tách, class nào của vùng bán hàng phải sửa?
 
 ## Tự kiểm tra
 
