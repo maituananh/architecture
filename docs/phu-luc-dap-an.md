@@ -167,14 +167,11 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 3. Ba file: `StockStore` mới, `StockJpaRepository` kế thừa thêm nó, và `InventoryService` đổi tên kiểu. 78 test pass. `InventoryService` **chưa** thoát hẳn khỏi JPA, vì `StockStore` trả về `Stock`, mà `Stock` mang annotation của JPA. Đó là câu hỏi thứ ba ở mục 8: kiểu dữ liệu mà interface nhắc tới nằm ở phía nào. Muốn thoát hẳn phải tách `Stock` thành hai class, một cho nghiệp vụ, một cho JPA. Chương 22 làm việc đó.
 
-4. **Không file nào.** Chỉ có một file mới và năm dòng thêm vào `FakePaymentGateway`, đều ở module `interface-adapters`. Cả 73 test của module `bootstrap` pass với từng cổng. Chọn cổng bằng biến môi trường, và nhớ thêm `--rerun`:
+4. **Không file nào.** Chỉ có một file mới và năm dòng thêm vào `FakePaymentGateway`, đều ở module `interface-adapters`. Cả 73 test của module `bootstrap` pass với từng cổng.
 
-   ```bash
-   SHOP_PAYMENT_PROVIDER=new ./gradlew :clean:without-ddd:bootstrap:test --rerun
-   ```
-
-   Thiếu `--rerun` thì Gradle thấy code không đổi và lấy lại kết quả cũ. Bạn sẽ tưởng cổng mới đã chạy, trong khi chưa hề.
-   Muốn chắc, tìm chữ `NewPaymentGateway` trong nhật ký của test.
+   Hai chỗ dễ vấp:
+   - Cả hai class cùng ghi `matchIfMissing = true`. Khi không có cấu hình, Spring tạo cả hai rồi dừng lại: `expected single matching bean but found 2: fakePaymentGateway,newPaymentGateway`. Chỉ cổng mặc định mới ghi dòng đó.
+   - Quên `--rerun`. Test xanh rất nhanh, bạn tưởng cổng mới đã chạy, trong khi chưa hề. Muốn chắc, tìm chữ `NewPaymentGateway` trong nhật ký của test.
 
 **Tự kiểm tra**
 

@@ -48,7 +48,8 @@ service/OrderService.java:49: error: cannot find symbol
 12 errors
 ```
 
-Trước khi có interface, thử như vậy cũng ra đúng 12 lỗi. Thêm interface mà không bớt được lỗi nào. Vậy là còn thiếu một bước.
+Chín lỗi nằm ở `OrderService`. Ba lỗi còn lại ở `GlobalExceptionHandler`, class đổi exception thành mã lỗi HTTP. Trước khi
+có interface, thử như vậy cũng ra đúng 12 lỗi. Thêm interface mà không bớt được lỗi nào. Vậy là còn thiếu một bước.
 
 ### Vì sao nó ra đời
 
@@ -67,6 +68,9 @@ trọng.** Viết tắt là DIP, chữ P là *principle*, nguyên tắc.
 
 Giống cửa hàng tự in mẫu phiếu giao hàng. Nhà cung cấp nào muốn giao thì điền theo mẫu của cửa hàng. Đổi nhà cung cấp thì
 mẫu vẫn vậy. Nếu ngược lại, mỗi nhà cung cấp đưa một mẫu riêng, thì thủ kho phải học lại từ đầu mỗi lần đổi.
+
+Vậy là có câu trả lời cho câu hỏi đầu chương. **Ai viết?** Người viết nghiệp vụ, chỉ ghi những việc mình cần, bằng lời của
+mình. **Đặt ở đâu?** Ở phía nghiệp vụ.
 
 Nửa đầu của câu định nghĩa là của bài viết năm 1996. Nửa sau, chuyện interface nằm ở phía nào, về sau mới được người ta nói
 thêm cho rõ. Đó lại là nửa quyết định, như bạn sắp thấy.
@@ -171,8 +175,16 @@ flowchart LR
 Không mũi tên nào đổi so với bước 2. Chỉ có đường viền dời chỗ, và như vậy mũi tên *đi qua đường viền* đã quay đầu: giờ công
 nghệ chỉ vào nghiệp vụ.
 
-Phải dời cả những thứ interface nhắc tới: `ChargeResult` là kết quả thu tiền, `PaymentUnavailableException` là lỗi khi cổng
-hỏng. Bỏ sót một cái là `service` lại phải `import` từ `payment`.
+Phải dời cả những thứ interface nhắc tới. Bỏ sót một cái là `service` lại phải `import` từ `payment`. Muốn tự làm thì đây là
+đủ bảy file:
+
+| File | Sửa gì so với ban đầu |
+|------|-----------------------|
+| `PaymentClient` | Interface mới, nằm ở `service` |
+| `ChargeResult`, `PaymentUnavailableException` | Kết quả thu tiền, và lỗi khi cổng hỏng. Dời từ `payment` sang `service` |
+| `OrderService` | Đổi `FakePaymentClient` thành `PaymentClient`, bỏ hai dòng `import` cũ |
+| `FakePaymentClient` | Thêm `implements PaymentClient`, `import` ngược từ `service` |
+| `GlobalExceptionHandler`, `FakePaymentClientTest` | Chỉ sửa dòng `import` |
 
 Tác giả làm cả ba bước rồi đo:
 
@@ -182,7 +194,8 @@ Tác giả làm cả ba bước rồi đo:
 | Số file phải sửa so với ban đầu | | 3 | 7 |
 | 78 test của `n-layer` | pass | pass | pass |
 
-Hãy nhớ phép thử này: **xoá phần công nghệ đi, phần nghiệp vụ có còn biên dịch được không?** Còn thì đã đảo chiều.
+Hãy nhớ phép thử này: **xoá phần công nghệ đi, phần nghiệp vụ có còn biên dịch được không?** Không còn thì chắc chắn chưa
+đảo. Còn thì mới qua được phần máy kiểm tra hộ, vẫn phải tự đọc lại lời lẽ trong interface. Mục 6 và mục 8 nói về phần đó.
 
 Bản Clean trong repo làm sẵn bước 3. Interface ở module nghiệp vụ, còn module công nghệ `import` ngược vào:
 
@@ -196,10 +209,26 @@ class FakePaymentGateway implements PaymentGateway {
 
 ### Thử phá
 
-Ở bước 3, dời package `payment` đi thì biên dịch xanh. Vậy bỏ luôn được không? Chạy thử một test khởi động ứng dụng:
+Ở bước 3, dời package `payment` đi thì biên dịch xanh. Vậy bỏ luôn được không? Dời nó đi, kèm test của nó, rồi chạy một test
+khởi động ứng dụng:
+
+```bash
+mkdir -p /tmp/giu
+mv n-layer/src/main/java/com/example/shop/payment /tmp/giu/main
+mv n-layer/src/test/java/com/example/shop/payment /tmp/giu/test
+./gradlew :n-layer:test --tests '*NLayerApiTest*'
+```
 
 ```text
-required a bean of type 'com.example.shop.service.PaymentClient' that could not be found.
+NoSuchBeanDefinitionException: No qualifying bean of type
+'com.example.shop.service.PaymentClient' available
+```
+
+Xong thì đưa cả hai về chỗ cũ:
+
+```bash
+mv /tmp/giu/main n-layer/src/main/java/com/example/shop/payment
+mv /tmp/giu/test n-layer/src/test/java/com/example/shop/payment
 ```
 
 **Bean** là object do Spring tạo và giữ. Lỗi này nói: có danh sách việc cần làm, nhưng không có ai làm. Vậy phụ thuộc không
@@ -265,7 +294,7 @@ là biết class cần gì, và thiếu một thứ là không tạo được ob
 
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
-| Dependency Inversion | Inversion hỏi interface nằm ở *phía nào*. Injection hỏi object đến tay *bằng đường nào* |
+| Dependency Inversion | Inversion hỏi nghiệp vụ nhắc tên thứ nằm ở *phía nào*. Injection hỏi object đến tay *bằng đường nào* |
 | Spring | Spring chỉ là người giao hàng. Tự viết `new` ở *bên ngoài* class rồi đưa vào cũng là DI |
 | `@Autowired` trên trường | Cũng là DI, nhưng thiếu cửa vào: trong test không có Spring thì không có cách bình thường nào để đưa đồ giả vào |
 | Tự đi hỏi: `context.getBean(PaymentClient.class)` | Cách này tên là **Service Locator**. Object vẫn tự đi lấy, và nhìn constructor không biết nó cần gì |
@@ -319,11 +348,22 @@ Chuyện gì xảy ra khi người giao hàng nhầm? Thử với `FakePaymentGa
 
 | Làm sai | Biên dịch | Khi khởi động |
 |---------|-----------|---------------|
-| Xoá dòng `@Component`, nên không có cổng nào | Xanh | `required a bean of type '...PaymentGateway' that could not be found` |
+| Xoá dòng `@Component`, nên không có cổng nào | Xanh | `No qualifying bean of type '...PaymentGateway' available` |
 | Thêm cổng thứ hai cũng có `@Component` | Xanh | `expected single matching bean but found 2: fakePaymentGateway,newPaymentGateway` |
 
-Cả hai lần compiler đều im lặng, vì theo nó thì code không sai gì. Phải khởi động mới biết. Vì thế dự án nào dùng DI cũng
-cần ít nhất một test khởi động cả ứng dụng.
+Cả hai lần compiler đều im lặng, vì theo nó thì code không sai gì. Phải khởi động mới biết. Vì thế dự án nào để Spring lắp
+cũng cần ít nhất một test khởi động cả ứng dụng.
+
+Còn chữ `new` ở đầu mục thì chặn được ngay lúc biên dịch. Chương 4 nói: class không ghi `public` thì ngoài package không ai
+gọi được. Khi interface đã nằm ở `service`, không ai ngoài package `payment` cần nhắc tên `FakePaymentClient` nữa, nên bỏ được
+chữ `public` của nó. Spring vẫn tạo được object, 78 test vẫn pass. Giờ ai tự `new` trong `OrderService` thì thấy:
+
+```text
+OrderService.java:15: error: FakePaymentClient is not public in com.example.shop.payment;
+cannot be accessed from outside package
+```
+
+Bản Clean làm đúng như vậy: ở mục 1, trước chữ `class FakePaymentGateway` không có chữ `public`.
 
 ### Được gì, mất gì
 
@@ -334,7 +374,7 @@ cần ít nhất một test khởi động cả ứng dụng.
 
 | Mất | Bằng chứng |
 |-----|------------|
-| Lỗi lắp ráp lộ ra muộn | Hai lần thử phá ở trên đều biên dịch xanh |
+| Để Spring lắp thì lỗi lắp ráp lộ ra muộn | Hai lần thử phá ở trên đều biên dịch xanh. Tự lắp bằng `new` như `InMemoryShop` thì thiếu một thứ là compiler báo ngay |
 | Đọc code không thấy ngay object thật là class nào | Từ `payment.charge(...)` bạn chỉ tới được interface, phải tìm tiếp xem ai hiện thực nó |
 | Phải có một chỗ lo việc lắp | `UseCaseConfiguration` của bản Clean dài 139 dòng. Chương 6 nói riêng về nó |
 
@@ -374,13 +414,13 @@ Giống đi thử vai. Diễn viên nộp hồ sơ rồi về, đạo diễn c�
 
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
-| Dependency Injection | DI là một trường hợp của IoC: quyền *tạo object* đổi chủ. IoC rộng hơn: quyền *gọi method* cũng đổi chủ |
+| Dependency Injection | Hai chuyện hay đi cùng, không phải một. Spring tạo và đưa object cho bạn: vừa DI vừa IoC. Bạn tự `new` ở bên ngoài rồi đưa vào: có DI, không có IoC |
 | Dependency Inversion | Inversion ở đó là đảo chiều nhắc tên. Ở đây là đảo chuyện ai gọi ai |
 | "Có Spring mới có IoC" | JUnit gọi method có `@Test` của bạn, đó cũng là IoC |
 
 ### Trước và sau
 
-Trước, bạn viết hết. Đây là phần chính của một chương trình 26 dòng chỉ dùng JDK, tác giả đã chạy thử:
+Trước, bạn viết gần hết. Đây là phần chính của một chương trình 26 dòng chỉ dùng JDK, tác giả đã chạy thử:
 
 <!-- minh hoạ -->
 ```java
@@ -400,7 +440,10 @@ server.createContext("/api/inventory/", exchange -> {
 server.start();
 ```
 
-Sau, Spring làm phần chung và gọi bạn đúng lúc. Đây là `InventoryController` của `n-layer`:
+Ở đây JDK cũng đã gọi bạn một chỗ: đoạn trong `createContext` chạy mỗi khi có người hỏi. Nhưng JDK chỉ giữ cổng mạng. Tách
+đường dẫn, chọn mã trạng thái, viết JSON, đóng kết nối vẫn trong tay bạn.
+
+Sau, Spring giữ nốt những việc đó, chỉ chừa cho bạn một chỗ trống. Đây là `InventoryController` của `n-layer`:
 
 <!-- trích: n-layer/src/main/java/com/example/shop/controller/InventoryController.java -->
 ```java
@@ -410,7 +453,8 @@ public StockResponse getStock(@PathVariable String sku) {
 }
 ```
 
-Tìm khắp dự án cũng không có dòng nào gọi `getStock` của controller. `@GetMapping` là lời nhắn để lại cho Spring: "có ai hỏi
+Khác nhau không nằm ở số dòng code, mà ở chỗ *ai giữ phần chung*. Tìm khắp dự án cũng không có dòng nào gọi `getStock` của
+controller. `@GetMapping` là lời nhắn để lại cho Spring: "có ai hỏi
 địa chỉ này thì gọi tôi".
 
 ### Thử phá
@@ -462,9 +506,9 @@ Ba tên này nghe na ná và hay đi cùng nhau, nên rất dễ dùng lẫn:
 
 | | Dependency Inversion | Dependency Injection | Inversion of Control |
 |---|---|---|---|
-| Câu hỏi | Interface nằm ở phía nào? | Object thật tới tay bằng đường nào? | Ai gọi ai? |
+| Câu hỏi | Nghiệp vụ nhắc tên thứ nằm ở phía nào? | Object thật tới tay bằng đường nào? | Ai gọi ai? |
 | Nhìn vào đâu | Các dòng `import` | Constructor | Chỗ gọi method |
-| Trái với nó là | Nghiệp vụ `import` công nghệ | Tự `new` bên trong | Bạn viết vòng chạy chính |
+| Trái với nó là | Nghiệp vụ `import` công nghệ | Tự `new` bên trong | Bạn tự gọi từng bước |
 
 Trong một bài viết năm 2013, Brett Schuchert tóm lại rất gọn: Injection là chuyện đấu dây, Inversion of Control là chuyện
 chiều gọi, Dependency Inversion là chuyện hình dạng của thứ được đưa vào.
@@ -479,7 +523,8 @@ Cách chắc nhất để hết lẫn là xem những chỗ có cái này mà kh
 | `GlobalExceptionHandler`: Spring gọi khi có exception | Không bàn tới | Không bàn tới | Có |
 
 Dòng đầu là dòng đáng nhớ. **Dùng Spring không có nghĩa là đã đảo chiều.** `n-layer` có Injection khắp nơi mà nghiệp vụ vẫn
-phụ thuộc cổng thanh toán.
+phụ thuộc cổng thanh toán. Dòng thứ ba cho thấy bỏ Injection thì Inversion cũng mất theo: interface nằm đúng phía rồi, nhưng
+chỉ một chữ `new` là nghiệp vụ lại nhắc tên công nghệ.
 
 ## 5. Một luật cho cả ứng dụng (Dependency Rule)
 <!-- khái niệm: Dependency Rule -->
@@ -525,6 +570,7 @@ flowchart LR
 | Dependency Inversion | Rule là *luật* cho cả ứng dụng. Inversion là *công cụ* để giữ luật ở những chỗ nghiệp vụ phải gọi ra ngoài |
 | Luật chia lớp ở chương 3 | N-Layer cho service biết repository. Ở đây ngược lại: phần lưu trữ phải biết nghiệp vụ |
 | "Nghiệp vụ không được dùng database" | Được dùng, nhưng qua interface của chính nó |
+| Công nghệ nhắc tên công nghệ, như `GlobalExceptionHandler` của `n-layer` nhắc exception của package `payment` | Luật này không bàn tới, vì nghiệp vụ không bị đụng. Nhưng đi ngang như vậy thì hai phần công nghệ dính nhau: ở bước 3, dời exception đó đi là phải sửa cả class của web. Bản Clean có thêm một luật ArchUnit riêng cấm web nhắc tên phần lưu trữ và phần thanh toán |
 
 ### Trước và sau
 
@@ -546,6 +592,7 @@ flowchart LR
     accTitle: Bốn module của clean/without-ddd. Mũi tên chỉ đi về phía nghiệp vụ
     B["<b>bootstrap</b><br/>lắp ráp, khởi động"] --> A["<b>interface-adapters</b><br/>web, JPA, thanh toán"]
     A --> U["<b>use-cases</b><br/>các việc của cửa hàng"]
+    B --> U
     U --> E["<b>entities</b><br/>đơn, tồn kho"]
     classDef loi fill:#d9efdc,stroke:#2f7d4f
     classDef ngoai fill:#ffffff,stroke:#5b6673
@@ -579,7 +626,7 @@ dependencies {
 | Mất | Bằng chứng |
 |-----|------------|
 | Muốn dùng thư viện nào trong nghiệp vụ cũng phải nghĩ | Chỉ để khỏi viết `@Transactional`, bản Clean cần một interface `TransactionRunner` và một class `SpringTransactionRunner` |
-| Nhiều chỗ hơn để tìm | Cùng chức năng: `n-layer` 1 module, 39 file; `clean/without-ddd` 4 module, 100 file |
+| Nhiều chỗ hơn để tìm | Cùng chức năng: `n-layer` 1 module, 39 file; `clean/without-ddd` 4 module, 100 file. Một phần là do luật này, phần còn lại do bản Clean tách mỗi việc thành một class riêng |
 
 ### Khi nào dùng, khi nào thừa
 
@@ -599,7 +646,8 @@ Luật chỉ nằm trong lời hứa thì sớm muộn cũng có người quên.
 | `verifyCoreIsPure`, một task do repo tự viết | Khai báo thêm thư viện cho module nghiệp vụ | Lúc chạy `check` |
 | ArchUnit, thư viện viết test cho cấu trúc code | Nhắc tên sai chỗ trong phạm vi compiler cho phép | Lúc chạy test |
 
-Ta phá lần lượt trong `clean/without-ddd`. Sau mỗi lần nhớ chạy `git restore clean`.
+Ta phá lần lượt trong `clean/without-ddd`. Lần 2 làm tiếp trên lần 1, lần 4 làm tiếp trên lần 3. Xong lần 2, lần 4 và lần 5
+thì chạy `git restore clean`.
 
 **Lần 1. Thêm `@Transactional` của Spring vào `ConfirmOrderInteractor`.** Compiler chặn, vì module này không khai báo Spring:
 
@@ -715,7 +763,7 @@ lái xe giúp bạn, nó chỉ nhắc chỗ hay bị quên.
 | **S**ingle Responsibility | Một class chỉ có một nhóm người yêu cầu sửa nó | Hai người sửa hai việc khác nhau mà đụng cùng một file |
 | **O**pen/Closed | Thêm cái mới bằng cách thêm code, ít phải mở code cũ ra sửa | Mỗi cổng thanh toán mới lại thêm một nhánh `if` vào class giữ quy tắc |
 | **L**iskov Substitution | Thay bản hiện thực này bằng bản khác thì người gọi vẫn đúng | Có đủ method, chạy được, mà kết quả sai |
-| **I**nterface Segregation | Đừng bắt ai nhận những method họ không dùng | Viết bản giả cho một interface 33 method để dùng 3 |
+| **I**nterface Segregation | Đừng bắt ai nhận những method họ không dùng | Viết bản giả cho một interface 33 method để dùng 5 |
 | **D**ependency Inversion | Phần quan trọng không phụ thuộc phần chi tiết | Mục 1 |
 
 ### Đừng nhầm với
@@ -735,10 +783,10 @@ Cả năm chữ đều có code thật trong repo. Bốn chữ bạn đã gặp:
 |-----|-------|-----|
 | S | `OrderService`: 9 method, nhiều nhóm người yêu cầu | `ShipOrderInteractor`: chỉ đổi khi người xuất giao yêu cầu |
 | O | Thêm cổng mới phải mở `OrderService` | `LegacyPaymentAdapter`: thêm class, phần nghiệp vụ không đổi dòng nào |
-| I | `OrderJpaRepository`: 33 method | `OrderGateway`: 3 method, danh sách đơn tách riêng ở `OrderSummaryGateway` |
+| I | `OrderJpaRepository`: 33 method | Ba interface, tổng cộng 5 method: `OrderGateway`, `OrderNumberGenerator`, `OrderSummaryGateway` |
 | D | `OrderService` biết `FakePaymentClient` | `ConfirmOrderInteractor` biết `PaymentGateway` |
 
-Chữ L cần nhìn kỹ hơn, vì nó là chữ duy nhất compiler không giúp được gì. `PaymentGateway` có một lời hứa ghi trong chú thích:
+Chữ L cần nhìn kỹ hơn, vì nó dễ lừa nhất: code sai mà trông y như code đúng. `PaymentGateway` có một lời hứa ghi trong chú thích:
 
 <!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/PaymentGateway.java -->
 ```java
@@ -749,11 +797,13 @@ Chữ L cần nhìn kỹ hơn, vì nó là chữ duy nhất compiler không giú
 ChargeResult charge(String idempotencyKey, long amount, String paymentToken);
 ```
 
-Trước, một bản hiện thực viết vội. Đủ method, đúng kiểu, biên dịch xanh, và quên mất `idempotencyKey`:
+Trước, một bản hiện thực viết vội. Đủ method, đúng kiểu, biên dịch xanh. Chỉ khác ở dòng `return`: nó quên mất
+`idempotencyKey`.
 
 <!-- minh hoạ -->
 ```java
 public ChargeResult charge(String idempotencyKey, long amount, String paymentToken) {
+    // ...
     return decide(amount, paymentToken);
 }
 ```
@@ -770,7 +820,8 @@ public ChargeResult charge(String idempotencyKey, long amount, String paymentTok
 
 ### Thử phá
 
-Đưa bản viết vội vào `FakePaymentGateway` rồi chạy hết test của `clean/without-ddd`. Hãy đoán trước: bao nhiêu test sẽ fail?
+Đổi đúng dòng `return` đó trong `FakePaymentGateway`, rồi chạy hết test của `clean/without-ddd`. Hãy đoán trước: bao nhiêu
+test sẽ fail?
 
 | Nhóm test | Số test | Fail |
 |-----------|---------|------|
@@ -792,7 +843,7 @@ interface hứa điều gì thì **mỗi bản hiện thực** cần một test 
 
 | Được | Bằng chứng |
 |------|------------|
-| Nói rõ được chỗ đau khi review | "Chỗ này vỡ chữ I: cần 3 method mà phải nhận 33" thay cho "trông không ổn" |
+| Nói rõ được chỗ đau khi review | "Chỗ này vỡ chữ I: cần 5 method mà phải nhận 33" thay cho "trông không ổn" |
 | Chỉ ra chỗ test đang hở | Chữ L dẫn tới lỗi thu tiền hai lần mà 67 contract test không thấy |
 
 | Mất | Bằng chứng |
@@ -821,14 +872,16 @@ Gặp hai class và một interface, hãy hỏi lần lượt:
 1. **Phần nghiệp vụ nhắc tên ai?** Đọc các dòng `import` của nó.
 2. **Cái tên đó nằm ở phía nào?** Tưởng tượng xoá hết phía công nghệ. Cái tên còn không?
 3. **Những kiểu dữ liệu mà interface nhắc tới nằm ở phía nào?** Chỉ cần một kiểu thuộc phía công nghệ là chưa xong.
+4. **Interface nói bằng lời của ai?** Đổi nhà cung cấp mà phải sửa interface thì vẫn chưa đảo, dù ba câu trên đều qua. Câu này máy không trả lời hộ được.
 
-Thử với bốn chỗ trong repo. Che cột cuối lại, tự trả lời rồi hãy xem:
+Thử với năm chỗ trong repo. Che cột cuối lại, tự trả lời rồi hãy xem:
 
 | Ai dùng, dùng gì | Trả lời |
 |------------------|---------|
 | `OrderService` dùng `FakePaymentClient`, ở `n-layer` | **Chưa.** Nhắc thẳng tên class của cổng |
 | `OrderService` dùng `OrderJpaRepository`, ở `n-layer` | **Chưa.** Nó là interface, nhưng nằm ở package `repository` và kế thừa `JpaRepository` của Spring |
-| `ConfirmOrderInteractor` dùng `PaymentGateway`, ở `clean/without-ddd` | **Rồi.** Interface và `ChargeResult` cùng nằm trong `use-cases` |
+| `ConfirmOrderInteractor` dùng `PaymentGateway`, ở `clean/without-ddd` | **Rồi.** Interface và `ChargeResult` cùng nằm trong `use-cases`, và nói lời của cửa hàng: thu tiền, hoàn tiền |
+| `CancelOrderInteractor` dùng `OrderGateway`, ở `clean/without-ddd` | **Rồi.** Tên `findByNumberForUpdate` nghe giống SQL, nhưng "lấy đơn này, ai muốn sửa cùng lúc thì phải chờ" là điều cửa hàng cần, lưu bằng gì cũng vậy |
 | `OrderController` dùng `ConfirmOrderInputBoundary`, ở `clean/without-ddd` | **Không cần đảo.** Controller là công nghệ, interface là của nghiệp vụ. Mũi tên vốn đã đúng chiều |
 
 Dòng cuối hay làm người ta bối rối. Chỉ những chỗ nghiệp vụ **gọi ra ngoài** mới cần đảo. Chỗ bên ngoài **gọi vào** thì
@@ -856,8 +909,15 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer clean`, và xoá
 
 1. **Đã đảo chiều chưa?** Trả lời cho ba chỗ sau, mỗi chỗ kèm một câu lý do: (a) `InventoryService` và `StockJpaRepository` ở `n-layer`; (b) `TransactionRunner` và `SpringTransactionRunner` ở `clean/without-ddd`; (c) `PaymentPort` và `FakePaymentAdapter` ở `hexagonal/without-ddd`.
 2. **Cho máy canh.** Trong `LayerRulesTest` của `n-layer`, chép luật `services_do_not_know_http` thành luật mới `services_do_not_know_payment`, cấm package `service` nhắc tới package `payment`. Chạy `./gradlew :n-layer:test --tests '*LayerRulesTest*'`. Rồi tự làm bước 2 và bước 3 của mục 1, sau mỗi bước chạy lại. Luật báo mấy chỗ sai ở mỗi bước?
-3. **Đảo chiều cho kho.** Tạo interface `StockStore` trong package `service`, có hai method mà `InventoryService` đang gọi: `findById` và `findAllForUpdate`. Cho `StockJpaRepository` kế thừa thêm interface đó, và cho `InventoryService` dùng nó. Chạy cả 78 test. `InventoryService` đã thoát hẳn khỏi JPA chưa?
-4. **Hai cổng, chọn bằng cấu hình.** Ở `clean/without-ddd`, chép `FakePaymentGateway` thành `NewPaymentGateway`, rồi dùng `@ConditionalOnProperty` để dòng cấu hình `shop.payment.provider` quyết định dùng cổng nào. Xem cách làm sẵn ở [FakePaymentAdapter.java](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/FakePaymentAdapter.java). Chạy contract test với từng cổng. Bạn phải sửa mấy file ở module `use-cases`?
+3. **Đảo chiều cho kho.** Tạo interface `StockStore` trong package `service`, có hai method mà `InventoryService` đang gọi: `findById` và `findAllForUpdate`. Cho `StockJpaRepository` kế thừa thêm interface đó, và cho `InventoryService` dùng nó. Giờ `repository` nhắc tên `service`, cố ý ngược với bảng mũi tên bị cấm ở chương 3, vì ta đang theo luật của mục 5. Chạy cả 78 test. `InventoryService` đã thoát hẳn khỏi JPA chưa?
+4. **Hai cổng, chọn bằng cấu hình.** Ở `clean/without-ddd`, chép `FakePaymentGateway` thành `NewPaymentGateway`, rồi để cấu hình `shop.payment.provider` quyết định dùng cổng nào. Công cụ là `@ConditionalOnProperty`: Spring chỉ tạo object khi cấu hình có đúng giá trị ghi trong đó. Bản `hexagonal/with-ddd` có sẵn cả hai nửa: [FakePaymentAdapter.java](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/FakePaymentAdapter.java) là cổng mặc định, nhờ `matchIfMissing = true`, và [LegacyPaymentAdapter.java](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentAdapter.java) là cổng chỉ được dùng khi cấu hình ghi đúng tên nó. Chạy test với cổng cũ như thường, rồi với cổng mới bằng lệnh dưới. Bạn phải sửa mấy file ở module `use-cases`?
+
+   ```bash
+   SHOP_PAYMENT_PROVIDER=new ./gradlew :clean:without-ddd:bootstrap:test --rerun
+   ```
+
+   Spring tự hiểu biến môi trường `SHOP_PAYMENT_PROVIDER` là cấu hình `shop.payment.provider`. Đừng quên `--rerun`: thiếu
+   nó, Gradle thấy code không đổi và lấy lại kết quả cũ.
 
 ## Tự kiểm tra
 

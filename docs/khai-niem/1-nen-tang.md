@@ -215,7 +215,7 @@ Bạn đã dùng DI mỗi ngày với Spring. Có ba từ hay bị lẫn:
 |----|-----------------|
 | Dependency **Inversion** (N5) | Interface thuộc về ai? |
 | Dependency **Injection** (N6) | Object thật đến tay bằng cách nào? |
-| **Inversion of Control** | Ai gọi ai? Khung (Spring) gọi code của bạn, thay vì bạn gọi nó. DI là một dạng của nó |
+| **Inversion of Control** | Ai gọi ai? Khung (Spring) gọi code của bạn, thay vì bạn gọi nó. Để Spring đưa đồ vào là một dạng của nó |
 
 **Đừng nhầm** với **Service Locator**: giữa chừng nghiệp vụ tự hỏi `applicationContext.getBean(PaymentGateway.class)`. Nhìn
 constructor không còn biết class này cần gì, muốn test thì phải dựng cả kho object.
