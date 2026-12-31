@@ -74,7 +74,8 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 |-----------|----|-----------|------|
 | Model | S5, [chương 9](09-ddd-la-gi.md#2-model) | [ProductSnapshot](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/ProductSnapshot.java), [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../clean/with-ddd/entities/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
 | Subdomain | S2, [chương 10](10-domain-va-subdomain.md#2-subdomain-và-ba-loại-của-nó) | [ordering](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/package-info.java), [inventory](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/package-info.java); ba mức viết: [Order](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java), [Product](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/Product.java), [PaymentGateway](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/gateway/PaymentGateway.java) | Không có test |
-| Context Map, Event Storming | S7, S12 | [package-info](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) | Không có test |
+| Event Storming | S12, [chương 11](11-dao-kien-thuc-nghiep-vu.md#3-event-storming) | Bảng trong [package-info](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java); hai lối ra của việc xác nhận: [ConfirmOrderInteractor](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/ConfirmOrderInteractor.java) | [CleanApiTest](../clean/with-ddd/bootstrap/src/test/java/com/example/shop/CleanApiTest.java) (C1, C5) |
+| Context Map | S7 | [package-info](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/package-info.java) | Không có test |
 | Ubiquitous Language | S4 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Bounded Context | S6 | [ProductSnapshot](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/ProductSnapshot.java), [StockItem](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java) | [StockItemTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) |
 | Context Map, Open Host Service | S7, S11 | [InventoryApi](../hexagonal/with-ddd/application/src/main/java/com/example/shop/inventory/api/InventoryApi.java) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |
@@ -126,7 +127,7 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 | `TransactionRunner`, `SpringTransactionRunner` | Transaction, rollback |
 | `OrderRepository` | Port, Repository |
 | `JpaOrderPersistenceAdapter` | Adapter |
-| `ConfirmOrderInteractor` | Use Case Interactor |
+| `ConfirmOrderInteractor` | Use Case Interactor; hai nhánh kết quả tìm ra bằng Event Storming |
 | `ConfirmOrderInputBoundary` | Boundary |
 | `ConfirmOrderOutputBoundary` | Boundary |
 | `ConfirmOrderPresenter` | Presenter |

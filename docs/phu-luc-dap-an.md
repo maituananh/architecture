@@ -371,17 +371,17 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 **Bài tập**
 
 1. Không có đáp án chung. Dấu hiệu bạn làm đúng: các phần **không** được điểm như nhau. Nếu phần nào cũng 6 hay 7, hãy đọc lại câu 8 và câu 1 cho
-   từng phần. Phần được 0 hoặc 1 thường là nhập danh mục, tài khoản, cấu hình.
+   từng phần. Phần được 1 hoặc 2 thường là nhập danh mục, tài khoản, cấu hình.
 
 2. Ví dụ về câu hỏi tốt. Bạn có thể nghĩ ra câu khác.
 
    | Yêu cầu | Hỏi gì | Hỏi ai |
    |---------|--------|--------|
-   | (a) Huỷ đơn thì trả hàng lại kho | Đơn chưa xác nhận thì có gì để trả không? Hàng đã rời kho rồi mà khách đòi huỷ thì sao? | Thủ kho |
+   | (a) Khách trả hàng thì cộng lại vào kho | Cộng lúc nào: lúc khách báo trả, hay lúc áo về tới kho? Áo về mà bị rách thì có cộng không? | Thủ kho |
    | (b) Đơn trên 500.000đ thì được giảm | Đúng 500.000đ thì có được không? Tính trước hay sau khi trừ mã giảm giá khác? | Người bán |
    | (c) Hết hàng thì ẩn sản phẩm | "Hết" là kệ trống, hay là trên kệ còn mà đã giữ hết cho khách khác? Hàng về thì có tự hiện lại không? | Thủ kho, rồi người bán |
 
-   Câu (c) là câu chuyện ở mục 1 quay lại: "hết hàng" cũng có hai nghĩa.
+   Câu (a) và câu (c) đều là câu chuyện ở mục 1 quay lại. Ở (a), một câu giấu hai thời điểm. Ở (c), một từ có hai nghĩa.
 
 3. Người xếp lịch cần họ tên và số điện thoại. Bác sĩ kê đơn cần ngày sinh, cân nặng (để tính liều), tiền sử dị ứng. Họ tên thì cả hai cùng cần, để khỏi
    nhầm người. Nghề nghiệp, người giới thiệu, địa chỉ thì chưa thấy câu hỏi nào cần tới. Nhưng đó mới là phỏng đoán: hãy đi hỏi trước khi bỏ. Bác sĩ
@@ -405,8 +405,8 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    | Ứng dụng | Core | Supporting | Generic |
    |----------|------|------------|---------|
    | (a) Gọi xe | Ghép khách với tài xế, tính giá cước | Chấm điểm tài xế | Bản đồ, thu tiền thẻ |
-   | (b) Phòng khám nhỏ | Xếp lịch hẹn, nếu phòng khám sống nhờ "không phải chờ" | Hồ sơ bệnh án | In hoá đơn, nhắn tin nhắc lịch |
-   | (c) Thư viện | Mượn trả sách | Thẻ bạn đọc, tính tiền phạt | Danh mục sách: có chuẩn chung và phần mềm bán sẵn |
+   | (b) Phòng khám nhỏ | Xếp lịch hẹn, nếu phòng khám sống nhờ "không phải chờ" | Hồ sơ bệnh án: có bán sẵn, nhưng phải sửa theo cách khám của mình | In hoá đơn, nhắn tin nhắc lịch |
+   | (c) Thư viện | Mượn trả sách | Thẻ bạn đọc, tính tiền phạt | Danh mục sách: cả thế giới theo một chuẩn chung, mua về dùng được ngay |
 
    Ở (b), phòng khám chuyên khoa sâu thì hồ sơ bệnh án mới là core. Ở (c), thư viện công không có đối thủ, nên đổi câu hỏi
    thứ nhất thành "làm tốt ở đây thì có thêm người tới đọc không?"
@@ -414,15 +414,69 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 2. Bài toán: (a), (d), (f). Cửa hàng ghi sổ tay vẫn phải lo ba chuyện đó. Lời giải: (b), (c), (e). Hỏi ngược lại: (b) để lo chuyện gì, có phải là (a) không? (c) ai
    dùng file Excel đó, để làm gì, có phải là (d) không? (e) giỏ hàng cần sống bao lâu?
 
-3. Phần gửi email: **không** có file nào ở module `domain`. Nó chỉ có một use case, một cửa ra `EmailSender`, và một adapter 34 dòng. Đúng kiểu generic: không có quy tắc riêng
-   để giữ. Phần điểm thưởng: ba class, `LoyaltyAccount`, `CustomerId`, `OrderReference` (cộng một file chú thích). Có quy tắc nhưng ít, đúng kiểu supporting.
+3. Phần báo tin: **không** có file nào ở module `domain`. Nó chỉ có một use case, một cửa ra `EmailSender`, và hai adapter ngắn (34 dòng để gửi thư, 46 dòng để nghe
+   tin "đơn đã xác nhận"). Đúng kiểu generic: không có quy tắc riêng để giữ. Phần điểm thưởng: ba class, `LoyaltyAccount`, `CustomerId`, `OrderReference` (cộng một file chú thích). Có quy tắc nhưng ít, đúng kiểu supporting.
 
 4. Không có đáp án chung. Câu mà người nghiệp vụ sửa là câu đáng giá nhất trong cả trang.
 
 **Tự kiểm tra**
 
-1. Làm giỏi hơn đối thủ ở đây thì có thêm khách không? Nếu không: có mua hoặc thuê sẵn được không?
+1. Làm giỏi hơn đối thủ ở đây thì có thêm khách không? Nếu không: hàng bán sẵn có dùng được ngay không, hay phải sửa theo cách của mình?
 2. Thiếu nó thì không bán được, nhưng cửa hàng nào cũng thu tiền như nhau. Không ai chọn cửa hàng vì cổng thanh toán.
 3. Subdomain là một phần của bài toán, có từ trước khi có phần mềm. Module là thứ lập trình viên tạo ra, thuộc về lời giải.
 4. Lời giải. Phép thử: cửa hàng ghi sổ tay thì không có dòng nào để khoá. Bài toán là "không bán quá số hàng đang có".
-5. Sản phẩm thuộc phần supporting, gần như không có quy tắc, chỉ để nhập và xem. Đơn hàng thuộc phần core, nhiều quy tắc, nên đáng viết kỹ.
+5. Có hai lý do cộng lại. Sản phẩm là phần supporting *và* gần như không có quy tắc nào phải giữ, chỉ để nhập và xem. Đơn hàng là phần core *và* có nhiều
+   quy tắc. Chỉ riêng loại thì chưa đủ để đoán: `StockItem` cũng là supporting mà vẫn viết kín, vì nó phải giữ R9.
+
+## Chương 11
+
+**Bài tập**
+
+1. Một bộ câu hỏi tốt. Bạn có thể nghĩ ra câu khác, miễn là cụ thể.
+
+   | Câu hỏi | Dựa trên câu số | Hỏi ai |
+   |---------|-----------------|--------|
+   | 7 ngày tính từ lúc nào: lúc đặt, lúc xuất giao, hay lúc khách nhận? | 2 | Người bán |
+   | Đơn 3 áo, trả 1 áo có được không? | 5 | Người bán, kế toán |
+   | Áo về bị rách thì có nhận không? Có cộng vào kho không? | 8 | Thủ kho |
+   | Đúng ngày thứ 7, lúc 23 giờ, có được không? | 7 | Người bán |
+   | Áo mua lúc giảm giá thì hoàn bao nhiêu? | 5 | Kế toán |
+   | Khách bảo đã gửi mà kho chưa thấy thì hoàn tiền chưa? | 9 | Chưa ai biết |
+   | Hồi còn bán qua điện thoại thì làm sao? | 4 | Người bán |
+
+   Câu "đã gửi mà chưa thấy" gần như chắc chắn là một thẻ hồng: nó cần cả ba người cùng quyết.
+
+2. Quy tắc: *giữ cả đơn hoặc không giữ gì*. Ví dụ có kết quả:
+
+   | Kho có | Đơn cần | Kết quả |
+   |--------|---------|---------|
+   | 10 áo, 10 quần | 2 áo, 5 quần | Giữ 2 áo và 5 quần |
+   | 10 áo, 1 quần | 2 áo, 5 quần | Không giữ gì. Đang giữ của áo vẫn là 0 |
+   | 10 áo, 5 quần | 2 áo, 5 quần | Giữ hết, quần vừa đủ (ngay tại mép) |
+
+   Ví dụ thứ hai là test C4. Câu còn treo, ví dụ: "Có nên hỏi khách bỏ món thiếu rồi mua tiếp không?" Câu đó hiện chưa có
+   trong 14 quy tắc.
+
+3. Không có đáp án chung. Kiểm tra bằng ba câu: mọi tờ đều ở thì quá khứ chưa? Người không biết lập trình đọc có hiểu không? Sự kiện bản lề có phải là chỗ đổi người lo việc
+   không? Với việc đi khám bệnh, "Bác sĩ đã kê đơn thuốc" là một bản lề: trước đó là chuyện khám, sau đó là chuyện của nhà thuốc và quầy thu tiền.
+
+4. Một đoạn hội thoại có thể đã sinh ra `LoyaltyAccount`:
+
+   | Lời | Thành trong code |
+   |-----|------------------|
+   | **Bạn:** Mua bao nhiêu thì được một điểm? | |
+   | **Người bán:** Cứ 10.000đ một điểm. | `MONEY_PER_POINT` |
+   | **Bạn:** Đơn 25.000đ thì sao? | |
+   | **Người bán:** Hai điểm, phần lẻ bỏ. | Phép chia lấy phần nguyên trong `earn` |
+   | **Bạn:** Lỡ máy báo một đơn hai lần? | |
+   | **Người bán:** Mỗi đơn chỉ được cộng một lần thôi! | `putIfAbsent` |
+   | **Bạn:** Đơn bị huỷ sau khi đã cộng điểm? | |
+   | **Người bán:** Thì thu lại điểm của đơn đó. | `revoke` |
+
+**Tự kiểm tra**
+
+1. Vì chỗ đáng giá nhất là chỗ hai người không đồng ý. Hỏi riêng thì mỗi người cho một câu trả lời trọn vẹn, và bạn không biết chúng trái nhau.
+2. Một việc đã xảy ra mà người nghiệp vụ quan tâm, viết ở thì quá khứ: "Đơn đã xác nhận".
+3. Đánh dấu chỗ cãi nhau hoặc chưa ai biết. Không giải ngay để cả phòng còn đi tiếp hết quy trình; nhiều câu tự có lời giải khi thấy bức tranh đủ.
+4. Khi quy trình đã rõ và bạn sắp viết một tính năng nhỏ, cần chắc là mọi người hiểu quy tắc giống nhau.
+5. Được: kho chỉ phải nhớ một con số cho mỗi mặt hàng, và chừng đó đủ để không bán quá. Mất: nhìn vào kho không biết 2 cái đang giữ là của ai, phải đi xem đơn hàng.

@@ -31,6 +31,7 @@ title = "Phần III. DDD chiến lược: hiểu và chia bài toán"
 chapters = [
     "docs/09-ddd-la-gi.md",
     "docs/10-domain-va-subdomain.md",
+    "docs/11-dao-kien-thuc-nghiep-vu.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

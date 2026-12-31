@@ -815,11 +815,12 @@ Vẫn giữ từ ngày 29/12/2026:
 | Martin Fowler: [BoundedContext](https://martinfowler.com/bliki/BoundedContext.html), [UbiquitousLanguage](https://martinfowler.com/bliki/UbiquitousLanguage.html), [AnemicDomainModel](https://martinfowler.com/bliki/AnemicDomainModel.html), [ValueObject](https://martinfowler.com/bliki/ValueObject.html), [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html) | Chương 12, 13, 15, 16, 19 |
 | Verraes và Wirfs-Brock, [Splitting a Domain Across Multiple Bounded Contexts](https://verraes.net/2021/06/split-domain-across-bounded-contexts/) | Chương 13 |
 | DDD Crew: [Bounded Context Canvas](https://github.com/ddd-crew/bounded-context-canvas), [Context Mapping](https://github.com/ddd-crew/context-mapping), [Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) | Chương 11, 13, 14 |
+| Alberto Brandolini, [Introducing Event Storming](https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html) (2013); DDD Crew, [EventStorming Glossary](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) | Chương 11 (đã đọc ngày 31/12/2026) |
+| Hofer, Schwentner, [Domain Storytelling Quick Start](https://domainstorytelling.org/quick-start-guide) và [trích đoạn sách](https://www.informit.com/articles/article.aspx?p=3129449&seqNum=2); Matt Wynne, [Introducing Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/) (2015) | Chương 11 (đã đọc ngày 31/12/2026) |
 | Vladimir Khorikov: [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/), [Email uniqueness](https://enterprisecraftsmanship.com/posts/email-uniqueness-as-aggregate-invariant/), [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) | Chương 18 |
 | Microsoft, [Validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations) | Chương 18, đối chiếu với Khorikov |
 
-Mới biết qua bài tóm tắt, phải đọc nguồn gốc trước khi viết chương liên quan: Event Storming (Brandolini), Domain Storytelling
-(Hofer, Schwentner), Example Mapping (Wynne). Chưa đọc được: *Learning Domain-Driven Design* của Khononov, và hai cuốn sách đầy đủ
+Chưa đọc được: *Learning Domain-Driven Design* của Khononov, và hai cuốn sách đầy đủ
 của Evans và Vernon.
 
 Khi viết: diễn đạt lại bằng lời của sách này và ghi nguồn. Bài của Vernon không cho phép phát hành bản sửa đổi, nên không chép hình

@@ -83,3 +83,11 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | generic (chung) | generic subdomain | Phần công ty nào cũng cần y như nhau, nên mua hoặc thuê | 10 |
 | bài toán, lời giải | problem space, solution space | Chuyện cửa hàng phải lo; cách bạn chọn để lo chuyện đó | 10 |
 | trang mô tả core | domain vision statement | Khoảng một trang, nói phần cốt lõi là gì và đem lại giá trị gì | 10 |
+| nhào nặn kiến thức | knowledge crunching | Lập trình viên và người nghiệp vụ cùng hỏi, vẽ, thử, bỏ, cho tới khi ra model dùng được | 11 |
+| sự kiện nghiệp vụ | domain event | Một việc đã xảy ra mà người nghiệp vụ quan tâm, viết ở thì quá khứ | 11 |
+| lệnh | command | Việc mà ai đó yêu cầu, có thể được làm hoặc bị từ chối | 11 |
+| Event Storming | Event Storming | Buổi cả nhóm dán sự kiện lên tường theo thời gian để cùng thấy trọn quy trình | 11 |
+| chỗ nóng | hot spot | Tờ giấy đánh dấu chỗ cãi nhau hoặc chưa ai biết | 11 |
+| sự kiện bản lề | pivotal event | Sự kiện mà qua đó câu chuyện sang giai đoạn khác, người khác vào việc | 11 |
+| Domain Storytelling | Domain Storytelling | Cách vẽ lại lời kể: ai, làm gì, với cái gì, cùng ai | 11 |
+| Example Mapping | Example Mapping | Buổi khoảng 25 phút, xếp quy tắc, ví dụ và câu hỏi của một tính năng bằng thẻ màu | 11 |
