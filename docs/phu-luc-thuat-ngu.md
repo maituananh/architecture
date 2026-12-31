@@ -42,3 +42,9 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | Dependency Rule | dependency rule | Công nghệ được biết nghiệp vụ, nghiệp vụ không được biết công nghệ | 5 |
 | ArchUnit | ArchUnit | Thư viện viết test cho cấu trúc code: ai được nhắc tên ai | 5 |
 | SOLID | SOLID | Năm lời khuyên để viết class dễ sửa | 5 |
+| module lõi | core module | Module chỉ chứa nghiệp vụ, không phụ thuộc thư viện nào ngoài JDK | 6 |
+| module lắp ráp | bootstrap module | Module có `main`, thấy mọi module khác, nơi nối các object lại | 6 |
+| Composition Root | composition root | Một nơi duy nhất, sát điểm khởi động, quyết định object nào được tạo và nối với object nào | 6 |
+| lớp bọc ngoài | decorator | Class cùng interface, làm thêm việc rồi gọi class thật bên trong | 6 |
+| proxy | proxy | Object mà Spring kẹp bên ngoài object của bạn, để làm thêm việc như mở transaction. Chỉ thấy lời gọi đi từ ngoài vào | 6 |
+| đối soát | reconciliation | Định kỳ so sổ của mình với sổ của hệ thống khác, tìm chỗ lệch | 6 |

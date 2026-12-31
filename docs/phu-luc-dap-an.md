@@ -180,3 +180,46 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. `OrderService` ở `n-layer`. Spring đưa `FakePaymentClient` vào constructor, nhưng kiểu của tham số là class cụ thể nằm ở package công nghệ.
 4. Task `verifyCoreIsPure`, lúc chạy `check`. Compiler không chặn vì thư viện đã được khai báo đàng hoàng: với compiler, đã khai báo là được dùng.
 5. Nó quên lời hứa "cùng key thì không thu lần hai". Compiler không đọc chú thích, contract test thì không dựng được cảnh thu tiền xong mới hỏng. Chỉ có test viết riêng cho bản hiện thực đó, hỏi thẳng lời hứa đó, mới thấy.
+
+## Chương 6
+
+**Bài tập**
+
+1. Bốn tham số:
+
+   | Tham số | Object thật | Ai tạo |
+   |---------|-------------|--------|
+   | `OrderGateway orders` | `JpaOrderGateway` | Spring tự tìm, nhờ `@Repository` |
+   | `StockOperations stock` | `StockOperations` | Lắp tay, method `stockOperations` ở cùng file |
+   | `PaymentGateway payment` | `FakePaymentGateway` | Spring tự tìm, nhờ `@Component` |
+   | `TransactionRunner transaction` | `SpringTransactionRunner` | Spring tự tìm, nhờ `@Component` |
+
+   Quy luật: class của lõi thì lắp tay, class của phần công nghệ thì Spring tự tìm.
+
+2. Biên dịch được. Bốn use case cần nó: `manageStock`, `confirmOrder`, `shipOrder`, `cancelOrder`. Nhưng lỗi chỉ nhắc cái đầu tiên Spring gặp, rồi dừng:
+
+   ```text
+   Parameter 1 of method manageStock in com.example.shop.bootstrap.UseCaseConfiguration required
+   a bean of type 'com.example.shop.usecases.interactor.StockOperations' that could not be found.
+   ```
+
+   Vì sao gặp `manageStock` trước? Spring tạo controller kho trước controller đơn, và controller kho cần `manageStock`. Điều này
+   không đoán được bằng cách đọc file cấu hình, nên đoán sai tên cũng không sao. "Parameter 1" là tham số thứ hai, vì đếm từ 0.
+   Sửa xong chỗ này thì ba chỗ kia cũng hết lỗi.
+
+3. Rollback đưa database về trước lúc bấm huỷ: đơn vẫn là `CONFIRMED`, hàng vẫn bị giữ. Còn tiền thì đã về túi An, vì lệnh hoàn tiền nằm ở hệ thống khác. Kết quả là một đơn đã hoàn tiền mà vẫn chờ xuất giao.
+   An bấm huỷ lại thì sao? Đơn vẫn là `CONFIRMED`, nên ứng dụng gọi `refund` lần nữa. Khác với `charge`, method `refund` không
+   nhận key và không hứa gì về việc gọi lại, nên có thể hoàn tiền hai lần. Cổng thật thường nhận key cho cả việc hoàn tiền.
+   Lưu đơn trước rồi mới hoàn tiền thì khá hơn: lưu hỏng thì chưa hoàn đồng nào. Cách này chỉ có ích vì `JpaOrderGateway.save` bắt
+   Hibernate ghi xuống ngay bằng `saveAndFlush`. Nếu để Hibernate tự chọn lúc, nó sẽ ghi lúc commit, tức là sau khi đã hoàn tiền.
+   Nhưng vẫn còn một khe nhỏ, là lúc commit hỏng sau khi đã hoàn tiền. Không thứ tự nào bịt được hết khe đó, vì hai hệ thống không cùng nằm trong một transaction. Vậy vẫn cần đối soát.
+
+4. Bản có `@Transactional`: 35 test nghiệp vụ và 73 test của `bootstrap` đều pass. Xoá annotation đi: 35 test nghiệp vụ **vẫn pass hết**, còn ba contract test fail, đều là test có bước giao hàng: L2, L4, L7. Ba test đó fail vì bước đầu của việc giao hàng là khoá đơn, mà JPA không cho khoá khi không có transaction. Còn lớp bọc nằm ngoài lõi, nên test của lõi không thấy nó. Đó là cái giá của cách 2.
+
+**Tự kiểm tra**
+
+1. Với compiler, mọi class đều đúng kiểu. Việc ai đưa object nào cho ai chỉ được quyết định lúc Spring khởi động, nên lúc đó mới lộ ra là thiếu.
+2. Mất người gác cửa. Lõi kéo theo chín thư viện, và từ đó compiler coi mọi thứ trong chín thư viện ấy là hợp lệ trong lõi. Ứng dụng hôm nay chạy y hệt, cái mất là sự bảo đảm cho những lần sửa sau.
+3. Trả lại những gì ghi trong database: đơn về `DRAFT`, hàng không còn bị giữ. Tiền thì không. An bấm lại với cùng key, cổng nhận ra key cũ và trả lại giao dịch cũ, nên đơn được xác nhận mà không thu thêm. Đó là việc của Idempotency-Key, không phải của transaction.
+4. Transaction được mở ở tầng Spring kẹp bên ngoài object. Method trong cùng class gọi nhau thì đi thẳng, không qua tầng đó.
+5. Transaction chỉ khác biệt khi có gì đó hỏng giữa chừng, hoặc khi hai người chen nhau. Hầu hết test nghiệp vụ đi đường êm đẹp và chạy một mình. Contract test thì fail nhiều hơn, vì JPA thật không cho khoá khi không có transaction, còn bản giả thì không khoá gì.

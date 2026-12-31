@@ -931,7 +931,6 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer clean`, và xoá
 
 ## Đọc thêm
 
-- Chương 6 đang được viết. Trong lúc chờ, đọc tiếp [phần khái niệm, bản ngắn](khai-niem/1-nen-tang.md), từ mục N7.
 - Robert C. Martin, [The Dependency Inversion Principle](https://cs.utexas.edu/~downing/papers/DIP-1996.pdf), C++ Report, 1996. Ví dụ viết bằng C++ nhưng dễ theo.
 - Robert C. Martin, [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), 2012: nơi ông phát biểu Dependency Rule.
 - Martin Fowler, [Inversion of Control Containers and the Dependency Injection pattern](https://martinfowler.com/articles/injection.html), 2004, và [InversionOfControl](https://martinfowler.com/bliki/InversionOfControl.html), 2005.

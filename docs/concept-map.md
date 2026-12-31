@@ -28,6 +28,8 @@ một nhóm test: `./gradlew :n-layer:test --tests '*TênNhóm*'`.
 | Inversion of Control | Framework gọi code của bạn, thay vì bạn gọi nó | [InventoryController](../n-layer/src/main/java/com/example/shop/controller/InventoryController.java) | Không có test riêng | 5 |
 | Dependency Rule | Công nghệ được biết nghiệp vụ, nghiệp vụ không được biết công nghệ | [VerifyCoreIsPure](../build-logic/src/main/kotlin/VerifyCoreIsPure.kt), [use-cases/build.gradle.kts](../clean/without-ddd/use-cases/build.gradle.kts) | [ArchitectureRulesTest](../clean/without-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) | 5 |
 | SOLID | Năm lời khuyên để viết class dễ sửa | S: [ShipOrderInteractor](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/ShipOrderInteractor.java); O: [LegacyPaymentAdapter](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentAdapter.java); L: [FakePaymentGateway](../clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/payment/FakePaymentGateway.java); I: [OrderGateway](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/OrderGateway.java) | [FakePaymentGatewayTest](../clean/without-ddd/interface-adapters/src/test/java/com/example/shop/adapters/payment/FakePaymentGatewayTest.java), cho chữ L | 5 |
+| Composition Root | Một nơi duy nhất, sát điểm khởi động, tạo các object và nối chúng lại | [UseCaseConfiguration](../clean/without-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/UseCaseConfiguration.java); bản cho test: [InMemoryShop](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/fake/InMemoryShop.java) | [CleanApiTest](../clean/without-ddd/bootstrap/src/test/java/com/example/shop/CleanApiTest.java): thiếu một bean là không khởi động | [6](06-lap-rap-va-transaction.md#1-một-chỗ-lắp-tất-cả-composition-root) |
+| Transaction, rollback | Một nhóm thao tác hoặc lưu hết, hoặc như chưa từng làm | [TransactionRunner](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/TransactionRunner.java), [SpringTransactionRunner](../clean/without-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/SpringTransactionRunner.java) | [ConfirmOrderInteractorTest](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/ConfirmOrderInteractorTest.java), C9 ở [OrderConfirmationContract](../contract-tests/src/main/java/com/example/shop/contract/OrderConfirmationContract.java) | [6](06-lap-rap-va-transaction.md#3-transaction-và-rollback) |
 
 ### Kỹ thuật nền
 
@@ -110,6 +112,7 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 | `shop.core.gradle.kts` | Dependency Rule |
 | `PaymentPort` | Dependency Inversion |
 | `UseCaseConfiguration` | Composition Root |
+| `TransactionRunner`, `SpringTransactionRunner` | Transaction, rollback |
 | `OrderRepository` | Port, Repository |
 | `JpaOrderPersistenceAdapter` | Adapter |
 | `ConfirmOrderInteractor` | Use Case Interactor |

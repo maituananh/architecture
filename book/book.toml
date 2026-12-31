@@ -21,6 +21,7 @@ title = "Phần II. Khái niệm nền"
 chapters = [
     "docs/04-phu-thuoc-va-ranh-gioi.md",
     "docs/05-dao-chieu-phu-thuoc.md",
+    "docs/06-lap-rap-va-transaction.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
@@ -48,5 +49,7 @@ chapters = [
     "docs/adr/001-monorepo-mot-gradle-build.md",
     "docs/adr/002-contract-test-qua-http.md",
     "docs/adr/003-dinh-dang-loi.md",
+    "docs/adr/004-transaction.md",
+    "docs/adr/005-dependency-injection.md",
     "docs/adr/006-khoa-va-idempotency.md",
 ]
