@@ -40,7 +40,8 @@ class PresenterPerRequestTest {
                     }
                 };
         controller =
-                new OrderController(null, null, null, null, null, null, null, interactor, null);
+                new OrderController(
+                        null, null, null, null, null, null, null, null, interactor, null);
 
         OrderResponse first = controller.get("ORD-A");
 

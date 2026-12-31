@@ -6,6 +6,7 @@ import static com.example.shop.contract.ShopFixtures.address;
 import static com.example.shop.contract.ShopFixtures.randomSku;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.shop.contract.ShopClient.ReceiptItem;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -178,5 +179,55 @@ abstract class DraftOrderContract extends ContractGroup {
 
         ApiResponse allCancelled = shop.listOrders("CANCELLED", 0, 1).expectStatus(200);
         assertThat(allCancelled.items().get(0).get("orderNumber").asString()).isEqualTo(cancelled);
+    }
+
+    @Test
+    @DisplayName("K1: Thêm hai sản phẩm trong một lần")
+    void addsSeveralLinesAtOnce() {
+        String shirt = given.product(SHIRT_PRICE);
+        String jeans = given.product(JEANS_PRICE);
+
+        ApiResponse order =
+                shop.addLines(given.draftOrder(), new ReceiptItem(shirt, 2), new ReceiptItem(jeans, 1))
+                        .expectStatus(200);
+
+        assertThat(order.lines()).hasSize(2);
+        assertThat(order.number("total")).isEqualTo(750_000);
+    }
+
+    @Test
+    @DisplayName("K2: Một sản phẩm ngừng bán thì không thêm gì")
+    void addsNothingWhenOneProductIsDiscontinued() {
+        String shirt = given.product(SHIRT_PRICE);
+        String jeans = given.product(JEANS_PRICE);
+        shop.discontinueProduct(jeans).expectStatus(204);
+        String orderNumber = given.draftOrder();
+
+        shop.addLines(orderNumber, new ReceiptItem(shirt, 1), new ReceiptItem(jeans, 1))
+                .expectProblem(409, "PRODUCT_DISCONTINUED");
+
+        assertThat(shop.getOrder(orderNumber).lines()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("K3: Cùng sản phẩm hai lần, cộng lại quá 10.000 thì không thêm gì")
+    void limitsQuantityAcrossLinesOfOneRequest() {
+        String shirt = given.product(1_000);
+        String orderNumber = given.draftOrder();
+
+        shop.addLines(orderNumber, new ReceiptItem(shirt, 6_000), new ReceiptItem(shirt, 5_000))
+                .expectProblem(409, "QUANTITY_LIMIT_EXCEEDED");
+
+        assertThat(shop.getOrder(orderNumber).lines()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("K4: Đơn đã xác nhận thì không thêm được")
+    void rejectsBulkAddOnConfirmedOrder() {
+        String shirt = given.productInStock(SHIRT_PRICE, 10);
+        String orderNumber = given.confirmedOrderWith(shirt, 1);
+
+        shop.addLines(orderNumber, new ReceiptItem(shirt, 1))
+                .expectProblem(409, "ORDER_NOT_EDITABLE");
     }
 }

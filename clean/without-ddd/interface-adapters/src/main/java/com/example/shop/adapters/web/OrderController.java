@@ -1,5 +1,10 @@
 package com.example.shop.adapters.web;
 
+import com.example.shop.usecases.boundary.BulkAddOrderLinesInputBoundary;
+import com.example.shop.usecases.boundary.BulkAddOrderLinesInputBoundary.BulkAddOrderLinesInput;
+import com.example.shop.usecases.boundary.BulkAddOrderLinesInputBoundary.Line;
+import com.example.shop.adapters.web.dto.BulkAddLinesRequest;
+import java.util.List;
 import com.example.shop.adapters.web.dto.AddLineRequest;
 import com.example.shop.adapters.web.dto.ConfirmOrderRequest;
 import com.example.shop.adapters.web.dto.CreateOrderRequest;
@@ -53,6 +58,7 @@ public class OrderController {
 
     private final CreateOrderInputBoundary createOrder;
     private final AddOrderLineInputBoundary addOrderLine;
+    private final BulkAddOrderLinesInputBoundary bulkAddOrderLines;
     private final RemoveOrderLineInputBoundary removeOrderLine;
     private final ConfirmOrderInputBoundary confirmOrder;
     private final ShipOrderInputBoundary shipOrder;
@@ -64,6 +70,7 @@ public class OrderController {
     public OrderController(
             CreateOrderInputBoundary createOrder,
             AddOrderLineInputBoundary addOrderLine,
+            BulkAddOrderLinesInputBoundary bulkAddOrderLines,
             RemoveOrderLineInputBoundary removeOrderLine,
             ConfirmOrderInputBoundary confirmOrder,
             ShipOrderInputBoundary shipOrder,
@@ -73,6 +80,7 @@ public class OrderController {
             ListOrdersInputBoundary listOrders) {
         this.createOrder = createOrder;
         this.addOrderLine = addOrderLine;
+        this.bulkAddOrderLines = bulkAddOrderLines;
         this.removeOrderLine = removeOrderLine;
         this.confirmOrder = confirmOrder;
         this.shipOrder = shipOrder;
@@ -112,6 +120,16 @@ public class OrderController {
             @PathVariable String orderNumber, @Valid @RequestBody AddLineRequest request) {
         return addOrderLine.addLine(
                 new AddOrderLineInput(orderNumber, request.sku(), request.quantity()));
+    }
+
+    @PostMapping("/{orderNumber}/lines/bulk")
+    public OrderOutput addLines(
+            @PathVariable String orderNumber, @Valid @RequestBody BulkAddLinesRequest request) {
+        List<Line> lines =
+                request.lines().stream()
+                        .map(line -> new Line(line.sku(), line.quantity()))
+                        .toList();
+        return bulkAddOrderLines.addLines(new BulkAddOrderLinesInput(orderNumber, lines));
     }
 
     @DeleteMapping("/{orderNumber}/lines/{sku}")

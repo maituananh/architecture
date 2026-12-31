@@ -1,5 +1,7 @@
 package com.example.shop.bootstrap;
 
+import com.example.shop.usecases.boundary.BulkAddOrderLinesInputBoundary;
+import com.example.shop.usecases.interactor.BulkAddOrderLinesInteractor;
 import com.example.shop.usecases.boundary.AddOrderLineInputBoundary;
 import com.example.shop.usecases.boundary.CancelOrderInputBoundary;
 import com.example.shop.usecases.boundary.ConfirmOrderInputBoundary;
@@ -89,6 +91,12 @@ class UseCaseConfiguration {
     AddOrderLineInputBoundary addOrderLine(
             OrderGateway orders, ProductGateway products, TransactionRunner transaction) {
         return new AddOrderLineInteractor(orders, products, transaction);
+    }
+
+    @Bean
+    BulkAddOrderLinesInputBoundary bulkAddOrderLines(
+            OrderGateway orders, ProductGateway products, TransactionRunner transaction) {
+        return new BulkAddOrderLinesInteractor(orders, products, transaction);
     }
 
     @Bean
