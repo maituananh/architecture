@@ -27,7 +27,7 @@ bản hôm nay, chỗ thuộc phần thêm được lược bằng `// ...`.
 | Port và adapter | Vẫn `...UseCase`, `...Repository`, `PaymentPort`, `Jpa...Adapter` |
 | Số file ở bốn module ngoài lõi | 16, 17, 1 và 3, ở cả hai bản |
 
-Dòng cuối đáng chú ý: thêm DDD vào một dự án Hexagonal **chỉ làm thêm file trong lõi**. Nội dung adapter có đổi, vì phải dịch
+Dòng cuối đáng chú ý: ở repo này, thêm DDD vào bản Hexagonal **chỉ làm thêm file trong lõi**. Nội dung adapter có đổi, vì phải dịch
 sang kiểu mới, nhưng không thêm file nào.
 
 ## 2. Hai cây thư mục cạnh nhau
@@ -65,22 +65,24 @@ with-ddd:
 ```
 
 `ordering` (đơn hàng) và `inventory` (sản phẩm, tồn kho) là hai
-[bounded context](13-bounded-context.md#1-bounded-context). Trong mỗi vùng vẫn là `port/in`, `port/out`, `service`, `view`:
-**Hexagonal lặp lại bên trong từng vùng**. `application` còn lại ba thứ cả hai vùng cùng cần.
+[bounded context](13-bounded-context.md#1-bounded-context); từ đây gọi là vùng đơn hàng và vùng kho. Trong mỗi vùng vẫn là
+`port/in`, `port/out`, `service`, `view`: **Hexagonal lặp lại bên trong từng vùng**. `application` còn lại ba thứ cả hai vùng
+cùng cần. Vùng kho có thêm `api`, nói ở mục 4. `ordering/application` giữ `PaymentAttempt` và `IdempotencyKeyReusedException`,
+hai class ở bản không DDD nằm trong `domain`.
 
 Module `domain` cũng thế: từ một đống 19 file thành `ordering/domain`, `inventory/domain` và `sharedkernel`, phần
 [dùng chung](14-context-map.md#4-shared-kernel).
 
 ### Mỗi port cũ về đâu
 
-| Port của `without-ddd` | Ở `with-ddd` |
+| Trong `port/in`, `port/out` của `without-ddd` | Ở `with-ddd` |
 |------------------------|--------------|
 | 9 port vào của đơn hàng | `ordering`, giữ nguyên tên |
 | `ManageProductsUseCase`, `ManageStockUseCase` | `inventory`, giữ nguyên tên |
 | `OrderRepository`, `OrderNumberGenerator`, `OrderSummaryQuery` | `ordering` |
 | `PaymentPort`, `PaymentUnavailableException`, `PaymentAttemptRepository` | `ordering` |
 | `ProductRepository`, `StockRepository` (đổi tên thành `StockItemRepository`) | `inventory` |
-| `TransactionRunner`, `ConcurrentModificationException` | `application`, dùng chung |
+| `TransactionRunner` (port ra), `ConcurrentModificationException` (lỗi) | Rời `port/out`, sang `application` dùng chung |
 
 Không port vào nào mới, không port nào mất. DDD không đổi những cuộc trò chuyện của lõi với bên ngoài. Nó đổi việc **ai trong
 lõi được tham gia cuộc nào**.
@@ -88,9 +90,9 @@ lõi được tham gia cuộc nào**.
 ## 3. Thêm dòng vào đơn
 
 Việc làm ở đây giống hệt cặp Clean ([chương 26, mục 3](26-clean-co-va-khong-ddd.md#3-thêm-dòng-vào-đơn)): quy tắc từ use case
-chuyển vào `Order`. Chỗ đáng nhìn ở Hexagonal là **use case cần những gì**, và constructor nói điều đó.
+chuyển vào `Order`, riêng chuyện ngừng bán (R5) vào `Product` của vùng kho. Chỗ đáng nhìn ở Hexagonal là **use case cần những gì**, và constructor nói điều đó.
 
-**Không DDD.** Đơn hàng cầm thẳng kho sản phẩm:
+**Không DDD.** Use case đơn hàng cầm thẳng `ProductRepository`, nơi lưu sản phẩm:
 
 <!-- trích: hexagonal/without-ddd/application/src/main/java/com/example/shop/application/service/AddOrderLineService.java -->
 ```java
@@ -100,7 +102,7 @@ public AddOrderLineService(
 }
 ```
 
-**Có DDD.** Kho sản phẩm biến mất, thay bằng một cái cửa của vùng kia:
+**Có DDD.** `ProductRepository` biến mất, thay bằng một cái cửa của vùng kho:
 
 <!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/AddOrderLineService.java -->
 ```java
@@ -129,8 +131,15 @@ ChargeResult chargeResult =
         payment.charge(command.idempotencyKey(), order.total(), command.paymentToken());
 ```
 
-So với [chương 27](27-hexagonal.md#8-đọc-code-từng-bước): tám dòng `if` thành `order.ensureCanBeConfirmed()`, và việc giữ hàng
-thành `inventory.reserve(goods)`. Khoá đơn, tra key, thứ tự các bước, hai nhánh sau khi thu tiền thì y nguyên.
+So với bản không DDD ở [chương 27](27-hexagonal.md#8-đọc-code-từng-bước): hai câu `if` của bước 3 thành
+`order.ensureCanBeConfirmed()`, và việc giữ hàng thành `inventory.reserve(goods)`. Khoá đơn, tra key và thứ tự các bước y
+nguyên. Hai nhánh sau khi thu tiền giữ hình cũ, nhưng bên trong đổi:
+
+| Không DDD | Có DDD |
+|-----------|--------|
+| `setStatus(CONFIRMED)` rồi `setPaymentReference(...)` | `order.confirm(paymentReference)` |
+| `stock.release(order)` | `inventory.release(goods)` |
+| `setStatus(PAYMENT_FAILED)` | `order.markPaymentFailed()` |
 
 ```mermaid
 flowchart LR
@@ -220,21 +229,30 @@ Số của hai thử nghiệm trên cặp này, lấy từ [book/data/experiment
 | Thêm chức năng "thêm nhiều dòng": file sửa và thêm | 3 và 4 | 2 và 3 |
 | Trong đó thuộc lõi | 4 | 2 |
 
-Trùng từng con số với cặp Clean ở [chương 26](26-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới). Ở hai thử
-nghiệm này, khác biệt đến từ **cách viết lõi**, không đến từ việc chọn Clean hay Hexagonal.
+Trùng từng con số với cặp Clean, và lời dặn ở [chương 26](26-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới) vẫn
+đúng: đừng đọc "4 so với 2" quá xa. Một phần chênh đến từ việc mỗi việc một class; trên Onion, nơi use case được gom, hai bản
+đều đụng 2 file lõi. Cái khác chắc chắn là bản không DDD phải mở một use case đang chạy tốt ra để tách.
 
 ## 7. Cố tình quên một luật
 
-Mỗi lần thử xong, chạy `git restore hexagonal`. Chạy bằng `./gradlew -p hexagonal/<bản> check --continue`.
+Mỗi lần thử xong, chạy `git restore hexagonal`. Chạy bằng `./gradlew -p hexagonal/<bản> check --continue`. Các lần thử chạy
+trên bản hôm nay, nên số test ở bản `with-ddd` lớn hơn nhiều so với mốc `e242aef`.
+
+Hai dòng đầu bảng xoá một câu kiểm:
+
+- Thêm dòng, trong `AddOrderLineService`: bản không DDD xoá câu `if` so trạng thái; bản có DDD xoá `order.ensureEditable();`.
+- Xác nhận, trong `ConfirmOrderService`: bản không DDD xoá câu `if` so trạng thái; bản có DDD xoá
+  `order.ensureCanBeConfirmed();`.
 
 | Quên gì | Không DDD | Có DDD |
 |---------|-----------|--------|
-| Kiểm "đơn còn sửa được" khi thêm dòng | 3 test đỏ | Không test nào đỏ; `Order` vẫn chặn, chỉ mã lỗi có thể sai |
+| Kiểm "đơn còn sửa được" khi thêm dòng | 3 test đỏ | Không test nào đỏ; `Order` vẫn chặn |
 | Hỏi trạng thái trước khi thu tiền | 3 test đỏ | **Không test nào đỏ; đơn đã xác nhận bị thu tiền lần nữa** |
-| Đơn hàng đi tắt tới kho dữ liệu tồn kho | Chuyện bình thường: không có vùng nào | 1 test đỏ |
+| Đơn hàng đi tắt tới port ra của vùng kho | Chuyện bình thường: không có vùng nào | 1 test đỏ |
 | Controller tiêm thẳng `OrderRepository` | Cả build xanh | Cả build xanh |
 
-Hai dòng đầu giống cặp Clean, giải thích ở [chương 26, mục 7](26-clean-co-va-khong-ddd.md#7-cố-tình-quên-một-luật).
+Ở dòng đầu, bản có DDD vẫn lộ một chỗ sai: thêm mã sản phẩm không tồn tại vào đơn đã xác nhận thì báo `PRODUCT_NOT_FOUND`
+thay vì `ORDER_NOT_EDITABLE`. Hai dòng đầu giống cặp Clean, giải thích ở [chương 26, mục 7](26-clean-co-va-khong-ddd.md#7-cố-tình-quên-một-luật).
 
 Dòng thứ ba là của riêng DDD. Thêm vào `ShipOrderService`:
 
@@ -253,29 +271,29 @@ ArchitectureRulesTest > ordering_uses_inventory_only_through_its_api FAILED
 166 tests completed, 1 failed
 ```
 
-Code **biên dịch được**: hai vùng chung một module Gradle. Ranh giới vùng do test giữ, không do compiler.
+Code **biên dịch được**: hai vùng chung hai module Gradle là `domain` và `application`. Ranh giới vùng do test giữ, không do
+compiler.
 
 Dòng cuối là chỗ cả hai cùng hở: DDD chia bên trong lõi, không chặn được bên ngoài đi tắt vào port ra
 ([chương 27, mục 11](27-hexagonal.md#11-nhược-điểm)).
 
 ## 8. Được gì, mất gì
 
+Những cái được và mất của **model dày** giống cặp Clean ([chương 26, mục 8](26-clean-co-va-khong-ddd.md#8-được-gì-mất-gì)):
+ở đây 11 lời gọi `getStatus()` và 5 lời gọi `setStatus()` trong use case còn 0, test quy tắc không cần fake, và model không
+giữ được thứ tự giữa việc hỏi và việc thu tiền. Hai bảng dưới chỉ ghi phần riêng của việc **chia vùng** ở Hexagonal.
+
 | Được | Bằng chứng | Nhờ đâu |
 |------|------------|---------|
 | Câu "cái này đặt đâu" có đáp án ở bên trong lõi | Vùng trước, loại sau, mục 2 | Bounded context, phần riêng của DDD |
 | Đơn hàng không đụng được tồn kho | Luật ArchUnit, mục 7 | Bounded context |
-| Đổi cách kho làm việc ít lan sang đơn hàng | Đơn hàng chỉ thấy bốn method của `InventoryApi` | Open Host Service |
-| Use case không còn so hay đặt trạng thái đơn | 11 và 5 lời gọi `getStatus()`, `setStatus()` còn 0 | Model dày |
-| Test quy tắc không cần fake | Mục 5 | Model dày |
-| Chức năng mới không phải sửa use case cũ | Mục 6: 2 file lõi so với 4 | Model dày |
+| Vùng kho đổi bên trong được mà đơn hàng không hay | Đơn hàng chỉ thấy bốn method của `InventoryApi`; chưa đo bằng thử nghiệm | Open Host Service |
 
 | Mất | Bằng chứng | Nhờ đâu |
 |-----|------------|---------|
 | Nhiều file hơn | 95 lên 108, cả 13 file ở lõi | Kiểu giá trị, lỗi riêng từng vùng, cửa giữa hai vùng |
 | Code lõi nhiều hơn khoảng 7% | 920 lên 988 dòng code | Như trên |
 | Phải dịch giữa hai vùng | `StockRequest`, `SellableProduct`, `ProductSnapshot`, `StockRequests` | Bounded context |
-| Thêm một luật không rẻ hơn | Mục 6 | |
-| Dễ tin quá mức vào model | Mục 7: thu tiền hai lần mà test xanh | |
 | Thêm một hàng rào phải tự canh | Mục 7: chỉ ArchUnit giữ ranh giới vùng | Hai vùng chung module |
 
 Số file và số dòng đếm bằng lệnh dưới đây, cùng cách lọc như chương 26, ở commit `e242aef`:
@@ -307,24 +325,24 @@ with-ddd: 108 file
 
 | Dấu hiệu của dự án | Nghiêng về |
 |--------------------|-----------|
-| Nhiều hệ thống ngoài, quy tắc bên trong ít | Hexagonal không DDD |
-| Lõi nhỏ, một người nắm hết | Hexagonal không DDD |
+| Nhiều hệ thống ngoài, quy tắc bên trong ít | Giữ lõi phẳng |
 | Hai nhóm dùng cùng một chữ với hai nghĩa, hay sửa đè lên nhau | Chia vùng |
-| Cùng một quy tắc nhiều use case phải nhớ | Model dày, có hay không chia vùng |
 | `service/` dài đến mức không ai biết class nào thuộc việc gì | Chia vùng |
+| Cùng một quy tắc nhiều use case phải nhớ | Model dày, có chia vùng hay không cũng được |
 
 Bảng này là kinh nghiệm, không phải số đo.
 
-Hai quyết định này độc lập. Hexagonal trả lời "cái gì ở ngoài lõi". DDD trả lời "trong lõi chia thế nào". Bạn có thể lấy một
-trong hai, và repo này có đủ để so.
+Hexagonal trả lời "cái gì ở ngoài lõi". Chia vùng và model dày trả lời "trong lõi viết thế nào", và hai việc đó cũng tách được:
+[chương 15](15-model-biet-giu-luat.md) đã làm model dày ngay trên N-Layer mà không chia vùng nào. Repo không có bản nào làm DDD
+mà không theo một trong ba kiến trúc, nên lời khuyên "chỉ lấy DDD" chưa có bản để so.
 
 ## Lỗi hay gặp
 
 | Lỗi | Hậu quả | Cách đúng |
 |-----|---------|-----------|
 | Chia vùng theo bảng database | Vùng nào cũng phải gọi vùng kia liên tục | Chia theo lời người làm nghiệp vụ ([chương 13](13-bounded-context.md)) |
-| `InventoryApi` trả thẳng `StockItem` | Đơn hàng lại dính vào model của kho | Trả kiểu riêng của cửa, như `SellableProduct` |
-| Coi port vào và cửa giữa hai vùng là một | Use case đơn hàng phải nói bằng `Command` dành cho web | Cửa riêng cho vùng khác |
+| `InventoryApi` trả thẳng `StockItem` | Đơn hàng lại dính vào model của kho; luật ArchUnit chỉ đỏ khi đơn hàng đã dùng tới nó | Trả kiểu riêng của cửa, như `SellableProduct` |
+| Coi port vào và cửa giữa hai vùng là một | Use case đơn hàng phải nói bằng `Command`, `View` của port vào | Cửa riêng cho vùng khác |
 | Để `sharedkernel` phình ra | Hai vùng dính nhau qua cửa sau | Chỉ giữ thứ cả hai thật sự hiểu giống nhau |
 | Chia vùng rồi không viết luật canh | Sau vài tháng import chéo khắp nơi | Luật ArchUnit, hoặc mỗi vùng một module |
 
@@ -334,12 +352,14 @@ Bài nào sửa code thì làm xong chạy `git restore hexagonal`.
 
 1. **Đoán port về đâu.** Che bảng ở mục 2. Liệt kê các file trong `port/out/` của `hexagonal/without-ddd`, ghi vùng cho từng
    file, rồi đối chiếu với `hexagonal/with-ddd`.
-2. **Bản hôm nay.** Trong đoạn lệnh ở mục 2, đổi `e242aef` thành `HEAD`. Vùng nào mới xuất hiện? Đọc
-   [README của bản with-ddd](../hexagonal/with-ddd/README.md) và đoán mỗi vùng lo việc gì.
+2. **Bản hôm nay.** Trong đoạn lệnh ở mục 2, đổi `e242aef` thành `HEAD`. Vùng nào mới xuất hiện? Mở vài file trong mỗi thư
+   mục mới và đoán nó lo việc gì.
 3. **Đi tắt từ web.** Ở bản `with-ddd`, viết thêm một luật vào `ArchitectureRulesTest` sao cho `adapter-in-web` không được
-   nhắc tên gì trong các package `port.out`. Thử nó bằng cách tiêm `OrderRepository` vào `OrderController`.
+   dùng **interface** nào trong các package `port.out`. ArchUnit có sẵn điều kiện `JavaClass.Predicates.INTERFACES`, ghép được
+   bằng `and`. Thử nó bằng cách tiêm `OrderRepository` vào `OrderController`. Sau đó thử bỏ chữ "interface" khỏi luật và đọc
+   thông báo lỗi.
 4. **Thêm một câu hỏi qua cửa.** Đơn hàng muốn biết một sản phẩm còn bao nhiêu hàng bán được. Bạn thêm method vào đâu, nó
-   trả kiểu gì, và luật nào sẽ đỏ nếu bạn trả `StockItem`?
+   trả kiểu gì? Nếu bạn lỡ trả `StockItem`, có luật nào đỏ không, và lúc nào?
 
 ## Tự kiểm tra
 
@@ -347,7 +367,7 @@ Bài nào sửa code thì làm xong chạy `git restore hexagonal`.
 2. `InventoryApi` khác một port vào ở ba chỗ nào?
 3. 13 file thêm nằm ở đâu? Vì sao số file adapter không đổi?
 4. Vì sao đi tắt sang vùng kho vẫn biên dịch được?
-5. Ở việc xác nhận đơn, điều gì DDD không bảo vệ được?
+5. Ở việc xác nhận đơn, những dòng nào đổi khi thêm DDD, và cái gì giữ nguyên?
 
 Đáp án: [phụ lục đáp án, chương 28](phu-luc-dap-an.md#chương-28).
 

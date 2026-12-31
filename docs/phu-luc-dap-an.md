@@ -1424,8 +1424,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 2. `loyalty` (điểm thưởng), `notification` (gửi email), `reporting` (báo cáo bán hàng). Thêm thư mục `ordering/api`: những
    thông báo đơn hàng phát ra cho vùng khác nghe.
 
-3. Luật cấm mọi thứ trong `port.out` đỏ ngay trên code chưa sửa, hai chỗ vi phạm: `ApiExceptionHandler` phải bắt
-   `PaymentUnavailableException`, một lỗi khai cạnh port. Chỉ cấm **interface** thì đúng ý:
+3. Chỉ cấm interface thì xanh với code hiện tại, và đỏ khi bạn tiêm `OrderRepository` vào `OrderController`:
 
    <!-- minh hoạ -->
    ```java
@@ -1438,11 +1437,12 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
                            .and(JavaClass.Predicates.INTERFACES));
    ```
 
-   Luật này xanh với code hiện tại, và đỏ khi bạn tiêm `OrderRepository` vào `OrderController`.
+   Bỏ điều kiện interface thì luật đỏ ngay trên code chưa sửa: `ApiExceptionHandler` phải bắt
+   `PaymentUnavailableException`, một lỗi khai cạnh port ra. Lỗi mà web cần dịch sang mã HTTP thì nó được phép biết.
 
 4. Thêm method vào `InventoryApi`, trả một số hoặc một record riêng đặt trong `inventory/api`, rồi hiện thực ở
-   `InventoryService`. Nếu trả `StockItem` và đơn hàng gọi method trên nó, `ordering_uses_inventory_only_through_its_api`
-   đỏ, vì `StockItem` nằm trong `inventory.domain`.
+   `InventoryService`. Nếu trả `StockItem`, chỉ khai báo thôi thì **không luật nào đỏ**, vì `inventory.api` được dùng
+   `inventory.domain`. Luật `ordering_uses_inventory_only_through_its_api` chỉ đỏ khi đơn hàng gọi method trên object đó.
 
 **Tự kiểm tra**
 
@@ -1450,6 +1450,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 2. Người gọi là use case của vùng khác, không phải adapter; nó nói bằng kiểu riêng của cửa, không bằng `Command`, `View`; nó
    chạy trong transaction của bên gọi.
 3. Cả 13 ở `domain` và `application`. Adapter vẫn nói cùng những cuộc trò chuyện với bên ngoài, chỉ dịch sang kiểu mới.
-4. Hai vùng chung một module Gradle, nên compiler thấy cả hai. Chỉ luật ArchUnit chặn.
-5. Thứ tự giữa việc hỏi và việc làm ra ngoài: xoá câu hỏi trước khi thu tiền thì test xanh mà tiền bị thu lần nữa.
+4. Hai vùng chung hai module Gradle, nên compiler thấy cả hai. Chỉ luật ArchUnit chặn.
+5. Đổi: câu `if` kiểm đơn thành `ensureCanBeConfirmed()`, giữ và trả hàng đi qua `InventoryApi`, đổi trạng thái thành
+   `confirm` và `markPaymentFailed`. Giữ: khoá đơn, tra key, thứ tự các bước, hai nhánh, ghi `PaymentAttempt`.
 
