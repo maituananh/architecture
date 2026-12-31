@@ -1661,14 +1661,16 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 
 **Bài tập**
 
-1. `LegacyPaymentTranslator` thêm một nhánh `case "05" -> new ChargeResult.Declined("Thẻ đã hết hạn.")`, kèm test của lớp dịch.
+1. `LegacyPaymentTranslator` thêm một nhánh `case "54" -> new ChargeResult.Declined("Thẻ đã hết hạn.")`, kèm test của lớp dịch.
    `LegacyPaySystem` (giả lập) cần trả được mã đó nếu muốn thử cả đường đi. Lõi không sửa: `Declined` đã mang sẵn lý do.
 
-2. Không chỉ bằng câu hiện tại. Đơn lưu một số giảm cho **cả đơn**, không theo dòng. Phải hỏi người bán chia phần giảm cho từng
+2. Không, câu hiện tại không làm được. Đơn lưu một số giảm cho **cả đơn**, không theo dòng. Phải hỏi người bán chia phần giảm cho từng
    mặt hàng theo cách nào (theo tỉ lệ tiền hàng, hay dồn vào một món), và làm tròn ra sao để tổng vẫn khớp.
 
-3. Không. Giữ hàng nằm ở database khác, nên có lúc đơn mới giữ được một phần, hoặc kho đã giữ mà bên đơn hàng không nhận được
-   trả lời. Phải viết bước bù (nhả những món đã giữ), trạng thái chờ cho đơn, và cách hỏi lại hoặc gửi lại mà không giữ hai lần.
+3. Trong kho thì vẫn đúng: `reserve` nhận cả đơn trong một lời gọi, database của kho giữ đủ hoặc không giữ gì. Cái không còn
+   là giữ hàng và xác nhận đơn cùng thành cùng bại: kho giữ xong mà bên đơn hàng không nhận được trả lời, hoặc bên đơn hàng
+   rollback vì cổng thanh toán không trả lời. Phải thêm mã đơn vào lời gọi để kho nhận ra lời gọi lặp (interface đổi), trạng
+   thái chờ cho đơn, bước nhả hàng bù, và cách hỏi lại hoặc gửi lại.
 
 **Tự kiểm tra**
 
@@ -1676,5 +1678,6 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 2. Vì có thể tiền đã thu. Ghi "bị từ chối" thì đơn nói một đằng, tiền một nẻo.
 3. Repository đưa ra aggregate để sửa, giữ luật. Read Model đưa ra con số để xem, không qua aggregate.
 4. Tên trạng thái nằm trong chuỗi SQL, compiler không đọc; báo cáo lại bị cấm dùng model.
-5. Giữ được hình dạng lời gọi mà bên bán hàng đang dùng. Không giữ được transaction chung và việc lời gọi luôn có trả lời.
+5. Giúp biết phải sửa ở đâu, vì bên bán hàng chỉ đi qua cửa đó. Phải thêm mã chống lặp vào `reserve`, đưa các lỗi của kho vào
+   cửa, và chấp nhận không còn transaction chung, lời gọi có thể không có trả lời.
 

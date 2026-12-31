@@ -91,13 +91,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B38](B38-chuong-34.md) | Chương 34 Domain Service, Policy, Specification | 🔵 |
 | [B39](B39-chuong-35.md) | Chương 35 Sự kiện và đúng trễ | 🔵 |
-| [B40](B40-chuong-36.md) | Chương 36 Ranh giới với bên ngoài | 🟡 |
+| [B40](B40-chuong-36.md) | Chương 36 Ranh giới với bên ngoài | 🔵 |
 
 ## Chặng 10. Các kiến trúc khác và áp dụng
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | ⬜ |
+| [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | 🟡 |
 | [B42](B42-chuong-38.md) | Chương 38 Chọn kiến trúc nào | ⬜ |
 | [B43](B43-template.md) | Template dự án mới | ⬜ |
 | [B44](B44-chuong-39.md) | Chương 39 Bắt đầu, hoặc cải tạo dự án cũ | ⬜ |
