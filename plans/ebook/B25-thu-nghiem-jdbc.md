@@ -17,7 +17,7 @@
 
 ## Việc
 
-- [ ] **B25.1 Script đếm.** `book/experiments/count.py <thử nghiệm> <project> <gốc> <nhánh>` đọc
+- [x] **B25.1 Script đếm.** `book/experiments/count.py <thử nghiệm> <project> <gốc> <nhánh>` đọc
   `git diff --name-status`, ghi một dòng vào CSV:
 
   ```
@@ -26,7 +26,7 @@
 
   `core_changed` là số file lõi bị sửa. `rule_places` điền tay, chỉ dùng ở B27, B28. Test: một repo git tạm có một
   file sửa, một file thêm, một file lõi → ra đúng dòng CSV.
-- [ ] **B25.2** `exp/jdbc/n-layer`
+- [x] **B25.2** `exp/jdbc/n-layer`
 - [ ] **B25.3** `exp/jdbc/clean`
 - [ ] **B25.4** `exp/jdbc/hexagonal`
 - [ ] **B25.5** `exp/jdbc/onion`

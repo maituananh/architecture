@@ -1,0 +1,2 @@
+experiment,project,main_modified,main_added,main_deleted,test_changed,core_changed,rule_places,note
+jdbc,n-layer,11,4,4,2,9,0,"Không lỗi compile nào ở code chính chỉ ra chỗ thiếu lệnh lưu: lượt đầu 34/78 test đỏ. Phải thêm lệnh lưu ở InventoryService và ProductService vì Hibernate trước đó tự lưu. Giữ spring-data-commons cho Page, Pageable."
