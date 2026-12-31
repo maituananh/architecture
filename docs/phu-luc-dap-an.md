@@ -1135,3 +1135,32 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Mỗi đơn ghi đè bằng số tính từ giá trị cũ; con số cuối vẫn hợp lệ nên `check` không thấy.
 4. Dễ viết hơn: không phải lo thứ tự khoá, và lưu ít aggregate hơn.
 5. "Một transaction, một aggregate", ở xác nhận, huỷ và xuất giao đơn.
+
+## Chương 21
+
+**Bài tập**
+
+1. Không. Request chiều đọc đơn mới nhất rồi mới bỏ dòng, nên không có gì "cũ" để phát hiện. Muốn chặn, request phải mang
+   theo số phiên bản An đã thấy (trong thân, hoặc header `If-Match` của HTTP), use case so với `order.version()` và từ chối
+   nếu lệch. Đó là đổi API, nên phải đổi cả contract test; repo chưa làm.
+
+2. Đổi hàng khoá quần (để trả), đơn mua khoá áo rồi quần theo thứ tự mã. Đổi hàng xin áo và chờ đơn mua; đơn mua xin quần và
+   chờ đổi hàng. `order by` không cứu được vì đó là hai câu đọc riêng. Cách sửa: gom mọi mã cần đụng vào *một* lần khoá, rồi
+   mới trả và giữ.
+
+3. | Việc | Phát hiện muộn thì mất gì | Chọn |
+   |------|---------------------------|------|
+   | Đổi địa chỉ giao | Người dùng nhập lại | Lạc quan trên đơn |
+   | Nhập thêm hàng | Ít, nhưng nó ghi đúng dòng tồn mà các đơn đang tranh | Bi quan, cùng khoá với mọi đường ghi dòng đó |
+   | Đổi giá sản phẩm | Nhân viên làm lại | Lạc quan trên sản phẩm, như repo (cột `version` của `products`) |
+
+4. Mỗi request nạp một object `StockItem` riêng, nên `synchronized` trên method của object đó không chặn được gì cả. Kể cả
+   khoá ở mức class cũng chỉ trong một tiến trình, và nhả ra trước khi transaction commit.
+
+**Tự kiểm tra**
+
+1. Hai bên đọc cùng một giá trị cũ, bên ghi sau đè mất việc của bên trước.
+2. Lúc lưu.
+3. Vì phát hiện muộn thì đã thu tiền.
+4. Khi mọi cột của bảng đơn đứng yên, ví dụ đổi món này lấy món khác cùng giá.
+5. Mọi người khoá theo cùng một thứ tự.

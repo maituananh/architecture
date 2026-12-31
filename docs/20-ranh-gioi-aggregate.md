@@ -442,7 +442,6 @@ Mẫu trống để bạn chép:
 
 ## Đọc thêm
 
-- Chương 21 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ mục T11 (Domain Service).
 - Vaughn Vernon, *Effective Aggregate Design*,
   [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf),
   [phần 2](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf),
