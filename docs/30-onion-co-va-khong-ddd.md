@@ -276,4 +276,4 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 
 - Jeffrey Palermo, [Onion Architecture, phần 4](https://jeffreypalermo.com/2013/08/onion-architecture-part-4-after-four-years/),
   2013: nhìn lại sau bốn năm, trong đó ông nói kiến trúc này dùng được có hoặc không có các mẫu của DDD.
-- Chương 31 đang được viết: đặt tất cả các bản cạnh nhau.
+- [Chương 31](31-viec-hang-ngay.md): những việc ngày nào cũng làm, đặt ba kiến trúc cạnh nhau.

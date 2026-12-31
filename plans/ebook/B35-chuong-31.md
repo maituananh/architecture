@@ -7,11 +7,11 @@
 
 ## Việc
 
-- [ ] **B35.1 CRUD:** thêm, sửa, tìm, xoá mềm, nhập kho hàng loạt. Đếm số file phải mở để thêm một trường vào
+- [x] **B35.1 CRUD:** thêm, sửa, tìm, xoá mềm, nhập kho hàng loạt. Đếm số file phải mở để thêm một trường vào
   `Product`, ở n-layer và ở ba kiến trúc.
-- [ ] **B35.2 Đọc đường tắt và phân trang:** vì sao được phép không đi qua repository, được gì, mất gì.
-- [ ] **B35.3 Lỗi:** ba loại lỗi, kiểm tra định dạng ở web, kiểm tra quy tắc ở lõi, đổi sang HTTP ở một nơi.
-- [ ] **B35.4 Chạy đồng thời:** bảng "lõi *yêu cầu* gì, hạ tầng *làm* thế nào" cho khoá và Idempotency-Key.
+- [x] **B35.2 Đọc đường tắt và phân trang:** vì sao được phép không đi qua repository, được gì, mất gì.
+- [x] **B35.3 Lỗi:** ba loại lỗi, kiểm tra định dạng ở web, kiểm tra quy tắc ở lõi, đổi sang HTTP ở một nơi.
+- [x] **B35.4 Chạy đồng thời:** bảng "lõi *yêu cầu* gì, hạ tầng *làm* thế nào" cho khoá và Idempotency-Key.
 - [ ] **B35.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá

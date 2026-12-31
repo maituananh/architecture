@@ -1512,3 +1512,26 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Xoá câu hỏi trạng thái trước khi thu tiền thì mọi test vẫn xanh mà đơn đã xác nhận bị thu lần nữa. Một test ở use case
    đếm số lần thu sẽ bắt được.
 
+
+## Chương 31
+
+**Bài tập**
+
+1. Chín file nguồn như bảng ở mục 2, cộng một file migration. Thêm 5 file test phải sửa thì mới biên dịch: các fake
+   `InMemoryShop`, `InMemoryProductRepository`, hai test use case `DraftOrderTest`, `CatalogAndStockTest`, và test của bản
+   JPA.
+
+2. `X1: Hai đơn giành món cuối cùng thì đúng một đơn được` và
+   `X4: Hai đơn chứa cùng sản phẩm theo thứ tự ngược nhau không khoá chết nhau` đỏ. Test của adapter không đỏ.
+
+3. Phải sửa `OrderSummaryOutput` và câu truy vấn trong `OrderJpaRepository`. Use case, interface và controller giữ nguyên. Chỉ
+   sửa record thì code vẫn biên dịch, nhưng ứng dụng không khởi động được: Hibernate báo `Missing constructor for type
+   'OrderSummaryOutput'` khi kiểm câu truy vấn.
+
+**Tự kiểm tra**
+
+1. Liệt kê không đổi gì, nên không có quy tắc nào cần hỏi object. Nạp cả đơn chỉ tốn thêm câu SQL.
+2. Nhắc được những nơi gọi constructor. Không nhắc được phép gán chép sang entity, và chuỗi trong câu truy vấn.
+3. Chỉ ở annotation trên request của web. Kênh dòng lệnh không đi qua đó nên email sai lọt vào.
+4. Bằng tên method và lời ghi trên interface, ví dụ `findAllForUpdate`. Compiler không kiểm; test chạy với database thật kiểm.
+5. Ghi đè chỉ xảy ra khi hai đơn gửi cùng key đúng cùng một lúc, và không contract test nào tạo được khoảnh khắc đó.
