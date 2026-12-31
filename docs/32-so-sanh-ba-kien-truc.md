@@ -354,4 +354,4 @@ Các thử nghiệm đều do một người làm, bản sau chép bản trướ
 ## Đọc thêm
 
 - [Chương 8](08-tu-vung-ba-kien-truc.md): nguồn gốc của từng cái tên.
-- Chương 33 đang được viết: thêm DDD vào ba kiến trúc có đáng không.
+- [Chương 33](33-ddd-co-dang-khong.md): thêm DDD vào ba kiến trúc có đáng không.

@@ -78,6 +78,7 @@ title = "Phần VIII. Đặt tất cả cạnh nhau"
 chapters = [
     "docs/31-viec-hang-ngay.md",
     "docs/32-so-sanh-ba-kien-truc.md",
+    "docs/33-ddd-co-dang-khong.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

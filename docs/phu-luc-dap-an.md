@@ -1566,3 +1566,26 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 3. `n-layer`: 19 file so với 24. Nhưng 9 trong số đó là file lõi, và lượt đầu đỏ 34 test.
 4. Không. `n-layer` cũng không phải sửa lõi.
 5. `ConfirmOrder` và `GetOrder`, vì bản Clean đưa kết quả ra qua presenter.
+
+## Chương 33
+
+**Bài tập**
+
+1. `grep -ro 'getStatus()' clean/without-ddd/use-cases/src/main | wc -l` ra 12, bản có DDD ra 0. Bản có DDD không lấy trạng
+   thái ra so, mà hỏi bằng câu nghiệp vụ hoặc nhờ đơn tự kiểm: `ensureEditable()`, `ensureCanBeConfirmed()`,
+   `isPaidAndNotShipped()`.
+
+2. Chẳng hạn R2 (chỉ đơn nháp mới sửa được dòng), R4 (mỗi dòng tối đa 10.000, tính cả cộng dồn) và R8 (tổng tiền bằng tổng
+   các dòng). R7, mỗi sản phẩm một dòng, cũng bị bỏ qua.
+
+3. Phần lớn là không: sản phẩm chỉ thêm, sửa, xem, ngừng bán, không có vòng đời nhiều bước. Điều phải nghĩ thêm: R5 (không thêm
+   sản phẩm đã ngừng bán vào đơn) và R13 (SKU không dùng lại). Một hai quy tắc như vậy đặt vào `Product` là đủ, không cần
+   gì thêm của DDD.
+
+**Tự kiểm tra**
+
+1. Đổi kiến trúc đổi kích thước nhiều hơn một chút; thêm DDD đổi chỗ đặt quy tắc, còn đổi kiến trúc thì không.
+2. Không, số file phải sửa bằng nhau. Cái khác là luật nằm trong object và test nó không cần fake.
+3. Ví dụ: đổi cách lưu không đụng lõi; use case không còn đặt trạng thái; đơn hàng không đụng được tồn kho.
+4. Thứ tự giữa việc hỏi đơn và việc gọi hệ thống ngoài. Phải có test ở use case.
+5. Ví dụ: không quy tắc nào phải nhớ ở hai nơi; object không có vòng đời.
