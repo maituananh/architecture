@@ -5,7 +5,7 @@ plugins {
 
 dependencies {
     implementation(project(":onion:without-ddd:application-service"))
-    implementation(libs.spring.boot.starter.data.jpa)
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation(libs.spring.boot.starter.flyway)
     runtimeOnly(libs.flyway.postgresql)
     runtimeOnly(libs.postgresql)

@@ -2,7 +2,6 @@ package com.example.shop;
 
 import static com.tngtech.archunit.base.DescribedPredicate.alwaysTrue;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.onionArchitecture;
 
@@ -56,16 +55,4 @@ class ArchitectureRulesTest {
                     .should()
                     .dependOnClassesThat()
                     .haveSimpleNameEndingWith("Repository");
-
-    @ArchTest
-    static final ArchRule jpa_entities_stay_in_persistence =
-            classes()
-                    .that()
-                    .areAnnotatedWith("jakarta.persistence.Entity")
-                    .or()
-                    .areAnnotatedWith("jakarta.persistence.Embeddable")
-                    .should()
-                    .resideInAPackage("com.example.shop.infrastructure.persistence..")
-                    .andShould()
-                    .bePackagePrivate();
 }
