@@ -466,5 +466,4 @@ Cùng chữ "Entity", ba câu hỏi khác nhau: *có bảng không*, *nằm ở 
 
 ## Đọc thêm
 
-- Chương 18 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ T6.
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Entities và Factories.

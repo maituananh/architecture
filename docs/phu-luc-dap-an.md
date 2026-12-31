@@ -970,3 +970,56 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Đơn nhớ được chuyện đã xảy ra, và có luật riêng: không sửa dòng, được xác nhận lại.
 4. Dữ liệu đã qua luật lúc ghi; luật siết lại thì đơn cũ vẫn phải mở được.
 5. Là Entity của JPA (ứng với một dòng trong bảng); không phải của DDD hay Clean.
+
+## Chương 18
+
+**Bài tập**
+
+1. (a) Invariant: sai một đêm là có hai người đứng trước một cửa phòng. (b) Điều kiện lúc làm: đóng bán phòng sau đó thì lượt
+   đã đặt vẫn giữ. (c) Chính sách: cách tính giá, mai đổi được. (d) Không phải luật: không thao tác nào làm nó sai. (e)
+   Invariant của một lượt đặt, nếu nghiệp vụ xác nhận là không bao giờ được thu cọc quá; nên hỏi lại khi tiền phòng giảm sau
+   khi đã cọc.
+
+2. Test làm một việc bị từ chối qua `release`, đường không tự kiểm trước:
+
+   <!-- minh hoạ -->
+   ```java
+   @Test
+   void releasingMoreThanReservedChangesNothing() {
+       item.reserve(new Quantity(2));
+
+       assertThatThrownBy(() -> item.release(new Quantity(3)))
+               .isInstanceOf(IllegalStateException.class);
+       assertThat(item.reserved()).isEqualTo(2);
+   }
+   ```
+
+   Tác giả chạy lại: pass với code hiện tại, đỏ cả khi bỏ câu `if` lẫn khi gán trước kiểm sau.
+
+3. Đặt trong `Order.addLine`, ở nhánh thêm dòng mới, vì `Order` có đủ dữ liệu:
+
+   <!-- minh hoạ -->
+   ```java
+   if (index < 0) {
+       if (lines.size() >= 20) {
+           throw new TooManyLinesException(number.value());
+       }
+       // ...
+   ```
+
+   Test thêm 20 mặt hàng khác nhau, rồi thêm cái thứ 21 và kiểm cả hai việc: ném `TooManyLinesException`, và đơn vẫn 20 dòng.
+   Tác giả chạy lại phần model: pass. Để qua API còn phải thêm mã lỗi ở tầng web.
+
+4. `JpaOrderGateway` gom `DataIntegrityViolationException` chung với lỗi tranh chấp và ném `ConcurrentModificationException`.
+   Code không ghi lý do; hợp lý nhất là vì hai request cùng thêm một mã hàng có thể ra vi phạm ràng buộc
+   `unique (order_number, sku)`. Nhưng `check` số lượng bị vi phạm cũng ra cùng loại exception. Sửa: phân
+   biệt theo tên ràng buộc, chỉ coi `unique` là tranh chấp; còn lại để thành lỗi hệ thống. Cách tốt hơn cả vẫn là model chặn
+   trước, để database không phải trả lời.
+
+**Tự kiểm tra**
+
+1. Mỗi khi một thao tác làm xong.
+2. Nó chỉ cần đúng lúc thêm; ngừng bán sau đó không làm đơn thành sai.
+3. Tính ra thay vì lưu.
+4. Không. Web báo lỗi rõ từng trường, gom được nhiều lỗi, và chặn sớm.
+5. Đơn phải được lưu thành `PAYMENT_FAILED`; ném exception thì transaction rollback.

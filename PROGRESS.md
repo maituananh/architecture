@@ -29,6 +29,8 @@ Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa
 - Xoá lời `ensureCanBeConfirmed()` trong service (bản `n-layer` sau khi chuyển): đơn đã xác nhận bị thu tiền lần nữa mà test xanh.
 - Số điện thoại trong JSON trả về đổi hình dạng mà test xanh: chỉ `shippingAddress.city` được kiểm.
 
+Và một chỗ ở test đơn vị của cả ba bản `with-ddd` (mới chạy thật trên `clean/with-ddd`): bỏ câu `if` giữ R9 trong `StockItem.change()` mà test vẫn xanh.
+
 ## Hướng làm từ ngày 31/12/2026 (người dùng yêu cầu)
 - Viết liền các chương tiếp theo, không dừng chờ duyệt sau mỗi phase. Phase nào xong thì commit và để trạng thái 🔵; chỉ
   đổi thành ✅ khi người dùng đã duyệt. Vẫn không push.

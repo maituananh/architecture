@@ -122,3 +122,6 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | định danh | identity | Thứ cho biết đây là cái nào, giữ nguyên dù nội dung đổi | 17 |
 | thực thể | Entity | Object được nhận ra bằng định danh. Sách giữ chữ Entity | 17 |
 | nơi khai sinh object | Factory | Method hay class tạo ra object hợp lệ trong một lần gọi | 17 |
+| điều luôn đúng | invariant | Điều phải đúng mỗi khi một thao tác xong, bất kể ai gọi | 18 |
+| kiểm dữ liệu vào | validation | Kiểm dữ liệu gửi tới có đúng dạng không, để báo lỗi cho rõ | 18 |
+| lưới cuối | database constraint | Ràng buộc trong database, chặn cả khi code bỏ sót | 18 |
