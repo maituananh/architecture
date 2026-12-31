@@ -52,6 +52,12 @@ chapters = [
     "docs/24-thuc-hanh-phong-kham.md",
 ]
 
+[[part]]
+title = "Phần V. Clean Architecture"
+chapters = [
+    "docs/25-clean.md",
+]
+
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
 # trỏ tới. Thứ tự đọc là thứ tự ở đây.
 [[part]]

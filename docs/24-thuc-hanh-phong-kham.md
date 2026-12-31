@@ -198,6 +198,5 @@ Làm tiếp trên lời giải của bạn.
 
 ## Đọc thêm
 
-- Chương 25 đang được viết. Trong lúc chờ, bạn có thể đọc [bản ngắn về Clean Architecture](khai-niem/4-clean.md).
 - Vaughn Vernon, loạt bài [Effective Aggregate Design](https://www.dddcommunity.org/library/vernon_2011/), 2011.
 - PostgreSQL, [ràng buộc loại trừ](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-EXCLUSION).

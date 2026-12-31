@@ -69,6 +69,8 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | cửa trả kết quả | output boundary | Interface để lõi báo kết quả ra ngoài mà không biết ai nhận | 8 |
 | port | port | Tên mà Hexagonal gọi các cửa của lõi: port in là cửa vào, port out là cửa ra | 8 |
 | boundary (của Clean) | boundary | Tên mà Clean gọi cửa vào (input boundary) và cửa trả kết quả (output boundary) | 8 |
+| interactor | interactor | Class thực hiện đúng một use case, tên gọi của Clean | 25 |
+| entity (của Clean) | entity | Object ở vòng trong cùng của Clean, giữ quy tắc chung của nghiệp vụ; khác entity của JPA và của DDD | 25 |
 | adapter | adapter | Class đứng ở cửa, phía ngoài, dịch giữa tiếng của lõi và tiếng của công nghệ | 8 |
 | gateway | gateway | Object che việc nói chuyện với một hệ thống ngoài | 8 |
 | repository | repository | Nơi cất và lấy lại, nhìn từ ngoài như một bộ sưu tập trong bộ nhớ | 8 |

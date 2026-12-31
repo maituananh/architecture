@@ -1286,3 +1286,41 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 3. Luật không chồng giờ cần thấy mọi lịch hẹn của bác sĩ trong ngày.
 4. Một người không hẹn hai bác sĩ cùng giờ.
 5. Aggregate chỉ đúng trên bản đang cầm; khi lưu vẫn cần khoá hoặc phiên bản.
+
+## Chương 25
+
+**Bài tập**
+
+1. Ít hơn: 4 test đỏ so với 22. Một test use case (`R11: Bị từ chối thì trả về PaymentDeclined, đơn đã lưu PAYMENT_FAILED,
+   hàng được trả lại`) và ba contract test C5, C7, C13. Chỉ những test đi vào đường bị từ chối **và đọc lại đơn** mới thấy.
+   Đường thu được tiền thì phần lớn test nào cũng đi qua.
+
+2. Ba nơi kêu. `ArchitectureRulesTest`, luật `controllers_do_not_call_gateways`, là hàng rào đoán được.
+   `PresenterPerRequestTest` đỏ vì nó dựng controller bằng tay, không có ai tiêm `gateway`. Và 21 contract test đỏ: gọi gateway
+   từ controller là gọi **ngoài transaction**. Dự án tắt `open-in-view` (tuỳ chọn của Spring giữ phiên làm việc với database
+   mở tới khi trả lời xong), nên lúc `OrderMapper` đọc các dòng của đơn thì phiên đã đóng, Hibernate ném
+   `LazyInitializationException`. Đi qua use case thì không gặp, vì interactor mở transaction.
+
+3. Vòng 1: không class nào trong danh sách. Vòng 2: `OrderTotals` (trong `interactor`), `PageResult` (trong `model`),
+   `ConcurrentModificationException` (trong `gateway`). Vòng 3: `SequenceOrderNumberGenerator` (persistence), `ErrorCode` và
+   `PaymentDeclinedException` (web). Vòng 4: `UseCaseConfiguration`. Hai chỗ hay đoán nhầm: `PaymentDeclinedException` là
+   chuyện của HTTP nên ở web, vì với use case thì bị từ chối là một kết quả; `ConcurrentModificationException` là lời hứa của
+   gateway nên đi theo gateway.
+
+4. Thêm: `ChangeShippingAddressInputBoundary`, `ChangeShippingAddressInteractor`. Sửa: `Order` (bỏ `final` ở địa chỉ, thêm
+   method đổi), `OrderController` (tham số constructor và một method), `UseCaseConfiguration` (một `@Bean`), và
+   `PresenterPerRequestTest`, vì nó gọi constructor của controller với các `null` theo vị trí. `ShippingAddressRequest` dùng
+   lại được. `OrderMapper` **không** phải sửa: `copy` vốn đã chép địa chỉ, và đổi một cột của bảng `orders` thì Hibernate tự
+   tăng `version`.
+
+**Tự kiểm tra**
+
+1. Không. Dependency Rule nói về phụ thuộc trong **mã nguồn**, không phải chiều chạy. `ConfirmOrderInteractor` chỉ nhắc tên
+   `OrderGateway`, nằm cùng vòng với nó.
+2. Input boundary để bên ngoài gọi vào, interactor hiện thực. Output boundary để use case báo ra, presenter hiện thực. Cả hai
+   đều do vòng use case định nghĩa.
+3. Vì commit vẫn có thể hỏng. Báo trước rồi rollback thì đã báo một điều không xảy ra.
+4. Gateway trả ra một bản chép mà Hibernate không theo dõi, nên không lưu thì mất. `n-layer` dùng thẳng entity của JPA, Hibernate
+   tự lưu khi transaction kết thúc.
+5. Chữa được chỗ đau 1, 2 và 4: use case không còn biết JPA, test được không cần Spring, đổi database không sửa lõi. Chỗ đau
+   3, quy tắc nằm rải, còn nguyên.
