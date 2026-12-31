@@ -1296,7 +1296,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    Đường thu được tiền thì phần lớn test nào cũng đi qua.
 
 2. Ba nơi kêu. `ArchitectureRulesTest`, luật `controllers_do_not_call_gateways`, là hàng rào đoán được.
-   `PresenterPerRequestTest` đỏ vì nó dựng controller bằng tay, không có ai tiêm `gateway`. Và 21 contract test đỏ: gọi gateway
+   `PresenterPerRequestTest` đỏ vì nó dựng controller bằng tay, không có ai đưa `gateway` vào. Và 21 contract test đỏ: gọi gateway
    từ controller là gọi **ngoài transaction**. Dự án tắt `open-in-view` (tuỳ chọn của Spring giữ phiên làm việc với database
    mở tới khi trả lời xong), nên lúc `OrderMapper` đọc các dòng của đơn thì phiên đã đóng, Hibernate ném
    `LazyInitializationException`. Đi qua use case thì không gặp, vì interactor mở transaction.

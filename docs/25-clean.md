@@ -37,7 +37,7 @@ cái kia dễ.
 flowchart TB
     accTitle: Bốn vòng lồng nhau. Code ở vòng ngoài được nhắc tên vòng trong, không có chiều ngược lại
     subgraph F["4. Frameworks và Drivers: Spring, Hibernate, PostgreSQL"]
-        subgraph A["3. Interface Adapters: controller, presenter, gateway"]
+        subgraph A["3. Interface Adapters: controller, presenter, gateway JPA"]
             subgraph U["2. Use Cases: mỗi việc một class"]
                 E["<b>1. Entities</b><br/>đơn hàng, tồn kho"]
             end
@@ -56,10 +56,14 @@ Lấy một quán ăn làm ví dụ.
 |------|---------------|----------------|
 | Entities | Công thức món. Quán nào nấu món đó cũng theo | Một đơn hàng gồm những gì |
 | Use Cases | Quy trình phục vụ một phiếu gọi món của quán này | Các bước xác nhận một đơn |
-| Interface Adapters | Người ghi phiếu, người bày đĩa | Controller, presenter, gateway |
+| Interface Adapters | Người ghi phiếu, người bày đĩa | Controller, presenter, class hiện thực gateway |
 | Frameworks và Drivers | Bếp ga, máy tính tiền | Spring, Hibernate, PostgreSQL |
 
 Công thức không ghi nhãn hiệu cái bếp. Đổi bếp thì người lắp bếp phải lo, công thức giữ nguyên.
+
+Một chỗ cần nói thẳng. `OrderController` và `OrderJpaEntity` ở vòng 3 vẫn `import` Spring và JPA, là thứ của vòng 4. Đọc luật
+thật sát thì đó là chỗ nới so với hình. Ranh giới mà repo canh bằng máy là giữa **lõi** (vòng 1 và 2) với phần còn lại: lõi
+không được nhắc tên bất cứ thư viện nào. Vòng 3 là nơi dịch, nên nó được biết cả hai phía.
 
 Martin nói rõ bốn vòng chỉ là hình phác. Bạn có thể cần nhiều hơn. Cái phải giữ là luật về chiều phụ thuộc.
 
@@ -82,7 +86,7 @@ Các vai đều đã học ở [chương 8](08-tu-vung-ba-kien-truc.md). Clean c
 | Presenter | Class đổi kết quả thành thứ để hiển thị | `ConfirmOrderPresenter` | [Presenter](08-tu-vung-ba-kien-truc.md#6-presenter-người-trình-bày) |
 
 Ví dụ đời thường cho ba từ hay lẫn nhất: ở quầy làm giấy tờ, **input boundary** là ô cửa nộp hồ sơ, **interactor** là người
-xử lý hồ sơ phía sau, **output boundary** là tờ mẫu ghi "báo đậu thì làm thế này, báo trượt thì làm thế kia".
+xử lý hồ sơ phía sau, **output boundary** là tờ mẫu chỉ liệt kê các kiểu trả lời, đậu hoặc trượt; ai nhận thì tự quyết làm gì với từng kiểu.
 
 Chữ *gateway* mỗi nơi dùng một nghĩa. Ở đây nó là **interface** nằm trong lõi. Class hiện thực, như `JpaOrderGateway`, là
 adapter ở vòng ngoài.
@@ -94,9 +98,9 @@ clean/without-ddd/
 ├── entities/             19 file   vòng 1: đơn hàng, sản phẩm, tồn kho, các lỗi nghiệp vụ
 ├── use-cases/            41 file   vòng 2
 │   ├── boundary/         13        cửa vào và cửa trả kết quả
-│   ├── interactor/       13        một class cho mỗi use case, thêm hai class dùng chung
-│   ├── gateway/          10        cửa ra
-│   └── model/             5        dữ liệu đơn, sản phẩm, tồn kho lúc ra khỏi lõi
+│   ├── interactor/       13        11 interactor, thêm hai class dùng chung
+│   ├── gateway/          10        8 cửa ra, 2 lỗi mà cửa ra ném
+│   └── model/             5        dữ liệu trả ra khỏi lõi (không phải "model" của phần III)
 ├── interface-adapters/   37 file   vòng 3
 │   ├── web/              19        controller, presenter, dạng JSON
 │   ├── persistence/      17        gateway viết bằng JPA
@@ -113,17 +117,19 @@ flowchart LR
     B --> U
 ```
 
-Mỗi vòng là một **module** Gradle, được biên dịch riêng. Mũi tên nào không có trong hình thì viết ra là không biên dịch được.
-Bốn module đều bắt buộc: bỏ một cái là mất hàng rào giữa hai vòng.
+Mỗi vòng là một **module** Gradle, được biên dịch riêng. Một module chỉ thấy những module nó khai báo, cộng những gì được
+chuyển tiếp: `use-cases` khai báo `entities` bằng `api`, nên `interface-adapters` và `bootstrap` cũng thấy `entities` dù hình
+không vẽ mũi tên. Cái quan trọng là chiều ngược lại: `entities` không thấy ai, `use-cases` chỉ thấy `entities`. Bỏ một module
+đi là mất hàng rào giữa hai vòng.
 
-Module chỉ canh được ranh giới *giữa* các module. Phần *bên trong* một module thì
+Những gì module không chặn được thì
 [ArchitectureRulesTest](../clean/without-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) canh, bằng
 sáu luật. Hai luật đáng nhớ:
 
 | Luật | Chặn chuyện gì |
 |------|----------------|
-| `controllers_do_not_call_gateways` | Controller gọi thẳng cửa ra, bỏ qua use case |
-| `web_and_persistence_do_not_see_each_other` | Phần web dùng thẳng class của phần database, và ngược lại. Hai phần này ở chung module `interface-adapters` |
+| `controllers_do_not_call_gateways` | Controller gọi thẳng cửa ra, bỏ qua use case. Luật bắt theo đuôi tên `Gateway`, nên `TransactionRunner` lọt qua |
+| `web_and_persistence_do_not_see_each_other` | Phần web dùng thẳng class của phần database hay phần thanh toán. Ba phần này ở chung module `interface-adapters` |
 
 Vòng thứ tư không có module riêng cho Spring hay Hibernate, vì đó là thư viện, không phải code của ta. `bootstrap` là phần
 code đứng ở vòng đó.
@@ -137,19 +143,20 @@ code đứng ở vòng đó.
 | Interactor | `use-cases` | `...Interactor` | Controller, qua input boundary |
 | Entity | `entities` | `Order`, `Stock` | Interactor, gateway |
 | Gateway, phần interface | `use-cases` | `...Gateway` | Interactor |
-| Gateway, phần hiện thực | `interface-adapters` | `Jpa...Gateway`, `Fake...Gateway` | Interactor, qua interface |
+| Gateway, phần hiện thực | `interface-adapters`; riêng `SpringTransactionRunner` ở `bootstrap` | `Jpa...Gateway`, `Fake...Gateway` | Interactor, qua interface |
 | Output Boundary | `use-cases` | `...OutputBoundary` | Interactor |
 | Presenter | `interface-adapters` | `...Presenter` | Interactor, qua output boundary |
 | Dữ liệu qua cửa | `use-cases` | `...Input`, `...Output` | Controller tạo `Input`, interactor tạo `Output` |
 | Dạng JSON | `interface-adapters` | `...Request`, `...Response` | Controller, presenter |
+| Nơi đổi lỗi sang HTTP | `interface-adapters` | `ApiExceptionHandler`, `ErrorCode` | Spring |
 | Entity của JPA | `interface-adapters` | `...JpaEntity`, `OrderMapper` | Chỉ gateway JPA |
 | Chỗ lắp ráp | `bootstrap` | `UseCaseConfiguration` | Spring |
 
 Không phải use case nào cũng có đủ. Đây là hai chỗ bản này làm gọn hơn hình vẽ của Martin, cũng có chủ ý:
 
 - **Chỉ hai use case có output boundary:** xác nhận đơn và xem đơn. Các use case khác trả thẳng kết quả.
-- **Sản phẩm và tồn kho được gộp:** `ManageProductsInteractor` làm cả thêm, sửa, ngừng bán, xem và tìm. Chín việc của đơn hàng
-  thì mỗi việc một interactor.
+- **Sản phẩm và tồn kho mỗi mảng gộp vào một interactor:** `ManageProductsInteractor` làm cả thêm, sửa, ngừng bán, xem và
+  tìm; `ManageStockInteractor` lo nhập và xem tồn. Chín việc của đơn hàng thì mỗi việc một interactor.
 
 ## 6. Thư viện
 
@@ -212,6 +219,34 @@ sequenceDiagram
 
 Chú ý chỗ presenter được gọi: **sau** khi transaction đã commit.
 
+Hai hình trên vẽ chiều **chạy**. Còn chiều **nhắc tên**, là chiều mà Dependency Rule nói tới, trông thế này:
+
+```mermaid
+flowchart LR
+    accTitle: Ai nhắc tên ai. Nét liền là gọi, nét đứt là hiện thực. Mọi mũi tên qua ranh giới đều chỉ vào vòng use case
+    subgraph V3["Vòng 3"]
+        C["Controller"]
+        P["Presenter"]
+        J["JpaOrder<br/>Gateway"]
+    end
+    subgraph V2["Vòng 2"]
+        IB(["Input<br/>Boundary"])
+        I["Interactor"]
+        OB(["Output<br/>Boundary"])
+        G(["Order<br/>Gateway"])
+    end
+    C --> IB
+    I -.-> IB
+    I --> OB
+    P -.-> OB
+    I --> G
+    J -.-> G
+```
+
+Ô bo tròn là interface. Lúc chạy, interactor gọi ra presenter và database. Trong mã nguồn, mọi mũi tên đi qua ranh giới đều
+chỉ **vào** vòng 2, vì interface nằm ở đó và phía ngoài hiện thực nó. Đây là [đảo chiều phụ thuộc](05-dao-chieu-phu-thuoc.md)
+làm việc ở cả cửa ra lẫn cửa trả kết quả.
+
 ## 8. Đọc code từng bước
 
 ### Đọc trước một use case trả thẳng kết quả
@@ -240,7 +275,8 @@ public interface AddOrderLineInputBoundary {
 }
 ```
 
-Interactor hiện thực nó. Phần giữa là các quy tắc R2, R4, R5, R6, R7 quen thuộc, nên ở đây chỉ trích đầu và cuối:
+Interactor hiện thực nó. Đoạn lược ở giữa lo sản phẩm, cộng dồn và số lượng (R4 đến R7), nên ở đây chỉ trích đầu (R2) và
+cuối (R8, tính lại tổng):
 
 <!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/AddOrderLineInteractor.java -->
 ```java
@@ -267,7 +303,7 @@ Ba điều khác với `n-layer`:
 
 - Không có `@Transactional`. Interactor nhờ `transaction.call(...)`, một gateway như mọi gateway khác.
 - `orders` là `OrderGateway`, không phải interface của Spring Data.
-- Thứ trả ra là `OrderOutput`, một bản chép. Bên ngoài không cầm được `Order` để sửa.
+- Thứ trả ra là `OrderOutput`, một bản chép. Controller không cầm được `Order` để sửa.
 
 ### Cửa vào của việc xác nhận
 
@@ -296,7 +332,12 @@ public interface ConfirmOrderOutputBoundary {
 }
 ```
 
-Mỗi kết cục là một method. Thêm một kết cục mới thì thêm một method, và mọi presenter bị compiler bắt phải viết nó.
+Mỗi kết cục **cần lưu lại điều gì đó** là một method. Thêm một kết cục như vậy thì thêm một method, và mọi presenter bị
+compiler bắt phải viết nó. Những chuyện khác, như thiếu hàng hay không thấy đơn, vẫn là exception: transaction rollback, rồi
+[ApiExceptionHandler](../clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/web/ApiExceptionHandler.java)
+đổi nó sang HTTP, như `n-layer` đã làm. Bị từ chối thanh toán thì không được rollback, vì còn phải ghi `PAYMENT_FAILED`.
+
+Đừng lẫn hai chữ giống nhau: `OrderOutput` là **dữ liệu** đi ra, còn tham số `output` là **cửa** nhận dữ liệu đó.
 
 ### Interactor: làm trước, báo sau
 
@@ -312,11 +353,11 @@ public void confirm(ConfirmOrderInput input, ConfirmOrderOutputBoundary output) 
 }
 ```
 
-`Consumer<ConfirmOrderOutputBoundary>` đọc là: **một việc để làm sau**, "khi đưa cho tôi người nghe, tôi sẽ báo cho họ".
+`Consumer<ConfirmOrderOutputBoundary>` đọc là: **một việc để làm sau**, "khi nào đưa presenter cho tôi, tôi sẽ báo cho nó".
 Transaction tính ra việc đó nhưng chưa làm. Commit xong, dòng cuối mới làm.
 
-Vì sao không gọi thẳng `output.confirmed(...)` bên trong transaction? Vì commit vẫn có thể hỏng, ví dụ người khác vừa sửa
-đơn. Một presenter in ngay ra màn hình thì lúc đó đã in "xác nhận xong" cho một đơn không hề được xác nhận.
+Vì sao không gọi thẳng `output.confirmed(...)` bên trong transaction? Vì commit vẫn có thể hỏng, ví dụ mất kết nối database
+đúng lúc đó. Một presenter in ngay ra màn hình thì đã kịp in "xác nhận xong" cho một đơn không hề được xác nhận.
 
 ### Bước 1, 2, 3
 
@@ -466,7 +507,7 @@ Sau ba dòng đó, controller trả về `presenter.response()`. Mỗi request m
 | Ra khỏi lõi | `Order` thành `OrderOutput` | Interactor |
 | HTTP ra | `OrderOutput` thành `OrderResponse` | Presenter |
 
-Một đơn hàng mang bốn hình: `OrderJpaEntity`, `Order`, `OrderOutput`, `OrderResponse`. `n-layer` chỉ có hai: `Order` và
+Trên đường xác nhận, một đơn hàng mang bốn hình: `OrderJpaEntity`, `Order`, `OrderOutput`, `OrderResponse`. `n-layer` chỉ có hai: `Order` và
 `OrderResponse`.
 
 ### Ai lắp những thứ này lại
@@ -537,7 +578,8 @@ Circular dependency between the following tasks:
 
 ### Thử 2: dùng Spring trong use case
 
-"Thêm mỗi cái `@Service` cho đỡ phải lắp tay." Nối vào cuối `use-cases/build.gradle.kts`:
+"Thêm mỗi cái `@Service` cho đỡ phải lắp tay." Muốn vậy, trước hết phải thêm thư viện. Nối vào cuối
+`use-cases/build.gradle.kts`:
 
 <!-- minh hoạ -->
 ```kotlin
@@ -606,25 +648,26 @@ API của clean/without-ddd > Xác nhận đơn > C1: Xác nhận đơn thì thu
 73 tests completed, 14 failed
 ```
 
-22 test đỏ, 8 ở use case và 14 contract test. `Order` mà gateway trả ra là một bản chép từ `OrderJpaEntity`. Hibernate không
+22 test đỏ, 8 ở use case và 14 contract test. (73 test của `bootstrap` là 67 contract test và 6 luật kiến trúc.) `Order` mà gateway trả ra là một bản chép từ `OrderJpaEntity`. Hibernate không
 biết tới nó, nên không lưu hộ. Code phải nói rõ mình lưu gì, và quên nói thì hỏng ngay, thay vì được cứu ngầm.
 
 ## 10. Ưu điểm
 
 | Ưu điểm | Bằng chứng | Nhờ đâu |
 |---------|------------|---------|
-| Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của `entities`, `use-cases` phải sửa, 121 test qua ngay lượt đầu. `n-layer` làm việc đó phải sửa 9 file lõi, lượt đầu 34 trên 78 test đỏ | Kiến trúc: lõi chỉ biết gateway, và phải gọi `save` rõ ràng |
+| Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của `entities`, `use-cases` phải sửa, 121 test qua ngay lượt đầu. `n-layer` làm việc đó phải đụng 9 file ở `service` và `entity`, lượt đầu 34 trên 78 test đỏ | Kiến trúc: lõi chỉ biết gateway, và phải gọi `save` rõ ràng |
 | Sai chiều phụ thuộc thì không build được | Thử phá 1 và 2 | Kiến trúc, cộng module Gradle |
-| Test được use case mà không cần Spring, database | 35 test của `use-cases` chạy hết khoảng 0,2 giây. 14 test của `interface-adapters`, cần PostgreSQL, mất khoảng 11 giây | Kiến trúc |
+| Test được use case mà không cần Spring, database | 35 test của `use-cases` chạy hết khoảng 0,2 giây. `n-layer` muốn thử cùng các quy tắc đó phải bật Spring và PostgreSQL ([chương 3](03-n-layer.md#chỗ-đau-2-muốn-test-một-quy-tắc-phải-bật-cả-hệ-thống)) | Kiến trúc |
 | Mở thư mục là thấy hệ thống làm gì | `interactor/` có `ConfirmOrderInteractor`, `ShipOrderInteractor`, `CancelOrderInteractor`... | Kiến trúc: mỗi việc một class |
 | Chuyện riêng của database không nằm cạnh quy tắc | `escapeLike` và cách đổi lỗi trùng SKU nằm trong `JpaProductGateway`, ở vòng ngoài | Kiến trúc: adapter |
 
-Con số đổi JPA lấy từ một thử nghiệm làm thật trên cả `n-layer` và bản Clean, kết quả đủ ở
+Con số đổi JPA lấy từ một thử nghiệm làm thật trên cả `n-layer` và bản Clean, trên nhánh riêng, không nằm trên `main`. Cả hai
+phải sửa một ít test, bản Clean còn phải bỏ một luật ArchUnit nói về entity của JPA. Kết quả đủ ở
 [book/data/experiments.csv](../book/data/experiments.csv). Chương 31 đến 33 sẽ đặt mọi bản cạnh nhau. Thời gian test là số
 ghi trong báo cáo test trên máy của tác giả, chưa tính Gradle khởi động.
 
-Nói cho công bằng về một chỗ **không** hơn. Thử thêm kênh dòng lệnh, cả `n-layer` lẫn bản Clean đều không phải sửa file lõi
-nào. Bản Clean từ chối số lượng âm còn `n-layer` thì nhận, nhưng đó là do phép kiểm được viết ở đâu, không phải do kiến trúc
+Nói cho công bằng về một chỗ **không** hơn. Một thử nghiệm khác cho cửa hàng thêm kênh dòng lệnh, với ba lệnh tạo đơn, thêm
+dòng, xác nhận. Cả `n-layer` lẫn bản Clean đều không phải sửa file lõi nào. Bản Clean từ chối số lượng âm còn `n-layer` thì nhận, nhưng đó là do phép kiểm được viết ở đâu, không phải do kiến trúc
 bắt buộc: email sai và địa chỉ rỗng lọt qua cả hai.
 
 ## 11. Nhược điểm
@@ -635,15 +678,15 @@ bắt buộc: email sai và địa chỉ rỗng lọt qua cả hai.
 | Một đơn hàng phải chép qua nhiều hình | Bốn hình ở mục 8. `OrderMapper` viết tay gần 100 dòng; thêm một field mà quên một dòng chép là mất dữ liệu | Tách entity của lõi khỏi entity của JPA |
 | Đổi công nghệ đụng nhiều file hơn | Cùng thử nghiệm JDBC: Clean sửa, thêm, xoá 24 file, `n-layer` 19. Đổi lại, không file nào thuộc lõi | Mỗi bảng có class riêng ở vòng ngoài |
 | Presenter không khớp cách Spring MVC trả kết quả | Controller muốn *trả về* một giá trị, presenter lại *được gọi*. Nên phải tạo presenter, đưa vào, rồi hỏi lại. Làm sai thì như thử phá 3 | Output boundary |
-| Nhiều interface chỉ có một bản | 11 input boundary, mỗi cái đúng một interactor | Theo đúng hình vẽ |
+| Nhiều interface chỉ có một bản | 11 input boundary, mỗi cái đúng một interactor. Cái được: controller không thấy interactor, nên test được bằng interactor giả như `PresenterPerRequestTest`. [Chương 8](08-tu-vung-ba-kien-truc.md#vì-sao-cửa-vào-không-bắt-buộc) nói cửa vào không bắt buộc | Theo đúng hình vẽ |
 | Phải tự lo những thứ Spring vốn làm hộ | `TransactionRunner` và `SpringTransactionRunner` thay cho một annotation; `UseCaseConfiguration` 139 dòng, mỗi use case mới thêm một `@Bean` | Lõi không dính framework |
 
 Ít file không phải lúc nào cũng tốt, nhiều file không phải lúc nào cũng xấu. Nhưng mỗi file là một thứ người mới phải tìm ra.
 
 **Và một thứ Clean không chữa được.** Chỗ đau 3 của
 [chương 3](03-n-layer.md#chỗ-đau-3-một-quy-tắc-nằm-rải-ở-nhiều-method), quy tắc nằm rải, vẫn còn nguyên. Trong các
-interactor có 11 lời gọi `getStatus()` và 5 lời gọi `setStatus(...)`. Không gì bắt interactor thứ mười nhớ các câu kiểm tra
-đó. Kiến trúc sắp xếp *chỗ đứng* của code, không quyết định quy tắc được viết *thế nào*.
+interactor có 11 lời gọi `getStatus()` và 5 lời gọi `setStatus(...)`. Không gì bắt một interactor viết thêm sau này nhớ các
+câu kiểm tra đó. Kiến trúc sắp xếp *chỗ đứng* của code, không quyết định quy tắc được viết *thế nào*.
 
 ## 12. Khi nào dùng, khi nào không
 
@@ -660,15 +703,16 @@ N-Layer mà không thêm thứ gì khác.
 
 ### Riêng presenter
 
-Presenter **đáng công** khi một kết quả được trình bày nhiều kiểu, khi việc đổi từ kết quả sang thứ hiển thị đủ rắc rối để cần
-test riêng, hoặc khi use case cần báo nhiều hơn một lần, ví dụ báo tiến độ.
+Presenter **đáng công** khi việc đổi kết quả sang thứ hiển thị đủ rắc rối để cần một class và một bài test riêng, hoặc khi use
+case cần báo nhiều hơn một lần, ví dụ báo tiến độ.
 
 Nó **chỉ là hình thức** khi làm đúng một việc chép field. `GetOrderPresenter` trong repo là ví dụ: cả class chỉ để gọi
 `OrderResponse.from(order)`. Trả thẳng `OrderOutput` như `addLine` thì ngắn hơn và không có gì để làm sai. Repo giữ nó để
 bạn có một presenter đơn giản mà đọc.
 
-Khi thêm kênh dòng lệnh, bản Clean viết `ConfirmOrderConsolePresenter` và không sửa use case. Nhưng bản Hexagonal, nơi use
-case trả thẳng kết quả, cũng không sửa use case. Riêng chuyện hiển thị nhiều kiểu không đủ để bắt buộc phải có presenter.
+Còn chuyện một kết quả hiển thị nhiều kiểu? Presenter làm được: thử nghiệm dòng lệnh viết thêm một presenter 28 dòng và không
+sửa use case. Nhưng bản Hexagonal, nơi use case trả thẳng kết quả và mỗi adapter tự `switch`, cũng không phải sửa use case.
+Vậy nhiều kiểu hiển thị là lúc presenter có đất dùng, không phải lý do bắt buộc phải có nó.
 
 ## Lỗi hay gặp
 
@@ -677,7 +721,7 @@ case trả thẳng kết quả, cũng không sửa use case. Riêng chuyện hi�
 | Để presenter trong field hoặc thành bean | Khách này nhận đơn của khách kia | Mỗi request một presenter |
 | Gọi presenter khi transaction chưa commit | Báo thành công cho một việc sắp bị rollback | Báo sau khi commit |
 | Trả entity qua boundary | Vòng ngoài sửa được đơn mà không qua use case | Trả `Output`, một bản chép |
-| Thêm `@Service`, `@Transactional` vào lõi "cho tiện" | Build hỏng, hoặc nếu tắt được thì test lõi lại cần Spring | Lắp ở `bootstrap`, transaction qua `TransactionRunner` |
+| Thêm `@Service`, `@Transactional` vào lõi "cho tiện" | Build hỏng. Tắt kiểm tra đi thì lõi kéo theo Spring, và với `@Transactional`, test không có Spring không thử được rollback ([chương 6](06-lap-rap-va-transaction.md)) | Lắp ở `bootstrap`, transaction qua `TransactionRunner` |
 | Sửa object lấy từ gateway rồi quên `save` | Thay đổi mất, không báo lỗi | Gọi `save` rõ ràng, có test đọc lại |
 | Nghĩ rằng chia bốn module là quy tắc hết rải | Vẫn rải y như cũ, chỉ ở thư mục khác | Đó là việc của cách viết model, xem phần IV |
 
@@ -687,8 +731,8 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 
 1. **Thử phá: quên lưu khi bị từ chối.** Trong `ConfirmOrderInteractor`, xoá `orders.save(order);` ở nhánh `Declined`. Đoán
    xem so với thử phá 4 thì nhiều hay ít test đỏ hơn, rồi chạy `./gradlew -p clean/without-ddd check --continue`.
-2. **Thử phá: controller gọi thẳng gateway.** Trong `OrderController`, thêm một field
-   `@org.springframework.beans.factory.annotation.Autowired private OrderGateway gateway;`, và gọi
+2. **Thử phá: controller gọi thẳng gateway.** Trong `OrderController`, thêm `import com.example.shop.usecases.gateway.OrderGateway;`
+   và một field `@org.springframework.beans.factory.annotation.Autowired private OrderGateway gateway;`, rồi gọi
    `gateway.findByNumber(orderNumber);` ở đầu method `get`. Đoán xem ai kêu, rồi chạy lệnh ở bài 1. Ngoài hàng rào bạn đoán
    được, còn test nào đỏ, và vì sao?
 3. **Vẽ lại.** Không nhìn sách, vẽ bốn vòng và chiều phụ thuộc. Rồi đặt từng class sau vào một vòng: `OrderTotals`,
