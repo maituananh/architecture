@@ -1222,13 +1222,14 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Bài tập**
 
-1. Tên không rỗng và không quá 200 ký tự, giá từ 1 đến 1 tỷ, SKU khớp `[A-Z0-9-]{3,32}`. Nếu không kiểm: tên rỗng được
-   cất luôn; tên quá dài và giá 0 bị database chặn bằng một lỗi khó hiểu; giá trên 1 tỷ và SKU chữ thường được nhận. Cách
-   chắc hơn là chuyển các luật này vào kiểu (`ProductName`, `Price`), để không kênh nào quên.
+1. Đủ những gì annotation trên request đang kiểm: tên không rỗng và không quá 200 ký tự, giá từ 1 đến 1 tỷ, SKU khớp
+   `[A-Z0-9-]{3,32}`. Không kiểm thì tên rỗng, SKU sai khuôn, giá trên 1 tỷ được cất luôn; giá 0 và chuỗi quá dài bị
+   database chặn nhưng bị báo nhầm là "SKU đã được dùng". Cách chắc hơn là chuyển các luật này vào kiểu (`ProductName`,
+   `Price`), để không kênh nào quên.
 
 2. `Order` nằm ở module trong cùng, không thấy được cổng thanh toán, và test của nó sẽ cần cổng giả. Muốn service khỏi hỏi
-   trạng thái thì để `cancel()` **trả về** những việc phải hoàn lại (trả hàng, hoàn tiền), hoặc ghi một Domain Event
-   (chương 35). Service chỉ việc làm theo.
+   trạng thái thì để `cancel()` **trả về** những việc phải hoàn lại (trả hàng, hoàn tiền), hoặc ghi lại một sự
+   kiện "đơn đã huỷ" (chương 35). Service vẫn phải làm theo, và vẫn phải hoàn tiền xong rồi mới cất (R14).
 
 3. Tác giả thêm `PAYMENT_PENDING` trên bản sao và gọi thử từng method của `Order`:
 
@@ -1237,7 +1238,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    | `removeLine` (và `addLine`, cùng gọi `ensureEditable`) | Bị chặn | Đúng |
    | `ensureCanBeConfirmed` | Bị chặn | Đúng: yêu cầu thứ hai không thu tiền nữa |
    | `confirm`, `markPaymentFailed` | Bị chặn | **Sai**: transaction thứ hai không ghi được kết quả |
-   | `ship` | Bị chặn | Đúng |
+   | `ship`, `deliver` | Bị chặn | Đúng |
    | `cancel` | **Cho phép**, và `isPaidAndNotShipped` trả `false` | **Sai**: huỷ đơn đang thu tiền, hàng đã giữ không được trả |
 
    Method viết theo "chỉ những trạng thái này được phép" tự đúng khi có trạng thái mới, hoặc ít nhất chặn lại.
@@ -1245,7 +1246,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 4. `Order`: ghi nhận đơn đã được duyệt (`approve()`), và `ensureCanBeConfirmed` từ chối đơn trên 5 triệu chưa duyệt. Service:
    thêm use case "duyệt đơn" và kiểm người gọi có phải chủ cửa hàng không. Trình tự xác nhận không đổi. Nếu ngưỡng 5 triệu
-   hay thay đổi thì tách nó thành Policy (chương 34).
+   hay thay đổi thì tách nó ra một object riêng chuyên giữ chính sách đó (chương 34).
 
 **Tự kiểm tra**
 

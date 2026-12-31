@@ -37,7 +37,8 @@ luật (chỗ đau 3 ở chương 3).
 
 ### Vì sao nó ra đời
 
-Từ chương 15, luật đã chuyển vào `Order` và `StockItem`. Nhưng vẫn còn việc không object nào nên làm: lấy đơn ra, mở
+Từ chương 15, luật đã chuyển vào
+[`Order`](../onion/with-ddd/domain-model/src/main/java/com/example/shop/ordering/domain/Order.java) và `StockItem`. Nhưng vẫn còn việc không object nào nên làm: lấy đơn ra, mở
 transaction, gọi cổng thanh toán, cất lại. `Order` mà tự làm thì nó phải biết database và mạng.
 
 ### Nó là gì
@@ -101,11 +102,18 @@ Cùng một đoạn của use case "xác nhận đơn".
 | Cả class điều phối đơn | 11 | 4 |
 | Trong class `Order` | 0 | 9 |
 
-Cộng lại là 11 so với 13: **DDD không làm bớt câu `if`**. Nó đổi chỗ của chúng. Luật của đơn nằm cạnh dữ liệu của đơn, và
+Đây chỉ là đếm chữ `if` trong ba class đó, không đếm `switch`, không đếm các class khác, nên chỉ để ước lượng. Cộng lại là
+11 so với 13: **DDD không làm bớt câu `if`**. Nó đổi chỗ của chúng. Luật của đơn nằm cạnh dữ liệu của đơn, và
 service còn lại những việc thật sự là điều phối.
 
-Service chưa sạch hẳn luật. Huỷ đơn đã thu tiền thì nó hỏi `order.isPaidAndNotShipped()` rồi tự quyết hoàn tiền trước khi
-huỷ (R14). Câu hỏi là của đơn, còn thứ tự hai việc là của service, vì đơn không gọi được cổng thanh toán.
+Service chưa sạch hẳn luật. Ba quy tắc vẫn có phần nằm ở đây, vì chúng cần nhiều hơn một object:
+
+- **R11:** thẻ bị từ chối thì service bảo kho thôi giữ, rồi bảo đơn ghi nhận thất bại.
+- **R12:** nhớ yêu cầu nào đã xử lý. Đây là chuyện của việc gọi qua mạng nhiều hơn của bán áo, nhưng chủ cửa hàng quan tâm
+  (không thu hai lần), nên sách vẫn kể nó trong 14 quy tắc.
+- **R14:** service hỏi `order.isPaidAndNotShipped()` rồi tự làm: hoàn tiền xong mới huỷ.
+
+"Không tự quyết luật" nghĩa là service không tự xét dữ liệu của đơn để phán đúng sai. Nó hỏi model, rồi lo thứ tự các việc.
 
 ### Thử phá
 
@@ -151,11 +159,14 @@ thì không cho quên.
 
 ### Được gì, mất gì
 
+So với một service viết kiểu Transaction Script như `OrderService`:
+
 | Được | Ví dụ |
 |------|-------|
-| Đọc method là thấy trình tự của use case | `order.ensureCanBeConfirmed()`, `inventory.reserve`, `payment.charge`, `order.confirm` |
-| Kênh mới không chép luật | Web, dòng lệnh, test gọi cùng một method |
-| Luật thử được không cần database | Test của `Order` |
+| Đọc method là thấy trình tự, không lẫn điều kiện | `order.ensureCanBeConfirmed()`, `inventory.reserve`, `payment.charge`, `order.confirm` |
+| Đổi luật của đơn không phải mở service | Sửa trong `Order` |
+
+Hai cái được này đến cùng việc chuyển luật vào model (chương 15). Còn "kênh mới gọi lại được" thì `OrderService` cũng có.
 
 | Mất | Ví dụ |
 |-----|-------|
@@ -167,17 +178,18 @@ thì không cho quên.
 
 **Dùng khi** một việc phải chạm nhiều thứ theo thứ tự: aggregate, repository, hệ thống ngoài.
 
-**Thừa khi** method chỉ chuyển tiếp một lời gọi, như `deliver`: khoá đơn, gọi `order.deliver()`, cất. Repo vẫn giữ nó để mọi
-use case đi cùng một cửa, có transaction và có khoá; đổi lại là vài dòng gần như giống nhau.
+**Thừa khi** method chỉ chuyển tiếp một lời gọi, như `listOrders`: hỏi `summaries.find` rồi trả về. Repo vẫn giữ nó để mọi
+use case đi cùng một cửa; đổi lại là một method không làm gì thêm.
 
 ## 2. Một transaction hay hai
 
 Repo chọn **một** transaction cho cả xác nhận đơn: khoá đơn, giữ hàng, gọi cổng thanh toán, cất. Cách này đơn giản: cổng lỗi
-thì rollback, không còn gì dang dở (chương 6).
+thì rollback, database không còn gì dang dở (chương 6). Tiền thì chưa chắc: cổng thu xong mà không kịp trả lời, hay ứng dụng
+chết trước khi commit, thì tiền đã thu mà đơn vẫn nháp.
 
 Cái giá nằm ở thời gian chờ cổng. Chương 6 đã đo một mặt: cổng chậm 2 giây thì đơn thứ hai cùng mua áo mất 4 giây. Còn một
 mặt nữa. Mỗi transaction đang mở giữ một **kết nối database**, và ứng dụng chỉ có một số kết nối có hạn (HikariCP, bộ quản
-kết nối mà Spring Boot dùng, mặc định 10). Tác giả cho cổng chậm 2 giây, rồi trong lúc đó xem một đơn **không liên quan**:
+kết nối mà Spring Boot dùng, mặc định 10). Tác giả cho cổng chậm 2 giây, rồi trong lúc đó xem một đơn **không liên quan** (gửi yêu cầu xem khoảng nửa giây sau đó):
 
 | Số đơn đang chờ cổng | Thời gian xem đơn kia |
 |----------------------|-----------------------|
@@ -188,15 +200,16 @@ kết nối mà Spring Boot dùng, mặc định 10). Tác giả cho cổng ch�
 Đủ 10 đơn đang chờ thì hết kết nối, và cả việc chỉ đọc cũng phải xếp hàng. Số đo phụ thuộc máy; cái đáng nhớ là bước nhảy
 ở con số 10.
 
-Còn một lỗ hổng: ứng dụng chết sau khi cổng thu tiền nhưng trước khi commit thì tiền đã thu mà đơn vẫn nháp. Khách gửi lại
-với cùng key thì cổng trả lại giao dịch cũ; không gửi lại thì phải đối soát (chương 3).
+Trong trường hợp đó, khách gửi lại với cùng key thì cổng trả lại giao dịch cũ và đơn được xác nhận; không gửi lại thì phải
+đối soát (chương 3).
 
-### Cách hai transaction
+### Cách dùng hai transaction
 
 <!-- minh hoạ -->
 ```java
 Order order = transaction.call(() -> holdForPayment(command)); // khoá, giữ hàng, đơn thành PAYMENT_PENDING
-ChargeResult result = payment.charge(key, order.total(), token); // không giữ khoá, không giữ kết nối
+ChargeResult result = payment.charge(                          // không giữ khoá, không giữ kết nối
+        command.idempotencyKey(), order.total(), command.paymentToken());
 transaction.call(() -> recordResult(order.number(), result));   // khoá lại, xác nhận hoặc trả hàng
 ```
 
@@ -210,11 +223,12 @@ Cần trạng thái mới `PAYMENT_PENDING` để trong lúc chờ không ai s�
 | Mất | Ví dụ |
 |-----|-------|
 | Thêm một trạng thái và luật cho nó | Đơn đang chờ có huỷ được không? |
+| R12 phải viết lại | Transaction đầu phải ghi một lần thử đang chờ theo key. Không có nó thì khách gửi lại chỉ nhận lỗi trạng thái, không tới được cổng |
 | Phải có việc chạy định kỳ | Dọn đơn kẹt vì ứng dụng chết giữa hai transaction |
 | Nhiều đường lỗi hơn để test | Lỗi ở transaction thứ hai, sau khi tiền đã thu |
 
 Repo chọn một transaction để bài toán đủ nhỏ cho người học. Với cổng thanh toán thật, chậm thất thường và nhiều người mua,
-tác giả sẽ chọn cách hai.
+tác giả sẽ chọn hai transaction, và trả đủ các cái mất ở trên.
 
 ## 3. Khi nào không cần DDD: phần sản phẩm
 
@@ -230,16 +244,16 @@ Phần sản phẩm của bản có DDD viết gần như bản không có. Sử
                     return ProductView.from(updated);
 ```
 
-Đếm các file có chữ "Product" trong tên: `clean/without-ddd` có 14 file, `clean/with-ddd` có 16. Hai file thêm là
+Đếm các file có chữ "Product" trong tên, không kể test: `clean/without-ddd` có 14 file, `clean/with-ddd` có 16. Hai file thêm là
 `ProductSnapshot` và `SellableProduct`, và cả hai phục vụ **đơn hàng**, không phải việc quản lý sản phẩm.
 
-Thử làm "đủ bộ DDD" cho sản phẩm:
+Thử làm "đủ bộ DDD" cho sản phẩm, gồm cả **sự kiện** (thông báo một việc đã xảy ra, chương 35):
 
 <!-- minh hoạ -->
 ```java
 public class Product {                                  // Aggregate Root thay cho record
     public void rename(ProductName newName) { /* ... */ }
-    public void changePrice(Price newPrice) { /* ... ghi ProductPriceChanged */ }
+    public void changePrice(Price newPrice) { /* ... ghi sự kiện ProductPriceChanged */ }
     public void discontinue() { /* ... ghi ProductDiscontinued */ }
 }
 public record ProductName(String value) { /* 1 đến 200 ký tự */ }
@@ -253,27 +267,48 @@ Rồi xem có luật nào để giữ:
 | Luật của sản phẩm | Hôm nay ở đâu |
 |-------------------|---------------|
 | Tên không rỗng, tối đa 200 ký tự | Annotation trên request |
-| Giá từ 1 đến 1 tỷ | Annotation trên request, thêm `check (price > 0)` ở bảng |
-| SKU đúng khuôn | Annotation trên request; `Sku` chỉ chặn rỗng |
+| Giá từ 1 đến 1 tỷ | Annotation trên request; `Money` chặn số âm, bảng có `check (price > 0)` |
+| SKU khớp `[A-Z0-9-]{3,32}` | Annotation trên request; `Sku` chỉ chặn rỗng |
 | SKU không dùng lại (R13) | Khoá chính của bảng |
 | Ngừng bán thì không sửa, không thêm vào đơn | `Product.ensureAvailable()` |
 
 Ba dòng đầu là kiểm dữ liệu vào, không có chuyện nhiều dữ liệu phải khớp với nhau. Đủ bộ DDD thì thêm bốn kiểu mới, mapper
-phức tạp hơn, và hai event chưa ai nghe.
+phức tạp hơn, và hai sự kiện chưa ai nghe.
 
 - **Được:** luật về tên và giá đúng cho mọi kênh, không chỉ kênh web.
 - **Mất:** thêm kiểu, thêm mapper, thêm test cho phần cửa hàng không cần làm giỏi hơn ai (supporting, chương 10).
 
-Repo chọn đơn giản. Cái giá đã thấy ở mục 1: `Product` là `record` không kiểm tên, nên một kênh mới gọi thẳng service sẽ tạo
-được sản phẩm tên rỗng, trừ khi tự kiểm lại.
+Repo chọn đơn giản. Cái giá cùng loại với chuyện `-3` ở mục 1. Tác giả gọi thẳng `DefaultProductApplicationService.create`, mỗi
+lần một SKU mới tinh:
+
+| Đưa vào | Kết quả |
+|---------|---------|
+| Tên rỗng | **Được tạo** |
+| SKU `ao thun` | **Được tạo** |
+| Giá 2 tỷ | **Được tạo** |
+| Giá 0, tên 201 ký tự, hoặc SKU 33 ký tự | `ProductAlreadyExistsException`: "SKU ... đã được dùng" |
+
+Dòng cuối là lỗi báo nhầm. Database chặn đúng, nhưng repository coi mọi lỗi ràng buộc là trùng khoá:
+
+<!-- trích: onion/with-ddd/infrastructure/src/main/java/com/example/shop/infrastructure/persistence/inventory/JpaProductRepository.java -->
+```java
+        } catch (DataIntegrityViolationException e) {
+            // Dữ liệu đã được kiểm tra, nên ở đây chỉ có thể là trùng khoá chính.
+            throw new ProductAlreadyExistsException(product.sku().value());
+        }
+```
+
+Câu trong comment chỉ đúng khi request đi qua web. Chương 18 đã cảnh báo chính điều này.
 
 DDD là lựa chọn cho **từng phần**, không phải cho cả ứng dụng. Khi sản phẩm có lịch giá, giá phải được duyệt, hay nhiều quy
 tắc khuyến mãi bám vào nó, thì câu trả lời đổi.
 
 ## 4. Mười bốn quy tắc nằm đâu
 
-Đây là hai cột mà chương 2 để trống. Cột phải lấy theo `onion/with-ddd`. `clean/with-ddd` dùng cùng `Order`, `StockItem`,
-`Product` (tên class điều phối khác); `hexagonal/with-ddd` có thêm giảm giá nên tổng tiền trừ thêm phần giảm.
+Chương 2 để trống cột "Nằm ở đâu?". Chương 3 đã điền cho `n-layer`; giờ đặt thêm bản có DDD bên cạnh, lấy theo
+`onion/with-ddd`. `clean/with-ddd` dùng cùng `Order`, `StockItem`,
+`Product` (tên class điều phối khác); `hexagonal/with-ddd` có thêm giảm giá nên tổng tiền trừ thêm phần giảm. `InventoryService` ở cột phải không phải class cùng tên của `n-layer`: nó nằm ở module application và hiện thực
+`InventoryApi`.
 
 | Quy tắc | `n-layer` | Bản có DDD |
 |---------|-----------|------------|
@@ -287,8 +322,8 @@ tắc khuyến mãi bám vào nó, thì câu trả lời đổi.
 | R8 tổng bằng tổng các dòng | `OrderService.saveWithNewTotal` | `Order.total` |
 | R9 giữ không vượt tồn | `InventoryService.reserve` | `StockItem.reserve`, `change` |
 | R10 giữ cả đơn hoặc không gì | `InventoryService.reserve` | `InventoryService.apply`, trong một transaction |
-| R11 thẻ bị từ chối | `OrderService.confirm` | `DefaultOrderApplicationService.confirm`, `Order.markPaymentFailed` |
-| R12 gửi lại không thu hai lần | `OrderService.confirm`, `earlierResult` | `DefaultOrderApplicationService.confirm`, `earlierResult` |
+| R11 thẻ bị từ chối | `OrderService.confirm` | `DefaultOrderApplicationService.confirmInTransaction`, `Order.markPaymentFailed` |
+| R12 gửi lại không thu hai lần | `OrderService.confirm`, `earlierResult` | `DefaultOrderApplicationService.confirmInTransaction`, `earlierResult` |
 | R13 SKU dùng một lần | `ProductService.create`, khoá chính | `DefaultProductApplicationService.create`, khoá chính |
 | R14 hoàn tiền rồi mới huỷ | `OrderService.cancel` | `DefaultOrderApplicationService.cancel`, `Order.isPaidAndNotShipped` |
 

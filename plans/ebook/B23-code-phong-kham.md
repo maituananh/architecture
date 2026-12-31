@@ -40,18 +40,28 @@ Mỗi lỗi một exception, cùng kế thừa `ClinicException`: `SlotAlreadyTa
 
 ## Việc
 
-- [ ] **B23.1 Module:** `include("exercises:clinic")` trong `settings.gradle.kts`, `build.gradle.kts` chỉ có plugin
+- [x] **B23.1 Module:** `include("exercises:clinic")` trong `settings.gradle.kts`, `build.gradle.kts` chỉ có plugin
   `shop.core`.
-- [ ] **B23.2 `TimeSlot`.** Test trước: 9:00-9:30 và 9:30-10:00 không chồng; 9:00-9:30 và 9:15-9:45 chồng; `end`
+- [x] **B23.2 `TimeSlot`.** Test trước: 9:00-9:30 và 9:30-10:00 không chồng; 9:00-9:30 và 9:15-9:45 chồng; `end`
   bằng hoặc trước `start` thì ném `InvalidTimeSlotException`.
-- [ ] **B23.3 `DoctorSchedule.book`.** Test trước, giờ làm 8:00-17:00: chồng giờ bị từ chối và danh sách không đổi;
+- [x] **B23.3 `DoctorSchedule.book`.** Test trước, giờ làm 8:00-17:00: chồng giờ bị từ chối và danh sách không đổi;
   liền nhau được nhận; 16:45-17:15 bị từ chối.
-- [ ] **B23.4 `DoctorSchedule.cancel`.** Hẹn lúc 9:00: huỷ lúc 7:00 được, huỷ lúc 7:01 bị từ chối; huỷ xong đặt lại
+- [x] **B23.4 `DoctorSchedule.cancel`.** Hẹn lúc 9:00: huỷ lúc 7:00 được, huỷ lúc 7:01 bị từ chối; huỷ xong đặt lại
   được đúng giờ đó; mã không tồn tại thì ném `AppointmentNotFoundException`.
-- [ ] **B23.5 Hai lễ tân.** Test `twoCopiesBothAcceptTheSameSlot`: dựng hai bản của cùng một lịch bằng `restore`,
+- [x] **B23.5 Hai lễ tân.** Test `twoCopiesBothAcceptTheSameSlot`: dựng hai bản của cùng một lịch bằng `restore`,
   mỗi bản đặt một người vào 9:00, cả hai đều được nhận. Test này pass và là bài học: aggregate đúng trong bộ nhớ
   vẫn cần khoá khi lưu.
-- [ ] **B23.6** Comment đầu class theo mẫu của repo. Thêm `exercises/` vào mục "Thư mục" của `CLAUDE.md`.
+- [x] **B23.6** Comment đầu class theo mẫu của repo. Thêm `exercises/` vào mục "Thư mục" của `CLAUDE.md`.
 
 ## Xong khi
 - `./gradlew :exercises:clinic:check` pass, có cả `verifyCoreIsPure`; `./gradlew check` của cả repo vẫn pass.
+
+## Đã chạy thật
+
+| Lệnh | Kết quả |
+|------|---------|
+| `./gradlew :exercises:clinic:check` | 15 test, 0 lỗi, 0 bỏ qua; `verifyCoreIsPure` pass |
+| `./gradlew check --rerun-tasks` | 889 test, 0 lỗi, 0 bỏ qua |
+
+Thêm ngoài kế hoạch: `book` từ chối mã lịch hẹn đã dùng bằng `IllegalStateException`, vì nếu không `cancel` theo mã sẽ mơ
+hồ. Đây là lỗi của người gọi, không phải luật nghiệp vụ.
