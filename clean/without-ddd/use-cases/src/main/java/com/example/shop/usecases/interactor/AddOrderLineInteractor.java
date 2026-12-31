@@ -13,12 +13,14 @@ import com.example.shop.entities.exception.OrderNotEditableException;
 import com.example.shop.entities.exception.OrderNotFoundException;
 import com.example.shop.entities.exception.ProductDiscontinuedException;
 import com.example.shop.entities.exception.ProductNotFoundException;
+import com.example.shop.entities.exception.OrderTotalLimitExceededException;
 import com.example.shop.entities.exception.QuantityLimitExceededException;
 import java.util.Optional;
 
 public class AddOrderLineInteractor implements AddOrderLineInputBoundary {
 
     private static final int MAX_QUANTITY_PER_LINE = 10_000;
+    private static final long MAX_ORDER_TOTAL = 100_000_000;
 
     private final OrderGateway orders;
     private final ProductGateway products;
@@ -74,6 +76,9 @@ public class AddOrderLineInteractor implements AddOrderLineInputBoundary {
                                     command.quantity()));
         }
         OrderTotals.recalculate(order);
+        if (order.getTotal() > MAX_ORDER_TOTAL) {
+            throw new OrderTotalLimitExceededException(MAX_ORDER_TOTAL);
+        }
         orders.save(order);
         return OrderOutput.from(order);
     }

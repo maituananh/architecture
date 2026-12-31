@@ -16,6 +16,7 @@ public abstract sealed class ShopException extends RuntimeException
                 OrderNotEditableException,
                 InvalidOrderStateException,
                 QuantityLimitExceededException,
+                OrderTotalLimitExceededException,
                 ProductAlreadyExistsException,
                 ProductDiscontinuedException,
                 InsufficientStockException,
