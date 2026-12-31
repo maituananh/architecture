@@ -83,6 +83,10 @@ final class ShopClient {
         return get("/api/orders?status=" + status + "&page=" + page + "&size=" + size);
     }
 
+    ApiResponse addLines(String orderNumber, ReceiptItem... lines) {
+        return post("/api/orders/" + orderNumber + "/lines/bulk", Map.of("lines", List.of(lines)));
+    }
+
     ApiResponse addLine(String orderNumber, String sku, long quantity) {
         return post(
                 "/api/orders/" + orderNumber + "/lines", Map.of("sku", sku, "quantity", quantity));

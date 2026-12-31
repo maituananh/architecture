@@ -89,24 +89,47 @@ public class DefaultOrderApplicationService implements OrderApplicationService {
         return transaction.call(() -> add(command));
     }
 
+    @Override
+    public OrderView addLines(AddOrderLinesCommand command) {
+        return transaction.call(
+                () -> {
+                    Order order = find(command.orderNumber());
+                    requireDraft(order);
+                    for (Line line : command.lines()) {
+                        appendLine(order, line.sku(), line.quantity());
+                    }
+                    OrderTotals.recalculate(order);
+                    orders.save(order);
+                    return OrderView.from(order);
+                });
+    }
+
     private OrderView add(AddOrderLineCommand command) {
         Order order = find(command.orderNumber());
         requireDraft(order);
+        appendLine(order, command.sku(), command.quantity());
+        OrderTotals.recalculate(order);
+        orders.save(order);
+        return OrderView.from(order);
+    }
+
+    /** Luật R4, R5 và cộng dồn, dùng chung cho thêm một dòng và thêm nhiều dòng. */
+    private void appendLine(Order order, String sku, int quantity) {
         Product product =
-                products.findBySku(command.sku())
-                        .orElseThrow(() -> new ProductNotFoundException(command.sku()));
+                products.findBySku(sku)
+                        .orElseThrow(() -> new ProductNotFoundException(sku));
         if (product.isDiscontinued()) {
-            throw new ProductDiscontinuedException(command.sku());
+            throw new ProductDiscontinuedException(sku);
         }
 
         Optional<OrderLine> existingLine =
                 order.getLines().stream()
-                        .filter(line -> line.getSku().equals(command.sku()))
+                        .filter(line -> line.getSku().equals(sku))
                         .findFirst();
         // Cộng bằng long để số lượng quá lớn không bị tràn thành số âm.
         long newQuantity =
-                (long) existingLine.map(OrderLine::getQuantity).orElse(0) + command.quantity();
-        if (command.quantity() < 1 || newQuantity > MAX_QUANTITY_PER_LINE) {
+                (long) existingLine.map(OrderLine::getQuantity).orElse(0) + quantity;
+        if (quantity < 1 || newQuantity > MAX_QUANTITY_PER_LINE) {
             throw new QuantityLimitExceededException(MAX_QUANTITY_PER_LINE);
         }
 
@@ -120,11 +143,8 @@ public class DefaultOrderApplicationService implements OrderApplicationService {
                                     product.getSku(),
                                     product.getName(),
                                     product.getPrice(),
-                                    command.quantity()));
+                                    quantity));
         }
-        OrderTotals.recalculate(order);
-        orders.save(order);
-        return OrderView.from(order);
     }
 
     @Override

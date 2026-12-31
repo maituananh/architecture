@@ -1,5 +1,9 @@
 package com.example.shop.web;
 
+import com.example.shop.application.OrderApplicationService.AddOrderLinesCommand;
+import com.example.shop.application.OrderApplicationService.Line;
+import com.example.shop.web.dto.BulkAddLinesRequest;
+import java.util.List;
 import com.example.shop.web.dto.AddLineRequest;
 import com.example.shop.web.dto.ConfirmOrderRequest;
 import com.example.shop.web.dto.CreateOrderRequest;
@@ -75,6 +79,16 @@ public class OrderController {
             @PathVariable String orderNumber, @Valid @RequestBody AddLineRequest request) {
         return orders.addLine(
                 new AddOrderLineCommand(orderNumber, request.sku(), request.quantity()));
+    }
+
+    @PostMapping("/{orderNumber}/lines/bulk")
+    public OrderView addLines(
+            @PathVariable String orderNumber, @Valid @RequestBody BulkAddLinesRequest request) {
+        List<Line> lines =
+                request.lines().stream()
+                        .map(line -> new Line(line.sku(), line.quantity()))
+                        .toList();
+        return orders.addLines(new AddOrderLinesCommand(orderNumber, lines));
     }
 
     @DeleteMapping("/{orderNumber}/lines/{sku}")
