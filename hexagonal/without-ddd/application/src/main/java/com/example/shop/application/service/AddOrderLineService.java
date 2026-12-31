@@ -13,12 +13,14 @@ import com.example.shop.domain.exception.OrderNotEditableException;
 import com.example.shop.domain.exception.OrderNotFoundException;
 import com.example.shop.domain.exception.ProductDiscontinuedException;
 import com.example.shop.domain.exception.ProductNotFoundException;
+import com.example.shop.domain.exception.OrderTotalLimitExceededException;
 import com.example.shop.domain.exception.QuantityLimitExceededException;
 import java.util.Optional;
 
 public class AddOrderLineService implements AddOrderLineUseCase {
 
     private static final int MAX_QUANTITY_PER_LINE = 10_000;
+    private static final long MAX_ORDER_TOTAL = 100_000_000;
 
     private final OrderRepository orders;
     private final ProductRepository products;
@@ -74,6 +76,9 @@ public class AddOrderLineService implements AddOrderLineUseCase {
                                     command.quantity()));
         }
         OrderTotals.recalculate(order);
+        if (order.getTotal() > MAX_ORDER_TOTAL) {
+            throw new OrderTotalLimitExceededException(MAX_ORDER_TOTAL);
+        }
         orders.save(order);
         return OrderView.from(order);
     }
