@@ -97,3 +97,7 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | ngôn ngữ chung | ubiquitous language | Một bộ từ mà cả nhóm và code cùng dùng, mỗi từ chỉ đúng một thứ trong model | 12 |
 | bảng từ | glossary | Bản ghi của ngôn ngữ chung: từ, tên trong code, nghĩa, và nó *không* là gì | 12 |
 | tên nói ý định | intention-revealing name | Tên nói việc muốn làm (`confirm`), không nói cách làm (`setStatus`) | 12 |
+| bounded context, vùng | bounded context | Vùng có đường ranh rõ, bên trong đó mỗi từ có đúng một nghĩa và một model | 13 |
+| cửa của một vùng | context API | Interface duy nhất mà vùng khác được gọi, như `InventoryApi` | 13 |
+| danh mục | catalog | Phần lo cửa hàng đang bán gì, tên gì, giá bao nhiêu | 13 |
+| bảng mô tả vùng | bounded context canvas | Một trang ghi mục đích, từ vựng, quy tắc, ai nhờ và nhờ ai của một vùng | 13 |

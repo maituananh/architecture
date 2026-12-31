@@ -537,3 +537,61 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 4. Không. Hai nghĩa trong cùng một vùng thì là lỗi. Hai nghĩa ở hai vùng thì bình thường: "sản phẩm" của kho và của bán hàng.
 5. Hỏi lại: "bị treo" là lúc nào? Chờ thu tiền, thiếu hàng, hay cổng thanh toán không trả lời? Nếu nó trùng với một từ đã có thì
    thống nhất dùng một từ. Nếu nó là một tình huống thật chưa có tên thì thêm từ đó vào bảng, rồi vào model.
+
+## Chương 13
+
+**Bài tập**
+
+1. Ba nhóm, ba thứ cùng tên *lớp*:
+
+   | Nhóm | *Lớp* là gì | Cần nhớ |
+   |------|-------------|---------|
+   | Đào tạo | Một khoá học có lịch và giáo viên | Trình độ, các buổi, giáo viên, danh sách học viên |
+   | Thu ngân | Một khoản học phí phải thu | Học phí, ai đã đóng, ai còn nợ |
+   | Giữ phòng | Một lần dùng phòng | Phòng nào, từ mấy giờ tới mấy giờ |
+
+   Ba vùng, chung nhau đúng một thứ: mã lớp. Thu ngân không cần biết giáo viên là ai. Người giữ chìa khoá không cần biết học
+   phí. Bạn vẽ khác vẫn có thể đúng, miễn là trong mỗi vùng chữ *lớp* chỉ có một nghĩa.
+
+2. Compiler không kêu, vì `StockItem` và `Order` cùng module `entities`. Luật `inventory_does_not_know_ordering` fail. Chiều này
+   bị cấm vì kho không cần biết đơn hàng là gì: nó chỉ cần nghe "giữ 2 áo". Nếu kho biết `Order` thì mỗi lần đơn hàng đổi, kho phải
+   sửa theo. Tệ hơn, hai vùng biết lẫn nhau thì thành một vòng tròn, và một vòng tròn thì thật ra là một vùng.
+
+3. Một trang cho vùng điểm thưởng:
+
+   | Ô | Nội dung |
+   |---|----------|
+   | Để làm gì | Ghi mỗi đơn đem lại bao nhiêu điểm cho khách |
+   | Loại | Supporting |
+   | Ai nhờ nó, việc gì | Bán hàng báo tin: đơn đã xác nhận, đơn đã huỷ. Khách: xem điểm |
+   | Nó nhờ ai, việc gì | Không nhờ ai |
+   | Từ của riêng nó | Tài khoản điểm, cộng điểm (`earn`), thu lại điểm (`revoke`), số dư |
+   | Quy tắc nó giữ | 10.000đ một điểm, phần lẻ bỏ. Mỗi đơn chỉ cộng một lần. Đơn huỷ thì điểm về 0 |
+   | Đang giả định | Email là đủ để nhận ra một khách. Tin có thể tới hai lần, hoặc tới sai thứ tự |
+   | Còn chưa biết | Điểm dùng để làm gì? Khách đổi email thì điểm đi đâu? |
+
+4. Áp sáu dấu hiệu cho *giá* và *kho*:
+
+   | Dấu hiệu | Trả lời |
+   |----------|---------|
+   | 1. Từ đổi nghĩa | Có. "Sản phẩm" của người lo giá không có số tồn |
+   | 2. Người biết việc đổi | Có. Giá hỏi người bán, kho hỏi thủ kho |
+   | 3. Sự kiện bản lề | Không rõ |
+   | 4. Tin đi một chiều | Có. Có mặt hàng mới thì báo kho một tiếng |
+   | 5. Nhịp đổi khác nhau | Có. Giá giờ đổi hằng tuần |
+   | 6. Quy tắc cần cả hai cùng lúc | Không. Đổi giá không cần biết còn mấy cái |
+
+   Trước đây chỉ có dấu hiệu 1 và 2, mà phần giá lại không có quy tắc. Giờ có thêm dấu hiệu 5 và quy tắc riêng, nên đáng tách. Bên
+   vùng bán hàng chỉ `AddOrderLineInteractor` phải sửa: nó hỏi vùng danh mục thay vì hỏi kho. Còn một câu phải hỏi người bán trước
+   khi viết: "khách quen" là gì, và ai biết khách nào là khách quen?
+
+**Tự kiểm tra**
+
+1. Vùng có đường ranh rõ, trong đó mỗi *từ* có đúng một *nghĩa* và một model.
+2. Subdomain là phần của bài toán, có sẵn dù không có phần mềm. Bounded context là đường ranh bạn vẽ trong lời giải, và bạn có thể
+   vẽ khác đi.
+3. Để mỗi bên có từ và model riêng, đổi bên này không lan sang bên kia. Tách nghĩa của từ không bắt buộc phải tách chương trình hay
+   tách transaction.
+4. Vì chúng đổi vì hai lý do khác nhau. Một cái là lời kho nói hôm nay. Cái kia là điều đơn hàng nhớ mãi.
+5. Vì `n-layer` không có bounded context mà vẫn vậy. Đó là nhờ quy tắc R6: chép tên và giá lúc thêm vào đơn. Kể sai công thì sau này bạn
+   chọn cách làm vì một lợi ích nó không đem lại.

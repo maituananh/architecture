@@ -601,8 +601,6 @@ chỉ đúng *bên trong* đường ranh đó.
 
 ## Đọc thêm
 
-- Chương 13 đang được viết. Trong lúc chờ, bạn có thể đọc tiếp [phần DDD chiến lược, bản
-  ngắn](khai-niem/5-ddd-chien-luoc.md), từ S6.
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Ubiquitous Language. Hai trang, đọc
   được ngay.
 - Martin Fowler, [UbiquitousLanguage](https://martinfowler.com/bliki/UbiquitousLanguage.html), 2006. Nửa trang.
