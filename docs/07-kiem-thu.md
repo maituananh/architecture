@@ -16,7 +16,7 @@ Chương này trả lời câu đó. Cách làm vẫn như trước: cố tình 
 | Câu hỏi | Khái niệm | Mục |
 |---------|-----------|-----|
 | Vì sao thử một phép so sánh mà phải chờ 11 giây? | Test khó là một tín hiệu | 1 |
-| Không có đồ thật thì đưa cái gì vào? | Test double | 2 |
+| Không dùng đồ thật thì đưa cái gì vào? | Test double | 2 |
 | Đồ giả khác đồ thật thì sao? | Giữ cho đồ giả nói thật | 3 |
 | Cần những loại test nào? | Ba loại test | 4 |
 | Ai canh chuyện "class nào được gọi class nào"? | Test kiến trúc | 5 |
@@ -24,8 +24,8 @@ Chương này trả lời câu đó. Cách làm vẫn như trước: cố tình 
 
 ## 1. Vì sao test khó?
 
-Quy tắc R4 nói một dòng được tối đa 10.000 cái. Trong code, nó chỉ là một phép so sánh. Chương 3 đã than phiền rằng muốn thử
-nó ở `n-layer` thì phải bật cả Spring và PostgreSQL. Giờ ta có một bản khác để đối chiếu: `clean/without-ddd`, nơi phần
+Quy tắc R4 nói một dòng được tối đa 10.000 cái. Trong code, nó chỉ là một phép so sánh. Ở chương 3, ta thử nó bằng contract
+test, và phải chờ Spring cùng PostgreSQL khởi động. Giờ ta có một bản khác để đối chiếu: `clean/without-ddd`, nơi phần
 nghiệp vụ đã tách ra module lõi.
 
 ```bash
@@ -46,20 +46,24 @@ Nhìn hàng thứ ba cho công bằng: bản thân bài test qua HTTP không h�
 một lần thì không sao. Nhưng khi đang viết code, bạn sửa một dòng, chạy lại, rồi sửa tiếp. Mười lần như vậy là gần hai phút
 ngồi chờ.
 
-Còn một cái giá nữa, khó thấy hơn. Khi hỏng, test qua HTTP chỉ nói được thế này:
+Còn một cái giá nữa, khó thấy hơn. Nhớ lại lỗi ở chương 6: bỏ transaction khỏi việc xác nhận đơn. Cùng một lỗi đó, test
+nghiệp vụ báo "mong 0, nhận 2" ở đúng số hàng đang giữ. Còn phần lớn contract test chỉ nhận được câu này:
 
 ```json
 {"detail":"Có lỗi xảy ra ở hệ thống.","status":500,"title":"Internal Server Error",
  "type":"about:blank","code":"INTERNAL_ERROR"}
 ```
 
-Lỗi nằm đâu đó giữa controller và database, bạn tự tìm. Còn test nghiệp vụ ở chương 6 nói "mong 0, nhận 2", và chỉ có vài
-class để nhìn.
+Lỗi nằm đâu đó giữa controller và database, phải mở nhật ký ra tìm.
 
-**Nguyên nhân không nằm ở cách viết test.** Trong `n-layer`, phép so sánh nằm giữa `OrderService`, mà `OrderService` giữ
-thẳng các repository của Spring Data. Muốn chạy phép so sánh thì phải có đủ mọi thứ nó dính vào. Bản Clean dùng cùng một
-phép so sánh, nhưng class chứa nó chỉ nhận interface do chính nghiệp vụ viết ra. Vậy nên khi thấy một bài test khó viết,
-đừng vội tìm công cụ test xịn hơn. Hãy hỏi: đoạn code này đang dính vào thứ gì mà đáng lẽ nó không cần biết?
+**Vậy sao không thử `n-layer` theo kiểu nhanh?** Bạn đã làm rồi, ở bài tập 3 của chương 3: dùng Mockito thay các repository,
+không cần Spring, không cần database. Với riêng R4 thì cách đó đủ. Nhưng đi xa hơn một bước, tới phần tính tổng tiền, là bạn
+phải dạy cho object giả bắt chước cả những việc Hibernate làm ngầm, như trả về object sau khi lưu và điền `version`. Lý do
+là `OrderService` giữ thẳng repository của Spring Data, mà repository đó hứa rất nhiều thứ. Chương 4 đếm được 33 method.
+
+Bản Clean dùng cùng một phép so sánh, nhưng class chứa nó chỉ nhận những interface nhỏ do chính nghiệp vụ viết ra. Giả một
+interface có ba method thì dễ. Vậy nên khi thấy một bài test khó viết, đừng vội tìm công cụ test xịn hơn. Hãy hỏi: đoạn code
+này đang dính vào thứ gì mà đáng lẽ nó không cần biết?
 
 Nhận interface thì đưa gì vào cũng được, miễn đúng interface. Vậy trong lúc test, ta đưa cái gì?
 
@@ -93,11 +97,12 @@ Người đóng thế có nhiều kiểu. Ba kiểu bạn sẽ gặp thường x
 | Loại | Nó làm gì | Đời thường |
 |------|-----------|------------|
 | **Stub** | Trả lời đúng câu đã dặn trước | Người đóng thế chỉ thuộc một câu thoại |
-| **Mock** | Kiểm tra xem mình *bị gọi thế nào*. Sai kịch bản là test hỏng | Người đóng thế cầm kịch bản, bạn diễn nói sai là hô dừng |
+| **Mock** | Kiểm tra xem mình *bị gọi thế nào*. Sai kịch bản là test hỏng | Người đóng thế cầm kịch bản, diễn xong thì so lại từng lời |
 | **Fake** | Làm việc thật, bằng cách đơn giản | Bếp cắm trại: nấu được mì thật, nhưng không mở quán được |
 
 Meszaros còn hai tên nữa, ít gặp hơn. *Dummy* là thứ đưa vào cho đủ tham số mà không ai dùng tới. *Spy* là stub biết ghi lại
-những lần nó bị gọi.
+những lần nó bị gọi, để test hỏi lại sau. Nếu theo sát nghĩa gốc thì `verify(...)` của Mockito gần với spy hơn, nhưng gần
+như ai cũng gọi nó là mock, và sách này theo cách gọi đó.
 
 ### Đừng nhầm với
 
@@ -119,7 +124,7 @@ assertOrderStatus(orderNumber, "DRAFT");
 assertStock(shirt, 10, 0);
 ```
 
-Tháng sau dùng cổng thật thì không còn ai hiểu mật mã đó nữa.
+Mật mã này là do ta đặt ra. Tháng sau dùng cổng thật thì cổng đó có hiểu một mật mã nào không là tuỳ nhà cung cấp.
 
 Sau, test nghiệp vụ dặn thẳng người đóng thế:
 
@@ -138,8 +143,9 @@ assertThat(shop.stockOf("AO").reserved()).isZero();
 `shop.payment` là một stub kiêm spy: nó trả lời như được dặn, và nhớ những số tiền đã thu. Còn nơi lưu đơn là một fake: nó
 lưu và đọc lại được thật, chỉ là lưu trong một cái `Map`.
 
-**Cùng một bài test, viết ba kiểu.** Đơn của An có 1 áo, An thêm 1 áo nữa, dòng đó phải thành 2. Kiểu stub: dặn trước câu
-trả lời, rồi xem kết quả trả về.
+**Cùng một bài test, viết ba kiểu.** Ba bài dưới đây không có trong repo, tác giả viết tạm để so sánh, và phải thêm Mockito
+vào module `use-cases`. Đơn của An có 1 áo, An thêm 1 áo nữa, dòng đó phải thành 2. Kiểu stub: dặn trước câu trả lời, rồi
+xem kết quả trả về.
 
 <!-- minh hoạ -->
 ```java
@@ -151,16 +157,15 @@ OrderOutput order = addLine.addLine(new AddOrderLineInput("ORD-1", "AO-THUN", 1)
 assertThat(order.lines().getFirst().quantity()).isEqualTo(2);
 ```
 
-Kiểu mock: cũng dặn trước như trên, nhưng đoạn cuối thì hỏi nó đã bị gọi thế nào.
+Kiểu mock: cũng dặn trước như trên, nhưng đoạn cuối thì hỏi nó đã bị gọi thế nào. Câu `verify` dưới đây đọc là: "đã có ai
+gọi `save` với một đơn mà dòng đầu tiên có số lượng 2 chưa?"
 
 <!-- minh hoạ -->
 ```java
 // ... hai dòng when(...) như trên
 addLine.addLine(new AddOrderLineInput("ORD-1", "AO-THUN", 1));
 
-verify(orders).findByNumber("ORD-1");
 verify(orders).save(argThat(order -> order.getLines().getFirst().getQuantity() == 2));
-verifyNoMoreInteractions(orders);
 ```
 
 Kiểu fake: không dặn gì. Tạo đơn, thêm áo, rồi đọc đơn ra xem.
@@ -179,37 +184,40 @@ Cả ba đều xanh. Vậy khác gì nhau?
 
 ### Thử phá
 
-Test có hai nhiệm vụ: kêu khi code sai, và im khi code vẫn đúng. Tác giả sửa `AddOrderLineInteractor` ba lần, mỗi lần một
-kiểu, rồi chạy lại cả ba bài test:
+Test có hai nhiệm vụ: kêu khi code sai, và im khi code vẫn đúng. Tác giả sửa code bốn lần, mỗi lần một kiểu, rồi chạy lại cả
+ba bài test:
 
 | Sửa gì | Có phải lỗi không? | Stub | Mock | Fake |
 |--------|--------------------|------|------|------|
-| Đọc đơn bằng `findByNumberForUpdate` thay cho `findByNumber` | Không, kết quả y hệt | Kêu oan | Kêu oan | Im |
-| Lưu xong thì đọc lại đơn một lần rồi mới trả về | Không, kết quả y hệt | Im | Kêu oan | Im |
-| Quên dòng `orders.save(order)` | **Có**, áo thứ hai không được lưu | **Không thấy** | Kêu | Kêu |
+| Đọc lại đơn thêm một lần trước khi trả về | Không | Im | Im | Im |
+| Đọc đơn bằng một method khác của cùng interface | Không | Kêu oan | Kêu oan | Im |
+| Quên dòng `orders.save(order)` | **Có** | **Không thấy** | Kêu | Kêu |
+| Quên khoá đơn khi xuất giao | **Có** | Kêu | Kêu | **Không thấy** |
 
-Hãy đọc từng cột:
+Hàng cuối làm trên use case xuất giao, vì thêm dòng vốn không khoá đơn. Không cột nào hoàn hảo:
 
-- **Stub** chỉ nhìn kết quả trả về. Kết quả trả về vẫn đúng là 2, nên nó không biết đơn chưa hề được lưu.
-- **Mock** bắt được lỗi quên lưu. Nhưng nó thuộc lòng *cách làm*, nên cách làm đổi là nó kêu, dù kết quả không đổi. Gọi thêm một lần đọc cũng bị báo lỗi `TooManyActualInvocations`.
-- **Fake** giữ lời hứa của interface: đã lưu thì đọc ra được. Code gọi method nào, mấy lần, nó không để ý.
+- **Stub** chỉ nhìn kết quả trả về. Quên lưu thì kết quả trả về vẫn đúng, nên nó không biết. Còn ở hàng hai, code gọi một method mà ta chưa dặn, stub trả về rỗng, và use case báo "không có đơn".
+- **Mock** thấy được lỗi quên lưu, vì ta bảo nó để ý đúng lời gọi đó. Nhưng nó cũng kêu oan như stub, vì cũng phải dặn trước từng method. Viết mock càng chặt thì càng hay kêu oan: thêm `verifyNoMoreInteractions(orders)`, tức là "ngoài ra không được gọi gì nữa", thì ngay hàng đầu tiên cũng đỏ.
+- **Fake** giữ lời hứa chính của interface: đã lưu thì đọc ra được. Code gọi method nào để đọc, nó không để ý. Cũng vì không để ý nên nó bỏ lọt lỗi quên khoá.
 
-Vì vậy sách này thích fake cho những thứ *lưu dữ liệu*. Nhưng đừng coi đó là luật. Hãy nghĩ tới việc gửi email báo khách:
-gửi xong thì không có gì để đọc lại, và điều cần kiểm tra đúng là "nó có được gọi không, với địa chỉ nào". Chỗ đó spy hoặc
-mock mới là đồ hợp.
+Sách này chọn fake cho những thứ *lưu dữ liệu*, vì hai lý do. Sửa code cho gọn là việc làm hằng ngày, nên test kêu oan rất
+phiền. Còn lỗi quên khoá thì dù sao cũng phải thử bằng hai người bấm thật, ở mục 4.
+
+Đừng coi đó là luật. Hãy nghĩ tới việc gửi email báo khách: gửi xong thì không có gì để đọc lại, và điều cần kiểm tra đúng
+là "nó có được gọi không, với địa chỉ nào". Chỗ đó spy hoặc mock mới là đồ hợp.
 
 ### Được gì, mất gì
 
 | Được | Bằng chứng |
 |------|------------|
 | Thử được chuyện hiếm khi xảy ra | Cổng hỏng đúng lúc: một dòng `willBeUnavailable()` |
-| Nhanh, không cần cài gì | Cả 35 test nghiệp vụ xong sau khoảng 3 giây, tính cả thời gian Gradle |
-| Hỏng thì biết ngay ở đâu | Chỉ có use case là đồ thật, nên lỗi gần như chắc chắn nằm ở đó |
+| Nhanh, không cần cài gì | Cả 35 test nghiệp vụ xong sau 2 đến 3 giây, tính cả thời gian Gradle |
+| Hỏng thì có ít chỗ phải tìm | Lỗi nằm trong vài class của lõi, hoặc trong đồ giả |
 
 | Mất | Bằng chứng |
 |-----|------------|
-| Phải viết và chăm thêm code | Đồ giả của `clean/without-ddd`: 7 class, 239 dòng |
-| Test dính vào cách làm bên trong, nếu dùng mock | Bảng thử phá: hai lần kêu oan |
+| Phải viết và chăm thêm code | Thư mục `fake` của `clean/without-ddd`: 9 file, 423 dòng, trong đó 239 dòng là đồ giả, còn lại để lắp chúng với use case |
+| Test dính vào cách làm bên trong, nếu dùng stub hoặc mock | Bảng thử phá: đổi method đọc là kêu oan |
 | Đồ giả có thể khác đồ thật | Mục 3 |
 
 ### Khi nào dùng, khi nào thừa
@@ -224,12 +232,12 @@ chỉ có tính toán. Giả cả những thứ như vậy thì rốt cuộc b�
 | Bạn cần | Dùng |
 |---------|------|
 | Lưu rồi đọc lại | Fake |
-| Một câu trả lời cố định, như "thẻ bị từ chối" | Stub |
+| Một câu trả lời cố định, như "thẻ bị từ chối" hay "bây giờ là 10 giờ" | Stub |
 | Biết một việc ra bên ngoài có được làm không, như gửi email | Spy hoặc mock |
 
 ## 3. Đồ giả nói dối thì sao?
 
-Bảng ở mục 2 khen fake "giữ lời hứa của interface". Câu đó chỉ đúng khi người viết fake chịu khó. Hãy thử một bản fake lười.
+Mục 2 nói fake "giữ lời hứa chính của interface". Câu đó chỉ đúng khi người viết fake chịu khó. Hãy thử một bản fake lười.
 
 Đây là bản fake có sẵn trong repo. Để ý chữ `copy`:
 
@@ -245,7 +253,7 @@ public class InMemoryOrderRepository extends InMemoryTable<Order> implements Ord
 ```
 
 Vì sao phải chép? Tác giả xoá dòng `orders.save(order)` trong `AddOrderLineInteractor`, rồi chạy 35 test nghiệp vụ hai lần:
-một lần với bản fake này, một lần với bản fake bỏ hết chữ `copy`.
+một lần với bản fake này, một lần sau khi bỏ hết chữ `copy` trong riêng class đó.
 
 | Bản fake | Test fail |
 |----------|-----------|
@@ -280,7 +288,7 @@ public void save(PaymentAttempt attempt) {
 ```
 
 `Map.put` gặp key cũ thì ghi đè, không nói một lời. Interface hứa không bao giờ ghi đè. Bản JPA giữ lời, bản fake thì không.
-Tìm tiếp thì thấy thêm hai chỗ nữa:
+Đó không phải chỗ duy nhất. Đây là ba chỗ về đơn hàng và thanh toán:
 
 | Interface hứa | Bản fake làm | Ai canh giúp |
 |---------------|--------------|--------------|
@@ -289,7 +297,8 @@ Tìm tiếp thì thấy thêm hai chỗ nữa:
 | Lưu bản đơn đã cũ thì báo lỗi | Cứ lưu | `JpaGatewayTest` |
 
 Ba chỗ này không làm test nào đang có bị sai, vì các test đó chạy một mình, không tranh với ai. Chúng nguy hiểm về sau: ngày
-có người viết một use case dựa vào lời hứa "không ghi đè", test nghiệp vụ sẽ nói sai cho người đó.
+có người viết một use case dựa vào lời hứa "không ghi đè", test nghiệp vụ sẽ nói sai cho người đó. Bản fake của kho sản phẩm
+cũng có vài chỗ như vậy, như tìm kiếm có phân biệt hoa thường trong khi bản thật thì không.
 
 ### Làm sao cho đồ giả nói thật?
 
@@ -305,12 +314,14 @@ assertThatThrownBy(() -> attempts.save(PaymentAttempt.approved("key-1", "ORD-2",
 
 Chạy với bản fake hiện tại thì nó fail ngay: "Expecting code to raise a throwable". Bài tập 2 mời bạn sửa.
 
-**Cách 2. Một bài test, chạy cho cả hai bản.** Bài test ở trên chỉ nhắc tới interface. Vậy có thể chạy nó hai lần, một lần
-với bản fake, một lần với bản JPA. Hai bản cùng pass thì chúng giống nhau, ít nhất ở điều đang thử. Các kỹ sư Google khuyên
-cách này, và khuyên thêm: ai giữ đồ thật thì người đó nên giữ luôn đồ giả.
+**Cách 2. Một bài test, chạy cho cả hai bản.** Viết bài test chỉ nhắc tới interface, rồi chạy nó hai lần: một lần với bản
+fake, một lần với bản JPA. Hai bản cùng pass thì chúng giống nhau, ít nhất ở điều đang thử. Các kỹ sư Google khuyên cách
+này, và khuyên thêm: ai giữ đồ thật thì người đó nên giữ luôn đồ giả. Cái giá là phải có một chỗ đặt bài test để cả hai bên
+cùng thấy, và dữ liệu phải hợp lệ với cả hai. Bài test ở cách 1 chẳng hạn chưa chạy được với bản JPA: ở database thật, phải
+có đơn `ORD-1` rồi mới ghi được kết quả thanh toán của nó. Repo này chưa làm cách 2.
 
 **Cách 3. Luôn có một loại test dùng đồ thật.** Hai cách trên giảm bớt chỗ khác nhau, không xoá hết được. Vẫn cần một nơi mà
-mọi thứ là thật.
+database là thật, HTTP là thật.
 
 Cách 3 là lý do repo không chỉ có test nghiệp vụ.
 
@@ -323,27 +334,33 @@ là đồ thật*?
 flowchart LR
     accTitle: Ba loại test. Xanh là đồ thật, vàng là đồ giả
     T1["<b>Test nghiệp vụ</b>"] --> U["Use case"] --> F["Đồ giả"]
-    T2["<b>Test với database</b>"] --> G["Gateway JPA"] --> P1["PostgreSQL"]
+    T2["<b>Test công nghệ</b>"] --> G["Gateway JPA"] --> P1["PostgreSQL"]
     T3["<b>Contract test</b>"] -- HTTP --> A["Cả ứng dụng"] --> P2["PostgreSQL"]
+    A --> C["Cổng thanh toán<br/>giả lập"]
     classDef that fill:#d9efdc,stroke:#2f7d4f
     classDef gia fill:#fff3d6,stroke:#b8860b
     classDef test fill:#ffffff,stroke:#5b6673
     class U,G,P1,A,P2 that
-    class F gia
+    class F,C gia
     class T1,T2,T3 test
 ```
 
-| Loại test | Ở đâu | Số test | Chờ bao lâu |
-|-----------|-------|---------|-------------|
-| Test nghiệp vụ | module `use-cases` | 35 | khoảng 3 giây |
-| Test với database | module `interface-adapters`, class `JpaGatewayTest` | 6 | khoảng 10 giây |
-| Contract test | module `bootstrap`, class `CleanApiTest` | 67 | khoảng 14 giây |
+| Loại test | Module | Số test | Chờ bao lâu |
+|-----------|--------|---------|-------------|
+| Test nghiệp vụ | `use-cases` | 35 | 2 đến 3 giây |
+| Test công nghệ | `interface-adapters` | 14 | khoảng 10 giây |
+| Contract test | `bootstrap` | 67 | khoảng 14 giây |
 
-**Test với database** gọi thẳng gateway, không qua use case và không qua HTTP. Nó trả lời một câu: gateway có giữ đúng lời
-hứa của interface khi chạy với PostgreSQL thật không? PostgreSQL được bật bằng **Testcontainers**, thư viện tự khởi động một
-container Docker cho test rồi tự dọn.
+**Test công nghệ** thử từng mảnh công nghệ một mình, không qua use case và không qua HTTP. Trong 14 test, 6 test ở
+`JpaGatewayTest` gọi thẳng gateway với PostgreSQL thật, để trả lời: nó có giữ đúng lời hứa của interface không? PostgreSQL
+được bật bằng **Testcontainers**, thư viện tự khởi động một container Docker cho test rồi tự dọn. 8 test còn lại không cần
+database: 5 cho cổng thanh toán, 2 cho việc đổi lỗi sang mã HTTP, 1 cho cách hiển thị kết quả.
 
-**Contract test** bạn đã gặp từ chương 1: gọi API qua HTTP, chỉ kiểm tra lời hứa với người gọi.
+**Contract test** bạn đã gặp từ chương 1: gọi API qua HTTP, chỉ kiểm tra lời hứa với người gọi. Mọi thứ là thật, trừ cổng
+thanh toán: nó vẫn là `FakePaymentGateway`, vì cửa hàng của ta không có cổng thật.
+
+Có thể bạn quen hai từ khác. *Unit test* thường chỉ loại thứ nhất. *Integration test* thường chỉ hai loại sau, vì chúng ghép
+code với một hệ thống thật.
 
 ### Vì sao một bộ contract test dùng được cho bảy bản?
 
@@ -377,21 +394,40 @@ không chọn ghi ở [ADR 002](adr/002-contract-test-qua-http.md).
 
 | Loại test | Bắt được |
 |-----------|----------|
-| Test nghiệp vụ | Tính sai, so sánh sai, quên lưu, quên trả hàng khi hỏng |
-| Test với database | Câu truy vấn sai, khoá không có tác dụng, dữ liệu bị ghi đè |
-| Contract test | Lắp sai, lỗi đổi sang HTTP sai, hai người bấm cùng lúc |
+| Test nghiệp vụ | Tính sai, so sánh sai, quên lưu, quên trả hàng, thu sai tiền |
+| Test công nghệ | Câu truy vấn sai, khoá không có tác dụng, dữ liệu bị ghi đè |
+| Contract test | Phần lớn lỗi nghiệp vụ, cộng thêm lắp sai, đổi sang HTTP sai, hai người bấm cùng lúc |
 
 ### Mỗi loại bỏ sót gì
 
 | Loại test | Không thấy |
 |-----------|------------|
 | Test nghiệp vụ | Mọi thứ nằm sau đồ giả: SQL, khoá, JSON |
-| Test với database | Use case có gọi đúng method của gateway hay không |
-| Contract test | Tình huống mà API hôm nay chưa tạo ra được |
+| Test công nghệ | Use case có gọi đúng method của gateway hay không |
+| Contract test | Những gì API không cho xem, và tình huống API chưa tạo ra được |
 
-Hai ô cuối nghe khó tin. Hãy phá thử từng cái.
+Nhìn hai bảng, bạn có thể nghĩ: contract test thấy gần hết, vậy cần gì hai loại kia? Hãy phá ba lần, mỗi lần chỉ một loại kêu.
 
-### Thử phá: contract test xanh hết mà vẫn sai
+### Thử phá 1: chỉ test nghiệp vụ thấy
+
+Trong `ConfirmOrderInteractor`, thay số tiền gửi cho cổng thanh toán: thay vì tổng đơn, gửi đơn giá của món đầu tiên. An mua
+2 áo, cửa hàng chỉ thu tiền 1 áo.
+
+```bash
+./gradlew -p clean/without-ddd check --continue
+```
+
+| Nhóm test | Kết quả |
+|-----------|---------|
+| 35 test nghiệp vụ | 1 fail: mong thu 400.000, thực tế thu 200.000 |
+| 14 test công nghệ | Pass hết |
+| 67 contract test | **Pass hết** |
+
+Cửa hàng mất nửa tiền mỗi đơn, mà 67 test gọi vào ứng dụng thật không thấy gì. Vì API chỉ trả về "đã xác nhận" và một mã
+giao dịch, không nói đã thu bao nhiêu. Chỉ người đóng thế `ScriptedPayment`, đứng đúng chỗ cổng thanh toán, mới nhớ con số
+đó.
+
+### Thử phá 2: chỉ test công nghệ thấy
 
 Khi lưu đơn, bản JPA có một đoạn lạ:
 
@@ -404,35 +440,32 @@ if (isStored && linesChanged && columnsUnchanged) {
 }
 ```
 
-Nhắc lại chương 3: `version` là con số tăng lên mỗi lần đơn được lưu, nhờ nó mà người lưu sau biết đơn đã bị ai đó sửa. Hãy
-xoá câu `if` này rồi chạy mọi test:
-
-```bash
-./gradlew -p clean/without-ddd check --continue
-```
+Nhắc lại chương 3: `version` là con số tăng lên mỗi lần đơn được lưu, nhờ nó mà người lưu sau biết đơn đã bị ai đó sửa. Xoá
+câu `if` này rồi chạy lại lệnh trên:
 
 | Nhóm test | Kết quả |
 |-----------|---------|
 | 35 test nghiệp vụ | Pass hết |
+| 14 test công nghệ | 1 fail: "Chỉ thêm một dòng đơn thì version của đơn vẫn tăng" |
 | 67 contract test | **Pass hết** |
-| 6 test với database | 1 fail: "Chỉ thêm một dòng đơn thì version của đơn vẫn tăng" |
 
 Vì sao contract test không thấy? Qua API, thêm một món thì tổng tiền luôn đổi, vì giá phải lớn hơn 0. Tổng tiền là một cột
 của bảng `orders`, nên `version` tự tăng, và đoạn code kia không có việc gì để làm. Nhưng gateway không hứa "chỉ đúng khi
 giá lớn hơn 0". Ngày cửa hàng tặng kèm một món giá 0 đồng, tổng tiền không đổi, và lỗi sẽ hiện ra.
 
-### Thử phá: chỉ contract test mới thấy
+### Thử phá 3: chỉ contract test thấy
 
-Giờ làm ngược lại. Trong `ConfirmOrderInteractor`, đổi `findByNumberForUpdate` thành `findByNumber`, tức là xác nhận đơn mà
-quên khoá:
+Trong `ConfirmOrderInteractor`, đổi `findByNumberForUpdate` thành `findByNumber`, tức là xác nhận đơn mà quên khoá:
 
 | Nhóm test | Kết quả |
 |-----------|---------|
-| 35 test nghiệp vụ | Pass hết: đồ giả không khoá gì, nên có gọi hay không cũng như nhau |
-| 6 test với database | Pass hết: gateway vẫn khoá đúng khi *được gọi* |
+| 35 test nghiệp vụ | Pass hết: đồ giả không khoá gì, nên gọi method nào cũng như nhau |
+| 14 test công nghệ | Pass hết: gateway vẫn khoá đúng, khi nó *được gọi* |
 | 67 contract test | 3 fail: X2, X3, X5, đều là chuyện hai người bấm cùng lúc |
 
-Từng mảnh đều đúng, ghép lại thì sai. Chỉ loại test chạy cả bộ mới thấy.
+Gateway đúng. Use case thì gọi nhầm method, mà đồ giả không cho thấy khác biệt. Chỉ khi hai người bấm thật, trên database
+thật, lỗi mới lộ. Những test này phụ thuộc vào việc hai yêu cầu có chen đúng lúc hay không, nên bạn thấy ít hơn 3 thì chạy
+lại.
 
 ### Nên có bao nhiêu test mỗi loại?
 
@@ -448,8 +481,8 @@ Ba loại test trên cùng hỏi một câu: *kết quả có đúng không?* C�
 
 ### Chuyện hỏng
 
-Một người mới vào nhóm cần hiện số tồn kho. Đi qua use case thì phải thêm ít nhất hai file, nên người đó đưa luôn
-`StockGateway` vào controller rồi đọc thẳng:
+Một người mới vào nhóm sửa phần xem tồn kho. Người đó thấy đi qua use case rồi mới tới gateway thì vòng vèo, nên đưa luôn
+`StockGateway` vào controller và đọc thẳng:
 
 <!-- minh hoạ -->
 ```java
@@ -461,8 +494,8 @@ public StockOutput getStock(@PathVariable String sku) {
 }
 ```
 
-Tác giả sửa `InventoryController` của `clean/without-ddd` đúng như vậy rồi chạy lại. Test nghiệp vụ, test với database,
-contract test: **pass hết**.
+Tác giả sửa `InventoryController` của `clean/without-ddd` đúng như vậy rồi chạy lại. Test nghiệp vụ, test công nghệ,
+contract test: **pass hết**. Chương 5 đã cho bạn thấy ai chặn được chuyện này. Mục này nói kỹ về người đó.
 
 Kết quả trả về đúng, nên không test nào trong ba loại kêu. Nhưng từ nay có một đường đi vòng qua mọi quy tắc nằm trong use
 case. Tháng sau có thêm ba đường nữa, và sơ đồ kiến trúc treo trên tường không còn đúng với code.
@@ -521,8 +554,8 @@ static final ArchRule controllers_do_not_use_repositories =
 | `.resideInAPackage("..repository..")` | ...nằm trong package `repository` |
 | `.because(...)` | Lý do. Nó được in ra khi có người phạm luật |
 
-Cho `InventoryController` giữ một `StockJpaRepository` rồi chạy, bạn nhận được đủ cả ba điều cần biết: luật nào, vì sao, và
-ai phạm:
+Cho `InventoryController` của `n-layer` giữ một `StockJpaRepository` rồi chạy, bạn nhận được đủ cả ba điều cần biết: luật
+nào, vì sao, và ai phạm:
 
 ```text
 Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package
@@ -552,7 +585,7 @@ thì chưa chứng minh được gì.
 | Được | Bằng chứng |
 |------|------------|
 | Bắt được đường đi tắt mà kết quả vẫn đúng | Controller gọi thẳng gateway: chỉ luật `controllers_do_not_call_gateways` fail |
-| Người mới học được luật ngay lúc phạm | Lý do trong `because(...)` hiện ra cùng lỗi |
+| Người mới học được luật ngay lúc phạm | Lý do trong `because(...)` hiện ra cùng lỗi, như ở hai luật của `n-layer`. Luật nào không ghi lý do thì mất cái lợi này |
 | Rẻ | 2 luật của `n-layer` chạy xong trong khoảng 4 giây, không cần database |
 
 | Mất | Bằng chứng |
@@ -571,43 +604,45 @@ thích thành luật: luật nào mà không ai nói được lý do thì sẽ b
 
 ## 6. Lỗi nào, test nào bắt?
 
-Gom lại những lần thử phá trên `clean/without-ddd` từ chương 5 tới giờ. Mỗi số là số test fail:
+Gom lại các lỗi đã cố tình gây ra cho `clean/without-ddd`, từ chương 5 tới giờ, thêm một lỗi so sánh ở hàng đầu. Mỗi số là
+số test fail:
 
 | Lỗi cố tình | Nghiệp vụ | Công nghệ | Contract | Kiến trúc |
 |-------------|:---:|:---:|:---:|:---:|
 | R4 viết nhầm `>` thành `>=` | **1** | 0 | **1** | 0 |
 | Xác nhận đơn quên transaction | **1** | 0 | **27** | 0 |
-| Xác nhận đơn quên khoá | 0 | 0 | **3** | 0 |
+| Đơn 2 áo chỉ thu tiền 1 áo | **1** | 0 | 0 | 0 |
 | Lưu đơn quên tăng `version` | 0 | **1** | 0 | 0 |
 | Cổng thanh toán quên nhớ key | 0 | **2** | 0 | 0 |
+| Xác nhận đơn quên khoá | 0 | 0 | **3** | 0 |
 | Controller gọi thẳng gateway | 0 | 0 | 0 | **1** |
 
-Cột "Công nghệ" là 14 test của `interface-adapters`: 6 test với database bạn vừa gặp, và 8 test cho cổng thanh toán, cách
-báo lỗi và cách hiển thị.
+Cột nào cũng có ít nhất một lỗi mà chỉ mình nó thấy. Bỏ cột nào cũng có lỗi lọt qua. Hai hàng đầu thì hai cột cùng thấy, và
+ở đó test nghiệp vụ hơn ở chỗ nhanh, và chỉ gần đúng chỗ sai.
 
-Không cột nào kín. Bỏ bớt cột nào cũng có lỗi lọt qua. Và cả bốn cột cộng lại cũng chưa chắc kín: bài tập 4 đưa bạn một lỗi
-thật mà không test nào của `n-layer` thấy.
+Cả bốn cột cộng lại cũng chưa chắc kín. Bài tập 4 bảo bạn tự gây một lỗi mà cả 78 test của `n-layer` không thấy.
 
-Vậy khi cần thử một điều mới, chọn loại nào? Hỏi lần lượt, dừng ở câu đầu tiên trả lời "có":
+Vậy khi cần thử một điều mới, chọn loại nào? Tưởng tượng điều đó bị sai, rồi hỏi lần lượt. Dừng ở câu đầu tiên trả lời "có":
 
 ```mermaid
 flowchart LR
-    accTitle: Chọn loại test bằng ba câu hỏi
-    Q1{"Chỉ là<br/>nghiệp vụ?"} -- có --> N["Test<br/>nghiệp vụ"]
-    Q1 -- không --> Q2{"Nằm trong<br/>một gateway?"}
-    Q2 -- có --> D["Test với<br/>đồ thật"]
-    Q2 -- không --> Q3{"Kết quả<br/>có sai?"}
-    Q3 -- có --> C["Contract<br/>test"]
-    Q3 -- không --> K["Test<br/>kiến trúc"]
+    accTitle: Chọn loại test. Tưởng tượng lỗi đã xảy ra rồi hỏi từ trái sang
+    Q1{"Chỉ sai<br/>đường đi?"} -- có --> K["Test<br/>kiến trúc"]
+    Q1 -- không --> Q2{"Cần 2 người<br/>hoặc HTTP?"}
+    Q2 -- có --> C["Contract<br/>test"]
+    Q2 -- không --> Q3{"Gọn trong<br/>gateway?"}
+    Q3 -- có --> D["Test<br/>công nghệ"]
+    Q3 -- không --> N["Test<br/>nghiệp vụ"]
     classDef hoi fill:#fff3d6,stroke:#b8860b
     classDef dap fill:#d9efdc,stroke:#2f7d4f
     class Q1,Q2,Q3 hoi
     class N,D,C,K dap
 ```
 
-- **Chỉ là nghiệp vụ?** Tính tiền, đổi trạng thái, đủ hàng hay không. Viết test nghiệp vụ, vì nhanh nhất và chỉ đúng chỗ nhất.
-- **Nằm trong một gateway?** SQL, khoá, định dạng dữ liệu, cổng thanh toán. Thử riêng gateway đó với đồ thật.
-- **Kết quả có sai không?** Chỉ sai khi ghép các phần lại, hoặc khi hai người cùng bấm: contract test. Kết quả vẫn đúng mà đường đi sai: test kiến trúc.
+- **Kết quả đúng, chỉ sai đường đi?** Controller gọi tắt, lõi nhắc tên Spring. Test kiến trúc.
+- **Cần hai người, hoặc phải đi qua HTTP mới lộ?** Quên khoá, trả sai mã lỗi, lắp thiếu. Contract test.
+- **Nằm gọn trong một gateway?** Câu truy vấn sai, lưu thiếu cột, quên nhớ key. Test công nghệ cho riêng gateway đó.
+- **Còn lại là nghiệp vụ:** tính tiền, đổi trạng thái, đủ hàng hay không. Test nghiệp vụ. Đa số điều bạn cần thử sẽ rơi vào đây.
 
 Tới đây là hết phần khái niệm nền. Bạn đã có đủ bộ đồ nghề: biết ai phụ thuộc ai, đảo được chiều phụ thuộc, biết lắp các
 mảnh lại, và biết canh cho chúng không hỏng. Ba kiến trúc Clean, Hexagonal, Onion đều được xếp từ đúng những mảnh này.
@@ -621,7 +656,7 @@ Chương 8 đặt tên chung cho các mảnh đó.
 | Dùng `verify(...)` cho mọi thứ | Sửa code cho gọn thôi mà test đỏ hàng loạt | Kiểm tra kết quả. Chỉ kiểm tra lời gọi khi lời gọi chính là kết quả |
 | Fake trả thẳng object đang cất | Quên lưu mà test vẫn xanh | Trả bản chép |
 | Tin rằng test xanh là code đúng | Lỗi về khoá, SQL lọt ra ngoài | Mỗi loại test chỉ thấy một phần. Hỏi xem lỗi mình lo nằm ở phần nào |
-| Thay PostgreSQL bằng database khác cho nhanh | Khoá và cách so chữ có dấu có thể khác, test xanh mà chạy thật thì hỏng | Dùng đúng loại database của môi trường thật |
+| Thay PostgreSQL bằng database khác cho nhanh | Khoá và cách so chữ có dấu có thể khác, test xanh mà chạy thật thì hỏng | Dùng đúng loại database của môi trường thật, xem [ADR 002](adr/002-contract-test-qua-http.md) |
 | Luật kiến trúc chưa từng thấy đỏ | Gõ nhầm một chữ là luật vô dụng | Cố tình phạm luật một lần |
 
 ## Bài tập
@@ -629,8 +664,8 @@ Chương 8 đặt tên chung cho các mảnh đó.
 Bài nào sửa code thì làm xong chạy `git restore n-layer clean contract-tests`, và xoá những file bạn đã thêm.
 
 1. **Chọn lưới.** Với mỗi lỗi sau, nói loại test nào nên bắt, và vì sao: (a) huỷ đơn đã xác nhận mà quên trả hàng; (b) câu truy vấn danh sách đơn sắp xếp ngược; (c) lỗi "hết hàng" trả về mã 500 thay vì 409; (d) một use case gọi thẳng class JPA; (e) hai người cùng mua món cuối cùng và cả hai đều được.
-2. **Bắt fake nói thật.** Ở `clean/without-ddd`, viết test ở mục 3 cho `InMemoryPaymentAttemptRepository` và thấy nó fail. Sửa bản fake cho giữ lời hứa. Chạy lại cả module `use-cases`: 35 test cũ có test nào vỡ không?
-3. **Luật về đồng hồ.** `CreateOrderInteractor` lấy giờ từ `Clock` được đưa vào, nhờ vậy test chọn được giờ. Viết một luật ArchUnit cấm lõi gọi `Instant.now()`, đặt trong `ArchitectureRulesTest`. Gợi ý: `.should().callMethod(Instant.class, "now")`. Nhớ cố tình phạm luật để thấy nó đỏ.
+2. **Bắt fake nói thật.** Ở `clean/without-ddd`, viết test ở mục 3 cho `InMemoryPaymentAttemptRepository` và thấy nó fail. Khi `import`, chọn `ConcurrentModificationException` của package `usecases.gateway`, đừng chọn bản của `java.util`. Sửa bản fake cho giữ lời hứa. Chạy lại cả module `use-cases`: 35 test cũ có test nào vỡ không?
+3. **Luật về đồng hồ.** `CreateOrderInteractor` lấy giờ từ `Clock` được đưa vào, nhờ vậy test chọn được giờ. Viết một luật ArchUnit cấm lõi gọi `Instant.now()`, đặt trong `ArchitectureRulesTest`. Gợi ý: `.should().callMethod(Instant.class, "now")`. Chạy bằng `./gradlew :clean:without-ddd:bootstrap:test --tests '*ArchitectureRulesTest*'`. Nhớ cố tình phạm luật để thấy nó đỏ.
 4. **Lỗ hổng trong 67 test.** Trong `n-layer`, sửa `requireEditable` của `OrderService`: thay vì "khác `DRAFT` thì cấm", viết thành "là `CONFIRMED` hoặc `PAYMENT_FAILED` thì cấm". Chạy `./gradlew :n-layer:test`. Giờ sai ở đâu mà không test nào kêu? Viết thêm một contract test vào `OrderLifecycleContract` để bắt nó, rồi chạy cho cả `n-layer` và một bản Clean.
 
 ## Tự kiểm tra

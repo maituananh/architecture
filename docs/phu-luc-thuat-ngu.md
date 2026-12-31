@@ -56,4 +56,6 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | spy | spy | Stub biết ghi lại những lần nó bị gọi | 7 |
 | Testcontainers | Testcontainers | Thư viện tự bật container Docker cho test, xong thì tự dọn | 7 |
 | test kiến trúc | architecture test | Test hỏi class nào được nhắc tên class nào, không hỏi kết quả đúng hay sai | 7 |
+| test nghiệp vụ | unit test | Test chạy use case thật với đồ giả, không cần Spring hay database | 7 |
+| test công nghệ | integration test | Test thử riêng một mảnh công nghệ, như gateway với database thật | 7 |
 | kim tự tháp test | test pyramid | Nhiều test nhỏ và nhanh ở dưới, ít test chạy cả hệ thống ở trên | 7 |

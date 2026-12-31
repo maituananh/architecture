@@ -229,7 +229,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 **Bài tập**
 
 1. (a) **Test nghiệp vụ.** Quên trả hàng là sai trong use case, đồ giả là đủ để thấy.
-   (b) **Test với database.** Thứ tự nằm trong câu truy vấn, fake không chạy câu đó. Repo bắt lỗi này bằng contract test O14, cũng được, chỉ là chậm hơn.
+   (b) **Test công nghệ**, chạy với database thật. Thứ tự nằm trong câu truy vấn, fake không chạy câu đó. Repo bắt lỗi này bằng contract test O14, cũng được, chỉ là chậm hơn.
    (c) **Contract test.** Mã HTTP chỉ có khi đi qua web. Lỗi "hết hàng" ở lõi vẫn đúng, chỗ đổi sang HTTP mới sai.
    (d) **Test kiến trúc**, nếu hai class nằm chung một module. Ở bản Clean thì không cần test nào: module `use-cases` không nhìn thấy module chứa class JPA, nên compiler chặn trước.
    (e) **Contract test**, nhóm X. Phải có hai người bấm thật, trên database thật. Đó là test X1.
@@ -285,8 +285,8 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 **Tự kiểm tra**
 
-1. Phép so sánh đó đang nằm chung với thứ nó không cần, thường là repository hoặc framework. Test khó là tín hiệu để tách, không phải để tìm công cụ test xịn hơn.
+1. Phép so sánh đó đang nằm chung với thứ nó không cần, thường là repository hoặc framework. Giả các thứ đó bằng Mockito thì thử được, nhưng càng đi xa càng phải bắt chước nhiều. Test khó là tín hiệu để tách.
 2. Stub chỉ trả lời câu đã dặn. Mock còn kiểm tra nó bị gọi thế nào. Mock bắt được lỗi quên `save`, vì nó chờ lời gọi đó. Stub thì không, nếu kết quả trả về vẫn đúng.
 3. Trả thẳng object đang cất thì use case sửa nó là "dữ liệu đã lưu" đổi theo, dù chưa gọi `save`. Lỗi quên lưu bị che mất: thử thật thì 0 trên 35 test fail, thay vì 24.
-4. Bỏ đoạn buộc tăng `version` khi chỉ dòng đơn đổi: test với database bắt. Cổng thanh toán quên nhớ key: test riêng của cổng bắt. Controller gọi thẳng gateway: test kiến trúc bắt.
+4. Đơn 2 áo chỉ thu tiền 1 áo: test nghiệp vụ bắt, vì API không cho biết đã thu bao nhiêu. Bỏ đoạn buộc tăng `version`, hoặc cổng thanh toán quên nhớ key: test công nghệ bắt. Controller gọi thẳng gateway: test kiến trúc bắt.
 5. Luật gõ nhầm tên package vẫn có thể xanh. Phải thấy nó đỏ một lần thì mới tin được là nó đang canh.
