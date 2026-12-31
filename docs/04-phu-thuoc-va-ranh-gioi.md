@@ -1051,7 +1051,6 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer`, và xoá file 
 
 ## Đọc thêm
 
-- Chương 5 đang được viết. Trong lúc chờ, đọc tiếp [phần khái niệm, bản ngắn](khai-niem/1-nen-tang.md), từ mục N4.
 - D. L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules", *Communications of the ACM*, tháng 12/1972. Chỉ sáu trang, và vẫn dễ đọc.
 - Edsger W. Dijkstra, [EWD447, "On the role of scientific thought"](https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD447.html), 1974.
 - Erich Gamma trả lời phỏng vấn: [Design Principles from Design Patterns](https://www.artima.com/articles/design-principles-from-design-patterns), 2005.

@@ -23,6 +23,11 @@ một nhóm test: `./gradlew :n-layer:test --tests '*TênNhóm*'`.
 | Tách mối bận tâm | Mỗi phần code lo một loại việc | [GlobalExceptionHandler](../n-layer/src/main/java/com/example/shop/controller/GlobalExceptionHandler.java) | [LayerRulesTest](../n-layer/src/test/java/com/example/shop/LayerRulesTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#4-tách-mối-bận-tâm) |
 | Đóng gói | Dữ liệu chỉ đổi được qua những method mà object cho phép | [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java) so với [Stock](../n-layer/src/main/java/com/example/shop/entity/Stock.java) | [StockItemTest](../clean/with-ddd/entities/src/test/java/com/example/shop/inventory/domain/StockItemTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#5-đóng-gói) |
 | Interface | Danh sách việc làm được, không nói làm bằng cách nào | [PaymentGateway](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/PaymentGateway.java), hai bản: [FakePaymentGateway](../clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/payment/FakePaymentGateway.java) và [ScriptedPayment](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/fake/ScriptedPayment.java) | [OrderLifecycleTest](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/OrderLifecycleTest.java) | [4](04-phu-thuoc-va-ranh-gioi.md#6-interface) |
+| Dependency Inversion | Bên nghiệp vụ viết interface, bên công nghệ phải làm theo | [PaymentGateway](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/PaymentGateway.java) | [ArchitectureRulesTest](../clean/without-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) | 5 |
+| Dependency Injection | Object nhận thứ nó cần từ bên ngoài, không tự tạo | [ConfirmOrderInteractor](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/ConfirmOrderInteractor.java), lắp hai kiểu ở [UseCaseConfiguration](../clean/without-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/UseCaseConfiguration.java) và [InMemoryShop](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/fake/InMemoryShop.java) | [ConfirmOrderInteractorTest](../clean/without-ddd/use-cases/src/test/java/com/example/shop/usecases/ConfirmOrderInteractorTest.java) | 5 |
+| Inversion of Control | Framework gọi code của bạn, thay vì bạn gọi nó | [InventoryController](../n-layer/src/main/java/com/example/shop/controller/InventoryController.java) | Không có test riêng | 5 |
+| Dependency Rule | Công nghệ được biết nghiệp vụ, nghiệp vụ không được biết công nghệ | [VerifyCoreIsPure](../build-logic/src/main/kotlin/VerifyCoreIsPure.kt), [use-cases/build.gradle.kts](../clean/without-ddd/use-cases/build.gradle.kts) | [ArchitectureRulesTest](../clean/without-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) | 5 |
+| SOLID | Năm lời khuyên để viết class dễ sửa | S: [ShipOrderInteractor](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/ShipOrderInteractor.java); O: [LegacyPaymentAdapter](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentAdapter.java); L: [FakePaymentGateway](../clean/without-ddd/interface-adapters/src/main/java/com/example/shop/adapters/payment/FakePaymentGateway.java); I: [OrderGateway](../clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/gateway/OrderGateway.java) | [FakePaymentGatewayTest](../clean/without-ddd/interface-adapters/src/test/java/com/example/shop/adapters/payment/FakePaymentGatewayTest.java), cho chữ L | 5 |
 
 ### Kỹ thuật nền
 
@@ -92,7 +97,10 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 | `OrderService` | Transaction Script; ví dụ về độ gắn kết kém |
 | `Stock` | Ví dụ về đóng gói hở |
 | `StockItem` (Clean) | Đóng gói |
-| `PaymentGateway`, `ScriptedPayment` (Clean) | Interface |
+| `PaymentGateway`, `ScriptedPayment` (Clean) | Interface; Dependency Inversion |
+| `InMemoryShop` (Clean) | Dependency Injection không cần Spring |
+| `FakePaymentGateway`, `FakePaymentGatewayTest` (Clean) | Chữ L của SOLID: giữ lời hứa của interface |
+| `VerifyCoreIsPure`, `ArchitectureRulesTest` | Dependency Rule |
 | `OrderJpaRepository.findForUpdate`, `StockJpaRepository.findAllForUpdate` | Khoá bi quan, thứ tự khoá |
 | `Order.version` | Khoá lạc quan |
 | `PaymentAttempt`, `FakePaymentClient` | Idempotency-Key |

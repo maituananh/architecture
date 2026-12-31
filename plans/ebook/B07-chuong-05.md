@@ -11,14 +11,14 @@
 
 - [x] **B07.0 Tách cái được và cái mất** ở mọi chỗ trong sách, mỗi ý một dòng (người dùng yêu cầu khi duyệt B06).
   Quy tắc cho các chương sau ở `.claude/rules/book.md`.
-- [ ] **B07.1 Đảo chiều từng bước với cổng thanh toán.** Trước: `OrderService` dùng thẳng class
+- [x] **B07.1 Đảo chiều từng bước với cổng thanh toán.** Trước: `OrderService` dùng thẳng class
   `FakePaymentClient`. Giữa: có interface nhưng nằm cạnh bản hiện thực. Sau: interface nằm ở phía nghiệp vụ. Ba
   hình, làm rõ bước giữa **chưa** đảo chiều.
-- [ ] **B07.2 Ba thứ hay lẫn:** Dependency Inversion, Dependency Injection, Inversion of Control. Một bảng, một ví
+- [x] **B07.2 Ba thứ hay lẫn:** Dependency Inversion, Dependency Injection, Inversion of Control. Một bảng, một ví
   dụ có cái này mà không có cái kia.
-- [ ] **B07.3 SOLID:** năm nguyên tắc, mỗi nguyên tắc một class thật trong repo và một câu "làm quá thì hỏng thế
+- [x] **B07.3 SOLID:** năm nguyên tắc, mỗi nguyên tắc một class thật trong repo và một câu "làm quá thì hỏng thế
   nào".
-- [ ] **B07.4 Ai canh cửa:** Gradle module chặn được gì, `verifyCoreIsPure` chặn gì, ArchUnit chặn gì. Mỗi loại một
+- [x] **B07.4 Ai canh cửa:** Gradle module chặn được gì, `verifyCoreIsPure` chặn gì, ArchUnit chặn gì. Mỗi loại một
   lần thử phá.
 - [ ] **B07.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 

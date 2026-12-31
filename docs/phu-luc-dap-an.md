@@ -139,3 +139,47 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 4. Chưa. `Stock` là ví dụ: `reserved` là `private`, nhưng `setReserved` cho phép ghi số giữ lớn hơn tồn. Đóng gói nghĩa là không có
    đường nào từ bên ngoài đưa object vào trạng thái sai.
 5. Vì nó thừa kế trọn bộ method của Spring Data: phải viết 33 method, dù ứng dụng chỉ dùng vài cái. `OrderGateway` chỉ ghi ba việc mà nghiệp vụ cần. Thêm hai interface nhỏ đi cùng nó thì cũng mới 5 method.
+
+## Chương 5
+
+**Bài tập**
+
+1. Ba chỗ:
+   - (a) **Chưa.** `StockJpaRepository` là interface, nhưng nằm ở package `repository` và kế thừa `JpaRepository`. Xoá phía lưu trữ đi thì `InventoryService` không biên dịch được.
+   - (b) **Rồi.** `TransactionRunner` nằm trong module `use-cases` và chỉ nhắc tới `Supplier` của Java. `SpringTransactionRunner` nằm ở `bootstrap` và làm theo nó.
+   - (c) **Rồi.** `PaymentPort` và `ChargeResult` nằm ở module `application`, `FakePaymentAdapter` nằm ở module riêng. Tên khác bản Clean, cách làm giống hệt.
+
+2. Trước khi sửa: 6 chỗ sai. Sau bước 2: **vẫn 6 chỗ**. Sau bước 3: 0. Con số ở bước 2 nói đúng điều hình vẽ nói: chưa có gì đảo chiều. Luật thêm vào là:
+
+   <!-- minh hoạ -->
+   ```java
+   @ArchTest
+   static final ArchRule services_do_not_know_payment =
+           noClasses()
+                   .that()
+                   .resideInAPackage("..service..")
+                   .should()
+                   .dependOnClassesThat()
+                   .resideInAPackage("..payment..");
+   ```
+
+   Có luật này thì lỗi tự `new` ở mục 2 cũng bị bắt. Không có nó, 78 test đều pass.
+
+3. Ba file: `StockStore` mới, `StockJpaRepository` kế thừa thêm nó, và `InventoryService` đổi tên kiểu. 78 test pass. `InventoryService` **chưa** thoát hẳn khỏi JPA, vì `StockStore` trả về `Stock`, mà `Stock` mang annotation của JPA. Đó là câu hỏi thứ ba ở mục 8: kiểu dữ liệu mà interface nhắc tới nằm ở phía nào. Muốn thoát hẳn phải tách `Stock` thành hai class, một cho nghiệp vụ, một cho JPA. Chương 22 làm việc đó.
+
+4. **Không file nào.** Chỉ có một file mới và năm dòng thêm vào `FakePaymentGateway`, đều ở module `interface-adapters`. Cả 73 test của module `bootstrap` pass với từng cổng. Chọn cổng bằng biến môi trường, và nhớ thêm `--rerun`:
+
+   ```bash
+   SHOP_PAYMENT_PROVIDER=new ./gradlew :clean:without-ddd:bootstrap:test --rerun
+   ```
+
+   Thiếu `--rerun` thì Gradle thấy code không đổi và lấy lại kết quả cũ. Bạn sẽ tưởng cổng mới đã chạy, trong khi chưa hề.
+   Muốn chắc, tìm chữ `NewPaymentGateway` trong nhật ký của test.
+
+**Tự kiểm tra**
+
+1. Vì interface nằm trong package `payment`, nên `OrderService` vẫn `import` từ phía công nghệ. Dời package đó đi, số lỗi vẫn là 12 như lúc chưa có interface.
+2. Vẫn gọi. Cái bị đảo là chiều nhắc tên trong mã nguồn: trước là nghiệp vụ nhắc tên cổng, sau là cổng nhắc tên interface của nghiệp vụ.
+3. `OrderService` ở `n-layer`. Spring đưa `FakePaymentClient` vào constructor, nhưng kiểu của tham số là class cụ thể nằm ở package công nghệ.
+4. Task `verifyCoreIsPure`, lúc chạy `check`. Compiler không chặn vì thư viện đã được khai báo đàng hoàng: với compiler, đã khai báo là được dùng.
+5. Nó quên lời hứa "cùng key thì không thu lần hai". Compiler không đọc chú thích, contract test thì không dựng được cảnh thu tiền xong mới hỏng. Chỉ có test viết riêng cho bản hiện thực đó, hỏi thẳng lời hứa đó, mới thấy.

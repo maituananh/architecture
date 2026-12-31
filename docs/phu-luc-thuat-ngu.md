@@ -33,3 +33,12 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | đóng gói | encapsulation | Dữ liệu chỉ đổi được qua những method mà object cho phép | 4 |
 | che giấu thông tin | information hiding | Mỗi phần giấu đi một quyết định, để đổi nó mà phần khác không biết | 4 |
 | interface, bản hiện thực | interface, implementation | Danh sách việc làm được; class viết ra cách làm | 4 |
+| đảo chiều phụ thuộc | dependency inversion | Bên nghiệp vụ viết interface, bên công nghệ phải làm theo | 5 |
+| Dependency Injection (DI) | dependency injection | Object nhận thứ nó cần từ bên ngoài, không tự tạo | 5 |
+| Service Locator | service locator | Object tự đi hỏi một kho chung để lấy thứ nó cần | 5 |
+| Inversion of Control (IoC) | inversion of control | Framework gọi code của bạn, thay vì bạn gọi nó | 5 |
+| framework (khung) | framework | Phần chung viết sẵn, chừa chỗ trống cho bạn điền | 5 |
+| bean | bean | Object do Spring tạo và giữ | 5 |
+| Dependency Rule | dependency rule | Công nghệ được biết nghiệp vụ, nghiệp vụ không được biết công nghệ | 5 |
+| ArchUnit | ArchUnit | Thư viện viết test cho cấu trúc code: ai được nhắc tên ai | 5 |
+| SOLID | SOLID | Năm lời khuyên để viết class dễ sửa | 5 |
