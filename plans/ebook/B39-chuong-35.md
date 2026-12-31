@@ -9,14 +9,14 @@
 
 ## Việc
 
-- [ ] **B39.1 D16:** đường đi của một sự kiện, vẽ từ `Order.confirm` tới lúc gửi email. Vì sao xử lý sau commit.
-- [ ] **B39.2 Sự kiện khác lệnh, log, thông báo của framework.** D26: hai class `OrderConfirmed` và
+- [x] **B39.1 D16:** đường đi của một sự kiện, vẽ từ `Order.confirm` tới lúc gửi email. Vì sao xử lý sau commit.
+- [x] **B39.2 Sự kiện khác lệnh, log, thông báo của framework.** D26: hai class `OrderConfirmed` và
   `OrderConfirmedNotice` cạnh nhau.
-- [ ] **B39.3 D27:** vẽ bản mỗi transaction một aggregate (minh hoạ), gồm cả bước bù khi thiếu hàng. Bảng được,
+- [x] **B39.3 D27:** vẽ bản mỗi transaction một aggregate (minh hoạ), gồm cả bước bù khi thiếu hàng. Bảng được,
   mất.
-- [ ] **B39.4 D28:** tin đến hai lần, tin đến sai thứ tự, đọc `LoyaltyAccount`. Nói thật lỗ hổng đã biết: chưa có
+- [x] **B39.4 D28:** tin đến hai lần, tin đến sai thứ tự, đọc `LoyaltyAccount`. Nói thật lỗ hổng đã biết: chưa có
   test cho hai tin "xác nhận" và "huỷ" chạy đua.
-- [ ] **B39.5 Lỗ hổng mất sự kiện,** Outbox chỉ giải thích. ADR 011 `docs/adr/011-domain-event-sau-commit.md`.
+- [x] **B39.5 Lỗ hổng mất sự kiện,** Outbox chỉ giải thích. ADR 011 `docs/adr/011-domain-event-sau-commit.md`.
 - [ ] **B39.6 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Thử phá

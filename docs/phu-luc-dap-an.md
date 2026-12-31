@@ -1631,3 +1631,27 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 3. Specification chỉ trả lời đúng hay sai. Policy quyết làm gì, ở đây là giảm bao nhiêu.
 4. Khi các điều kiện phải được ghép theo nhiều cách, do từng chương trình chọn.
 5. `DiscountService` tính; `Order.applyDiscount` giữ luật.
+
+## Chương 35
+
+**Bài tập**
+
+1. Thêm: một listener nghe `OrderConfirmedNotice`, một inbound port và service cho việc báo đóng gói, một outbound port và
+   adapter nếu phải gửi ra ngoài, và chỗ lắp trong `bootstrap`. Không sửa `Order`, `OrderConfirmed`, `ConfirmOrderService` hay
+   bản tin.
+
+2. Test "Tin huỷ đến trước tin xác nhận thì đơn vẫn không được điểm": xoá dòng thì tài khoản không còn nhớ đơn đã bị huỷ, nên
+   tin xác nhận tới muộn vẫn được cộng 20 điểm. Test huỷ theo thứ tự thường vẫn xanh.
+
+3. Giữ hàng: đúng ngay, không thì hai khách cùng mua món cuối. Thu tiền: phải biết kết quả ngay vì đơn chỉ được xác nhận khi
+   thu được. Email và điểm: được trễ, khách không đứng chờ, hỏng cũng không được làm mất đơn.
+
+**Tự kiểm tra**
+
+1. Lệnh là việc muốn làm, từ chối được, gửi tới một nơi. Sự kiện là việc đã xong, nhiều nơi nghe được.
+2. Trước commit thì đơn vẫn có thể không được lưu, mà email đã đi thì không lấy lại được.
+3. Một bên là sự kiện của model, dùng value object, đổi tự do. Một bên là lời hứa với vùng khác, chỉ kiểu đơn giản. Cần cả hai để
+   model đổi mà bên nghe không phải sửa.
+4. Thao tác ngược với một việc đã commit; phải viết khi một quy trình đi qua nhiều transaction và một bước sau hỏng.
+5. Đến hai lần, đến sai thứ tự (hoặc cùng lúc), và không đến.
+

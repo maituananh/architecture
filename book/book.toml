@@ -85,6 +85,7 @@ chapters = [
 title = "Phần IX. Khi nghiệp vụ lớn hơn"
 chapters = [
     "docs/34-domain-service-policy-specification.md",
+    "docs/35-su-kien-va-dung-tre.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
@@ -120,4 +121,5 @@ chapters = [
     "docs/adr/008-ranh-gioi-context.md",
     "docs/adr/009-ranh-gioi-aggregate.md",
     "docs/adr/010-shared-kernel.md",
+    "docs/adr/011-domain-event-sau-commit.md",
 ]

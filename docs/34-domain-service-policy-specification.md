@@ -559,4 +559,4 @@ Chỗ này repo còn hở hai điều.
   nói khi nào không nên dùng.
 - [ddd-by-examples/library](https://github.com/ddd-by-examples/library): class `PlacingOnHoldPolicy`, một danh sách policy quyết
   ai được giữ chỗ sách nào. Mỗi cái trả lời cho phép hay từ chối **kèm lý do**, thứ mà `isSatisfiedBy` ở đây không làm được.
-- Chương 35 đang được viết: sự kiện và đúng trễ.
+- [Chương 35](35-su-kien-va-dung-tre.md): sự kiện và đúng trễ.

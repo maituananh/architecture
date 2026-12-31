@@ -147,3 +147,8 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | Domain Service | Domain Service | Class của model giữ một quy tắc cần nhiều object, không thuộc riêng object nào | 34 |
 | Policy | Policy | Một quy tắc kinh doanh đóng thành object, thay được | 34 |
 | Specification | Specification | Một điều kiện đúng hay sai, có tên, ghép được | 34 |
+| Domain Event | Domain Event | Object ghi một việc nghiệp vụ đã xảy ra | 35 |
+| Integration Event | Integration Event | Bản tin một vùng công bố cho vùng khác | 35 |
+| đúng trễ | eventual consistency | Hai phần dữ liệu được lệch một lúc rồi khớp lại | 35 |
+| bước bù | compensation | Thao tác ngược để gỡ một việc đã commit | 35 |
+| Outbox | Transactional Outbox | Ghi bản tin cùng transaction với dữ liệu, gửi sau | 35 |
