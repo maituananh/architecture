@@ -31,13 +31,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B07](B07-chuong-05.md) | Chương 5 Đảo chiều phụ thuộc | ✅ 31/12/2026 |
 | [B08](B08-chuong-06.md) | Chương 6 Lắp ráp và transaction | 🔵 |
 | [B09](B09-chuong-07.md) | Chương 7 Kiểm thử | 🔵 |
-| [B10](B10-chuong-08.md) | Chương 8 Từ vựng chung của ba kiến trúc | 🟡 |
+| [B10](B10-chuong-08.md) | Chương 8 Từ vựng chung của ba kiến trúc | 🔵 |
 
 ## Chặng 4. Khái niệm DDD chiến lược
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B11](B11-chuong-09-10.md) | Chương 9 DDD là gì, chương 10 Subdomain | ⬜ |
+| [B11](B11-chuong-09-10.md) | Chương 9 DDD là gì, chương 10 Subdomain | 🟡 |
 | [B12](B12-chuong-11.md) | Chương 11 Đào kiến thức nghiệp vụ | ⬜ |
 | [B13](B13-chuong-12.md) | Chương 12 Ubiquitous Language | ⬜ |
 | [B14](B14-chuong-13.md) | Chương 13 Bounded Context | ⬜ |

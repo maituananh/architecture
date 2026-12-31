@@ -128,7 +128,7 @@ gọi thẳng controller thì mũi tên quay ra ngoài, phạm luật ở N4.
 **Là gì.** **Boundary** (ranh giới) là interface đặt ở mép của use case. Có hai cửa:
 
 - **Input boundary**: cửa vào, để bên ngoài yêu cầu làm việc.
-- **Output boundary**: cửa ra, để use case đưa kết quả đi.
+- **Output boundary**: cửa trả kết quả, để use case báo ra ngoài.
 
 Giống tiệm giặt có quầy nhận đồ và quầy trả đồ.
 

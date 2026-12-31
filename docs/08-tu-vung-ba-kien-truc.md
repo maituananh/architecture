@@ -8,8 +8,8 @@
 - biết lúc nào nên chép dữ liệu sang một DTO, và cái giá của việc chép qua chép lại;
 - không còn lẫn các chữ "Entity" với nhau, các chữ "Service" với nhau.
 
-An bấm "Xác nhận đơn". Controller nhận request rồi gọi vào phần nghiệp vụ qua một interface. Bạn mở ba bản trong repo, tìm
-đúng interface đó:
+An bấm "Xác nhận đơn". Controller nhận request rồi gọi vào phần nghiệp vụ qua một interface. Bạn mở ba bản `without-ddd`
+trong repo, tìm đúng interface đó:
 
 | Bản | Interface mà controller gọi |
 |-----|-----------------------------|
@@ -27,10 +27,10 @@ Chương này học việc trước, tên sau. Đây là các vai trong việc "
 ```mermaid
 flowchart LR
     accTitle: Các vai trong một việc. Xanh lá là lõi, trắng là hạ tầng, ô bo tròn là interface
-    C["Controller"] --> I(["Cửa vào"])
+    C["Adapter vào:<br/>controller"] --> I(["Cửa vào"])
     I --> U["<b>Use case</b>"]
     U --> O(["Cửa ra"])
-    O --> A["Adapter:<br/>database,<br/>thanh toán"]
+    O --> A["Adapter ra:<br/>database,<br/>thanh toán"]
     U --> R(["Cửa trả<br/>kết quả"])
     R --> P["Presenter"]
     classDef loi fill:#d9efdc,stroke:#2f7d4f
@@ -46,7 +46,7 @@ flowchart LR
 | Ai gọi lõi, và lõi gọi ai? | Cửa vào, cửa ra | 3 |
 | Trong và ngoài nói hai thứ tiếng, ai dịch? | Adapter | 4 |
 | Cái gì được mang qua cửa? | DTO | 5 |
-| Ai lo chuyện hiển thị? | Presenter | 6 |
+| Kết quả ra khỏi lõi bằng đường nào, ai lo hiển thị? | Cửa trả kết quả, presenter | 6 |
 | Một chữ mà nhiều nghĩa thì sao? | Entity, Service | 7 |
 | Ai đặt ra mấy cái tên này? | Dòng thời gian và bảng tên | 8 |
 
@@ -68,7 +68,8 @@ cd n-layer/src/main/java/com/example/shop && rm -r controller repository payment
 ./gradlew :n-layer:compileJava
 ```
 
-27 lỗi, và cả 27 nằm trong package `service`: `OrderService` 18, `ProductService` 6, `InventoryService` 3.
+27 lỗi, và cả 27 nằm trong package `service`: `OrderService` 18, `ProductService` 6, `InventoryService` 3. Đó là còn chưa
+đụng tới các annotation của JPA trong `entity`, và của Spring trong `service`.
 
 Ở `clean/without-ddd`, xoá hết code của hai module hạ tầng, chỉ giữ `entities` và `use-cases`:
 
@@ -106,9 +107,9 @@ OrderService.java
 ProductService.java
 ```
 
-Đọc xong biết được là có đơn hàng, có kho, có sản phẩm. Đó là các *thứ*, không phải các *việc*. Muốn biết các việc thì phải mở
-`OrderService`, 330 dòng, rồi nhặt ra chín method công khai. Muốn biết huỷ đơn gồm những bước nào thì tìm nó giữa tám việc
-kia.
+Trừ file đầu tiên, đọc xong chỉ biết được là có kho, có đơn hàng, có sản phẩm. Đó là các *thứ*, không phải các *việc*. Muốn
+biết các việc thì phải mở `OrderService`, 330 dòng, rồi nhặt ra chín method công khai. Muốn biết huỷ đơn gồm những bước nào
+thì tìm nó giữa tám việc kia.
 
 ### Vì sao nó ra đời
 
@@ -125,14 +126,15 @@ hàng, thu tiền, lưu lại.
 
 Giống một công thức nấu ăn. Công thức nói làm gì trước, làm gì sau. Nó không nói bếp nhà bạn là bếp ga hay bếp điện.
 
-Muốn biết một thứ có phải use case không, đặt tên nó bằng một động từ rồi hỏi: *làm xong việc này, người ta đứng dậy đi được
-chưa?*
+Muốn biết một thứ có phải use case không, đặt tên nó bằng một động từ rồi hỏi: *người dùng có tự yêu cầu đúng việc này, và
+làm xong có thấy kết quả không?*
 
 | Việc | Phải use case không? |
 |------|----------------------|
-| Xác nhận đơn | Phải. Xong thì An đi được |
+| Xác nhận đơn | Phải. An bấm một nút, rồi biết đơn đã được nhận hay chưa |
+| Thêm một món vào đơn | Phải. An bấm, rồi thấy món đó trong đơn |
 | Xem đơn | Phải. Việc nhỏ vẫn là một việc |
-| Giữ hàng cho đơn | Không. Chẳng ai vào cửa hàng chỉ để giữ hàng, đó là một bước của "xác nhận đơn" |
+| Giữ hàng cho đơn | Không. Không có nút nào cho việc đó, nó là một bước của "xác nhận đơn" |
 | Ghi một dòng vào bảng `orders` | Không. Đó là cách làm, người dùng không biết bảng là gì |
 
 ### Đừng nhầm với
@@ -232,14 +234,22 @@ Lõi nói chuyện với bên ngoài theo hai chiều, nên có hai loại cửa
 Giống cửa hàng: quầy phía trước để tiếp khách, cửa kho phía sau để nhận hàng của nhà cung cấp. Nội quy ở cả hai cửa đều do
 cửa hàng viết.
 
+(Hình đầu chương còn một cửa thứ ba, *cửa trả kết quả*. Nó là tuỳ chọn, chỉ bản Clean có, và có chỗ riêng ở mục 6.)
+
 | | Cửa vào | Cửa ra |
 |---|---------|--------|
 | Ai viết interface | Lõi | Lõi |
 | Ai gọi | Bên ngoài: controller, dòng lệnh, test | Use case |
 | Ai hiện thực | Use case | Bên ngoài: JPA, cổng thanh toán, đồ giả |
-| Có bắt buộc không? | **Không** | **Có** |
+| Có bắt buộc không, nếu muốn lõi đứng riêng? | **Không** | **Có** |
+| Clean gọi là | Input boundary | Gateway |
+| Hexagonal gọi là | Port in | Port out |
+| Onion gọi là | Không có tên riêng, chỉ là interface | Không có tên riêng, chỉ là interface |
 
-Hàng cuối là hàng đáng nhớ nhất. Ta xem từng cửa.
+*Port* là cổng cắm, như cổng USB: thiết bị nào vừa khớp thì cắm vào được. *Boundary* là ranh giới. Hai chữ khác nhau, cùng
+chỉ một thứ: interface ở mép của lõi.
+
+Hàng "có bắt buộc không" là hàng đáng nhớ nhất. Ta xem từng cửa.
 
 ### Cửa ra: ba bản gần như một
 
@@ -268,7 +278,8 @@ Bỏ chú thích và các dòng `package`, `import`, rồi so với bản Hexago
 Bản Onion thì giống hệt bản Hexagonal, kể cả tên. Ba kiến trúc, một cửa ra, khác nhau một chữ.
 
 Cửa ra **bắt buộc**, vì lý do đã học ở chương 5. Use case cần lưu đơn, nhưng không được nhắc tên JPA. Muốn gọi một người mà
-không được nhắc tên thì phải có interface.
+không được nhắc tên thì phải có interface. (Nhớ lại phần "thừa khi" ở chương 5: ứng dụng nhỏ không cần lõi đứng riêng thì
+cũng không cần cửa ra.)
 
 ### Cửa vào: cùng vai, ba dáng
 
@@ -303,6 +314,8 @@ public interface OrderApplicationService {
 |------------|-------|-----------|-------|
 | Gom hay tách | Mỗi việc một cửa | Mỗi việc một cửa | Chín việc một cửa |
 | Kết quả đi ra bằng cách nào | Đưa cho `output`, method trả về `void` | Trả về | Trả về |
+
+(`...Input` và `...Command` là một: gói dữ liệu đi vào. `OrderView` là gói dữ liệu đi ra, mục 5 nói kỹ.)
 
 Khác nhau như vậy là do cách viết trong repo này, phần lớn không phải luật của kiến trúc. Bản Hexagonal gom chín việc vào một
 interface thì vẫn là Hexagonal. Hàng thứ hai có câu chuyện riêng, ở mục 6.
@@ -364,7 +377,7 @@ Cửa nào cũng có người đứng dịch, kể cả cửa vào:
 |-----|---------------|---------|------------|
 | Vào | HTTP, JSON | `confirm(input, ...)` | `OrderController` |
 | Ra, database | Bảng, dòng, SQL | `findByNumber(...)`, `save(order)` | `JpaOrderGateway` |
-| Ra, thanh toán | `"400000.00"`, `"51"` | `charge(...)`, `Declined` | `LegacyPaymentAdapter` |
+| Ra, thanh toán | `"400000.00"`, `"51"` | `charge(...)`, `Declined` | `LegacyPaymentAdapter` (ở `hexagonal/with-ddd`) |
 
 Vậy controller mà bạn viết từ ngày đầu học Spring cũng là một adapter.
 
@@ -374,7 +387,7 @@ Vậy controller mà bạn viết từ ngày đầu học Spring cũng là một
 |-------------|------------|
 | **Gateway** | Tên chung cho object che việc nói chuyện với *một hệ thống ngoài*. Bản Clean đặt tên này cho **cửa ra**: `OrderGateway` là interface, `JpaOrderGateway` mới là adapter |
 | **Repository** | Nơi *cất và lấy lại*, nhìn từ ngoài như một bộ sưu tập để trong bộ nhớ. Hexagonal và Onion đặt tên này cho cửa ra tới database: `OrderRepository` |
-| `OrderJpaRepository` của Spring Data | Đồ nghề mà adapter dùng ở bên trong. Lõi không biết nó tồn tại |
+| Interface của Spring Data, như `OrderJpaRepository` | Đồ nghề mà adapter dùng ở bên trong. Lõi không biết nó tồn tại |
 | Lớp bọc ngoài (decorator, chương 6) | Lớp bọc có **cùng** interface ở hai bên, chỉ làm thêm việc. Adapter có hai bên **khác** nhau |
 
 Hai hàng đầu hay gây rối nhất, nên nhớ thế này: *gateway* và *repository* nói **việc gì**, còn *adapter* nói **đứng ở đâu**.
@@ -408,26 +421,26 @@ class LegacyPaymentAdapter implements PaymentPort {
     }
 ```
 
-Số 51 giờ có tên, `INSUFFICIENT_FUNDS`, và không đi quá class này. Use case nhận về `Declined`, một chữ mà người bán cũng
-hiểu.
+Số 51 giờ có tên, `INSUFFICIENT_FUNDS` (không đủ tiền), và không đi quá class này. Cửa hàng chỉ cần biết thẻ bị từ chối, nên
+use case nhận về `Declined`, một chữ mà người bán cũng hiểu.
 
 ### Thử phá
 
-Lõi có thật sự không biết gì về cổng thanh toán không? Tác giả đổi cổng của cả ứng dụng sang LegacyPay, không sửa dòng code
-nào, rồi chạy lại toàn bộ test qua HTTP:
+Lõi có thật sự không biết gì về cổng thanh toán không? `hexagonal/with-ddd` có hai class chạy cùng một bộ 67 contract test,
+chỉ khác cổng nào được bật: một bên là cổng giả mặc định, một bên là LegacyPay.
 
 ```bash
-SHOP_PAYMENT_PROVIDER=legacy ./gradlew :hexagonal:with-ddd:bootstrap:test --rerun
+./gradlew :hexagonal:with-ddd:bootstrap:test --tests '*HexagonalApiTest*' --tests '*LegacyPaymentApiTest*'
 ```
 
-166 test, 1 fail. 67 contract test pass hết. Test duy nhất fail là một test khuyến mãi: nó tìm số tiền đã thu trong nhật ký do
-*cổng giả mặc định* in ra, mà cổng đó giờ không chạy nữa.
+Cả hai bên pass đủ 67. Đổi từ cổng này sang cổng kia chỉ là một dòng cấu hình, `shop.payment.provider=legacy`. Không dòng
+nào trong lõi phải sửa.
 
 ### Được gì, mất gì
 
 | Được | Bằng chứng |
 |------|------------|
-| Đổi công nghệ mà lõi đứng yên | Đổi cổng thanh toán bằng một dòng cấu hình, 165 trên 166 test vẫn pass |
+| Đổi công nghệ mà lõi đứng yên | Đổi cổng thanh toán bằng một dòng cấu hình, 67 contract test vẫn pass |
 | Tiếng lạ dừng ở một chỗ | Ngoài class giả lập LegacyPay, trong code chạy thật chỉ `LegacyPaymentTranslator` biết mã 51 |
 
 | Mất | Bằng chứng |
@@ -442,7 +455,7 @@ SHOP_PAYMENT_PROVIDER=legacy ./gradlew :hexagonal:with-ddd:bootstrap:test --reru
 **Thừa khi** bên ngoài đã nói đúng tiếng của bạn và không ai định thay. `CreateOrderInteractor` cần biết giờ hiện tại, nó
 nhận thẳng `java.time.Clock` của JDK. Không ai viết thêm một `ClockGateway` làm gì.
 
-Trong bảng ở trên, thứ được mang qua cửa là `input`, là `Declined`. Vì sao không mang luôn cả `Order` ra ngoài cho gọn?
+Controller đưa vào `input` và nhận về một `OrderOutput`. Vì sao lõi không đưa luôn `Order` ra cho gọn?
 
 ## 5. DTO, kiện hàng qua cửa
 <!-- khái niệm: DTO -->
@@ -450,7 +463,10 @@ Trong bảng ở trên, thứ được mang qua cửa là `input`, là `Declined
 ### Chuyện hỏng
 
 Bạn đọc `OrderResponse` của `n-layer` và thấy nó chép gần như nguyên si `Order`. Bạn xoá nó đi, để controller trả thẳng `Order`.
-Ít code hơn, và chạy được.
+
+Chạy thử thì nhận ngay lỗi 500. Các dòng của đơn được Hibernate đọc *trễ*: ai hỏi tới mới đọc. Khi Spring đổi `Order` ra
+JSON thì transaction đã đóng, không đọc được nữa. Bạn sửa bằng một mẹo: gọi `order.getLines().size()` trong service để đọc
+trước. Lần này chạy được, và vẫn ít code hơn.
 
 Tháng sau, người bán xin một ô ghi chú nội bộ trên đơn. Bạn thêm một cột, một field, một getter. Tối đó An mở đơn của mình
 ra xem. Đây là JSON thật khi tác giả làm đúng như vậy, rút bớt vài field:
@@ -489,8 +505,22 @@ Chương 3 dùng một loại DTO cho mọi chỗ. Khi đã có lõi riêng thì
 | Cửa của lõi | Lõi, theo việc nó làm | `ConfirmOrderInput`, `OrderOutput` |
 | API | Phía web, theo lời hứa với khách | `ConfirmOrderRequest`, `OrderResponse` |
 
-Đây là chỗ trả món nợ của chương 4. Ở `n-layer`, `ship` là nghiệp vụ mà trả về `OrderResponse`, một object dựng cho API. Khi tách
-đôi, use case xuất giao trả về `OrderOutput` của chính lõi. Phía web muốn đổi JSON ra sao là chuyện của web.
+Hexagonal và Onion gọi loại thứ nhất là `ConfirmOrderCommand` và `OrderView`. **Coi chừng chữ "View" này**: `OrderView`
+không phải phần hiển thị, nó là DTO của lõi, đúng vai của `OrderOutput`.
+
+Loại thứ hai thì dễ hiểu, đó là câu chuyện vừa rồi. Còn vì sao cần loại thứ nhất, sao lõi không trả về `Order`? Vì ai cầm
+được `Order` thì gọi được `order.setStatus(...)`. Controller mà đổi được trạng thái đơn thì mọi quy tắc trong use case thành
+vô nghĩa. `OrderOutput` là bản chép chỉ để đọc.
+
+Ở **cửa ra** thì khác: `orders.save(order)` đưa thẳng `Order`. Adapter lưu trữ được phép biết lõi, và nó cần đủ dữ liệu để lưu.
+
+Đây cũng là chỗ trả món nợ của chương 4. Ở `n-layer`, `ship` là nghiệp vụ mà trả về `OrderResponse`, một object dựng cho
+API. Ở `hexagonal/with-ddd`, use case xuất giao trả về `OrderView` của lõi, và chính controller đổi sang dạng của API:
+
+<!-- trích: hexagonal/with-ddd/adapter-in-web/src/main/java/com/example/shop/adapter/web/OrderController.java -->
+```java
+        return OrderResponse.from(shipOrder.ship(new ShipOrderCommand(orderNumber)));
+```
 
 ### Đừng nhầm với
 
@@ -534,7 +564,7 @@ Thêm field `internalNote` vào `Order` thì đoạn này không đổi, và ghi
 
 ### Thử phá
 
-Tác giả cho `n-layer` trả thẳng `Order` ở việc xem đơn, rồi thử ba thay đổi, mỗi lần một:
+Tác giả cho `n-layer` trả thẳng `Order` ở việc xem đơn, có kèm mẹo đọc trước, rồi thử ba thay đổi, mỗi lần một:
 
 | Đổi gì ở phía trong | Khách nhận được gì |
 |---------------------|--------------------|
@@ -553,7 +583,7 @@ Chép có giá của nó. Hãy đi theo dữ liệu của đơn hàng trong đú
 
 ```mermaid
 flowchart LR
-    accTitle: Một request, chín lần đổi hình. Nét liền là code viết tay, nét đứt là thư viện làm
+    accTitle: Một request, chín lần đổi hình. Nét đứt là thư viện làm, mũi tên hai đầu tính hai lần
     A1["JSON"] -.-> A2["ConfirmOrder<br/>Request"] --> A3["ConfirmOrder<br/>Input"]
     B1["Dòng trong<br/>bảng"] <-.-> B2["OrderJpa<br/>Entity"] <--> B3["<b>Order</b>"]
     C1["<b>Order</b>"] --> C2["OrderOutput"] --> C3["OrderResponse"] -.-> C4["JSON"]
@@ -563,12 +593,14 @@ flowchart LR
     class A1,A2,B1,B2,C3,C4 ngoai
 ```
 
-Hàng trên là lúc vào. Hàng giữa là đọc đơn lên rồi lưu đơn xuống, nên mỗi mũi tên hai đầu tính hai lần. Hàng dưới là lúc ra.
+Hàng trên là lúc vào. Hàng giữa là đọc đơn lên rồi lưu đơn xuống. Hàng dưới là lúc ra. Nét liền là code phải tự viết.
 
 | Bản | Số lần đổi hình | Viết tay |
 |-----|-----------------|----------|
 | `n-layer` | 5 | 1 |
 | `clean/without-ddd` | 9 | 5 |
+
+(Bảng ở chương 3 có bốn chặng. Cộng thêm lần Hibernate lưu đơn xuống là năm.)
 
 Bốn lần viết tay tăng thêm đó dễ sai. Tác giả xoá đúng một dòng trong `OrderMapper`, dòng chép mã giao dịch
 `paymentReference` từ `Order` sang `OrderJpaEntity`:
@@ -587,13 +619,14 @@ Hậu quả thì nặng: không còn mã giao dịch thì không hoàn tiền đ
 | Được | Bằng chứng |
 |------|------------|
 | Chỉ gửi ra thứ đã chọn | Ghi chú nội bộ không lọt ra |
-| Bên trong đổi tên thoải mái | Đổi `customerEmail` mà mọi test vẫn pass |
+| Bên trong đổi tên thoải mái | Đổi `customerEmail` ở `n-layer` mà mọi test vẫn pass |
 
 | Mất | Bằng chứng |
 |-----|------------|
 | Thêm một trường là đi qua mọi trạm | Thử thêm ô "ghi chú" cho đơn: `n-layer` sửa 5 file. `clean/without-ddd` sửa 10 file, cộng 4 file test |
 | Quên chép thì không ai nhắc | Bảng ngay trên: 49 test trong các module pass hết dù mất mã giao dịch |
 | Đôi khi chép cho có | `OrderOutput` và `OrderResponse` của bản Clean hiện giống hệt nhau, từng field |
+| Chép nửa vời thì vẫn lộ | `OrderResponse` của bản Clean dùng luôn `ShippingAddress` của lõi. Đổi tên một field trong đó là JSON vẫn đổi theo |
 
 ### Khi nào dùng, khi nào thừa
 
@@ -618,7 +651,7 @@ trong `OrderOutput` từ số sang chữ.
 Màn hình đẹp ngay. Hôm sau kế toán báo hỏng: chương trình cộng doanh thu cũng dùng use case xem đơn. Giờ nó phải gỡ dấu chấm và
 chữ "đ" ra khỏi `400.000đ` thì mới cộng được.
 
-Lỗi nằm ở chỗ: lõi đã đi lo chuyện *trông ra sao*.
+Lỗi nằm ở chỗ: lõi đã đi lo chuyện *trông ra sao*. Việc đó phải nằm ở phía ngoài.
 
 ### Vì sao nó ra đời
 
@@ -640,11 +673,12 @@ Kết quả ra khỏi use case bằng một trong hai cách:
 
 ```mermaid
 flowchart LR
-    accTitle: Cách 1, trả về. Cách 2, đẩy qua một cửa. Mũi tên là lời gọi lúc chạy
+    accTitle: Nét liền là lời gọi, nét đứt là kết quả về tới controller
     subgraph H["Cách 2: đẩy ra"]
         C2["Controller"] -->|"gọi"| U2["Use case"]
         U2 -->|"báo"| R(["Cửa trả<br/>kết quả"])
         R --> P["Presenter"]
+        P -.->|"kết quả"| C2
     end
     subgraph M["Cách 1: trả về"]
         C1["Controller"] -->|"gọi"| U1["Use case"]
@@ -662,7 +696,7 @@ flowchart LR
 |-------------|------------|
 | Controller | Controller dịch chiều **vào**. Presenter dịch chiều **ra** |
 | View | View là phần vẽ ra: trang HTML, màn hình điện thoại. Presenter chuẩn bị sẵn để view chỉ còn việc vẽ |
-| DTO | DTO là món hàng. Presenter là người gói nó |
+| DTO, và `OrderResponse.from(...)` | DTO là món hàng, presenter là người gói. Đổi `total` ra chữ ngay trong `OrderResponse.from(...)` cũng chữa được chuyện hỏng ở trên, và với API đơn giản thế là đủ. Presenter là chỗ để gom khi việc gói đó nhiều lên, hoặc khi có nhiều kiểu gói |
 | Cửa ra ở mục 3 | Ở cửa ra, lõi gọi để *lấy* hoặc *nhờ* một việc nó cần. Ở cửa trả kết quả, lõi chỉ *báo*, không đợi gì về |
 
 ### Trước và sau
@@ -773,8 +807,8 @@ thứ khác nhau.
 | "Entity" của | Nghĩa là | Hỏi thế nào cho ra | Dạy ở |
 |--------------|----------|--------------------|-------|
 | JPA | Object ứng với một dòng trong bảng | Nó có bảng không? | Chương 3 |
-| DDD | Thứ có danh tính riêng, đổi nội dung vẫn là nó | Hai cái giống hệt nhau có phải là một không? | Chương 17 |
-| Clean | Thứ nằm trong cùng của lõi, mang những quy tắc chung nhất của nghiệp vụ | Nó có ở vòng trong cùng không? | Chương 25 |
+| DDD | Thứ có danh tính riêng, đổi nội dung vẫn là nó | Hai cái giống hệt nhau có vẫn là hai không? | Chương 17 |
+| Clean | Thứ nằm ở phần trong cùng của lõi, mang những quy tắc chung nhất của nghiệp vụ | Nó có ở module `entities` không? | Chương 25 |
 
 Lấy ba class có thật ở `clean/with-ddd` ra hỏi:
 
@@ -786,6 +820,9 @@ Lấy ba class có thật ở `clean/with-ddd` ra hỏi:
 
 Vậy câu trên mạng nói về entity của Clean hoặc của DDD. Từ đây sách luôn ghi rõ là entity của ai.
 
+Bảng này lấy bản có DDD. Ở `clean/without-ddd`, `Order` cũng nằm trong module `entities`, nhưng chỉ có dữ liệu, quy tắc thì
+ở use case. Đó là chỗ repo **cố ý lệch** với lời của Martin, để sau này so được xem DDD đem lại gì.
+
 ### Ba chữ "Service"
 
 | "Service" nghĩa là | Class trong repo |
@@ -794,10 +831,12 @@ Vậy câu trên mạng nói về entity của Clean hoặc của DDD. Từ đâ
 | Quy tắc nghiệp vụ cần nhiều object, không object nào giữ một mình | `DiscountService` (`hexagonal/with-ddd`), chương 34 |
 | Một hệ thống ngoài, nhìn từ trong lõi | `PaymentService` (Onion): là cửa ra, đúng vai của `PaymentGateway` bên Clean |
 
+Các class ở hàng đầu lấy từ những bản chưa dùng DDD, nên chúng vừa kể bước vừa giữ luôn quy tắc. Phần IV tách hai việc đó ra.
+
 Còn `@Service` của Spring thì không nói vai nào cả. Nó chỉ bảo Spring tạo object này giúp, như chương 6 đã thấy.
 
-Gặp chữ "service" ở bất cứ đâu, hãy hỏi: nó *kể các bước*, *giữ quy tắc*, hay *nói chuyện với bên ngoài*? Một class làm cả ba
-thì đó là lúc nên tách.
+Gặp chữ "service" ở bất cứ đâu, hãy hỏi: nó *kể các bước*, *giữ quy tắc*, hay *nói chuyện với bên ngoài*? Một class làm cả
+ba, như `OrderService` của `n-layer`, thì khó gọi tên, và cũng khó sửa.
 
 ## 8. Ai đặt ra mấy cái tên này?
 
@@ -812,7 +851,7 @@ flowchart LR
 | Kiến trúc | Bực mình vì chuyện gì | Đóng góp chính |
 |-----------|-----------------------|----------------|
 | Hexagonal | Nghiệp vụ lẫn vào giao diện, dính vào database, nên không test riêng được | Chỉ còn hai vùng: **trong** và **ngoài**. Người dùng, database, test đều là "ngoài", đi qua cửa và adapter |
-| Onion | Ứng dụng nào cũng xây quanh database | Phần trong được **xếp thành vòng**, model ở giữa. Mọi phụ thuộc hướng vào tâm |
+| Onion | Ứng dụng nào cũng xây quanh database | Phần trong được chia tiếp và **xếp thành vòng**, đơn hàng và kho ở giữa. Mọi phụ thuộc hướng vào tâm |
 | Clean | Nhiều kiến trúc cùng một ý mà mỗi cái nói một kiểu | **Gom lại và đặt tên** cho từng vai: use case, controller, presenter, gateway. Gọi tên luật chung là Dependency Rule |
 
 Ba tác giả không giấu chuyện này. Palermo viết rằng ý của ông không hẳn mới, ông chỉ đặt cho nó một cái tên để mọi người dễ
@@ -825,7 +864,7 @@ Sách này dạy theo thứ tự ngược với năm ra đời, bắt đầu t�
 
 ### Một vai, bốn cái tên
 
-Việc vẫn là "xác nhận đơn". Tên nào trong bảng cũng là class có thật trong repo.
+Việc vẫn là "xác nhận đơn". Tên nào trong bảng cũng là class có thật, lấy từ `n-layer` và ba bản `without-ddd`.
 
 Phía vào, đường đi của request:
 
@@ -834,7 +873,10 @@ Phía vào, đường đi của request:
 | Dịch HTTP vào trong | `OrderController` | `OrderController` | `OrderController` | `OrderController` |
 | Cửa vào | không có | `ConfirmOrderInputBoundary` | `ConfirmOrderUseCase` | `OrderApplicationService` |
 | Kể các bước | `OrderService` | `ConfirmOrderInteractor` | `ConfirmOrderService` | `DefaultOrderApplicationService` |
-| Đưa kết quả ra | trả về | `ConfirmOrderPresenter` | trả về | trả về |
+| Dữ liệu đi vào lõi | ba tham số rời | `ConfirmOrderInput` | `ConfirmOrderCommand` | `ConfirmOrderCommand` |
+| Dữ liệu đơn ra khỏi lõi | `OrderResponse` | `OrderOutput` | `OrderView` | `OrderView` |
+| Cửa trả kết quả | không có | `ConfirmOrderOutputBoundary` | không có, trả về thẳng | không có, trả về thẳng |
+| Trình bày kết quả | controller | `ConfirmOrderPresenter` | controller | controller |
 
 Phía ra, đường tới database và cổng thanh toán:
 
@@ -845,14 +887,17 @@ Phía ra, đường tới database và cổng thanh toán:
 | Cửa ra tới thanh toán | không có | `PaymentGateway` | `PaymentPort` | `PaymentService` |
 | Adapter cho thanh toán | `FakePaymentClient` | `FakePaymentGateway` | `FakePaymentAdapter` | `FakePaymentService` |
 
-Để ý cột N-Layer: ba ô "không có" đều là các cửa. Đó là khác biệt lớn nhất giữa N-Layer và ba kiến trúc kia, hơn mọi chuyện
+Coi chừng hai tên gần như trùng nhau: `JpaOrderRepository` là adapter của Onion, còn `OrderJpaRepository` là interface của
+Spring Data mà adapter bên Clean và Hexagonal dùng ở bên trong.
+
+Để ý cột N-Layer: các ô "không có" đều là các cửa. Đó là khác biệt lớn nhất giữa N-Layer và ba kiến trúc kia, hơn mọi chuyện
 tên gọi. (Ô "Adapter cho database" của N-Layer cũng chỉ là gần đúng: `OrderJpaRepository` không dịch gì, vì service dùng
 thẳng entity của JPA.)
 
 Bây giờ thử lấy tay che cột đầu, nhìn một hàng bất kỳ và nói xem đó là vai gì. Làm được thì bạn đã sẵn sàng cho phần V. Bảng
 này sẽ quay lại ở các chương 25 tới 32.
 
-Phần II kết thúc ở đây. Tám chương vừa rồi trả lời câu hỏi *code đặt ở đâu, ai được gọi ai*. Còn một câu hỏi lớn chưa đụng
+Phần II kết thúc ở đây. Năm chương của phần này trả lời câu hỏi *code đặt ở đâu, ai được gọi ai*. Còn một câu hỏi lớn chưa đụng
 tới: *một "đơn hàng" thật ra là gì, và ai có quyền trả lời câu đó?* Không kiến trúc nào trả lời giúp bạn. Đó là việc của phần III.
 
 ## Lỗi hay gặp
@@ -860,7 +905,7 @@ tới: *một "đơn hàng" thật ra là gì, và ai có quyền trả lời c�
 | Lỗi | Hậu quả | Cách đúng |
 |-----|---------|-----------|
 | Học thuộc tên thay vì vai | Sang dự án khác, tên khác là lạc | Hỏi: nó kể bước, là cửa, là người dịch, hay là người trình bày? |
-| Mọi class đều phải có interface | Gấp đôi số file, không được gì | Cửa ra thì bắt buộc. Cửa vào thì tuỳ. Trong lõi gọi nhau thì không cần |
+| Mọi class đều phải có interface | Gấp đôi số file, không được gì | Cần ở cửa ra, khi muốn lõi đứng riêng. Cửa vào thì tuỳ. Trong lõi gọi nhau thì không cần |
 | Đặt quy tắc vào adapter | Đổi công nghệ là mất quy tắc | Adapter chỉ dịch. Thấy `if` về nghiệp vụ trong đó thì chuyển vào lõi |
 | Để mã lỗi của hệ thống ngoài lọt vào lõi | `"51"` nằm rải khắp nơi | Đổi sang lời của mình ngay ở cửa |
 | Trả entity ra làm JSON | Lộ dữ liệu, đổi tên field là vỡ API | Có DTO ở API |
@@ -878,7 +923,7 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
    package trong cùng một module, cùng một nhóm sửa; (c) file CSV gửi cho kế toán mỗi tối; (d) màn hình tổng hợp lấy tên khách từ
    chỗ này, tổng tiền từ chỗ kia.
 3. **Người trình bày thứ hai.** Ở `clean/without-ddd`, trong package `adapters.web`, viết `ReceiptPresenter` cho ra một câu chữ thay
-   vì JSON: `Đơn ORD-1 đã xác nhận, tổng 400.000đ`, hoặc `Đơn ORD-1 chưa thanh toán được: ...`. Viết test cho nó, không cần Spring.
+   vì JSON: `Đơn ORD-1 đã xác nhận, tổng 400.000đ`, hoặc `Đơn ORD-1 chưa thanh toán được: ...`. Viết test cho nó, không cần Spring: đặt test cùng package vì presenter không `public`, còn cách dựng một `OrderOutput` thì xem trong `PresenterPerRequestTest`. Chạy bằng `./gradlew :clean:without-ddd:interface-adapters:test --tests '*ReceiptPresenterTest*'`.
    Bạn có phải sửa gì trong `use-cases` không? Thử xoá method `paymentDeclined` xem chuyện gì xảy ra.
 4. **Dòng chép bị quên.** Trong `OrderMapper` của `clean/without-ddd`, xoá dòng
    `entity.paymentReference = order.getPaymentReference();`. Chạy `./gradlew -p clean/without-ddd check --continue`. Rồi viết thêm
@@ -896,7 +941,6 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 
 ## Đọc thêm
 
-- Chương 9 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến lược, bản ngắn](khai-niem/5-ddd-chien-luoc.md).
 - Alistair Cockburn, [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/), 2005. Chữ *port* và *adapter* bắt đầu từ
   đây.
 - Jeffrey Palermo, [The Onion Architecture, phần 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/), 2008. Ngắn, có hình các

@@ -144,7 +144,7 @@ Số đo trong repo hôm nay, chỉ tính hai module lõi `entities` và `use-ca
 
 | | Không DDD | Có DDD |
 |---|-----------|--------|
-| Dòng gọi `getStatus()` và `setStatus()` trong use case | 12 và 5 | 0 và 0 |
+| Dòng gọi `getStatus()` và `setStatus()` trong use case (không tính chỗ chép ra để xem) | 11 và 5 | 0 và 0 |
 | Test luật "tối đa 10.000" | Cần dựng cửa hàng giả với các kho dữ liệu trong bộ nhớ | Chỉ cần một object `Order` |
 | Số dòng `entities` | 410 | 696 |
 | Số dòng `use-cases` | 1.252 | 1.261 |
