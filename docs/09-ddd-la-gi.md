@@ -343,7 +343,7 @@ Trả lời tám câu, mỗi câu "có" được 1 điểm:
 | Điểm | Mức | Làm gì |
 |------|-----|--------|
 | 0-2 | Chưa cần | Viết thẳng, kiểu Transaction Script ở chương 3 là đủ |
-| 3-5 | Dùng một phần | Ngôn ngữ chung cho cả dự án. Viết model kỹ cho một hai thứ có quy tắc, phần còn lại viết đơn giản |
+| 3-5 | Dùng một phần | Dùng ngôn ngữ chung khi nói và khi đặt tên. Viết model kỹ cho một hai thứ có quy tắc, phần còn lại viết đơn giản |
 | 6-8 | Nên dùng | Cả hai nửa, bắt đầu từ nửa chiến lược |
 
 Thang này do tác giả tự đặt, để có chỗ bắt đầu bàn bạc. Không có nghiên cứu nào đứng sau con số 3 hay số 6. Nếu điểm của bạn
