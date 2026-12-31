@@ -91,6 +91,28 @@ class RenderTest(unittest.TestCase):
                 pages = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout.split("\f")
                 self.assertTrue(any(intro in page and "echo mot" in page for page in pages))
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_short_table_is_not_split_between_two_pages(self):
+        table = "| Được | Ví dụ |\n|---|---|\n" + "".join(f"| y{i} | hangngan{i} |\n" for i in range(1, 6))
+
+        split = []
+        for lines in range(20, 46, 2):
+            path = self.render("pdf", "Một đoạn văn.\n\n" * lines + table)
+            pages = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout.split("\f")
+            if not any(all(f"hangngan{i}" in page for i in range(1, 6)) for page in pages):
+                split.append(lines)
+        self.assertEqual([], split, "bảng bị cắt đôi khi đứng sau chừng này đoạn văn")
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_long_table_may_continue_on_the_next_page(self):
+        table = "| Từ | Nghĩa |\n|---|---|\n" + "".join(f"| t{i} | hangdai{i} |\n" for i in range(1, 61))
+
+        path = self.render("pdf", table)
+        pages = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout.split("\f")
+
+        self.assertGreater(len([page for page in pages if "hangdai" in page]), 1)
+        self.assertTrue(any("hangdai60" in page for page in pages), "không mất dòng nào")
+
     def test_diagram_is_an_image_in_every_format(self):
         diagram = "```mermaid\nflowchart LR\n    A[Khách] --> B[Đơn hàng]\n```\n"
 

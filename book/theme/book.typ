@@ -48,7 +48,7 @@
 // Link có màu, để biết chỗ nào bấm được. Trong mục lục thì cả dòng là link nên để chữ đen.
 #show link: set text(fill: rgb("#1f5a96"))
 
-// Bảng: kẻ đủ dọc ngang, dòng tiêu đề có nền, chữ canh trái, được ngắt qua trang.
+// Bảng: kẻ đủ dọc ngang, dòng tiêu đề có nền, chữ canh trái.
 #set table(
   inset: 6pt,
   stroke: 0.5pt + luma(160),
@@ -58,7 +58,19 @@
 #show table.cell: set text(size: 10pt)
 #show table.cell.where(y: 0): strong
 #set table.cell(breakable: false)
+// Bảng từ bảy dòng trở lên thì được ngắt qua trang. Bảng ngắn thì không: cắt đôi là người đọc phải lật qua lật lại.
+#let table-rows(it) = {
+  if it.func() == table {
+    let columns = if type(it.columns) == int { it.columns } else { it.columns.len() }
+    it.children.filter(child => child.func() == table.cell).len() / columns
+  } else if it.has("body") {
+    table-rows(it.body)
+  } else if it.has("children") {
+    it.children.map(table-rows).sum(default: 0)
+  } else { 0 }
+}
 #show figure.where(kind: table): set block(breakable: true)
+#show figure.where(kind: table): it => block(width: 100%, breakable: table-rows(it) >= 7, it)
 // Tên class, tên method dài: cho xuống dòng sau dấu câu. Trong ô bảng hẹp thì cả trước chữ hoa và sau dấu
 // mở ngoặc của code, để không tràn sang ô bên cạnh.
 #show raw.where(block: false): code => {
