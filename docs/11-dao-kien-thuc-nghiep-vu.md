@@ -655,8 +655,6 @@ Cuốn sổ của bạn bây giờ đầy những từ mới: đơn nháp, giữ
 
 ## Đọc thêm
 
-- Chương 12 đang được viết. Trong lúc chờ, bạn có thể đọc tiếp [phần DDD chiến lược, bản
-  ngắn](khai-niem/5-ddd-chien-luoc.md), từ S4.
 - Alberto Brandolini, [Introducing Event Storming](https://ziobrando.blogspot.com/2013/11/introducing-event-storming.html),
   2013. Bài đầu tiên. Nhớ đọc dòng ghi thêm ở đầu bài.
 - DDD Crew, [EventStorming Glossary & Cheat Sheet](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet). Đủ các

@@ -481,3 +481,59 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Đánh dấu chỗ cãi nhau hoặc chưa ai biết. Không giải ngay để cả phòng còn đi tiếp hết quy trình; nhiều câu tự có lời giải khi thấy bức tranh đủ.
 4. Khi quy trình đã rõ và bạn sắp viết một tính năng nhỏ, cần chắc là mọi người hiểu quy tắc giống nhau.
 5. Được: kho chỉ phải nhớ một con số cho mỗi mặt hàng, và chừng đó đủ để không bán quá. Mất: nhìn vào kho không biết 2 cái đang giữ là của ai, phải đi xem đơn hàng.
+
+## Chương 12
+
+**Bài tập**
+
+1. Không có đáp án chung. Hai câu hỏi trong đề là để tự kiểm tra. Từ nào bỏ trống cột "không phải là" thì thường là từ bạn
+   chưa hiểu kỹ. Từ nào chưa ai ngoài nhóm lập trình từng nói (`Manager`, `Processor`, `Data`) thì hoặc là chữ kỹ thuật,
+   hoặc là một việc của nghiệp vụ đang mang sai tên.
+
+2. Một bộ tên dùng được:
+
+   | Người bán nói | Tên | Vì sao |
+   |---------------|-----|--------|
+   | xin trả | `requestReturn` | Mới là lời xin. Đặt là `returnOrder` thì nghe như đã trả xong |
+   | đồng ý | `approve` | Có từ ngược lại tự nhiên là `reject` |
+   | không nhận | `reject` | Không dùng `decline`: chữ đó đang chỉ việc thẻ bị từ chối |
+   | về tới kho | `receiveReturn` | **Dễ trùng.** `receive` đang là *nhập kho*, tức hàng mới từ xưởng |
+   | kiểm lại | `inspect` | Không dùng `check`, vì `check` việc gì cũng được |
+   | trả tiền | `refund` | Đã có trong code, cùng nghĩa, nên dùng lại đúng chữ đó |
+
+   Chỗ dễ trùng nhất là "về tới kho". Áo khách trả có thể bị rách, nên chưa chắc được cộng vào số bán được. Gọi thẳng `receive` là
+   trộn hai việc khác nhau, y như chuyện "trừ kho".
+
+3. `deduct`, nghĩa là *trừ đi*. Thủ kho không nói "trừ". Họ nói hàng *xuất*, hàng *rời kho*. Chữ "trừ" là chữ người bán dùng
+   ở chương 9, và nó đã gây ra cả câu chuyện. Đổi thì có thể chọn `dispatch` hoặc `issue` (chữ hay gặp trong phần mềm kho,
+   nghĩa là xuất kho). Có đáng đổi không? Chữ này chỉ nằm trong code, chưa ra API, nên đổi còn rẻ.
+
+4. Một luật bắt được `updateStatus`:
+
+   <!-- minh hoạ -->
+   ```java
+   @ArchTest
+   static final ArchRule entities_have_no_disguised_setters =
+           noMethods()
+                   .that()
+                   .areDeclaredInClassesThat()
+                   .resideInAnyPackage(ENTITIES)
+                   .should()
+                   .haveNameMatching("(set|update|change)[A-Z].*");
+   ```
+
+   `[A-Z]` đòi phải có một chữ hoa theo sau, nên method tên đúng một chữ `change` của `StockItem` được bỏ qua. Luật này pass trên
+   code gốc và fail khi có `updateStatus`. Nhưng `modifyStatus` vẫn lọt. Luật so chữ thì luôn có đường vòng; nó chỉ nhắc được
+   người vô ý, không cản được người cố ý.
+
+**Tự kiểm tra**
+
+1. *Chung* cho mọi người và *bám vào model*. Thiếu nửa đầu thì mỗi lần nói chuyện là một lần dịch. Thiếu nửa sau thì chỉ có một
+   từ điển mà code không biết tới.
+2. Người bán nghe hiểu nên bắt lỗi giúp được. Và mã thanh toán nằm ngay trong tham số nên không quên được, còn với hai dòng
+   `set...` thì quên dòng sau cũng không ai nhắc.
+3. Test kiểm tra code *làm gì*, không kiểm tra code *nói gì*. Ngôn ngữ hỏng thì chương trình vẫn chạy đúng, nên chỉ con người
+   mới phát hiện được.
+4. Không. Hai nghĩa trong cùng một vùng thì là lỗi. Hai nghĩa ở hai vùng thì bình thường: "sản phẩm" của kho và của bán hàng.
+5. Hỏi lại: "bị treo" là lúc nào? Chờ thu tiền, thiếu hàng, hay cổng thanh toán không trả lời? Nếu nó trùng với một từ đã có thì
+   thống nhất dùng một từ. Nếu nó là một tình huống thật chưa có tên thì thêm từ đó vào bảng, rồi vào model.

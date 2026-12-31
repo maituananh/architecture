@@ -181,11 +181,17 @@ public interface PaymentGateway {
 
 Repo đã cân nhắc ba cách trước khi chọn cách này:
 
-| Phương án | Được | Mất | Chọn? |
-|-----------|------|-----|-------|
-| Phần nào cũng model kỹ | Một kiểu viết cho cả dự án | Trang nhập sản phẩm cũng phải qua đủ thứ class | Không |
-| Phần nào cũng chỉ là dữ liệu với getter, setter | Viết nhanh, ai cũng quen | Quy tắc của đơn nằm rải trong các use case, như chương 4 đã thấy | Không |
-| Mỗi loại một mức | Công sức nằm đúng chỗ | Ba kiểu viết trong một dự án | **Có** |
+**Cách 1. Phần nào cũng model kỹ.** Không chọn.
+- **Được:** một kiểu viết cho cả dự án.
+- **Mất:** trang nhập sản phẩm cũng phải qua đủ thứ class.
+
+**Cách 2. Phần nào cũng chỉ là dữ liệu với getter, setter.** Không chọn.
+- **Được:** viết nhanh, ai cũng quen.
+- **Mất:** quy tắc của đơn nằm rải trong các use case, như chương 4 đã thấy.
+
+**Cách 3. Mỗi loại một mức.** Repo chọn cách này.
+- **Được:** công sức nằm đúng chỗ.
+- **Mất:** ba kiểu viết trong một dự án.
 
 ### Được gì, mất gì
 

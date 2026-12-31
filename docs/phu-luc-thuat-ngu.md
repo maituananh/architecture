@@ -3,6 +3,9 @@
 Bổ sung dần theo từng chương. Cột đầu là cách sách này gọi; từ nào giới lập trình quen dùng tiếng Anh thì
 sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần đầu.
 
+Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) và tên của chúng trong code có bảng riêng ở
+[chương 12, mục 2](12-ubiquitous-language.md#2-bảng-từ-của-cửa-hàng).
+
 | Trong sách | Tiếng Anh | Nghĩa ngắn gọn | Chương |
 |------------|-----------|----------------|--------|
 | ADR | Architecture Decision Record | Một trang ngắn ghi một quyết định và lý do | 1 |
@@ -91,3 +94,6 @@ sách giữ nguyên tiếng Anh. Cột cuối là chương giải thích lần �
 | sự kiện bản lề | pivotal event | Sự kiện mà qua đó câu chuyện sang giai đoạn khác, người khác vào việc | 11 |
 | Domain Storytelling | Domain Storytelling | Cách vẽ lại lời kể: ai, làm gì, với cái gì, cùng ai | 11 |
 | Example Mapping | Example Mapping | Buổi khoảng 25 phút, xếp quy tắc, ví dụ và câu hỏi của một tính năng bằng thẻ màu | 11 |
+| ngôn ngữ chung | ubiquitous language | Một bộ từ mà cả nhóm và code cùng dùng, mỗi từ chỉ đúng một thứ trong model | 12 |
+| bảng từ | glossary | Bản ghi của ngôn ngữ chung: từ, tên trong code, nghĩa, và nó *không* là gì | 12 |
+| tên nói ý định | intention-revealing name | Tên nói việc muốn làm (`confirm`), không nói cách làm (`setStatus`) | 12 |
