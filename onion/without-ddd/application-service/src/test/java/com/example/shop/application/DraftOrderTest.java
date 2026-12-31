@@ -69,7 +69,8 @@ class DraftOrderTest {
     @Test
     @DisplayName("R4: Một dòng được tối đa 10.000, tính cả phần cộng dồn")
     void acceptsQuantityUpToLimit() {
-        shop.product("AO", 200_000);
+        // Đơn giá nhỏ để 10.000 cái không chạm trần tổng tiền 100.000.000đ.
+        shop.product("AO", 1_000);
         String orderNumber = shop.draftOrderWith("AO", 9_999);
 
         assertThat(shop.addLine(orderNumber, "AO", 1).lines().getFirst().quantity())
@@ -79,7 +80,8 @@ class DraftOrderTest {
     @Test
     @DisplayName("R4: Vượt 10.000 hoặc dưới 1 thì bị từ chối và đơn không đổi")
     void rejectsQuantityOutOfRange() {
-        shop.product("AO", 200_000);
+        // Đơn giá nhỏ để 10.000 cái không chạm trần tổng tiền 100.000.000đ.
+        shop.product("AO", 1_000);
         String orderNumber = shop.draftOrderWith("AO", 9_999);
 
         for (int quantity : new int[] {2, 0, -1, Integer.MAX_VALUE}) {

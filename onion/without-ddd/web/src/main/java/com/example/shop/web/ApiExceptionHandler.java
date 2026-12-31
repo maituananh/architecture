@@ -12,6 +12,7 @@ import com.example.shop.domain.model.exception.OrderNotFoundException;
 import com.example.shop.domain.model.exception.ProductAlreadyExistsException;
 import com.example.shop.domain.model.exception.ProductDiscontinuedException;
 import com.example.shop.domain.model.exception.ProductNotFoundException;
+import com.example.shop.domain.model.exception.OrderTotalLimitExceededException;
 import com.example.shop.domain.model.exception.QuantityLimitExceededException;
 import com.example.shop.domain.model.exception.ShopException;
 import java.net.URI;
@@ -96,6 +97,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case ProductDiscontinuedException e -> ErrorCode.PRODUCT_DISCONTINUED;
             case ProductNotFoundException e -> ErrorCode.PRODUCT_NOT_FOUND;
             case QuantityLimitExceededException e -> ErrorCode.QUANTITY_LIMIT_EXCEEDED;
+            case OrderTotalLimitExceededException e -> ErrorCode.ORDER_TOTAL_LIMIT_EXCEEDED;
         };
     }
 

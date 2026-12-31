@@ -15,6 +15,7 @@ import com.example.shop.domain.model.exception.OrderNotEditableException;
 import com.example.shop.domain.model.exception.OrderNotFoundException;
 import com.example.shop.domain.model.exception.ProductDiscontinuedException;
 import com.example.shop.domain.model.exception.ProductNotFoundException;
+import com.example.shop.domain.model.exception.OrderTotalLimitExceededException;
 import com.example.shop.domain.model.exception.QuantityLimitExceededException;
 import com.example.shop.domain.service.OrderNumberGenerator;
 import com.example.shop.domain.service.OrderRepository;
@@ -37,6 +38,7 @@ import java.util.Optional;
 public class DefaultOrderApplicationService implements OrderApplicationService {
 
     private static final int MAX_QUANTITY_PER_LINE = 10_000;
+    private static final long MAX_ORDER_TOTAL = 100_000_000;
 
     private final OrderRepository orders;
     private final ProductRepository products;
@@ -123,6 +125,9 @@ public class DefaultOrderApplicationService implements OrderApplicationService {
                                     command.quantity()));
         }
         OrderTotals.recalculate(order);
+        if (order.getTotal() > MAX_ORDER_TOTAL) {
+            throw new OrderTotalLimitExceededException(MAX_ORDER_TOTAL);
+        }
         orders.save(order);
         return OrderView.from(order);
     }
