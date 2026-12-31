@@ -342,8 +342,6 @@ chạy đua chứng minh được là *có* lỗi, không chứng minh được 
 
 ## Đọc thêm
 
-- Chương 22 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md), từ
-  mục T11 (Domain Service).
 - [ADR 006](adr/006-khoa-va-idempotency.md): quyết định khoá của repo và phần còn hở.
 - Martin Fowler, [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html) và
   [Pessimistic Offline Lock](https://martinfowler.com/eaaCatalog/pessimisticOfflineLock.html). Hai mẫu này nói về xung đột giữa

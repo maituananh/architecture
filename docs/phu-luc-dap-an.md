@@ -1164,3 +1164,38 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 3. Vì phát hiện muộn thì đã thu tiền.
 4. Khi mọi cột của bảng đơn đứng yên, ví dụ đổi món này lấy món khác cùng giá.
 5. Mọi người khoá theo cùng một thứ tự.
+
+## Chương 22
+
+**Bài tập**
+
+1. Cần một cách tìm (chẳng hạn `findDraftsCreatedBefore(Instant)`) và một cách xoá **cả aggregate** (`remove(Order)`), dòng đi
+   theo đơn. Không có `deleteLine` vì dòng chỉ đổi qua `Order`. Đơn đã bị từ chối thẻ không còn là đơn nháp, và còn bản ghi
+   `payment_attempts` trỏ tới, nên đừng gộp vào việc dọn này.
+
+2. Không phải `OrderGateway`. Đây là câu hỏi đọc: thêm vào `OrderSummaryGateway`, hoặc một interface đọc mới, trả số liệu chứ
+   không trả aggregate.
+
+3. Sửa `save` của fake:
+
+   <!-- minh hoạ -->
+   ```java
+   if (rows.putIfAbsent(attempt.idempotencyKey(), attempt) != null) {
+       throw new ConcurrentModificationException("Key đã được dùng.", null);
+   }
+   ```
+
+   Test: lưu hai bản ghi cùng key nhưng khác đơn, mong lần thứ hai ném `ConcurrentModificationException`. Tác giả chạy lại:
+   8 test cũ và test mới đều pass.
+
+4. Trong `Order`: bỏ `final` ở class và ở các trường, thêm constructor không tham số, thêm annotation. `OrderLine` không còn là
+   `record`, cần khoá riêng và tham chiếu ngược về đơn. Các value object phải được khai là phần nhúng hoặc viết bộ chuyển đổi.
+   File build của `entities` phải thêm thư viện JPA, và `verifyCoreIsPure` sẽ báo lỗi cho tới khi bạn bỏ luật đó.
+
+**Tự kiểm tra**
+
+1. Ai đặt interface và tên method nói bằng từ của ai: repository thuộc lõi và nói bằng từ nghiệp vụ.
+2. Vì dòng chỉ được đổi qua `Order`.
+3. Số phiên bản phải đi theo object ra khỏi repository rồi quay về.
+4. Vì chỉ cần vài cột, dựng cả aggregate thì phí.
+5. Nếu không, quên gọi `save` mà test vẫn xanh.

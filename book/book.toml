@@ -47,6 +47,7 @@ chapters = [
     "docs/19-aggregate.md",
     "docs/20-ranh-gioi-aggregate.md",
     "docs/21-nhieu-nguoi-cung-luc.md",
+    "docs/22-repository.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code
@@ -77,6 +78,7 @@ chapters = [
     "docs/adr/004-transaction.md",
     "docs/adr/005-dependency-injection.md",
     "docs/adr/006-khoa-va-idempotency.md",
+    "docs/adr/007-tach-jpa-entity.md",
     "docs/adr/008-ranh-gioi-context.md",
     "docs/adr/009-ranh-gioi-aggregate.md",
     "docs/adr/010-shared-kernel.md",

@@ -133,3 +133,5 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | ranh giới nhất quán | consistency boundary | Phạm vi mà luật phải đúng ngay trong một transaction | 20 |
 | mức cô lập | isolation level | Mức database che các transaction đang chạy khỏi nhau | 20 |
 | mất cập nhật | lost update | Người ghi sau đè mất việc của người ghi trước | 21 |
+| DAO | Data Access Object | Class gom các câu truy vấn, thường theo từng bảng | 22 |
+| Persistence Ignorance | Persistence Ignorance | Model không chứa dấu vết của việc lưu trữ | 22 |
