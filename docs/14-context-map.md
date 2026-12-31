@@ -953,6 +953,5 @@ nằm rải trong service. Làm sao để chính `Order` biết giữ luật c�
 
 ## Đọc thêm
 
-- Chương 15 đang được viết. Trong lúc chờ, bạn có thể đọc [phần DDD chiến thuật, bản ngắn](khai-niem/6-ddd-chien-thuat.md).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, phần Context Mapping. Mỗi kiểu nửa trang.
 - DDD Crew, [Context Mapping](https://github.com/ddd-crew/context-mapping). Có bảng tóm tắt một trang để dán tường.

@@ -726,3 +726,98 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    mình, tốn một lớp dịch nhưng từ lạ dừng ở đó.
 4. Y hệt một nghĩa ở cả hai vùng không? Gần như không bao giờ đổi không? Lần tới phải đổi, hai bên có chịu ngồi lại không?
 5. Giữ hàng thì phải có câu trả lời mới được xác nhận đơn. Cộng điểm thì không: điểm có lỗi, đơn vẫn phải bán được.
+
+## Chương 15
+
+**Bài tập**
+
+1. Trong `Product` (bỏ `setName`, `setPrice`, `setDiscontinued`):
+
+   <!-- minh hoạ -->
+   ```java
+   public void changeDetails(String newName, long newPrice) {
+       if (discontinued) {
+           throw new BusinessException(
+                   ErrorCode.PRODUCT_DISCONTINUED, "Sản phẩm " + sku + " đã ngừng bán.");
+       }
+       name = newName;
+       price = newPrice;
+   }
+
+   public void discontinue() {
+       discontinued = true;
+   }
+   ```
+
+   `ProductService.update` còn lại `product.changeDetails(request.name(), request.price())`, còn `discontinue` gọi
+   `findProduct(sku).discontinue()`. Ngừng bán hai lần vẫn không lỗi, như trước.
+
+2. Test dùng mock, không cần database:
+
+   <!-- minh hoạ -->
+   ```java
+   @ExtendWith(MockitoExtension.class)
+   class OrderServiceGuardTest {
+
+       @Mock OrderJpaRepository orders;
+       @Mock ProductJpaRepository products;
+       @Mock PaymentAttemptJpaRepository paymentAttempts;
+       @Mock InventoryService inventoryService;
+       @Mock FakePaymentClient paymentClient;
+       @InjectMocks OrderService service;
+
+       @Test
+       void confirmedOrderIsNotChargedAgain() {
+           Order order = Order.createDraft("ORD-1", "an@example.com", null, Instant.now());
+           order.addLine("AO-THUN", "Áo thun", 200_000, 2);
+           order.confirm("da-thu-tien");
+           when(orders.findForUpdate("ORD-1")).thenReturn(Optional.of(order));
+
+           Throwable error = catchThrowable(() -> service.confirm("ORD-1", "key-moi", "tok_ok"));
+
+           verifyNoInteractions(paymentClient);
+           assertThat(error).isInstanceOf(BusinessException.class);
+       }
+   }
+   ```
+
+   Xoá lời kiểm trong service thì test đỏ ở dòng `verifyNoInteractions`: cổng thanh toán đã bị gọi. Tác giả chạy lại: có lời
+   kiểm thì pass, không có thì fail. Contract test không bắt được việc này vì nó chỉ nhìn câu trả lời và dữ liệu, không nhìn
+   cổng thanh toán.
+
+3. | Luật | Ai giữ được | Vì sao |
+   |------|-------------|--------|
+   | Tối đa 5 cuốn | Object "người mượn" hoặc "phiếu mượn đang mở" | Nó đếm được số sách đang mượn của một người |
+   | Có người đặt trước thì không gia hạn | Ở ngoài, trừ khi object "cuốn sách" biết hàng đợi đặt | Cần dữ liệu về người khác |
+   | ISBN không trùng | Ràng buộc của database | Phải nhìn mọi bản ghi, không object nào đủ dữ liệu |
+   | Phạt theo số ngày trễ | Object "lượt mượn" tính được | Nó có ngày hẹn và ngày trả |
+
+4. Ba test: đổi 2 thành 5 thì tổng là 1.000.000; đổi thành 10.001 thì bị chặn và tổng giữ 400.000; đơn đã `confirm` thì
+   ném lỗi. Khi thân method còn trống, cả ba đều fail. Test đầu cần có, vì một method chỉ biết ném lỗi cũng qua được hai test
+   sau.
+
+   <!-- minh hoạ -->
+   ```java
+   public void changeQuantity(String sku, int quantity) {
+       ensureEditable();
+       if (quantity < 1 || quantity > MAX_QUANTITY_PER_LINE) {
+           throw new BusinessException(
+                   ErrorCode.QUANTITY_LIMIT_EXCEEDED,
+                   "Số lượng mỗi dòng từ 1 đến " + MAX_QUANTITY_PER_LINE + ".");
+       }
+       OrderLine line = findLine(sku).orElseThrow(/* ORDER_LINE_NOT_FOUND */);
+       line.changeQuantity(quantity);
+       recalculateTotal();
+   }
+   ```
+
+**Tự kiểm tra**
+
+1. Class chỉ có dữ liệu, luật ở nơi khác. Hậu quả: có đường sửa đơn đi vòng luật, ví dụ đơn đã xác nhận bị đổi số lượng mà
+   tổng không đổi.
+2. Không. Nó chỉ chứng minh những điều có test không đổi. Ví dụ xoá lời `ensureCanBeConfirmed()` trong service: 78 test
+   vẫn xanh, nhưng đơn đã xác nhận bị thu tiền thêm lần nữa.
+3. `confirm` khi chưa thu tiền; `ship` mà quên trừ kho; `cancel` mà quên trả hàng, hoàn tiền; code cùng package; dữ liệu
+   Hibernate đọc lên.
+4. `Order` không có số tồn kho; kho mới có, nên `StockItem` và service kho giữ.
+5. Không. Model dày làm được trong N-Layer. DDD cho thêm tên gọi và ranh giới.

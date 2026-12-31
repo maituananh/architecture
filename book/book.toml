@@ -35,6 +35,7 @@ chapters = [
     "docs/12-ubiquitous-language.md",
     "docs/13-bounded-context.md",
     "docs/14-context-map.md",
+    "docs/15-model-biet-giu-luat.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

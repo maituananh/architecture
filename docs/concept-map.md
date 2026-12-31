@@ -86,6 +86,8 @@ trong phần đó, tra nhanh ở [bảng tra cứu](khai-niem/tra-cuu.md).
 
 | Khái niệm | Mã | Class mẫu | Test |
 |-----------|----|-----------|------|
+| Anemic và Rich Domain Model | T1, [chương 15](15-model-biet-giu-luat.md#1-anemic-và-rich-domain-model) | [Order](../n-layer/src/main/java/com/example/shop/entity/Order.java) (thiếu máu), [Order](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java) (dày) | [OrderTest](../clean/with-ddd/entities/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
+| Tell, Don't Ask | T18, [chương 15](15-model-biet-giu-luat.md#3-tell-dont-ask) | [Order](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java) (`isPaidAndNotShipped`) | [OrderTest](../clean/with-ddd/entities/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Value Object | T2 | [Money](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Money.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Entity, Factory | T5, T10 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |
 | Aggregate, Invariant | T6, T8 | [Order](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java) | [OrderTest](../hexagonal/with-ddd/domain/src/test/java/com/example/shop/ordering/domain/OrderTest.java) |

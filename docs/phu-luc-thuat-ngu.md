@@ -114,3 +114,6 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | Separate Ways | Separate Ways | Không nối hai vùng, vì nối tốn hơn cái nó đem lại | 14 |
 | Big Ball of Mud | Big Ball of Mud | Cụm code lộn xộn không vẽ được ranh giới bên trong; khoanh lại và đứng ngoài | 14 |
 | báo tin | event notification | Phát một tờ tin rồi đi tiếp, không chờ trả lời và không biết ai nghe | 14 |
+| model thiếu máu | anemic domain model | Class chỉ giữ dữ liệu, còn luật về dữ liệu đó nằm ở nơi khác | 15 |
+| model dày | rich domain model | Class vừa giữ dữ liệu vừa tự canh luật của dữ liệu đó | 15 |
+| bảo, đừng hỏi | Tell, Don't Ask | Bảo object làm việc, không lấy dữ liệu ra rồi quyết thay nó | 15 |
