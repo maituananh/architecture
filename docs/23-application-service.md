@@ -376,6 +376,7 @@ quay lại chuyện này.
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: xác nhận đơn ([Clean](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/ConfirmOrderInteractor.java), [Hexagonal](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/ConfirmOrderService.java), [Onion](../onion/with-ddd/application-service/src/main/java/com/example/shop/ordering/application/DefaultOrderApplicationService.java)).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf), 2015, mục
   *Layered Architecture* và *Services* (CC BY 4.0).
 - HikariCP, [bảng cấu hình](https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby), mục

@@ -442,6 +442,7 @@ Mẫu trống để bạn chép:
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: `StockItem` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/inventory/domain/StockItem.java)).
 - Vaughn Vernon, *Effective Aggregate Design*,
   [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf),
   [phần 2](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf),

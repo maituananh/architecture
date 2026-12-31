@@ -309,6 +309,7 @@ thì mỗi người mua áo phải khoá cả sản phẩm lẫn lịch sử bá
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: `Order` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/ordering/domain/Order.java)); `OrderLine` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/OrderLine.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/OrderLine.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/ordering/domain/OrderLine.java)).
 - Martin Fowler, [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html), 2013.
 - Vaughn Vernon, *Effective Aggregate Design*,
   [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf) và

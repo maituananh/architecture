@@ -17,11 +17,11 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B33, chương 29 (Onion). B08 đến B32 (chương 6 đến 28, code bài phòng khám, bốn thử nghiệm) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
+**Đang làm:** B34, chương 30 (Onion có và không DDD). B08 đến B33 (chương 6 đến 29, code bài phòng khám, bốn thử nghiệm) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
 tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B34, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B35, theo [bảng theo dõi](plans/ebook/README.md).
 
 ## Chờ người dùng quyết
 Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa thêm test vì `PLAN.md` chốt 67 mã.
@@ -37,7 +37,8 @@ trong `ConfirmOrderInteractor` thì mọi test vẫn xanh, mà đơn đã xác n
 này ở các bản `with-ddd`.
 
 Cùng hai chỗ hổng đó có ở `hexagonal/with-ddd` (chạy thật khi chuẩn bị chương 28): xoá `ensureCanBeConfirmed()` thì `check`
-xanh mà thu 400.000đ hai lần; xoá `ensureEditable()` cũng xanh, chỉ sai mã lỗi.
+xanh mà thu 400.000đ hai lần; xoá `ensureEditable()` cũng xanh, chỉ sai mã lỗi. `onion/with-ddd` cũng vậy (chạy thật khi viết
+chương 30): lỗ này có ở cả ba bản `with-ddd`.
 
 Ở `hexagonal/without-ddd`, `OrderController` tiêm thẳng được `OrderRepository` mà cả build vẫn xanh. `clean` có luật
 `controllers_do_not_call_gateways`, `hexagonal` không có luật tương ứng. Chưa thêm; chương 27 nói rõ chỗ này.

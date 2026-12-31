@@ -427,5 +427,6 @@ không đạt sẽ làm đơn đó không mở được nữa. Thêm luật cho 
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: `Money` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/sharedkernel/Money.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Money.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/sharedkernel/Money.java)); `Quantity` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/sharedkernel/Quantity.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Quantity.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/sharedkernel/Quantity.java)).
 - Martin Fowler, [ValueObject](https://martinfowler.com/bliki/ValueObject.html), 2016.
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Value Objects.

@@ -474,5 +474,6 @@ có test nào đi tới được câu `if` trong `change()`, tức qua `release`
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: `Order` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/ordering/domain/Order.java)); `Quantity` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/sharedkernel/Quantity.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Quantity.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/sharedkernel/Quantity.java)).
 - Vladimir Khorikov, [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/), 2021.
 - Microsoft, [Designing validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations).

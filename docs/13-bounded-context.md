@@ -623,6 +623,7 @@ quan hệ có một cái giá riêng. Đó là chương 14.
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: thêm dòng vào đơn ([Clean](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/interactor/AddOrderLineInteractor.java), [Hexagonal](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/service/AddOrderLineService.java), [Onion](../onion/with-ddd/application-service/src/main/java/com/example/shop/ordering/application/DefaultOrderApplicationService.java)).
 - Martin Fowler, [BoundedContext](https://martinfowler.com/bliki/BoundedContext.html), 2014. Ngắn, có chuyện cái đồng hồ điện.
 - Mathias Verraes, Rebecca Wirfs-Brock, [Splitting a Domain Across Multiple Bounded
   Contexts](https://verraes.net/2021/06/split-domain-across-bounded-contexts/), 2021. Vì sao một mảng có thể có nhiều vùng.

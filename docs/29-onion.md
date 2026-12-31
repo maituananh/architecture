@@ -41,7 +41,8 @@ flowchart TB
 Hình vẽ bằng khung lồng nhau thay cho vòng tròn. Luật duy nhất: code ở khung ngoài được nhắc tên code ở khung trong, không
 bao giờ ngược lại.
 
-Bốn tên này là chữ trên hình trong bài của Palermo. Ví dụ đời thường là củ hành: bóc lớp ngoài thì lớp trong còn nguyên,
+Tên ba vòng trong là chữ trên hình trong bài của Palermo; vòng ngoài trên hình đó ghi riêng *User Interface*,
+*Infrastructure*, *Tests*. Ví dụ đời thường là củ hành: bóc lớp ngoài thì lớp trong còn nguyên,
 bóc lớp trong thì lớp ngoài không còn chỗ đứng.
 
 Một điểm khác với chia lớp: ở Onion, vòng ngoài được gọi **thẳng** vào bất cứ vòng nào bên trong, không bắt đi lần lượt.
@@ -51,7 +52,7 @@ Một điểm khác với chia lớp: ở Onion, vòng ngoài được gọi **t
 | Chữ | Một câu | Trong repo |
 |-----|---------|------------|
 | Domain Model (vòng 1) | Object của nghiệp vụ, không biết gì về bên ngoài | `Order`, `Stock` |
-| Domain Services (vòng 2) | Những gì model cần từ kho lưu, viết thành interface | `OrderRepository` |
+| Domain Services (vòng 2) | Interface lưu, lấy và cấp mã cho object của model | `OrderRepository` |
 | Application Services (vòng 3) | Điều phối các use case | `DefaultOrderApplicationService` |
 | Vòng ngoài | Mọi thứ đụng công nghệ, và test | `OrderController`, `JpaOrderRepository` |
 | Application Core | Ba vòng trong gộp lại: biên dịch và chạy được không cần hạ tầng | Ba module đầu |
@@ -59,6 +60,14 @@ Một điểm khác với chia lớp: ở Onion, vòng ngoài được gọi **t
 Chữ *Domain Service* ở đây là tên **một vòng**.
 [Domain Service của DDD](khai-niem/6-ddd-chien-thuat.md#t11-domain-service-luật-không-thuộc-riêng-ai) là một loại object giữ
 quy tắc không thuộc về riêng object nào, học kỹ ở chương 34. Hai thứ cùng tên, khác nghĩa.
+
+**Interface nào vào vòng 2, interface nào vào vòng 3?** Quy tắc: vòng nào cần và hiểu được nó thì vòng đó viết.
+
+| Interface | Vòng | Vì |
+|-----------|------|----|
+| `OrderRepository`, `OrderNumberGenerator` | 2 | Nói hoàn toàn bằng chữ của model: lấy một đơn, cất một đơn, cấp mã đơn |
+| `PaymentService`, `TransactionRunner` | 3 | Thu tiền và transaction là việc của điều phối, model không biết |
+| `OrderSummaryQuery` | 3 | Trả `OrderSummary`, một dạng dữ liệu của vòng 3; vòng 2 không được nhắc tên nó |
 
 Interface lưu đơn nằm ở vòng trong, class hiện thực nằm ở vòng ngoài. Đó là
 [đảo chiều phụ thuộc](05-dao-chieu-phu-thuoc.md#1-đảo-chiều-phụ-thuộc-dependency-inversion), và Palermo nói kiến trúc này dựa
@@ -89,7 +98,7 @@ flowchart LR
 ```
 
 `application-service` khai báo `domain-service` bằng `api`, và `domain-service` khai báo `domain-model` bằng `api`, nên vòng
-ngoài thấy được cả ba vòng trong.
+ngoài thấy được cả ba vòng trong. Ba module đó là Application Core.
 
 | Module | Thấy được | Không thấy được |
 |--------|-----------|-----------------|
@@ -112,8 +121,11 @@ onionArchitecture()
         .applicationServices("com.example.shop.application..")
         .adapter("web", "com.example.shop.web..")
         .adapter("infrastructure", "com.example.shop.infrastructure..")
-        // ...
+        // Bootstrap lắp ráp mọi vòng, nên nó không thuộc vòng nào.
+        .ignoreDependency(resideInAPackage("com.example.shop.bootstrap.."), alwaysTrue());
 ```
+
+Khai `web` và `infrastructure` là hai `adapter` thì luật cũng cấm hai bên nhắc tên nhau.
 
 Và một luật chặt hơn Onion:
 
@@ -136,11 +148,14 @@ static final ArchRule web_does_not_call_repositories =
 |------|--------|---------|-----------|
 | Controller | `web` | `...Controller` | Spring |
 | Cửa vào | `application-service` | `...ApplicationService` | Controller |
-| Use case | `application-service` | `Default...ApplicationService` | Controller, qua cửa vào |
+| Use case, mỗi method một cái | `application-service` | `Default...ApplicationService` | Controller, qua cửa vào |
+| Dữ liệu vào, ra | `application-service` | `...Command`, `...Query`, `...View` | Controller, application service |
 | Việc ra ngoài không phải lưu | `application-service` | `PaymentService`, `TransactionRunner` | Application service |
 | Repository | `domain-service` | `...Repository` | Application service |
 | Model | `domain-model` | `Order`, `Stock` | Mọi vòng ngoài nó |
-| Hiện thực | `infrastructure` | `Jpa...Repository`, `Fake...Service` | Application service, qua interface |
+| Hiện thực | `infrastructure` | `Jpa...Repository`, `JpaOrderSummaryQuery`, `SequenceOrderNumberGenerator`, `FakePaymentService` | Application service, qua interface |
+| Hiện thực `TransactionRunner` | `bootstrap` | `SpringTransactionRunner` | Application service, qua interface |
+| Entity của JPA | `infrastructure` | `...JpaEntity`, `OrderMapper` | Chỉ class JPA |
 | Chỗ lắp ráp | `bootstrap` | `ApplicationServiceConfiguration` | Spring |
 
 ### Đặt cạnh Hexagonal
@@ -170,8 +185,10 @@ done
      16 web
 ```
 
-Domain bằng nhau, web bằng nhau, phần ngoài còn lại bằng nhau (`infrastructure` 18 là 17 cộng 1). Toàn bộ 16 file chênh lệch
-nằm ở lõi: 39 so với 7 cộng 16. Lý do là **cách gom use case**:
+Domain bằng nhau, web bằng nhau, `bootstrap` bằng nhau. `infrastructure` 18 file đúng bằng hai module
+`adapter-out-persistence` (17) và `adapter-out-payment` (1) cộng lại. Toàn bộ 16 file chênh lệch nằm ở phần use case:
+`application` của Hexagonal 39 file, còn `domain-service` (7) cộng `application-service` (16) là 23. Lý do là **cách gom use
+case**:
 
 | Việc | Hexagonal | Onion |
 |------|-----------|-------|
@@ -308,13 +325,15 @@ class JpaOrderRepository implements OrderRepository {
 }
 ```
 
-Phần thân giống `JpaOrderPersistenceAdapter` của Hexagonal. Khác ở tên và ở chỗ interface nằm: **một vòng sâu hơn**, dưới cả
-use case.
+`OrderSpringDataRepository` là interface của Spring Data, chỉ class này dùng; nó không phải `OrderRepository` của vòng 2.
+
+Phần thân giống `JpaOrderPersistenceAdapter` của Hexagonal. Khác ở tên và ở chỗ interface nằm: Hexagonal để nó cùng module
+với use case, Onion để nó **sâu hơn một module**.
 
 ### Ai lắp
 
 [ApplicationServiceConfiguration](../onion/without-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/ApplicationServiceConfiguration.java)
-tạo ba application service bằng `@Bean`: 78 dòng, so với 139 dòng của bản Hexagonal.
+tạo ba application service bằng `@Bean`: file 85 dòng, so với 139 dòng của bản Hexagonal.
 
 ## 9. Thử phá
 
@@ -342,6 +361,9 @@ Circular dependency between the following tasks:
 \--- :onion:without-ddd:domain-service:compileJava
      \--- :onion:without-ddd:domain-model:compileJava (*)
 ```
+
+`domain-service` đã cần `domain-model`, thêm chiều ngược lại thành vòng tròn. Tâm không thể nhìn ra ngoài, và chính Gradle
+giữ chuyện đó.
 
 ### Thử 2: controller gọi thẳng repository
 
@@ -380,7 +402,8 @@ Trong `DefaultOrderApplicationService`, nhánh `Approved`, xoá `orders.save(ord
 71 tests completed, 14 failed
 ```
 
-22 test đỏ, như bản Clean và Hexagonal.
+22 test đỏ, như bản Clean và Hexagonal, cùng lý do: repository trả bản chép của đơn, không gọi `save` thì không ai lưu hộ.
+Con số 71 gồm 67 contract test và 4 luật kiến trúc.
 
 ## 10. Ưu điểm
 
@@ -390,7 +413,6 @@ Trong `DefaultOrderApplicationService`, nhánh `Approved`, xoá `orders.save(ord
 | Ít file nhất trong ba bản | 79, so với 95 của Hexagonal và 100 của Clean | Repo gom use case theo nhóm |
 | Lõi test được không cần Spring, database | 35 test của `application-service` chạy hết khoảng 0,3 giây | Interface ở trong, hiện thực ở ngoài |
 | Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của ba vòng trong; 118 test qua ngay lượt đầu | Interface ở trong |
-| Đường cho DDD đã sẵn | Tâm đã là model; việc còn lại là cho nó hành vi | Kiến trúc |
 | Thêm "nhiều dòng một lần" đụng ít file | 3 sửa, 1 thêm; bản Clean, Hexagonal là 3 sửa, 4 thêm | Một class gom các việc về đơn |
 
 Các số đổi JPA và thêm chức năng lấy từ thử nghiệm trên nhánh riêng, đủ ở
@@ -403,15 +425,20 @@ Các số đổi JPA và thêm chức năng lấy từ thử nghiệm trên nhá
 | Một vòng gần rỗng mà vẫn phải nuôi | `domain-service`: 7 file, không method nào chứa quy tắc | Bản without-ddd không có hành vi để đặt vào đó |
 | Class gom việc phình to | `DefaultOrderApplicationService` 298 dòng, constructor 9 tham số | Gom theo nhóm |
 | Ai dùng một việc cũng thấy cả nhóm | `OrderApplicationService` có chín method | Gom theo nhóm |
+| Đổi một chữ trong lõi là đổi API | Controller trả thẳng `OrderView`, như bản Hexagonal | Không có DTO riêng ở `web` |
+| Đổi cách lưu đụng nhiều file | Thử nghiệm JDBC: sửa, thêm, xoá 24 file, `n-layer` 19; phải bỏ một test đếm câu lệnh và một luật ArchUnit | Mỗi bảng có class riêng ở vòng ngoài |
 | Vòng ngoài gọi tắt được vào repository | Thử phá 2: chỉ một luật của repo chặn | Onion cho vòng ngoài gọi thẳng mọi vòng trong |
 | Thêm một loại vòng ngoài phải khai với luật | Thử nghiệm thêm dòng lệnh: `onionArchitecture` đỏ tới khi khai thêm `cli` | Luật liệt kê từng adapter |
-| Nhiều hơn hẳn `n-layer` | 79 so với 39 file, sáu module | Tách model khỏi JPA |
+| Nhiều hơn hẳn `n-layer` | 79 so với 39 file, sáu module | Interface, use case, tách model khỏi JPA |
 
 ### Vì sao vòng `domain-service` gần rỗng
 
 Trong bảy file có bốn repository, một `OrderNumberGenerator`, và hai class chở dữ liệu hoặc lỗi. Không có quy tắc nào. Đúng
 với phần chữ của bài gốc: vòng ngay quanh model là nơi thường thấy interface lưu và lấy object. Nhưng nếu bạn chờ thấy
-"nghiệp vụ" ở đó vì cái tên, bạn sẽ không thấy: quy tắc của bản này nằm hết ở vòng 3.
+"nghiệp vụ" ở đó vì cái tên, bạn sẽ không thấy.
+
+Quy tắc về đơn hàng của bản này nằm trong use case, ở vòng 3. Vài quy tắc còn nằm ngoài cả lõi: SKU không trùng (R13) do
+database và `JpaProductRepository` giữ; email đúng dạng, giá ít nhất 1 chỉ được kiểm ở `web`.
 
 ## 12. Khi nào dùng, khi nào không
 
@@ -432,7 +459,7 @@ với phần chữ của bài gốc: vòng ngay quanh model là nơi thường t
 | Đặt quy tắc vào vòng 2 vì tên nó là "domain service" | Model vẫn rỗng, quy tắc đổi chỗ chứ không gom | Quy tắc của một object nằm trong object đó |
 | Để annotation của JPA lên model | Tâm phụ thuộc công nghệ; build hỏng | Entity JPA riêng ở `infrastructure` |
 | Đặt interface repository ở `infrastructure` | Lõi phải nhắc tên vòng ngoài: vòng phụ thuộc | Interface ở trong, hiện thực ở ngoài |
-| Để `web` thấy `infrastructure` | Controller dùng thẳng entity JPA | Hai module tách nhau |
+| Cho `web` khai báo `infrastructure` | Mở đường cho controller đi tắt tới database; hàng rào còn lại là class không `public` | Hai module tách nhau |
 | Gom mọi thứ vào một application service | Class vài nghìn dòng | Gom theo một nhóm việc, tách khi quá to |
 
 ## Bài tập
@@ -462,4 +489,4 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 - Jeffrey Palermo, [The Onion Architecture, phần 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/), 2008,
   cùng [phần 3](https://jeffreypalermo.com/2008/08/the-onion-architecture-part-3/) về bốn nguyên tắc.
 - [Bản ngắn về Onion](khai-niem/3-onion.md).
-- Chương 30 đang được viết: cùng kiến trúc này, lõi viết theo DDD.
+- [Chương 30](30-onion-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.

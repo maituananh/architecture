@@ -1462,8 +1462,8 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    repo, để việc kiểm quy tắc trong use case không bị đi vòng qua. Bỏ nó đi thì chỉ còn người đọc code để ý.
 
 2. Onion: sửa `Order` (thêm cách đổi địa chỉ), `OrderApplicationService`, `DefaultOrderApplicationService`,
-   `OrderController`; thêm một class request ở `web/dto`. Hexagonal: sửa `Order`, `OrderController`, `UseCaseConfiguration`;
-   thêm interface `...UseCase`, class `...Service` và class request. `OrderMapper` ở cả hai đã chép địa chỉ sẵn. Onion thêm ít
+   `OrderController`; dùng lại `ShippingAddressRequest` ở `web/dto`. Hexagonal: sửa `Order`, `OrderController`,
+   `UseCaseConfiguration`; thêm interface `...UseCase` và class `...Service`. `OrderMapper` ở cả hai đã chép địa chỉ sẵn. Onion thêm ít
    file hơn, đổi lại class vốn đã to lại to thêm.
 
 3. Vòng 1: `Order`. Vòng 2: `StockRepository`. Vòng 3: `PaymentService`, `StockOperations`, `OrderView`. Vòng ngoài:
@@ -1481,4 +1481,30 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    quy tắc nghiệp vụ không thuộc riêng entity nào.
 4. Từ việc gom 11 use case vào 3 application service.
 5. Model ở tâm chỉ có dữ liệu; quy tắc nằm trong use case. Palermo đặt hành vi trong model.
+
+## Chương 30
+
+**Bài tập**
+
+1. Bản Hexagonal đã thêm khuyến mãi, sự kiện và điểm thưởng sau mốc hai bên giống nhau. Chỉ có ở Hexagonal, chẳng hạn: thư
+   mục `loyalty`, `DiscountService`, `Promotion`, `OrderConfirmed`. `Order` và `Money` thì có ở cả hai nhưng khác nội dung.
+
+2. `ordering_uses_inventory_only_through_its_api` đỏ. Code vẫn biên dịch được vì hai vùng chung module.
+
+3. `DiscountService` chỉ cần đơn và danh sách đưa sẵn thì đặt ở `domain-model` được, như bản Hexagonal đặt cạnh model; đặt ở
+   vòng Domain Services cũng đúng ý bài gốc. Nếu nó tự đọc repository thì không đặt ở `domain-model` được, vì tâm không được
+   nhắc tên vòng 2: khi đó nó ở `domain-service` hoặc cao hơn.
+
+4. Clean: module là `entities` và `use-cases`. Kết quả ở chương 26: theo dòng code, `use-cases` ngắn đi, từ 659 còn 595.
+
+**Tự kiểm tra**
+
+1. Không phải viết lại: model và test của model. Phải viết lại: class điều phối, cách gom use case, chỗ đặt interface, phần
+   lắp ráp và luật kiến trúc.
+2. Vì mọi quy tắc đang có đều thuộc về một object. Chỉ quy tắc cần nhiều object mà không thuộc riêng ai mới thành Domain
+   Service.
+3. Vì Onion gom use case vào một class, phần dùng chung nằm ngay trong đó chứ không thành file mới.
+4. Đếm mọi dòng thì dài ra, 819 lên 850. Đếm dòng code thì ngắn đi, 501 còn 455.
+5. Xoá câu hỏi trạng thái trước khi thu tiền thì mọi test vẫn xanh mà đơn đã xác nhận bị thu lần nữa. Một test ở use case
+   đếm số lần thu sẽ bắt được.
 

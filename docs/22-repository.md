@@ -398,6 +398,7 @@ Fake đúng thì nhanh, nhưng chỉ đúng bằng những lời hứa người 
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: interface lưu đơn ([Clean](../clean/with-ddd/use-cases/src/main/java/com/example/shop/ordering/application/gateway/OrderGateway.java), [Hexagonal](../hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/application/port/out/OrderRepository.java), [Onion](../onion/with-ddd/domain-service/src/main/java/com/example/shop/ordering/domainservice/OrderRepository.java)); chép giữa model và bảng ([Clean](../clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/OrderMapper.java), [Hexagonal](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/ordering/OrderMapper.java), [Onion](../onion/with-ddd/infrastructure/src/main/java/com/example/shop/infrastructure/persistence/ordering/OrderMapper.java)).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf), 2015, mục
   *Repositories* (CC BY 4.0).
 - Martin Fowler, [Repository](https://martinfowler.com/eaaCatalog/repository.html).

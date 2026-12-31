@@ -601,6 +601,7 @@ chỉ đúng *bên trong* đường ranh đó.
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: `Order` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/ordering/domain/Order.java)); `StockItem` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/inventory/domain/StockItem.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/inventory/domain/StockItem.java)).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Ubiquitous Language. Hai trang, đọc
   được ngay.
 - Martin Fowler, [UbiquitousLanguage](https://martinfowler.com/bliki/UbiquitousLanguage.html), 2006. Nửa trang.

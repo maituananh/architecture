@@ -380,6 +380,7 @@ chạy đua chứng minh được là *có* lỗi, không chứng minh được 
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: lưu đơn bằng JPA ([Clean](../clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/persistence/ordering/JpaOrderGateway.java), [Hexagonal](../hexagonal/with-ddd/adapter-out-persistence/src/main/java/com/example/shop/adapter/persistence/ordering/JpaOrderPersistenceAdapter.java), [Onion](../onion/with-ddd/infrastructure/src/main/java/com/example/shop/infrastructure/persistence/ordering/JpaOrderRepository.java)).
 - [ADR 006](adr/006-khoa-va-idempotency.md): quyết định khoá của repo và phần còn hở.
 - Martin Fowler, [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html) và
   [Pessimistic Offline Lock](https://martinfowler.com/eaaCatalog/pessimisticOfflineLock.html). Hai mẫu này nói về xung đột giữa

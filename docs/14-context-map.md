@@ -953,5 +953,6 @@ nằm rải trong service. Làm sao để chính `Order` biết giữ luật c�
 
 ## Đọc thêm
 
+- Cùng chỗ này ở ba bản `with-ddd`: `InventoryApi` ([Clean](../clean/with-ddd/use-cases/src/main/java/com/example/shop/inventory/api/InventoryApi.java), [Hexagonal](../hexagonal/with-ddd/application/src/main/java/com/example/shop/inventory/api/InventoryApi.java), [Onion](../onion/with-ddd/application-service/src/main/java/com/example/shop/inventory/api/InventoryApi.java)).
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, phần Context Mapping. Mỗi kiểu nửa trang.
 - DDD Crew, [Context Mapping](https://github.com/ddd-crew/context-mapping). Có bảng tóm tắt một trang để dán tường.
