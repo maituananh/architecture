@@ -6,7 +6,7 @@
 - nói được ba điều DDD thay đổi trong bản Clean, và hai điều nó không thay đổi;
 - chỉ ra được cùng một quy tắc nằm ở đâu trong mỗi bản, bằng code thật;
 - biết cái giá của việc thêm DDD, bằng con số;
-- biết một loại lỗi mà model giàu hành vi **không** chặn được.
+- biết một loại lỗi mà model dày (chương 15) **không** chặn được.
 
 [Chương 25](25-clean.md) đọc bản [clean/without-ddd/](../clean/without-ddd/). Chương này đặt nó cạnh
 [clean/with-ddd/](../clean/with-ddd/): cùng cửa hàng, cùng kiến trúc, khác ở cách viết phần lõi. Phần lõi đó là thứ bạn đã
@@ -22,10 +22,11 @@ Bài học riêng của cặp này: **quy tắc chuyển từ Interactor về En
 | Bốn module và Dependency Rule | `entities`, `use-cases`, `interface-adapters`, `bootstrap` |
 | API và database | Cùng đường dẫn, cùng JSON, cùng 67 contract test |
 | Tên các vai | Controller, Input Boundary, Interactor, Gateway, Output Boundary, Presenter |
-| Cách đi ra qua presenter | `ConfirmOrderPresenter` hai bản giống nhau, trừ các dòng `import` và lời chú thích |
+| Cách đi ra qua presenter | `ConfirmOrderPresenter` hai bản giống nhau, trừ các dòng `import` |
 | Transaction | Interactor vẫn nhờ `TransactionRunner`, và vẫn giữ đơn cùng tồn kho trong một transaction |
 
-Nhìn từ ngoài vào, không phân biệt được hai bản. Mọi khác biệt nằm ở `entities` và `use-cases`.
+Nhìn từ ngoài vào, không phân biệt được hai bản. Khác biệt bắt đầu ở `entities` và `use-cases`; vòng ngoài đổi theo để dịch
+sang các kiểu mới. Tóm tắt cái đổi và cái giữ ở [cuối mục 8](#ba-điều-đổi-hai-điều-không).
 
 ## 2. Hai cây thư mục cạnh nhau
 
@@ -67,7 +68,8 @@ done
 Bản không DDD chia theo **loại class**: mọi entity một chỗ, mọi interactor một chỗ. Bản có DDD chia theo **vùng nghiệp vụ**
 trước, rồi mới chia theo loại: `ordering` (đơn hàng) và `inventory` (sản phẩm, tồn kho) là hai
 [bounded context](13-bounded-context.md#1-bounded-context), `sharedkernel` là phần
-[dùng chung](14-context-map.md#4-shared-kernel) của hai bên.
+[dùng chung](14-context-map.md#4-shared-kernel) của hai bên. Thư mục `use-cases/application` giữ ba thứ cả hai vùng cùng cần:
+`TransactionRunner`, `ConcurrentModificationException` và `PageResult`.
 
 ```mermaid
 flowchart LR
@@ -78,7 +80,9 @@ flowchart LR
     I --> K
 ```
 
-Ô bo tròn là interface, nét đứt nghĩa là hiện thực. `ordering` không được nhắc tên class nào khác của `inventory`, và `inventory` không biết `ordering`
+Ô bo tròn là interface, nét đứt nghĩa là hiện thực. `InventoryApi` là cái cửa đã nói ở
+[chương 14](14-context-map.md#3-một-cái-cửa-ba-cái-tên), có bốn việc: hỏi một sản phẩm có bán không, giữ hàng, trả hàng,
+xuất hàng. `InventoryService` bên `inventory` hiện thực nó. `ordering` không được nhắc tên class nào khác của `inventory`, và `inventory` không biết `ordering`
 tồn tại. Hai vùng vẫn chung một module `entities` và một module `use-cases`, nên ranh giới giữa chúng không do compiler giữ mà
 do ArchUnit: bản này có 11 luật kiến trúc, bản kia 6.
 
@@ -139,6 +143,8 @@ public OrderOutput addLine(AddOrderLineInput command) {
             });
 }
 ```
+
+(`Orders` là một class nhỏ, gói việc tìm đơn và ném lỗi khi không thấy.)
 
 Quy tắc không biến mất. Chúng chuyển vào `Order`:
 
@@ -232,7 +238,7 @@ Cái ngắn đi:
 - `setStatus` rồi `setPaymentReference` thành `order.confirm(paymentReference)`. Không thể đổi cái này mà quên cái kia.
 
 Cái y nguyên, và chiếm phần lớn method: mở transaction, khoá đơn, tra key, giữ hàng trước khi thu tiền, rẽ hai nhánh, ghi
-`PaymentAttempt`. Đó là việc **điều phối**, và DDD không nhận nó khỏi use case. Cả file giảm từ 138 xuống 122 dòng.
+`PaymentAttempt`. Đó là việc **điều phối**, và DDD không nhận nó khỏi use case. Đếm dòng code, không tính chú thích, dòng trống và `import`, file giảm từ 85 xuống 72 dòng.
 
 Cũng có thứ **thêm ra**. Giữ hàng giờ là chuyện của vùng khác, nên đơn hàng phải được dịch sang lời của vùng đó:
 
@@ -317,8 +323,10 @@ private void requireTotalWithinLimit(Money addedAmount) {
 }
 ```
 
-Trong bản đầu, luật giữ được vì hôm nay chỉ một use case thêm tiền vào đơn. Trong bản sau, use case nào thêm tiền cũng phải đi
-qua `addLine`.
+`addedAmount` là số tiền sắp thêm; dòng đã có thì tính bằng giá cũ của dòng đó (R7).
+
+Ở bản không DDD, luật giữ được vì hôm nay chỉ một use case thêm tiền vào đơn. Ở bản có DDD, use case nào thêm tiền cũng phải
+đi qua `addLine`.
 
 ### Thêm chức năng: thêm nhiều dòng một lần
 
@@ -330,11 +338,17 @@ qua `addLine`.
 Đây là lúc khác biệt hiện ra. Bản có DDD gọi `order.addLine` nhiều lần, xong. Bản không DDD phải **mở use case cũ ra**, tách
 phần thêm dòng thành một class dùng chung, để hai use case không chép quy tắc của nhau.
 
+Đừng đọc số file quá xa. Một phần chênh lệch đến từ việc Clean để mỗi việc một class, nên phần dùng chung thành thêm file.
+Cùng thử nghiệm này trên Onion, hai bản đều đụng 2 file lõi. Cái chắc chắn khác là bản không DDD phải sửa một use case đang
+chạy tốt.
+
 ## 7. Cố tình quên một luật
 
-Mục này trả lời câu hỏi hay bị trả lời quá lạc quan: model giàu hành vi có bảo vệ bạn không?
+Mục này trả lời câu hỏi hay bị trả lời quá lạc quan: model dày có bảo vệ bạn không?
 
 ### Quên kiểm "đơn còn sửa được"
+
+Sau mỗi lần thử ở mục này, chạy `git restore clean`.
 
 Xoá câu kiểm trong `AddOrderLineInteractor`, rồi chạy `./gradlew -p clean/without-ddd check --continue` hoặc
 `./gradlew -p clean/with-ddd check --continue`.
@@ -342,10 +356,12 @@ Xoá câu kiểm trong `AddOrderLineInteractor`, rồi chạy `./gradlew -p clea
 | Bản | Xoá gì | Kết quả |
 |-----|--------|---------|
 | Không DDD | Ba dòng `if (order.getStatus() != OrderStatus.DRAFT)` | 3 test đỏ: 1 test use case, contract test C7 và C10 |
-| Có DDD | Dòng `order.ensureEditable();` | Không test nào đỏ, và **đúng là không có gì hỏng** |
+| Có DDD | Dòng `order.ensureEditable();` | Không test nào đỏ. Đơn vẫn không sửa được |
 
-Ở bản có DDD, `addLine` tự gọi `ensureEditable()`. Dòng trong interactor chỉ để dừng sớm, khỏi hỏi Inventory. Đây là model
-giàu hành vi làm đúng việc của nó.
+Ở bản có DDD, `addLine` tự gọi `ensureEditable()`, nên dữ liệu vẫn an toàn. Đây là model dày làm đúng việc của nó. Nhưng
+dòng trong interactor không thừa hẳn: thiếu nó, thêm một mã không tồn tại vào đơn đã xác nhận sẽ báo `PRODUCT_NOT_FOUND`
+thay vì `ORDER_NOT_EDITABLE`, vì interactor hỏi Inventory trước. [Chương 15](15-model-biet-giu-luat.md#2-năm-bước-chuyển-mỗi-bước-vẫn-chạy-được)
+đã chỉ ra chỗ này.
 
 ### Quên hỏi "đơn có xác nhận được không" trước khi thu tiền
 
@@ -354,7 +370,8 @@ giàu hành vi làm đúng việc của nó.
 | Không DDD | Câu `if` trạng thái trong `ConfirmOrderInteractor` | 3 test đỏ: 1 test use case, contract test C11 và X3 |
 | Có DDD | Dòng `order.ensureCanBeConfirmed();` | **`BUILD SUCCESSFUL`** |
 
-Bản có DDD xanh hết, và đây là tin xấu. Gọi xác nhận lần thứ hai cho một đơn đã xác nhận, với key mới, thì:
+Bạn đã gặp lỗi này ở [chương 15](15-model-biet-giu-luat.md#2-năm-bước-chuyển-mỗi-bước-vẫn-chạy-được), trên `n-layer`. Đổi kiến
+trúc không làm nó biến mất: bản có DDD của Clean xanh hết, và đây là tin xấu. Gọi xác nhận lần thứ hai cho một đơn đã xác nhận, với key mới, thì:
 
 1. Giữ hàng lần nữa.
 2. **Thu tiền lần nữa.**
@@ -364,9 +381,10 @@ Database sạch, mã trả về đúng, nên contract test C11 hài lòng. Nhưn
 một test tạm đếm số lần thu, và thấy đơn 400.000đ bị thu hai lần.
 
 Model giữ được **trạng thái** của đơn. Nó không giữ được **thứ tự** giữa việc hỏi và việc làm ra ngoài hệ thống. Thứ tự đó là
-của use case, nên phải có test của use case canh nó. Repo hiện chưa có test đó; bài tập 1 cho bạn viết.
+của use case, nên phải có test của use case canh nó. Repo hiện chưa có test đó; bài tập 1 cho bạn viết, lần này không cần
+Mockito.
 
-Cùng loại: trong [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java), bỏ câu
+Một lỗ khác: trong [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java), bỏ câu
 `if` giữ R9 thì cả bộ test vẫn xanh. Luật viết trong model không tự thành luật được test.
 
 ### Quên khi thêm chức năng mới
@@ -385,46 +403,49 @@ gateway dựng lại đơn, và ai cũng gọi được.
 
 | Được | Bằng chứng | Nhờ đâu |
 |------|------------|---------|
-| Use case không còn đọc hay đặt trạng thái đơn | 11 lời `getStatus()` và 5 lời `setStatus` trong use case, còn 0 | Model giàu hành vi |
-| Không ai đặt trạng thái tuỳ ý | `Order` không có setter; luật ArchUnit `entities_have_no_setters` | Model giàu hành vi |
+| Interactor không còn so hay đặt trạng thái đơn | 7 chỗ so và 5 chỗ đặt, còn 0. Muốn hỏi thì hỏi bằng câu nghiệp vụ, như `isPaidAndNotShipped()` | Model dày |
+| Interactor ngắn hơn | `use-cases` từ 659 xuống 595 dòng code | Model dày |
+| Đơn đang có không bị đặt trạng thái tuỳ ý | `Order` không có setter; luật ArchUnit `entities_have_no_setters`. Trừ cửa `restore`, mục 7 | Model dày |
 | Giá trị sai không tạo ra được | `new Quantity(0)` ném lỗi ngay | Value object |
-| Test quy tắc chỉ cần một object | Mục 5 | Model giàu hành vi |
-| Chức năng mới dùng lại quy tắc | Thêm nhiều dòng: 2 file lõi so với 4 | Model giàu hành vi |
+| Test quy tắc chỉ cần một object | Mục 5 | Model dày |
+| Chức năng mới dùng lại quy tắc, không phải sửa use case cũ | Thêm nhiều dòng, mục 6 | Model dày |
 | Đơn hàng không đụng được tồn kho | Luật ArchUnit `ordering_uses_inventory_only_through_its_api` | Bounded context, phần riêng của DDD |
-| Code nói bằng lời người bán | `confirm`, `markPaymentFailed`, `ship` | Ngôn ngữ chung, phần riêng của DDD |
+| Code nói bằng lời người bán | `confirm`, `markPaymentFailed`, `ship` | Ngôn ngữ chung: ý của DDD, dùng được cả khi không làm DDD |
 
 | Mất | Bằng chứng | Nhờ đâu |
 |-----|------------|---------|
-| Code lõi nhiều hơn khoảng 18% | `entities` từ 410 lên 696 dòng, `use-cases` từ 1.252 lên 1.261 | Kiểu giá trị, lỗi riêng từng vùng, kiểm tra trong entity |
+| Code lõi nhiều hơn khoảng 8% | 935 lên 1.010 dòng code: `entities` tăng từ 276 lên 415, `use-cases` giảm từ 659 xuống 595 | Kiểu giá trị, lỗi riêng từng vùng, kiểm tra trong entity |
 | Nhiều file hơn | 100 lên 113 | Như trên |
 | Phải dịch giữa hai vùng | `InventoryApi`, `SellableProduct`, `StockRequest`, `ProductSnapshot`, `StockRequests` | Bounded context |
 | Thêm một luật không rẻ hơn | Mục 6: cùng 4 file sửa, 1 file thêm | |
 | Dễ tin quá mức vào model | Mục 7: thu tiền hai lần mà test xanh | |
 
-Số file và số dòng đếm bằng lệnh:
+Số file và số dòng code đếm bằng lệnh dưới đây. Lệnh `grep -v` bỏ dòng trống, chú thích, `import` và `package`, vì bản có DDD
+nhiều chú thích dạy học hơn hẳn:
 
 ```bash
 for p in clean/without-ddd clean/with-ddd; do
   for m in entities use-cases; do
-    echo "$p/$m: $(find $p/$m/src/main -name '*.java' ! -name package-info.java | xargs cat | wc -l) dòng"
+    echo "$p/$m: $(find $p/$m/src/main -name '*.java' ! -name package-info.java | xargs cat |
+      grep -vE '^[[:space:]]*($|//|/\*|\*|import |package )' | wc -l) dòng code"
   done
   echo "$p: $(find $p -path '*/src/main/*' -name '*.java' ! -name package-info.java | wc -l) file"
 done
 ```
 
 ```text
-clean/without-ddd/entities: 410 dòng
-clean/without-ddd/use-cases: 1252 dòng
+clean/without-ddd/entities: 276 dòng code
+clean/without-ddd/use-cases: 659 dòng code
 clean/without-ddd: 100 file
-clean/with-ddd/entities: 696 dòng
-clean/with-ddd/use-cases: 1261 dòng
+clean/with-ddd/entities: 415 dòng code
+clean/with-ddd/use-cases: 595 dòng code
 clean/with-ddd: 113 file
 ```
 
-Tóm lại:
+### Ba điều đổi, hai điều không
 
 - **DDD thay đổi ba điều** trong Clean: quy tắc chuyển vào entity; giá trị và hành động mang kiểu và tên của nghiệp vụ; lõi chia
-  theo vùng, có cửa giữa các vùng. Điều đầu làm được cả khi không theo DDD.
+  theo vùng, có cửa giữa các vùng. Hai điều đầu làm được cả khi không theo DDD.
 - **DDD không thay đổi hai điều**: chiều phụ thuộc cùng các vai của Clean; và việc điều phối trong use case, gồm cả thứ tự các
   bước.
 
@@ -433,11 +454,13 @@ Tóm lại:
 | Dấu hiệu của dự án | Nghiêng về |
 |--------------------|-----------|
 | Mỗi quy tắc chỉ một use case cần tới | Không DDD |
-| Cùng một quy tắc nhiều use case phải nhớ | Có DDD, ít nhất là model giàu hành vi |
+| Cùng một quy tắc nhiều use case phải nhớ | Có DDD, ít nhất là model dày |
 | Phần lớn là thêm, sửa, xem | Không DDD |
-| Vòng đời nhiều trạng thái, chuyển sai là mất tiền | Có DDD |
+| Vòng đời nhiều trạng thái, chuyển sai là mất tiền | Có DDD, kèm test use case cho thứ tự các bước |
 | Hai nhóm dùng cùng một chữ với hai nghĩa | Có DDD: chia vùng |
-| Chưa ai trong nhóm hỏi được người làm nghiệp vụ | Chưa đủ để làm DDD; model giàu hành vi thì vẫn làm được |
+| Chưa ai trong nhóm hỏi được người làm nghiệp vụ | Chưa đủ để làm DDD; model dày thì vẫn làm được |
+
+Bảng này là kinh nghiệm, không phải số đo.
 
 Hai việc này tách được. Bạn có thể đưa quy tắc vào entity, như [chương 15](15-model-biet-giu-luat.md) đã làm ngay trên
 N-Layer, mà không chia vùng nào. Phần lớn những cái được ở bảng trên đến từ việc đó.
@@ -458,7 +481,8 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 
 1. **Vá lỗ thu tiền hai lần.** Xoá dòng `order.ensureCanBeConfirmed();` trong `ConfirmOrderInteractor` của `clean/with-ddd`.
    Viết một test trong `OrderUseCaseTest` mà đỏ lúc này và xanh khi trả dòng đó lại. `shop.payment.chargedAmounts` ghi mọi lần
-   thu.
+   thu. Chạy bằng `./gradlew :clean:with-ddd:use-cases:test`. [Chương 15](15-model-biet-giu-luat.md#bài-tập) có bài cùng ý trên
+   `n-layer`.
 2. **Thêm lại setter.** Thêm `public void setStatus(OrderStatus newStatus)` vào `Order` của `clean/with-ddd`. Đoán xem cái gì
    chặn, rồi chạy `./gradlew -p clean/with-ddd check --continue`.
 3. **Đi tắt sang vùng khác.** Trong `ConfirmOrderInteractor` của `clean/with-ddd`, thêm một field kiểu
@@ -472,7 +496,7 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 2. Vì sao xoá `order.ensureEditable()` không sao, mà xoá `order.ensureCanBeConfirmed()` thì mất tiền?
 3. Vì sao thử nghiệm thêm một luật cho số file bằng nhau, còn thử nghiệm thêm chức năng thì khác?
 4. `ordering` cần giữ hàng. Nó biết gì về `inventory`?
-5. Trong bảng "Được", những dòng nào bạn vẫn có nếu chỉ làm model giàu hành vi, không làm gì khác của DDD?
+5. Trong bảng "Được", những dòng nào bạn vẫn có được nếu không chia vùng nghiệp vụ nào?
 
 Đáp án: [phụ lục đáp án, chương 26](phu-luc-dap-an.md#chương-26).
 

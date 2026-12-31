@@ -71,8 +71,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
 | [B29](B29-chuong-25.md) | Chương 25 Clean, chưa dùng DDD | 🔵 |
-| [B30](B30-chuong-26.md) | Chương 26 Clean: có và không DDD | 🟡 |
-| [B31](B31-chuong-27.md) | Chương 27 Hexagonal, chưa dùng DDD | ⬜ |
+| [B30](B30-chuong-26.md) | Chương 26 Clean: có và không DDD | 🔵 |
+| [B31](B31-chuong-27.md) | Chương 27 Hexagonal, chưa dùng DDD | 🟡 |
 | [B32](B32-chuong-28.md) | Chương 28 Hexagonal: có và không DDD | ⬜ |
 | [B33](B33-chuong-29.md) | Chương 29 Onion, chưa dùng DDD | ⬜ |
 | [B34](B34-chuong-30.md) | Chương 30 Onion: có và không DDD | ⬜ |

@@ -1329,7 +1329,8 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 
 **Bài tập**
 
-1. Test phải đếm số lần thu, vì mã lỗi và database đều đúng:
+1. Test phải đếm số lần thu, vì mã lỗi và database đều đúng. Thêm `import com.example.shop.ordering.domain.InvalidOrderStateException;`
+   rồi viết:
 
    <!-- minh hoạ -->
    ```java
@@ -1371,12 +1372,13 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 
 1. Thay đổi: quy tắc chuyển vào entity; giá trị và hành động mang kiểu và tên của nghiệp vụ; lõi chia theo vùng và có cửa giữa
    các vùng. Không đổi: chiều phụ thuộc cùng các vai của Clean; việc điều phối trong use case.
-2. `addLine` tự kiểm trước khi sửa, và việc nó làm rollback được. Còn `confirm` chỉ được gọi **sau** khi đã thu tiền, mà thu tiền
+2. Xoá `ensureEditable` không làm hỏng dữ liệu, vì `addLine` tự kiểm trước khi sửa, và việc nó làm rollback được (chỉ có mã lỗi
+   là sai trong vài trường hợp). Còn `confirm` chỉ được gọi **sau** khi đã thu tiền, mà thu tiền
    thì rollback không lấy lại được.
 3. Thêm một luật vào một đường đã có thì bản nào cũng sửa đúng một chỗ. Thêm một đường mới thì bản không DDD phải moi quy tắc ra
    khỏi use case cũ để dùng chung, còn bản kia gọi lại method sẵn có.
 4. Chỉ biết `InventoryApi` và hai kiểu dữ liệu đi qua cửa đó, `SellableProduct` và `StockRequest`. Không biết `StockItem`, bảng
    tồn kho hay cách giữ hàng.
-5. Năm dòng đầu, nếu tính value object là một phần của model giàu hành vi (chương 16). Cửa `InventoryApi` và việc đặt tên theo
-   lời người bán là phần của DDD, dù đặt tên tốt thì làm được ở bất cứ đâu.
+5. Mọi dòng, trừ dòng `InventoryApi`. Value object và việc đặt tên theo lời người bán được DDD nhấn mạnh, nhưng dùng được ở
+   bất cứ đâu.
 

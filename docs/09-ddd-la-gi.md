@@ -176,7 +176,7 @@ là quy tắc nằm *trong* `StockItem` hay nằm ở một service bên ngoài.
 | Mất | Bằng chứng |
 |-----|------------|
 | Tốn thời gian của người nghiệp vụ, không chỉ của bạn | Thủ kho phải rời việc của họ để nói chuyện với bạn, nhiều lần |
-| Code lõi dài hơn | Hai module lõi của bản Clean: 1.662 dòng khi không có DDD, 1.957 dòng khi có (không tính các file chỉ chứa chú thích), thêm khoảng 18% |
+| Code lõi dài hơn | Hai module lõi của bản Clean: 935 dòng code khi không có DDD, 1.010 dòng khi có (không tính dòng trống, chú thích, `import`), thêm khoảng 8% |
 | Phải học nhiều | Mười sáu chương của cuốn sách này, từ đây tới chương 24 |
 | Dễ làm quá tay | Biến trang nhập tên và giá sản phẩm thành một model cầu kỳ thì chỉ thêm việc |
 
