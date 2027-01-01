@@ -56,6 +56,17 @@ chapters = ["docs/mot.md"]
 
         self.assertEqual("https://example.com/repo", book.repo_url)
 
+    def test_reads_the_title_of_the_cover(self):
+        book = self.load(HEADER + """
+cover_title = "Book Name"
+cover_subtitle = "Second Line"
+[[part]]
+title = "Phần I"
+chapters = ["docs/mot.md"]
+""")
+
+        self.assertEqual(("Book Name", "Second Line"), (book.cover_title, book.cover_subtitle))
+
     def test_missing_file_is_reported_by_name(self):
         with self.assertRaisesRegex(ManifestError, "docs/khong-co.md"):
             self.load(HEADER + """

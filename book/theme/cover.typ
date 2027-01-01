@@ -41,7 +41,7 @@
 
 #let cover(title, subtitle, author) = page(
   paper: "a4", margin: (x: 2.2cm, top: 4.2cm, bottom: 2.6cm), fill: rgb("#f6f9fc"), header: none, footer: none, {
-    set text(font: "Noto Serif", fill: ink, lang: "vi", hyphenate: false)
+    set text(font: "Noto Serif", fill: ink, lang: "en", hyphenate: false)
     set par(justify: false, leading: 0.5em)
     text(size: 44pt, weight: "bold", title)
     v(0.1cm)

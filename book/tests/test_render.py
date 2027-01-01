@@ -23,7 +23,7 @@ class RenderTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.out = self.root / "ket-qua"
 
-    def render(self, fmt, second_chapter="Nội dung.\n", repo_url=None):
+    def render(self, fmt, second_chapter="Nội dung.\n", repo_url=None, **cover):
         docs = self.root / "docs"
         docs.mkdir(exist_ok=True)
         (docs / "mot.md").write_text("# Đọc sách thế nào\n\n## Mục tiêu\n\nBiết cách đọc.\n")
@@ -31,7 +31,7 @@ class RenderTest(unittest.TestCase):
         book = Book("Sách thử", "Tên phụ", "Tác Giả", "vi", repo_url, self.root, (
             Part("Phần I. Khởi động", (docs / "mot.md",)),
             Part("Phần II. Khái niệm nền", (docs / "hai.md",)),
-        ))
+        ))._replace(**cover)
         return render(book, prepare(book, self.root / "work"), fmt, self.out)
 
     def test_pdf(self):
@@ -53,6 +53,18 @@ class RenderTest(unittest.TestCase):
         self.assertEqual("Đảo chiều phụ thuộc", last.strip().splitlines()[0].strip())
         [opening] = [page for page in pages if "Đảo chiều phụ thuộc" in page and "Mục tiêu" in page and page != contents]
         self.assertEqual(1, opening.count("Đảo chiều phụ thuộc"), "trang mở đầu chương không lặp lại tên chương")
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_cover_may_be_in_another_language_than_the_book(self):
+        path = self.render("pdf", cover_title="Test Book", cover_subtitle="Second Line")
+        text = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout
+        info = subprocess.run(["pdfinfo", path], capture_output=True, text=True).stdout
+
+        cover = text.split("\f")[0]
+        for expected in ("Test Book", "Second Line", "Tác Giả"):
+            self.assertIn(expected, cover)
+        self.assertNotIn("Sách thử", cover)
+        self.assertIn("Sách thử: Tên phụ", info, "tên file vẫn là tiếng của sách")
 
     def test_every_format_knows_its_title_and_author(self):
         html = self.render("html").read_text()

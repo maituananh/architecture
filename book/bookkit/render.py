@@ -73,7 +73,7 @@ def format_options(book: Book, fmt: str, work: Path) -> list[str]:
 def cover_image(book: Book, work: Path) -> Path:
     """Vẽ bìa thành ảnh cho EPUB, cùng một khuôn với trang bìa của PDF."""
     image = work / "cover.png"
-    source = f'#import "{COVER}": cover\n#cover(sys.inputs.title, sys.inputs.subtitle, sys.inputs.author)\n'
+    source = f'#import "{COVER}": cover\n#cover(sys.inputs.cover-title, sys.inputs.cover-subtitle, sys.inputs.author)\n'
     result = subprocess.run([tools.ensure("typst"), "compile", "--root=/", "--ppi=150", *cover_inputs(book), "-", image],
                             input=source, capture_output=True, text=True)
     if result.returncode != 0:
@@ -82,5 +82,7 @@ def cover_image(book: Book, work: Path) -> Path:
 
 
 def cover_inputs(book: Book) -> list[str]:
+    cover_title, cover_subtitle = (book.cover_title, book.cover_subtitle) if book.cover_title else (book.title, book.subtitle)
     return [f"--input={key}={value}" for key, value in
-            (("title", book.title), ("subtitle", book.subtitle), ("author", book.author))]
+            (("title", book.title), ("subtitle", book.subtitle), ("author", book.author),
+             ("cover-title", cover_title), ("cover-subtitle", cover_subtitle))]

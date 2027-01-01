@@ -107,7 +107,7 @@
 $if(highlighting-definitions)$
 $highlighting-definitions$
 $endif$
-#cover(sys.inputs.title, sys.inputs.subtitle, sys.inputs.author)
+#cover(sys.inputs.cover-title, sys.inputs.cover-subtitle, sys.inputs.author)
 
 #outline(title: "$toc-title$", depth: 3)
 

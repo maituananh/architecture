@@ -18,6 +18,8 @@ class Book(NamedTuple):
     repo_url: str | None
     root: Path                # thư mục gốc của repo; đường dẫn chương trong book.toml tính từ đây
     parts: tuple[Part, ...]
+    cover_title: str = ""     # bìa viết khác thứ tiếng của sách thì ghi riêng ở đây
+    cover_subtitle: str = ""
 
     @property
     def full_title(self) -> str:
@@ -47,7 +49,8 @@ def load(toml: Path) -> Book:
             Part(part["title"], tuple(root / chapter for chapter in part["chapters"]))
             for part in data["part"]
         )
-        book = Book(data["title"], data["subtitle"], data["author"], data["lang"], data.get("repo_url"), root, parts)
+        book = Book(data["title"], data["subtitle"], data["author"], data["lang"], data.get("repo_url"), root, parts,
+                    data.get("cover_title", ""), data.get("cover_subtitle", ""))
     except KeyError as error:
         raise ManifestError(f"{toml} thiếu khoá {error}.") from error
 

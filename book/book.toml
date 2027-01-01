@@ -3,6 +3,10 @@ subtitle = "Clean, Hexagonal, Onion và DDD"
 author = "Mai Tuấn Anh"
 lang = "vi"
 
+# Chỉ trang bìa viết tiếng Anh. Ruột sách, đầu trang và tên file trong máy đọc vẫn dùng ba dòng trên.
+cover_title = "Software Architecture"
+cover_subtitle = "Clean, Hexagonal, Onion and DDD"
+
 # Repo công khai, nên link tới code trong sách bấm được.
 repo_url = "https://github.com/maituananh/architecture"
 
