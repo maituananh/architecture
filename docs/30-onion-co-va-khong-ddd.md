@@ -173,16 +173,16 @@ Hai dòng đầu bảng xoá một câu kiểm trong `DefaultOrderApplicationSer
 | Quên gì | Không DDD | Có DDD |
 |---------|-----------|--------|
 | Kiểm "đơn còn sửa được" khi thêm dòng | 3 test đỏ | Không test nào đỏ; `Order` vẫn chặn |
-| Hỏi trạng thái trước khi thu tiền | 3 test đỏ | **Không test nào đỏ; đơn đã xác nhận bị thu tiền lần nữa** |
+| Hỏi trạng thái trước khi thu tiền | 3 test đỏ | 1 test đỏ: test đếm số lần thu ở use case |
 | Đơn hàng dùng thẳng `StockItemRepository` | Chuyện bình thường | 1 test đỏ |
 | Controller tiêm thẳng `OrderRepository` | 1 test đỏ | 1 test đỏ |
 
 Ba dòng đầu giống hai cặp trước. Dòng cuối khác [Hexagonal](28-hexagonal-co-va-khong-ddd.md#7-cố-tình-quên-một-luật): cả hai
 bản Onion đều có luật `web_does_not_call_repositories`.
 
-Đây là lỗ hổng của **bộ test**: code hôm nay vẫn hỏi trước khi thu, nhưng ai xoá dòng hỏi đó thì không test nào kêu. Lỗ hổng
-này giờ đã thấy ở cả ba bản `with-ddd`, nên nó không do kiến trúc. Model chặn được việc đổi trạng thái, nhưng
-không chặn được việc use case thu tiền trước khi hỏi model. Muốn canh thứ tự đó thì use case cần một test đếm số lần thu.
+Dòng thứ hai từng là lỗ hổng của **bộ test**. Xoá câu hỏi thì không test nào đỏ, mà đơn đã xác nhận bị thu tiền lần nữa, và
+cả ba bản `with-ddd` đều vậy, nên nó không do kiến trúc. Model chặn được việc đổi trạng thái, không chặn được việc use case
+thu tiền trước khi hỏi model. Giờ mỗi bản có một test đếm số lần thu để canh thứ tự đó.
 
 ## 8. Được gì, mất gì
 
@@ -270,7 +270,8 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 2. Vì sao thêm DDD rồi mà vòng Domain Services vẫn không có quy tắc?
 3. Vì sao thử nghiệm "thêm nhiều dòng" cho số file bằng nhau ở Onion mà không bằng ở Clean?
 4. `application-service` dài ra hay ngắn đi? Trả lời đầy đủ.
-5. Lỗ hổng nào trong bộ test có thể làm khách mất tiền, có ở cả ba bản `with-ddd`? Cần viết test gì để bắt nó?
+5. Vì sao xoá câu hỏi trạng thái trước khi thu tiền lại lọt qua được mọi test chỉ xem mã lỗi và database? Loại test nào
+   bắt được?
 
 Đáp án: [phụ lục đáp án, chương 30](phu-luc-dap-an.md#chương-30).
 

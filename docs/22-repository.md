@@ -338,8 +338,8 @@ Trong `ConfirmOrderInteractor`, "quên" lưu đơn đã xác nhận: đổi `con
 
 | Fake | Test use case | 78 test `bootstrap` (database thật) |
 |------|---------------|--------------------------------------|
-| Trả bản chép | **4 trên 8 đỏ** | 14 đỏ |
-| Sửa cho trả thẳng object đang giữ | **8 trên 8 xanh** | 14 đỏ |
+| Trả bản chép | **5 trên 9 đỏ** | 14 đỏ |
+| Sửa cho trả thẳng object đang giữ | **9 trên 9 xanh** | 14 đỏ |
 
 Với fake trả thẳng object, `order.confirm(...)` đã sửa luôn "dữ liệu trong kho", nên không gọi `save` cũng không sao. Test
 xanh, còn ứng dụng thật thì tiền đã thu mà đơn trong database vẫn là nháp.
@@ -370,7 +370,7 @@ Trả bản chép mới giữ được một điều. Interface còn hứa nhi�
     }
 ```
 
-Tác giả viết thử ba test theo ba lời hứa đầu: cả ba đều đỏ. Tám test use case hiện có không đi tới những chỗ đó, nên chưa
+Tác giả viết thử ba test theo ba lời hứa đầu: cả ba đều đỏ. Chín test use case hiện có không đi tới những chỗ đó, nên chưa
 lộ. Ví dụ, gửi **lần lượt** hai đơn cùng một key vẫn cho kết quả đúng, vì use case tìm key trước khi lưu. Fake thứ hai chỉ
 nói dối khi `save` bị gọi hai lần với cùng key: gọi thẳng trong test, hoặc hai yêu cầu cùng qua bước tìm rồi mới lưu.
 

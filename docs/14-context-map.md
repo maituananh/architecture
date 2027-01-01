@@ -49,11 +49,11 @@ Tác giả làm đúng thay đổi đó trên một bản sao của `clean/with-
 | Test của ai | Số test | Fail |
 |-------------|---------|------|
 | Kho: `ProductTest`, `StockItemTest`, hai nhóm API "Sản phẩm" và "Tồn kho" | 23 | **0** |
-| Bán hàng: test use case, hai nhóm API "Đơn nháp" và "Xác nhận đơn" | 38 | **8** |
+| Bán hàng: test use case, hai nhóm API "Đơn nháp" và "Xác nhận đơn" | 39 | **9** |
 
 Compiler cũng không kêu. Tên method vẫn vậy, kiểu vẫn vậy. Chỉ có *nghĩa* của con số là đổi.
 
-Trong repo, một người chạy cả hai bên nên thấy ngay 8 cái đỏ. Hai đội ở hai repository riêng thì không. Đội kho có ẩu không?
+Trong repo, một người chạy cả hai bên nên thấy ngay 9 cái đỏ. Hai đội ở hai repository riêng thì không. Đội kho có ẩu không?
 Không. Họ chỉ không biết rằng *có người đang dựa vào con số đó*. Và không có tờ giấy nào nói cho họ biết. Cách chữa nằm ở
 mục 3, phần "Trở lại chuyện chiều thứ Sáu".
 
@@ -512,7 +512,7 @@ dáng cái cửa.
 ### Trở lại chuyện chiều thứ Sáu
 
 Customer/Supplier có một thói quen rất đáng học. Khách viết sẵn những test nói điều mình cần, rồi *đưa cho bên cung cấp chạy
-cùng test của họ*. Trong chuyện thuế, 8 test của bán hàng đã biết là hỏng, chỉ là đội kho không chạy chúng. Nhưng 8 test ấy
+cùng test của họ*. Trong chuyện thuế, 9 test của bán hàng đã biết là hỏng, chỉ là đội kho không chạy chúng. Nhưng 9 test ấy
 cần cả code bán hàng mới chạy được. Thứ đưa sang được là một test nhỏ ngay trên `InventoryApi`: "giá trả ra bằng giá đang
 bán".
 
@@ -550,7 +550,7 @@ Tác giả dựng lại chuyện này trên một bản sao, rồi gọi hai API
 | `GET /api/products/ao-thun` | Kho | 200, thấy áo |
 | `DELETE /api/orders/.../lines/ao-thun` | Bán hàng | **404** `ORDER_LINE_NOT_FOUND` |
 
-Cùng một mã, bên này nhận, bên kia chối. 112 test vẫn xanh. Có một test gửi `ao-thun` (P13), nhưng là lúc *tạo* sản phẩm, và
+Cùng một mã, bên này nhận, bên kia chối. Cả 112 test có lúc đó vẫn xanh. Có một test gửi `ao-thun` (P13), nhưng là lúc *tạo* sản phẩm, và
 web chặn nó trước khi tới `Sku`. Chưa test nào *xem* hay *xoá* bằng mã chữ thường.
 
 ### Vì sao nó ra đời

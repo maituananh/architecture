@@ -368,21 +368,30 @@ thay vì `ORDER_NOT_EDITABLE`, vì interactor hỏi Inventory trước. [Chươn
 | Bản | Xoá gì | Kết quả |
 |-----|--------|---------|
 | Không DDD | Câu `if` trạng thái trong `ConfirmOrderInteractor` | 3 test đỏ: 1 test use case, contract test C11 và X3 |
-| Có DDD | Dòng `order.ensureCanBeConfirmed();` | **`BUILD SUCCESSFUL`** |
+| Có DDD | Dòng `order.ensureCanBeConfirmed();` | 1 test use case đỏ: test R3 |
 
 Bạn đã gặp lỗi này ở [chương 15](15-model-biet-giu-luat.md#2-năm-bước-chuyển-mỗi-bước-vẫn-chạy-được), trên `n-layer`. Đổi kiến
-trúc không làm nó biến mất: bản có DDD của Clean xanh hết, và đây là tin xấu. Gọi xác nhận lần thứ hai cho một đơn đã xác nhận, với key mới, thì:
+trúc không làm nó biến mất. Thiếu dòng hỏi, gọi xác nhận lần thứ hai cho một đơn đã xác nhận, với key mới, thì:
 
 1. Giữ hàng lần nữa.
 2. **Thu tiền lần nữa.**
 3. `order.confirm(...)` thấy đơn đã `CONFIRMED`, ném lỗi. Transaction rollback: hàng được trả lại, khách nhận 409.
 
-Database sạch, mã trả về đúng, nên contract test C11 hài lòng. Nhưng rollback không lấy lại được tiền đã thu. Tác giả viết thêm
-một test tạm đếm số lần thu, và thấy đơn 400.000đ bị thu hai lần.
+Database sạch, mã trả về đúng, nên contract test C11 hài lòng. Nhưng rollback không lấy lại được tiền đã thu. Lúc mới viết
+chương này, bản có DDD xoá dòng đó mà vẫn `BUILD SUCCESSFUL`: không test nào đếm số lần thu. Tác giả thêm một test như vậy,
+và nó đỏ với hai lần thu 400.000đ. Đây là phần kiểm của nó:
+
+<!-- trích: clean/with-ddd/use-cases/src/test/java/com/example/shop/ordering/OrderUseCaseTest.java -->
+```java
+        assertThatThrownBy(() -> shop.confirm(orderNumber, "key-2"))
+                .isInstanceOf(InvalidOrderStateException.class);
+
+        // Mã lỗi và database đúng vẫn chưa đủ: rollback không lấy lại được tiền đã thu.
+        assertThat(shop.payment.chargedAmounts).containsExactly(400_000L);
+```
 
 Model giữ được **trạng thái** của đơn. Nó không giữ được **thứ tự** giữa việc hỏi và việc làm ra ngoài hệ thống. Thứ tự đó là
-của use case, nên phải có test của use case canh nó. Repo hiện chưa có test đó; bài tập 1 cho bạn viết, lần này không cần
-Mockito.
+của use case, nên phải có test của use case canh nó, và test đó phải đếm số lần thu chứ không chỉ xem mã lỗi.
 
 Một lỗ khác: trong [StockItem](../clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/StockItem.java), bỏ câu
 `if` giữ R9 thì cả bộ test vẫn xanh. Luật viết trong model không tự thành luật được test.
@@ -418,7 +427,7 @@ gateway dựng lại đơn, và ai cũng gọi được.
 | Nhiều file hơn | 100 lên 113 | Như trên |
 | Phải dịch giữa hai vùng | `InventoryApi`, `SellableProduct`, `StockRequest`, `ProductSnapshot`, `StockRequests` | Bounded context |
 | Thêm một luật không rẻ hơn | Mục 6: cùng 4 file sửa, 1 file thêm | |
-| Dễ tin quá mức vào model | Mục 7: thu tiền hai lần mà test xanh | |
+| Dễ tin quá mức vào model | Mục 7: model còn đủ mà đơn vẫn bị thu tiền hai lần | |
 
 Số file và số dòng code đếm bằng lệnh dưới đây. Lệnh `grep -v` bỏ dòng trống, chú thích, `import` và `package`, vì bản có DDD
 nhiều chú thích dạy học hơn hẳn:
@@ -479,10 +488,10 @@ N-Layer, mà không chia vùng nào. Phần lớn những cái được ở bả
 
 Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những file bạn đã thêm.
 
-1. **Vá lỗ thu tiền hai lần.** Xoá dòng `order.ensureCanBeConfirmed();` trong `ConfirmOrderInteractor` của `clean/with-ddd`.
-   Viết một test trong `OrderUseCaseTest` mà đỏ lúc này và xanh khi trả dòng đó lại. `shop.payment.chargedAmounts` ghi mọi lần
-   thu. Chạy bằng `./gradlew :clean:with-ddd:use-cases:test`. [Chương 15](15-model-biet-giu-luat.md#bài-tập) có bài cùng ý trên
-   `n-layer`.
+1. **Tự viết test đếm số lần thu.** Trong `OrderUseCaseTest` của `clean/with-ddd`, xoá method
+   `neverChargesAConfirmedOrderAgain`. Xoá luôn dòng `order.ensureCanBeConfirmed();` trong `ConfirmOrderInteractor`, rồi chạy
+   `./gradlew :clean:with-ddd:use-cases:test` để thấy nó xanh. Viết một test đỏ lúc này và xanh khi trả dòng đó lại.
+   `shop.payment.chargedAmounts` ghi mọi lần thu. [Chương 15](15-model-biet-giu-luat.md#bài-tập) có bài cùng ý trên `n-layer`.
 2. **Thêm lại setter.** Thêm `public void setStatus(OrderStatus newStatus)` vào `Order` của `clean/with-ddd`. Đoán xem cái gì
    chặn, rồi chạy `./gradlew -p clean/with-ddd check --continue`.
 3. **Đi tắt sang vùng khác.** Trong `ConfirmOrderInteractor` của `clean/with-ddd`, thêm một field kiểu

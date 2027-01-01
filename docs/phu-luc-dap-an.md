@@ -1198,7 +1198,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    ```
 
    Test payment: lưu hai bản ghi cùng key nhưng khác đơn, mong lần thứ hai ném lỗi. Test đơn: lưu đơn, rồi lưu hai lần bằng
-   cùng một bản đã lấy ra, mong lần sau ném lỗi. Tác giả chạy lại: 8 test cũ và hai test mới đều pass.
+   cùng một bản đã lấy ra, mong lần sau ném lỗi. Tác giả chạy lại: 9 test cũ và hai test mới đều pass.
 
 4. Trong `Order`: bỏ `final` ở class và ở các trường, thêm constructor không tham số, thêm annotation, thêm trường `total` cho
    câu truy vấn đọc danh sách. `record` không làm entity JPA được (nó `final` và không có constructor rỗng), nên
@@ -1509,8 +1509,8 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    case, repository và database đã giữ.
 3. Vì Onion gom use case vào một class, phần dùng chung nằm ngay trong đó chứ không thành file mới.
 4. Đếm mọi dòng thì dài ra, 819 lên 850. Đếm dòng code thì ngắn đi, 501 còn 455.
-5. Xoá câu hỏi trạng thái trước khi thu tiền thì mọi test vẫn xanh mà đơn đã xác nhận bị thu lần nữa. Một test ở use case
-   đếm số lần thu sẽ bắt được.
+5. Thiếu câu hỏi thì tiền bị thu trước, rồi `Order` mới từ chối đổi trạng thái. Transaction rollback và khách nhận đúng mã
+   409, nên database và mã lỗi đều đúng. Một test ở use case đếm số lần thu bắt được.
 
 
 ## Chương 31

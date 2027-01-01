@@ -36,14 +36,9 @@ Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa
 
 Và một chỗ ở test đơn vị của cả ba bản `with-ddd` (mới chạy thật trên `clean/with-ddd`): bỏ câu `if` giữ R9 trong `StockItem.change()` mà test vẫn xanh.
 
-Cùng lỗ đó có ở `clean/with-ddd`, chạy thật khi viết chương 26, chưa sửa: xoá dòng `order.ensureCanBeConfirmed();`
-trong `ConfirmOrderInteractor` thì mọi test vẫn xanh, mà đơn đã xác nhận bị thu tiền lần nữa (viết test tạm thấy thu hai lần
-400.000đ). `Order` vẫn chặn đổi trạng thái, nhưng chặn sau khi tiền đã đi. Đề xuất: thêm test đếm số lần thu cho trường hợp
-này ở các bản `with-ddd`.
-
-Cùng hai chỗ hổng đó có ở `hexagonal/with-ddd` (chạy thật khi chuẩn bị chương 28): xoá `ensureCanBeConfirmed()` thì `check`
-xanh mà thu 400.000đ hai lần; xoá `ensureEditable()` cũng xanh, chỉ sai mã lỗi. `onion/with-ddd` cũng vậy (chạy thật khi viết
-chương 30): lỗ này có ở cả ba bản `with-ddd`.
+Lỗ thu tiền hai lần ở ba bản `with-ddd` (xoá `order.ensureCanBeConfirmed()` mà test vẫn xanh) đã vá ngày 01/01/2027, commit
+`a172adb`: mỗi bản thêm một test use case đếm số lần thu, mã R3. Đã xoá thử dòng đó: ở mỗi bản đúng test ấy đỏ. Còn lại:
+xoá `order.ensureEditable()` thì test vẫn xanh, chỉ sai mã lỗi; chưa sửa.
 
 Ở `hexagonal/without-ddd`, `OrderController` tiêm thẳng được `OrderRepository` mà cả build vẫn xanh. `clean` có luật
 `controllers_do_not_call_gateways`, `hexagonal` không có luật tương ứng. Chưa thêm; chương 27 nói rõ chỗ này.

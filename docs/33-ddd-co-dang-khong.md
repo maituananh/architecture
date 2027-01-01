@@ -152,9 +152,10 @@ sách dòng của đơn. Cả hai phía đều viết được như vậy, và c
 Bản có DDD vẫn còn một cửa: `Order.restore` là công khai, gọi nó thì dựng được một đơn bỏ qua các quy tắc của đơn (value object
 thì vẫn kiểm từng giá trị).
 
-Và DDD không giữ được **thứ tự các bước**. Xoá `order.ensureCanBeConfirmed()` ở use case thì mọi test vẫn xanh, còn đơn đã xác
-nhận bị thu tiền lần nữa. Chuyện này đúng ở cả ba bản có DDD ([chương 30](30-onion-co-va-khong-ddd.md)).
-`Order` chặn được việc đổi trạng thái, không chặn được việc gọi cổng thanh toán trước khi hỏi nó.
+Và DDD không giữ được **thứ tự các bước**. Xoá `order.ensureCanBeConfirmed()` ở use case thì `Order` vẫn còn đủ mọi quy tắc,
+mà đơn đã xác nhận bị thu tiền lần nữa. `Order` chặn được việc đổi trạng thái, không chặn được việc gọi cổng thanh toán trước
+khi hỏi nó. Chuyện này đúng ở cả ba bản có DDD, và chỉ test use case đếm số lần thu mới bắt được
+([chương 30](30-onion-co-va-khong-ddd.md#7-cố-tình-quên-một-luật)).
 
 ## 4. Tách ba nguồn lợi ích
 

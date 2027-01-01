@@ -455,7 +455,7 @@ sao của `clean/with-ddd`:
 |-------|---------|
 | File bị đổi, trên khoảng 140 file | 33, trong đó 12 file chủ yếu là dời chỗ |
 | File của vùng bán hàng bị đổi | 1: `AddOrderLineInteractor`, từ hỏi kho sang hỏi danh mục |
-| Test sau khi tách | 112 pass |
+| Test sau khi tách | 112 pass, là cả bộ test lúc đó |
 | Thứ phải viết mới | Cửa `CatalogApi`, và một method để kho mở sổ tồn khi có mặt hàng mới |
 
 Một phần tư số file, làm trong một buổi. Không rẻ, nhưng chịu được.

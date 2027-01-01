@@ -210,7 +210,7 @@ Giờ `new Sku("AO-THUN").equals(new Sku("AO-THUN"))` là `false`: Java so xem c
 
 | Test | Kết quả |
 |------|---------|
-| Use case với kho và đơn giả | 8 trên 8 đỏ |
+| Use case với kho và đơn giả | 9 trên 9 đỏ |
 | Module `bootstrap`: 67 contract test và 11 luật ArchUnit | 34 trên 78 đỏ |
 | Test đơn vị của model | 1 trên 12 đỏ: test so hai `StockItem` cùng mã |
 

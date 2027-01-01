@@ -193,7 +193,7 @@ pass. Máy chỉ so chữ, không hiểu nghĩa.
 | | Trước khi đổi tên | Sau khi đổi tên |
 |---|------------------|-----------------|
 | Trình biên dịch | Im | Im |
-| Test của cả project | 112 pass | 112 pass |
+| Test của cả project | 113 pass | 113 pass |
 
 Không máy nào kêu, dù người mới vào đọc `inventory.updateQty1(goods)` thì không đoán được nó làm gì. **Ngôn ngữ hỏng thì
 chương trình vẫn chạy đúng**, và đó là lý do nó hỏng dần mà không ai hay. Chỉ có người đọc nhận ra được.
@@ -210,7 +210,7 @@ chương trình vẫn chạy đúng**, và đó là lý do nó hỏng dần mà 
 |-----|------------|
 | Đổi một từ là sửa nhiều chỗ | Đổi ba từ ở thử 2 động tới 7 file Java. Phần đó IDE làm giúp. Cột database, dữ liệu đã lưu và tài liệu thì không |
 | Từ đã ra API thì khó đổi | Đổi `reserved` trong JSON là làm hỏng ứng dụng của người khác |
-| Không có máy canh | 112 test không thấy gì. Phải có người đọc, đều đặn |
+| Không có máy canh | 113 test không thấy gì. Phải có người đọc, đều đặn |
 | Tốn thời gian cãi nhau về chữ | Một buổi chọn giữa `hold` và `reserve` không ra dòng code nào |
 
 ### Khi nào dùng, khi nào thừa
@@ -396,7 +396,7 @@ Evans khuyên kể các tình huống thành lời, bằng đúng các từ tron
 > Kho *giữ* các món. Cổng *thu* tổng tiền của đơn. Nếu *được chấp nhận*, đơn *xác nhận* với mã thanh toán. Nếu *bị từ chối*, kho *thôi giữ*, đơn *đánh dấu là thanh toán hỏng*.
 
 Đọc tới chữ cuối thì vấp. Mấy câu trước trôi, câu cuối gượng: bị từ chối thì là bị từ chối, sao lại "hỏng"? Tai nghe ra đúng
-chỗ mà 112 test bỏ qua. (Tác giả đã bỏ bớt lời gọi đầu tiên, `ensureCanBeConfirmed`. Đọc to nó lên thử xem: nó cũng gượng.)
+chỗ mà 113 test bỏ qua. (Tác giả đã bỏ bớt lời gọi đầu tiên, `ensureCanBeConfirmed`. Đọc to nó lên thử xem: nó cũng gượng.)
 
 ## 5. Từ đổi thì model đổi
 
@@ -519,7 +519,7 @@ cách giữ, từ dựa vào người tới dựa vào máy:
 - **Mất:** không ai tự nhớ mà cập nhật. Phải có người nhắc.
 
 **Một câu hỏi khi review code.** Gặp tên mới thì hỏi: "Người bán có nói chữ này không? Có trong bảng chưa?"
-- **Được:** bắt được đúng thứ mà 112 test bỏ qua.
+- **Được:** bắt được đúng thứ mà 113 test bỏ qua.
 - **Mất:** phụ thuộc vào người review, và dễ thành soi mói nếu hỏi cả tên biến trong vòng lặp. Chỉ hỏi với tên mà người
   ngoài class nhìn thấy.
 

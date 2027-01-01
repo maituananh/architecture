@@ -247,7 +247,7 @@ Hai dòng đầu bảng xoá một câu kiểm:
 | Quên gì | Không DDD | Có DDD |
 |---------|-----------|--------|
 | Kiểm "đơn còn sửa được" khi thêm dòng | 3 test đỏ | Không test nào đỏ; `Order` vẫn chặn |
-| Hỏi trạng thái trước khi thu tiền | 3 test đỏ | **Không test nào đỏ; đơn đã xác nhận bị thu tiền lần nữa** |
+| Hỏi trạng thái trước khi thu tiền | 3 test đỏ | 1 test đỏ: test đếm số lần thu ở use case |
 | Đơn hàng đi tắt tới port ra của vùng kho | Chuyện bình thường: không có vùng nào | 1 test đỏ |
 | Controller tiêm thẳng `OrderRepository` | Cả build xanh | Cả build xanh |
 
