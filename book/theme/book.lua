@@ -4,6 +4,7 @@
 local FITS = 75        -- bảng có tổng số chữ ở các cột không quá mức này thì vừa một dòng, để nguyên
 local PER_LINE = 80    -- số chữ trên một dòng khi bảng rộng hết trang
 local PADDING = 4      -- khoảng trống hai bên ô, tính ra số chữ
+local SHORT_LIST = 20  -- danh sách file cuối chương không quá chừng này mục thì không cắt đôi giữa hai trang
 
 -- Dòng chữ nhỏ ngay trên một khối code.
 local function small_title(text, address)
@@ -140,12 +141,22 @@ local function RawBlock(block)
   end
 end
 
+-- Mục "File nhắc tới trong chương" do script thêm vào cuối chương. Để Typst tự cắt thì có trang chỉ còn một dòng.
+local function is_short_file_list(title, list)
+  return title and title.t == 'Header' and list and list.t == 'BulletList' and #list.content <= SHORT_LIST
+    and pandoc.utils.stringify(title) == 'File nhắc tới trong chương'
+end
+
 -- Chạy sau ba hàm trên, vì khối code lúc này đã có dòng ghi nguồn đứng trước.
 local function Blocks(blocks)
   local result = pandoc.List()
   for i, block in ipairs(blocks) do
     local following = blocks[i + 1]
-    if is_output(block, blocks[i - 1]) then
+    if FORMAT == 'typst' and is_short_file_list(block, following) then
+      result:extend({ pandoc.RawBlock('typst', '#block(breakable: false)['), block })
+    elseif FORMAT == 'typst' and is_short_file_list(blocks[i - 1], block) then
+      result:extend({ block, pandoc.RawBlock('typst', ']') })
+    elseif is_output(block, blocks[i - 1]) then
       result:extend({ small_title('Kết quả'), block })
     elseif FORMAT == 'typst' and block.t == 'Para' and following and following.t ~= 'Para' and pandoc.utils.stringify(block):match(':$') then
       result:extend({ pandoc.RawBlock('typst', '#dan['), block, pandoc.RawBlock('typst', ']') })

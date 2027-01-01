@@ -113,6 +113,18 @@ class RenderTest(unittest.TestCase):
         self.assertGreater(len([page for page in pages if "hangdai" in page]), 1)
         self.assertTrue(any("hangdai60" in page for page in pages), "không mất dòng nào")
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_short_file_list_at_the_end_of_a_chapter_is_not_split(self):
+        files = "## File nhắc tới trong chương {.unlisted .unnumbered}\n\n" + "".join(f"- tepso{i}x\n" for i in range(1, 12))
+
+        split = []
+        for lines in range(20, 46, 2):
+            path = self.render("pdf", "Một đoạn văn.\n\n" * lines + files)
+            pages = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout.split("\f")
+            if not any("File nhắc tới" in page and all(f"tepso{i}x" in page for i in range(1, 12)) for page in pages):
+                split.append(lines)
+        self.assertEqual([], split, "danh sách file bị cắt đôi khi đứng sau chừng này đoạn văn")
+
     def test_long_name_in_a_table_may_break_before_a_capital_letter(self):
         chapter = "Gọi `OrderService`.\n\n| Vai | Tên |\n|---|---|\n| Cửa | `ConfirmOrderUseCase` ở `a/B.java` |\n"
 
