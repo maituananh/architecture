@@ -112,7 +112,14 @@ local function Table(tbl)
   return tbl
 end
 
--- Chạy sau hai hàm trên, vì khối code lúc này đã có dòng ghi nguồn đứng trước.
+-- Dòng `<!-- sang trang -->` trong bản thảo ép PDF sang trang mới. GitHub, EPUB và HTML không thấy gì.
+local function RawBlock(block)
+  if FORMAT == 'typst' and block.format == 'html' and block.text:match('^<!%-%- sang trang %-%->%s*$') then
+    return pandoc.RawBlock('typst', '#pagebreak(weak: true)')
+  end
+end
+
+-- Chạy sau ba hàm trên, vì khối code lúc này đã có dòng ghi nguồn đứng trước.
 local function Blocks(blocks)
   local result = pandoc.List()
   for i, block in ipairs(blocks) do
@@ -128,4 +135,4 @@ local function Blocks(blocks)
   return result
 end
 
-return { { CodeBlock = CodeBlock, Table = Table }, { Blocks = Blocks } }
+return { { CodeBlock = CodeBlock, Table = Table, RawBlock = RawBlock }, { Blocks = Blocks } }

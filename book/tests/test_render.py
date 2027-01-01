@@ -198,6 +198,15 @@ class RenderTest(unittest.TestCase):
         text = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout
         self.assertIn("7. Lưu đơn và key", text.replace("\u00a0", " "))
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_page_break_marker_starts_a_new_page_in_the_pdf(self):
+        path = self.render("pdf", "Đoạn đứng trước.\n\n<!-- sang trang -->\n\nĐoạn đứng sau.\n")
+        pages = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout.split("\f")
+
+        [before] = [number for number, page in enumerate(pages) if "Đoạn đứng trước" in page]
+        [after] = [number for number, page in enumerate(pages) if "Đoạn đứng sau" in page]
+        self.assertEqual(before + 1, after)
+
     def test_epub_has_one_file_per_chapter(self):
         path = self.render("epub")
 
