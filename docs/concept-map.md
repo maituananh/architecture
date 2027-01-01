@@ -105,6 +105,7 @@ và sự kiện vào model của mình.
 | Open Host Service, Published Language | S11, [chương 14](14-context-map.md#3-một-cái-cửa-ba-cái-tên) | [InventoryApi](../hexagonal/with-ddd/application/src/main/java/com/example/shop/inventory/api/InventoryApi.java) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |
 | Shared Kernel | S9, [chương 14](14-context-map.md#4-shared-kernel) | [Sku](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/sharedkernel/Sku.java) | [ArchitectureRulesTest](../hexagonal/with-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) |
 | Anticorruption Layer | S10, [chương 14](14-context-map.md#5-hệ-thống-ngoài-theo-hay-dịch) | [LegacyPaymentTranslator](../hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentTranslator.java) | [LegacyPaymentAdapterTest](../hexagonal/with-ddd/adapter-out-payment/src/test/java/com/example/shop/adapter/payment/legacy/LegacyPaymentAdapterTest.java) |
+| Từ yêu cầu tới bản thiết kế | [chương 24](24-tu-yeu-cau-toi-thiet-ke.md) | [BikeTypeCalendar](../exercises/bike-rental/src/main/java/com/example/bikerental/BikeTypeCalendar.java), [RentalPeriod](../exercises/bike-rental/src/main/java/com/example/bikerental/RentalPeriod.java) | [BikeTypeCalendarTest](../exercises/bike-rental/src/test/java/com/example/bikerental/BikeTypeCalendarTest.java), [RentalPeriodTest](../exercises/bike-rental/src/test/java/com/example/bikerental/RentalPeriodTest.java) |
 
 ### DDD: viết model
 
@@ -191,6 +192,7 @@ và sự kiện vào model của mình.
 | `LoyaltyPointsListener` | Eventual Consistency |
 | `LoyaltyAccount` | Aggregate, Idempotency |
 | `JpaSalesReportQuery` | Read Model |
+| `BikeTypeCalendar`, `RentalPeriod` (bài mẫu chương 24) | Aggregate; Value Object; việc đã xảy ra thì không từ chối |
 
 ## Từ case DDD tới mục sách
 

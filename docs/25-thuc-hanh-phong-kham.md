@@ -8,17 +8,18 @@
 - phân biệt được luật phải giữ ngay, luật sửa sau được, và câu chỉ nghe giống luật;
 - giải thích được vì sao chọn ranh giới aggregate đó, và chọn khác thì đổi lấy gì.
 
-Chương này không dạy khái niệm mới. Bạn làm, sách gợi ý. Bài giải mẫu ở [phụ lục bài giải phòng khám](phu-luc-phong-kham.md),
+Chương 24 vừa làm mẫu mười một bước trên tiệm cho thuê xe. Chương này gom lại thành bảy bước và đổi vai: bạn làm, sách gợi ý. Không có
+khái niệm mới. Bài giải mẫu ở [phụ lục bài giải phòng khám](phu-luc-phong-kham.md),
 chỉ mở sau khi đã tự làm mỗi bước. Chuẩn bị giấy, bút, và khoảng hai đến ba tiếng.
 
 | Bước | Bạn làm gì | Dùng chương nào |
 |------|------------|-----------------|
-| 1 | Đọc cuộc nói chuyện | 11 |
-| 2 | Lập bảng từ | 12 |
-| 3 | Chia vùng, vẽ bản đồ | 10, 13, 14 |
-| 4 | Liệt kê và phân loại luật | 18 |
-| 5 | Vẽ ranh giới aggregate | 19, 20 |
-| 6 | Viết model và test | 15, 16, 17 |
+| 1 | Đọc cuộc nói chuyện | 11; 24, bước 1 tới 3 |
+| 2 | Lập bảng từ | 12; 24, bước 6 |
+| 3 | Chia vùng, vẽ bản đồ | 10, 13, 14; 24, bước 4 tới 8 |
+| 4 | Liệt kê và phân loại luật | 18; 24, bước 9 |
+| 5 | Vẽ ranh giới aggregate | 19, 20; 24, bước 9 |
+| 6 | Viết model và test | 15, 16, 17; 24, bước 11 |
 | 7 | So với bài giải | cả phần IV |
 
 ```mermaid

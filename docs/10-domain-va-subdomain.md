@@ -79,7 +79,8 @@ quán, nhưng làm vừa đủ. Bếp ga và máy tính tiền là generic: mua 
 
 Làm sao tìm ra các phần? Nhìn ba dấu hiệu: *ai* lo việc đó, họ dùng *từ gì*, và nó đổi *vì lý do gì*. Đơn hàng và khuyến mãi
 cùng do người bán lo. Nhưng các bước của một đơn cả năm không đổi, còn khuyến mãi tháng nào cũng đổi, nên ta tách ra làm
-hai. Chia mịn hay thô đều được, miễn nói được lý do.
+hai. Chia mịn hay thô đều được, miễn nói được lý do. Chương 24 làm việc này từ đầu, trên một bài khác: từ một tin nhắn của khách tới
+danh sách subdomain.
 
 Có các phần rồi thì xếp loại bằng hai câu hỏi:
 

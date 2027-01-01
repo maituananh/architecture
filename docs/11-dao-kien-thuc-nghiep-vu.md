@@ -616,7 +616,8 @@ không tới. Bảng Event Storming ghi trong
 là "Nhân viên".) Tức là cuốn sách này đi ngược con đường nó khuyên bạn đi, vì nó bắt đầu từ một bài toán đã biết trước lời
 giải.
 
-Thứ đáng học là thứ tự: câu nói, rồi từ, rồi quy tắc, rồi code. Đừng học theo độ gọn của kịch bản.
+Thứ đáng học là thứ tự: câu nói, rồi từ, rồi quy tắc, rồi code. Đừng học theo độ gọn của kịch bản. Chương 24 đi đúng chiều đó,
+với một bài toán mà repo chưa có lời giải.
 
 Cuốn sổ của bạn bây giờ đầy những từ mới: đơn nháp, giữ hàng, thôi giữ, xuất giao, bản chụp. Trong code chúng là `DRAFT`,
 `reserve`, `release`, `ship`, `ProductSnapshot`. Ai quyết định dịch như vậy? Và làm sao để sáu tháng sau vẫn không ai gọi

@@ -352,6 +352,8 @@ So với vùng điểm thưởng ở bản Hexagonal thì thấy ngay khác bi�
 Mẹo: khi các dấu hiệu cãi nhau, hãy tin dấu hiệu 1 để quyết *có hai model hay không*, và tin dấu hiệu 6 để quyết *hai model
 đó nằm xa nhau tới đâu*.
 
+Chương 24, bước 7, áp các dấu hiệu này lên từng cặp của một hệ thống chưa có code.
+
 Hai dấu hiệu nghe rất hay mà không nên dùng: "class này to quá" và "bảng này nhiều cột quá". Chúng chỉ nói code đang mệt,
 không nói nên cắt ở đâu.
 

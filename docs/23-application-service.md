@@ -339,7 +339,8 @@ object khác đang có thì nằm chỗ khác. Muốn test bốn luật ở dòn
 Xác nhận đơn (R10, R11) sửa đơn và nhiều `StockItem` trong một transaction, lệch với lời khuyên "mỗi transaction một aggregate". Chương 36
 quay lại chuyện này.
 
-Đến đây là hết phần khái niệm. Phần V, VI, VII đặt chính những class này vào ba kiến trúc.
+Đến đây là hết phần khái niệm. Còn hai chương để ghép chúng lại: chương 24 làm mẫu từ một yêu cầu tới bản thiết kế, chương 25 để bạn tự
+làm. Sau đó Phần V, VI, VII đặt chính những class của cửa hàng vào ba kiến trúc.
 
 ## Lỗi hay gặp
 

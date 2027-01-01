@@ -144,7 +144,7 @@ Lạc ở giữa sách thì quay lại hình này, xem mình đang đứng ở �
 | I. Khởi động | 1-3 | Bài toán là gì, và cách viết quen thuộc bắt đầu đau ở đâu? |
 | II. Khái niệm nền | 4-8 | Làm sao để quy tắc nghiệp vụ không dính vào database? |
 | III. DDD chiến lược | 9-14 | Hiểu nghiệp vụ và chia nó thành từng vùng ra sao? |
-| IV. DDD chiến thuật | 15-25 | Viết class thế nào để không ai phá được quy tắc? |
+| IV. DDD chiến thuật | 15-25 | Viết class thế nào để không ai phá được quy tắc? Nhận một yêu cầu thì đi từng bước ra sao? |
 | V. Clean Architecture | 26-27 | Mỗi việc của người dùng nằm ở đâu? Có DDD thì khác gì? |
 | VI. Hexagonal | 28-29 | Vì sao chỉ cần chia trong và ngoài? Có DDD thì khác gì? |
 | VII. Onion | 30-31 | Bên trong chia mấy vòng? Có DDD thì khác gì? |

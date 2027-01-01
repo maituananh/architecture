@@ -95,6 +95,9 @@ flowchart TB
 | Đặt cho hai bác sĩ? | Hai aggregate khác nhau, không ai chờ ai |
 | Sau một năm to cỡ nào? | Không lớn lên: mỗi ngày một object mới, vài chục lịch hẹn là cùng |
 
+Tiệm xe ở chương 24 không chọn "mỗi ngày một trang", còn ở đây thì chọn. Khác nhau ở chỗ một lần khám nằm gọn trong một ngày, còn một
+kỳ thuê xe kéo qua nhiều ngày. Cùng một câu hỏi, "luật cần nhìn những dữ liệu nào", ra hai ranh giới khác nhau.
+
 ## 5. Code
 
 Toàn bộ ở [exercises/clinic](../exercises/clinic/src/main/java/com/example/clinic/DoctorSchedule.java). Khung giờ tính giờ

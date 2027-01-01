@@ -184,7 +184,8 @@ Phạm vi mà luật phải đúng ngay trong một transaction gọi là **ranh
 và ranh giới nhất quán theo transaction là một.
 
 Đọc bước 2: R9 nằm gọn trong một mặt hàng, nên `StockItem` theo mã là một aggregate. R10 trải trên nhiều mặt hàng. Muốn nó
-nằm trong một aggregate thì aggregate đó phải ôm mọi mặt hàng. Mục sau so cái giá.
+nằm trong một aggregate thì aggregate đó phải ôm mọi mặt hàng. Mục sau so cái giá. (Chương 24, bước 9, đi lại sáu bước này cho lịch
+của một tiệm cho thuê xe.)
 
 ## 4. Bốn cách chia tồn kho
 

@@ -921,6 +921,9 @@ Phần III dừng ở đây. Nhìn lại đường đã đi:
 
 Để ý là chưa có class nào được *viết*. Mọi class bạn thấy đều chỉ để minh hoạ cho một quyết định đã có trên giấy.
 
+Muốn xem cả con đường này đi lại một lần, từng bước, trên một bài mới thì mở chương 24. Tám bước đầu của nó chỉ cần những gì bạn vừa
+học.
+
 Giờ phóng to vào vùng bán hàng. Nó có một class `Order`. Trong `n-layer`, `Order` chỉ là cái túi đựng dữ liệu, còn mọi luật
 nằm rải trong service. Làm sao để chính `Order` biết giữ luật của mình? Phần IV bắt đầu từ câu đó.
 
