@@ -1,0 +1,25 @@
+# PostgreSQL cho máy phát triển. Đổi cổng bằng biến môi trường DB_PORT nếu 5432 đã có người dùng.
+name: app
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      # Chỉ mở cho máy này, vì mật khẩu ở trên chỉ dành cho máy phát triển.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      # Từ bản 18, dữ liệu nằm trong /var/lib/postgresql, không phải .../data như các bản trước.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: lúc khởi tạo, server chưa nghe qua mạng nên chưa được coi là sẵn sàng.
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 --username app"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  postgres-data:

@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: app
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5432}/app
+    username: app
+    password: app
+  jpa:
+    # Tắt để không lỡ tay đọc database ở ngoài transaction.
+    open-in-view: false
+    hibernate:
+      # Flyway tạo bảng. Hibernate chỉ kiểm tra entity có khớp với bảng hay không.
+      ddl-auto: validate

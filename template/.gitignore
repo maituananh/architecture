@@ -1,0 +1,13 @@
+.gradle/
+build/
+!**/src/**/build/
+*.class
+*.log
+.idea/
+*.iml
+out/
+bin/
+!**/src/**/out/
+!**/src/**/bin/
+# Wrapper phải nằm trong git thì người khác mới build được.
+!gradle/wrapper/gradle-wrapper.jar
