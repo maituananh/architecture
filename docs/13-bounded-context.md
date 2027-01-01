@@ -51,7 +51,8 @@ Một hôm gần Tết, người làm quảng cáo sửa `name` từ "Áo thun" 
 đẹp. Sáng hôm sau:
 
 - Phiếu soạn hàng của kho in ra cái tên đó. Thủ kho đi dọc kệ, không thấy hộp nào ghi như vậy.
-- Kế toán in lại một hoá đơn tháng trước. Tên hàng trên hoá đơn cũng thành "chơi Tết", dù tháng trước chưa có Tết nào.
+- Kế toán in lại một hoá đơn tháng trước. Phần mềm này không chép tên hàng vào hoá đơn mà đọc lại từ `Product`, nên hoá đơn
+  cũ cũng thành "chơi Tết", dù tháng trước chưa có Tết nào.
 
 Ai sai? Không ai. Người làm quảng cáo sửa đúng thứ mình gọi là "tên sản phẩm". Chỉ là thủ kho và kế toán cũng có một thứ tên y
 hệt, và nó nghĩa khác.
@@ -305,7 +306,7 @@ Còn lợi ích hay được kể nhất, "đổi bên này thì bên kia đứn
 
 | Mất | Bằng chứng |
 |-----|------------|
-| Phải dịch ở ranh giới | Năm kiểu chỉ để đi qua cửa: `InventoryApi`, `SellableProduct`, `StockRequest`, `StockRequests`, `ProductSnapshot` |
+| Phải dịch ở ranh giới | Bốn kiểu chỉ để phục vụ cái cửa: `InventoryApi`, `SellableProduct`, `StockRequest`, `StockRequests` |
 | Database không canh giúp | Thử 3: "Hàng ma" lọt vào đơn |
 | Một việc đi qua hai vùng thì khó lần hơn | Muốn hiểu việc xác nhận đơn, bạn phải mở cả `ordering` lẫn `inventory` |
 | Vẽ sai thì phải dời | Dời phần sản phẩm ra vùng riêng (mục 3): 33 file, chưa kể dữ liệu đã lưu |

@@ -100,7 +100,8 @@ flowchart LR
 ```
 
 Câu thứ hai hỏi *dùng được ngay*, không hỏi *có bán không*. Phần mềm quản lý kho bán đầy ngoài chợ. Nhưng mua về mà phải sửa
-cho khớp với cách làm của mình thì vẫn là một phần phải tự lo.
+cho khớp với cách làm của mình thì vẫn là một phần phải tự lo. "Dùng được ngay" cũng tính cả công nối hai phần mềm: nối
+vào mà tốn hơn tự viết thì cũng là không.
 
 Trả lời hai câu đó cho cửa hàng của sách:
 
@@ -109,7 +110,7 @@ Trả lời hai câu đó cho cửa hàng của sách:
 | Đơn hàng | Có. Đặt dễ, đổi ý dễ thì khách quay lại | (khỏi hỏi) | **Core** |
 | Khuyến mãi | Có. Chương trình hay hơn thì thêm khách | (khỏi hỏi) | **Core** |
 | Tồn kho | Không ai chọn cửa hàng vì đếm kho giỏi | Không. Lúc giữ, lúc thôi giữ phải khớp với từng bước của đơn | Supporting |
-| Sản phẩm | Không | Không đáng: việc nhỏ quá, tự viết nhanh hơn nối với phần mềm ngoài | Supporting |
+| Sản phẩm | Không | Không: việc nhỏ quá, nối với phần mềm ngoài còn lâu hơn tự viết | Supporting |
 | Điểm thưởng | Chưa. Khách chưa mua *vì* điểm | Không. Cộng và thu hồi điểm theo cách của cửa hàng | Supporting |
 | Thu tiền | Không. Nơi nào cũng thu như nhau | Có. Đã có công ty làm rất giỏi | Generic |
 | Báo tin cho khách | Không | Có. Thuê dịch vụ gửi thư | Generic |
@@ -155,7 +156,7 @@ Sau, ở `clean/with-ddd`, mỗi loại một mức. **Core** được viết k�
     }
 ```
 
-**Supporting** thì vừa đủ. Sản phẩm chỉ là một `record` 33 dòng để nhập và xem, và chú thích trong code nói rõ đó là cố ý:
+**Supporting** thì vừa đủ. Sản phẩm chỉ là một `record` trong file 35 dòng, để nhập và xem, và chú thích trong code nói rõ đó là cố ý:
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/inventory/domain/Product.java -->
 ```java

@@ -147,8 +147,9 @@ Bán hàng dùng từ do kho đặt ra (`reserve`, `StockRequest`). Điểm thư
 là tờ tin "đơn đã xác nhận"). Đó là mẹo để nhìn ra đầu nguồn: **bên nào viết ra và giữ chỗ nối (interface, tờ tin, API), bên
 đó là đầu nguồn.** Bên dưới có thể *xin*, nhưng bên trên mới là bên viết và đổi.
 
-Với hệ thống ngoài, chỗ nối là API của họ, nằm bên kia lớp dịch. `PaymentPort` mang từ của bán hàng, nhưng nó nằm *phía
-trong* lớp dịch, nên không phải chỗ nối giữa hai bên.
+Với hệ thống ngoài, chỗ nối là API của họ, nằm bên kia lớp dịch. Còn `PaymentPort` thì sao, nó cũng là
+interface do bán hàng viết? Nó không phải chỗ nối: chỗ nối đứng giữa *hai bên khác nhau*, mà `PaymentPort` đứng giữa lõi bán
+hàng và adapter của chính bán hàng. Nó nằm *phía trong* lớp dịch.
 
 Hai bên có hai chỗ nối ngược chiều nhau thì vẽ hai mũi tên, mỗi mũi tên ghi chỗ nối của nó.
 
@@ -322,8 +323,8 @@ flowchart LR
 
 **Dùng khi** model của họ đủ tốt, và phần đó không phải cốt lõi của mình.
 
-**Trong repo:** không có đúng nghĩa. Gần nhất là phần gửi email: nó đọc thẳng `OrderConfirmedNotice`, không đổi sang kiểu nào của
-riêng mình.
+**Trong repo:** chưa hẳn. Gần nhất là phần báo cáo ở mục 7: nó đọc thẳng bảng của kho và bán hàng, tức nhận nguyên hình dạng
+dữ liệu của họ. Nó không có model riêng nào để bị ảnh hưởng, nên gọi là Conformist cũng hơi rộng tay.
 
 ### 2.5 Anticorruption Layer: đứng giữa mà dịch
 
@@ -374,7 +375,8 @@ flowchart LR
 
 **Dùng khi** nhiều bên cần cùng một thứ ở bạn.
 
-**Trong repo:** có, `InventoryApi`. Nói thật thì cửa này mới có một bên dùng, nên tên gọi nghe hơi to tát.
+**Trong repo:** có, `InventoryApi`. Nói thật thì cửa này mới có một bên dùng, nên tên gọi nghe hơi to tát: cái làm nên kiểu này
+là cửa được mở cho *bất cứ ai cần*, còn một interface chỉ vì là đường vào duy nhất thì chưa đủ.
 
 ### 2.7 Published Language: bộ từ ai cũng đọc được
 
@@ -398,7 +400,7 @@ flowchart LR
 cái này là *lời nói ở cửa*.
 
 **Trong repo:** có, ở dạng nhỏ nhất: `SellableProduct`, `StockRequest`, `OrderConfirmedNotice`. Chúng chưa được công bố
-thành tài liệu cho bên ngoài.
+thành tài liệu cho bên ngoài, nên cũng là gọi rộng tay. Cái chúng có là ý chính của kiểu này: một bộ từ viết riêng cho chỗ nối.
 
 ### 2.8 Separate Ways: đường ai nấy đi
 
@@ -468,11 +470,14 @@ flowchart TD
     class R1,R2,R3,R4,R5 r
 ```
 
+Câu 2 trả lời "phải" thì hai bên không còn ai trên ai dưới nữa, đó là Partnership.
+
 Đứng ở phía đầu nguồn thì chỉ có một câu: *có nhiều bên dùng không?* Có thì mở một cửa chung (Open Host Service), và đặt một
 bộ từ rõ ràng ở cửa đó (Published Language).
 
 Còn Shared Kernel là thứ *thêm vào*: nó đi cùng Partnership hay Customer/Supplier, vì cần hai bên chịu ngồi lại. Đang là
-Conformist, ACL hay Separate Ways thì không giữ chung được. Vậy nên một đường nối thường mang nhiều tên cùng lúc. Mục sau là
+Conformist, ACL hay Separate Ways thì không giữ chung được. (Repo có một ngoại lệ rất mỏng: kho và điểm thưởng chỉ chung
+mỗi `Money`. Mẩu chung càng nhỏ thì càng ít khi phải ngồi lại.) Vậy nên một đường nối thường mang nhiều tên cùng lúc. Mục sau là
 một ví dụ.
 
 ## 3. Một cái cửa, ba cái tên
@@ -615,9 +620,9 @@ public record StockRequest(Sku sku, Quantity quantity) {}
 
 Đổi thành chữ hoa thì sửa đúng một chỗ, và cả hai lời gọi ở đầu mục đều trả về 200.
 
-Tờ tin `OrderConfirmedNotice` thì ngược lại: chỉ gồm `String` và `long`, và luật
-`integration_events_carry_only_plain_values` *bắt* phải vậy. Tờ tin có thể đi sang chương trình khác, nơi không có class của
-mình. Cửa gọi thẳng trong cùng một chương trình thì dùng mẩu chung được.
+Tờ tin `OrderConfirmedNotice` thì ngược lại: chỉ gồm `String` và `long`, và ở `hexagonal/with-ddd` có luật
+`integration_events_carry_only_plain_values` *bắt* phải vậy ("integration event" là tên tiếng Anh của tin gửi sang vùng khác,
+chương 35). Tờ tin có thể đi sang chương trình khác, nơi không có class của mình. Cửa gọi thẳng trong cùng một chương trình thì dùng mẩu chung được.
 
 Vậy chép hai bản có dở hẳn không? Tác giả đã đổi cả `clean/with-ddd` sang cách chép để biết giá:
 
@@ -768,12 +773,12 @@ Biết ai trên ai dưới rồi, còn phải chọn cách nói chuyện. Repo c
 
 | Tự hỏi | Giữ hàng | Trừ kho lúc xuất giao | Cộng điểm |
 |--------|----------|-----------------------|-----------|
-| Có cần câu trả lời mới đi tiếp được không? | Có. Thiếu hàng thì không được xác nhận | Không | Không |
+| Bên kia có quyền nói "không" với mình không? | Có. Thiếu hàng thì không được xác nhận | Không. Hàng đã giữ sẵn | Không |
 | Bên kia hỏng thì việc của mình có phải hỏng theo? | Phải | Phải | Không. Điểm lỗi thì đơn vẫn phải bán được |
 | Vậy nên | **Gọi thẳng** | **Gọi thẳng** | **Báo tin** |
 
-Chỉ cần một trong hai câu trả lời là "có" hay "phải" thì gọi thẳng. Trừ kho là ví dụ: `deduct` không trả gì về, nhưng trừ
-hỏng thì đơn không được ghi là đã xuất giao. Đây cũng là dấu hiệu 6 ở chương 13: hai bên phải cùng được lưu.
+Chỉ cần một trong hai câu trả lời là "có" hay "phải" thì gọi thẳng. Trừ kho là ví dụ: kho không có lý do gì để từ chối, nhưng
+trừ hỏng thì đơn không được ghi là đã xuất giao. Đây cũng là dấu hiệu 6 ở chương 13: hai bên phải cùng được lưu.
 
 Hàng thứ hai có test hẳn hoi trong repo: "Cộng điểm hỏng thì đơn vẫn CONFIRMED, vì hai việc ở hai transaction"
 (`LoyaltyPointsTest`).
@@ -796,7 +801,8 @@ chỉ đúng *khi tin đã có sẵn*.
 
 **Báo tin**
 - **Được:** bên nghe *hỏng* không kéo bên gửi hỏng theo. Thêm người nghe cho tin đã có thì không phải sửa bên gửi.
-- **Mất:** tin có thể rơi. Ứng dụng tắt ngay sau khi lưu đơn thì An mất điểm mà không ai biết. Đọc code cũng khó lần hơn, vì
+- **Mất:** tin có thể rơi. Trong repo, tin được gửi *sau khi* đơn đã lưu xong, và chỉ nằm trong bộ nhớ. Ứng dụng tắt đúng giữa
+  hai lúc đó thì An mất điểm mà không ai biết. Đọc code cũng khó lần hơn, vì
   chỗ phát tin không nói ai đang nghe.
 
 Báo tin cũng không tự làm mọi thứ nhanh hơn. Trong repo, email vẫn gửi ngay trên thread của request, nên khách vẫn phải chờ
@@ -860,7 +866,7 @@ Cứ thế cho hết các cặp:
 | Bán hàng | Điểm thưởng | Published Language | `loyalty_knows_ordering_only_through_its_notices` |
 | Bán hàng | Email | Published Language | `email_side_does_not_see_the_ordering_model` |
 | Kho, Bán hàng | Báo cáo | Đọc thẳng bảng: theo luôn (Conformist) | Không có. `reporting_uses_no_domain_model` chỉ cấm dùng class |
-| Kho | Điểm thưởng | Chỉ chung `Money` | Luật ở hàng ba cấm mọi thứ khác |
+| Kho | Điểm thưởng | Shared Kernel, chỉ `Money`: không bên nào trên bên nào | Luật ở hàng ba cấm mọi thứ khác |
 
 **Bước 3. Vẽ hết ra một tờ**, ghi thêm mẩu chung:
 

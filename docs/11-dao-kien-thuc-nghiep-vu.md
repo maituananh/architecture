@@ -236,6 +236,11 @@ flowchart LR
 Hàng thứ ba, *huỷ*, là một lối rẽ, không phải bước tiếp theo của hàng thứ hai. Nó nằm trên hàng *xuất giao* vì hàng rời kho
 rồi thì không huỷ được nữa.
 
+Trên tường, áo được thả *trước* khi tiền được hoàn. Nghe như hoàn tiền hỏng thì áo đã thả mất rồi, trái với câu 57. Code của
+repo làm đúng thứ tự trên tường, nhưng gói hai việc trong một transaction: hoàn tiền hỏng thì việc thả áo cũng bị huỷ theo
+(chương 3), nên bên ngoài không ai thấy cảnh đó. Tường giấy không nói tới chuyện này. Câu "bước sau hỏng thì bước trước ra
+sao?" là câu nên hỏi, và chưa ai trả lời được thì dán một tờ hồng.
+
 **Bước 3. Hỏi "vì đâu mà có việc này?"** Trước mỗi nhóm sự kiện, dán thêm tờ xanh (lệnh) và tờ vàng (người ra lệnh). Đọc to
 từng hàng: *khách xác nhận, hàng được giữ, đơn được xác nhận*. Nghe xuôi tai là được.
 
