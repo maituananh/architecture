@@ -206,7 +206,7 @@ DDD**: quy tắc ít. Một đơn gửi đến hai lần thì chặn bằng kho�
 | N-Layer | Chủ yếu nhập, sửa, xem |
 | Clean | Nhiều việc nhiều bước, muốn mỗi việc có sẵn một hình dạng |
 | Hexagonal | Nhiều hệ thống ngoài, bên trong lõi để nhóm tự chia |
-| Onion | Muốn bên trong lõi chia sẵn thành vòng |
+| Onion | Muốn lõi chia sẵn thành vòng, và có quy tắc đặt vào model |
 | Modular Monolith | Từ hai vùng nghiệp vụ, người làm đã giẫm chân nhau |
 | Vertical Slice | Nhiều chức năng nhỏ, ít dùng chung, độ khó rất khác nhau |
 | Microkernel | Mỗi khách một bộ tính năng |

@@ -1003,7 +1003,7 @@ sequenceDiagram
 `StockItem` kiểm tra đúng, nhưng kiểm tra trên một bản chép đã cũ.
 
 **Là gì.** **Consistency Boundary** (ranh giới nhất quán) là phạm vi mà luật phải đúng ngay. Đó chính là aggregate. Vậy
-khi sửa thì khoá **đúng một aggregate**, có hai cách:
+khoá đi theo aggregate: sửa cái nào thì khoá cái đó, nguyên khối. Có hai cách:
 
 - **Khoá bi quan** (*pessimistic lock*): ai đến trước giữ chìa khoá, người sau đứng chờ. Dùng khi hay đụng nhau.
 - **Khoá lạc quan** (*optimistic lock*): không ai chờ ai, lúc lưu mới xem có ai sửa trước mình không. Dùng khi ít đụng.

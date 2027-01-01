@@ -151,7 +151,7 @@ chỉ có getter, setter thì tâm củ hành rỗng, sức nặng dồn hết r
 **Được**
 
 - Chỉ rõ bên trong lõi có những lớp nào
-- Ít file nhất ở repo: bản không DDD có 79 file
+- Ít file nhất trong ba kiến trúc: bản không DDD có 79 file (`n-layer` còn ít hơn, 39)
 - Rất hợp với DDD
 
 **Mất**

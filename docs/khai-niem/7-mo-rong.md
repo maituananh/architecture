@@ -209,11 +209,11 @@ So với `points = points + 20`: câu đó chạy hai lần là khách được 
 **Chuyện hỏng.** Bán thêm dịch vụ giao hàng của hãng ngoài. Giữ hàng (database của mình), thu tiền (cổng thanh toán), đặt xe
 (hãng giao). Ba hệ thống, không có transaction nào ôm hết. Đặt xe hỏng thì tiền đã thu rồi.
 
-**Là gì.** **Saga** (Garcia-Molina và Salem, 1987) là một chuỗi bước, mỗi bước có sẵn **hành động bù** để làm khi bước sau hỏng.
+**Là gì.** **Saga** (Garcia-Molina và Salem, 1987) là một chuỗi bước, mỗi bước có sẵn **bước bù** để làm khi bước sau hỏng.
 
 ```mermaid
 flowchart LR
-    accTitle: Saga. Bước ba hỏng thì đi ngược lại, mỗi bước đã làm có một hành động bù
+    accTitle: Saga. Bước ba hỏng thì đi ngược lại, mỗi bước đã làm có một bước bù
     A["Giữ hàng"] --> B["Thu tiền"] --> C["Đặt xe: hỏng"]
     C -.-> D["Hoàn tiền"] -.-> E["Thôi giữ hàng"]
     classDef hong fill:#f3e3e3,stroke:#a05252
@@ -223,7 +223,7 @@ flowchart LR
 Có hai cách điều khiển. **Choreography**: mỗi bên tự nghe sự kiện của bên kia rồi làm phần mình. **Orchestration**: một nơi ra
 lệnh từng bước, nơi đó còn gọi là *process manager*.
 
-**Mất gì.** Bù không phải là chưa từng xảy ra: khách vẫn thấy tiền bị trừ rồi được trả lại. Và chính hành động bù cũng có thể
+**Mất gì.** Bù không phải là chưa từng xảy ra: khách vẫn thấy tiền bị trừ rồi được trả lại. Và chính bước bù cũng có thể
 hỏng.
 
 **Khi nào thừa.** Mọi thứ nằm trong một database. Dùng một transaction, như repo này.
@@ -303,7 +303,8 @@ Bạn đã gặp hai luật khác ở S7 và T18.
 
 ## M13. Modular Monolith: một ứng dụng, nhiều vùng
 
-**Là gì.** Một ứng dụng triển khai chung, bên trong chia thành các vùng có ranh giới thật. Repo này là một ví dụ.
+**Là gì.** Một ứng dụng triển khai chung, bên trong chia thành các vùng có ranh giới thật. Repo này làm một phần: package theo vùng, có
+luật canh ([chương 37](../37-cac-kien-truc-khac.md#2-modular-monolith)).
 
 | | Monolith rối | Modular monolith | Microservices |
 |--|--------------|------------------|---------------|
@@ -340,4 +341,4 @@ Từ một dự án N-Layer, có thể đi theo thứ tự này. Sau mỗi bư�
 6. Chỉ tách thành module khi ranh giới đã đứng yên (N4).
 
 Dừng ở bước nào cũng được. Bước 2 thường đem lại nhiều nhất so với công bỏ ra. Đây là nhận định của người viết, không phải số
-liệu đo được.
+liệu đo được. [Chương 39](../39-bat-dau-va-cai-tao.md) làm thật một đường khác, đi từ đúng chỗ đang đau.
