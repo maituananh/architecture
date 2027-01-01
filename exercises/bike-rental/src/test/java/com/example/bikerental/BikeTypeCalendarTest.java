@@ -59,7 +59,7 @@ class BikeTypeCalendarTest {
     @Test
     @DisplayName("T4: Xe vào xưởng thì những ngày đó bớt một chiếc")
     void countsBikesInTheWorkshop() {
-        scooters.sendToWorkshop(new PlateNumber("49-B1 111.11"), february(5, 6));
+        scooters.recordWorkshopStay(new PlateNumber("49-B1 111.11"), february(5, 6));
         hold("D1", 5, 6);
 
         assertThatThrownBy(() -> hold("D2", 6, 7)).isInstanceOf(FullyBookedException.class);
@@ -71,7 +71,7 @@ class BikeTypeCalendarTest {
         hold("D1", 5, 7);
         hold("D2", 5, 6);
 
-        scooters.sendToWorkshop(new PlateNumber("49-B1 111.11"), february(6, 8));
+        scooters.recordWorkshopStay(new PlateNumber("49-B1 111.11"), february(6, 8));
 
         assertThat(scooters.shortDays()).containsExactly(day(6));
     }

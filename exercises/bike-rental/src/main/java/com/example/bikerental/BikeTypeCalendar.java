@@ -49,7 +49,7 @@ public final class BikeTypeCalendar {
     }
 
     /** Xe đã hỏng rồi: một việc đã xảy ra, nên không từ chối được, kể cả khi lịch đã kín (T4). */
-    public void sendToWorkshop(PlateNumber plate, RentalPeriod period) {
+    public void recordWorkshopStay(PlateNumber plate, RentalPeriod period) {
         workshop.put(plate, period);
     }
 
