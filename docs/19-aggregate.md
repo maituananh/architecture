@@ -81,7 +81,8 @@ Chốt 1, danh sách lấy ra là bản chép không sửa được:
 
 Chốt 2, dòng đơn là `record`: cầm được một dòng cũng không đổi được gì bên trong nó.
 
-`OrderLine` còn có `withQuantity`, method cho ra dòng mới với số lượng khác, để không công khai:
+`OrderLine` còn có `withQuantity`, method cho ra dòng mới với số lượng khác. Nó không mang chữ `public`, nên chỉ code cùng
+package gọi được:
 
 <!-- trích: clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/OrderLine.java -->
 ```java
@@ -105,7 +106,7 @@ Aggregate Order > D8: Danh sách dòng lấy ra không sửa được FAILED
 12 tests completed, 1 failed
 ```
 
-Chỉ test `D8` đỏ. Tác giả chạy thêm 78 test của module `bootstrap`, gồm cả contract test: vẫn pass hết, vì hôm nay không use
+Chỉ test `D8` đỏ. Tác giả chạy thêm 78 test của module `bootstrap` (67 contract test và 11 luật ArchUnit): vẫn pass hết, vì hôm nay không use
 case nào sửa danh sách đó. Cửa mở thì hôm nay chưa hại, hại là ngày có người đi qua.
 
 Cũng phải nói thật: constructor của `OrderLine` công khai, ai cũng tạo được một dòng rời. Dòng rời đó không nhét vào đơn đang
@@ -117,7 +118,7 @@ có được, vì không method nào nhận nó, trừ cửa nạp lại `restor
 |-----------|-------------------|
 | Trả danh sách thật và dặn nhau đừng sửa | Lời dặn không có gì canh |
 | Dòng đơn có repository riêng | Sửa dòng không đi qua đơn, không ai kiểm tổng và trạng thái |
-| Dòng đơn là class đổi được, method đổi để kín trong package | Vẫn đúng, nhưng phải canh tầm nhìn của từng method. Với `record` thì không có gì để canh |
+| Dòng đơn là class đổi được, method đổi để kín trong package | Vẫn đúng, nhưng mỗi method đổi thêm về sau phải nhớ đừng để `public`. Với `record` thì không có method nào đổi được nó |
 
 Repo chọn đưa ra bản chép không sửa được, và dòng là `record`.
 
@@ -198,7 +199,8 @@ Mỗi aggregate tự giữ luật của mình. Nếu giữ object của nhau th�
 
 ### Nó là gì
 
-**Aggregate này giữ mã của aggregate kia, không giữ object.** Cần gì thì hỏi, bằng mã đó.
+**Aggregate này giữ mã của aggregate kia, không giữ object.** Cần số *hiện tại* của bên kia thì hỏi, bằng mã đó. Cần số
+*lúc đó*, như giá lúc thêm vào đơn, thì chép lại.
 
 Giống phiếu đặt hàng ghi "mã AO-THUN". Phiếu không dán kèm cả cái kệ kho.
 
@@ -230,7 +232,7 @@ Không có gì để gọi: `OrderLine` không có đường tới `StockItem`. 
 
 | Cách khác | Vì sao không chọn |
 |-----------|-------------------|
-| Dòng đơn giữ object `Product` hoặc `StockItem` | Sửa đơn có thể lỡ tay sửa kho, và nạp đơn kéo theo cả kho |
+| Dòng đơn giữ object `Product` hoặc `StockItem` | Code bán hàng cầm `StockItem` thì sửa được kho, và nạp đơn kéo theo cả kho |
 | Chỉ giữ mã, cần tên và giá thì hỏi lại | Đổi giá hôm nay làm đổi đơn hôm qua, trái R6 |
 
 Repo chọn giữ mã, và chép tên cùng giá lúc thêm dòng.
@@ -256,7 +258,7 @@ hệ quả bắt buộc của việc giữ mã. File migration ghi rõ cái giá
 
 **Thừa khi** chúng cùng một aggregate: cứ giữ object.
 
-## 4. Ba aggregate của repo, đặt cạnh nhau
+## 4. Ba aggregate đáng so của repo
 
 | | `Order` | `StockItem` | `LoyaltyAccount` |
 |--|---------|-------------|------------------|
@@ -269,8 +271,9 @@ hệ quả bắt buộc của việc giữ mã. File migration ghi rõ cái giá
 `LoyaltyAccount` đáng nhìn: sổ điểm **lớn mãi**. Khách quen có hàng nghìn đơn thì cộng điểm cho một đơn mới phải đọc hàng
 nghìn dòng. Hôm nay không sao, nhưng nó lớn dần.
 
-Repo còn `ProductGateway` và `PaymentAttemptGateway`. `Product` là một aggregate một object, được đối xử như dữ liệu CRUD
-(chương 17). `PaymentAttempt` là bản ghi của use case về một lần thử thẻ. Cả hai đơn giản nên bảng không kể.
+Repo còn `ProductGateway` và `PaymentAttemptGateway`. `Product` là một aggregate thứ tư, chỉ có một object và được đối xử
+như dữ liệu CRUD (chương 17), đơn giản nên bảng không kể. `PaymentAttempt` thì không phải aggregate: nó là bản ghi của use
+case về một lần thử thẻ, không có luật nào để giữ.
 
 ## 5. Vẽ ranh giới
 
@@ -289,7 +292,8 @@ Cách làm khi gặp bài mới:
 
 1. Viết ra các luật (chương 18).
 2. Với mỗi luật, hỏi: cần nhìn những gì để kiểm, và có được phép sai tạm không?
-3. Gom những thứ *bắt buộc* đúng cùng lúc thành một nhóm. Không gom vì "chúng liên quan".
+3. Gom những thứ *bắt buộc* đúng cùng lúc thành một nhóm. Không gom vì "chúng liên quan". Luật trải trên nhiều thứ mà gom
+   lại thì khối quá to, như R10 trên nhiều mặt hàng, thì để transaction giữ (chương 20).
 4. Kiểm lại cái giá: bao nhiêu dữ liệu mỗi lần nạp, bao nhiêu người tranh.
 
 Lỗi hay gặp nhất là gom theo quan hệ "có nhiều": sản phẩm có nhiều đơn, khách có nhiều đơn. Một `Product` ôm mọi đơn của nó

@@ -380,8 +380,9 @@ vì các test chạy đồng thời, mỗi lần chạy một khác.)
 Hai bài học. Thứ nhất, **kiểm trước, làm việc bên ngoài, rồi mới đổi trạng thái**: service hỏi `Order` trước, `Order` vẫn tự
 kiểm lại khi đổi. Thứ hai, test xanh chỉ nói rằng những điều *có test* không đổi. Bài tập 2 viết test cho điều còn thiếu này.
 
-Còn một chỗ đổi nhỏ nữa. Lúc xuất giao, `ship()` giờ chạy *trước* khi trừ kho. Kết quả vẫn như cũ vì trừ kho lỗi thì
-transaction huỷ cả hai. Nhưng đó là nhờ transaction: trong bộ nhớ, object đã đổi rồi.
+Còn một chỗ đổi nhỏ nữa. Lúc xuất giao, `ship()` giờ chạy *trước* khi trừ kho. Bài học thứ nhất không bị phá, vì trừ kho nằm
+trong cùng database, không phải "việc bên ngoài" như thu tiền: trừ lỗi thì transaction huỷ cả hai. Nhưng đó là nhờ
+transaction: trong bộ nhớ, object đã đổi rồi.
 
 ### Bước 3. Bỏ setter
 

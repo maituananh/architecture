@@ -149,7 +149,7 @@ n-layer/
     │   └── error/          2 file       mã lỗi của nghiệp vụ
     ├── main/resources/
     │   └── db/migration/V1__init.sql    các bảng và ràng buộc
-    └── test/                            78 test
+    └── test/                            78 test: 67 contract test và 11 test khác
 ```
 
 ```mermaid

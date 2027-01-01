@@ -211,7 +211,7 @@ Giờ `new Sku("AO-THUN").equals(new Sku("AO-THUN"))` là `false`: Java so xem c
 | Test | Kết quả |
 |------|---------|
 | Use case với kho và đơn giả | 8 trên 8 đỏ |
-| Contract test | 34 trên 78 đỏ |
+| Module `bootstrap`: 67 contract test và 11 luật ArchUnit | 34 trên 78 đỏ |
 | Test đơn vị của model | 1 trên 12 đỏ: test so hai `StockItem` cùng mã |
 
 Vì sao nhiều thế? Mã hàng là khoá tra cứu: giữ hàng tra số lượng theo `Sku`, xoá dòng so `Sku` của dòng với `Sku` người dùng
@@ -250,7 +250,7 @@ expected: 0L
  but was: 148900000L
 ```
 
-Một đơn vừa tạo, chưa có dòng nào, báo 148.900.000 đồng: tiền của mọi đơn đã tính trước đó. Bảy trên 78 contract test đỏ.
+Một đơn vừa tạo, chưa có dòng nào, báo 148.900.000 đồng: tiền của mọi đơn đã tính trước đó. Bảy trên 78 test của `bootstrap` đỏ, đều là contract test.
 Còn test đơn vị của model **xanh cả 12**: cả bộ chỉ có một chỗ gọi `total()`, nên lúc đó `ZERO` còn nguyên là 0. Lỗi này chỉ
 lộ khi tính tổng từ lần thứ hai.
 
@@ -270,7 +270,7 @@ Aggregate Order > D5: Giá trị không hợp lệ thì không tạo được Va
 12 tests completed, 1 failed
 ```
 
-Chỉ một test đỏ, còn 78 contract test **vẫn xanh**. Lý do: tầng web đã chặn trước bằng `@Min(1)`:
+Chỉ một test đỏ, còn cả 67 contract test **vẫn xanh**. Lý do: tầng web đã chặn trước bằng `@Min(1)`:
 
 <!-- trích: clean/with-ddd/interface-adapters/src/main/java/com/example/shop/adapters/web/dto/AddLineRequest.java -->
 ```java

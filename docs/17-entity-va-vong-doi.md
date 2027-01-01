@@ -104,7 +104,7 @@ Aggregate Order > D7: restore dựng lại đúng trạng thái đã lưu FAILED
 12 tests completed, 1 failed
 ```
 
-Chỉ **một** test đỏ, ở đúng một dòng `assertThat(restored).isEqualTo(order)`. Test use case và 78 contract test đều xanh, vì
+Chỉ **một** test đỏ, ở đúng một dòng `assertThat(restored).isEqualTo(order)`. Test use case và 67 contract test đều xanh, vì
 luồng hiện tại không đưa đơn vào `Set` hay làm khoá `Map`, và không so hai đơn với nhau. Lỗi này nằm im tới ngày có người làm
 thế. Vì vậy `equals` của Entity đáng có một test riêng, dù chỉ một dòng.
 

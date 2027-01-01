@@ -123,7 +123,7 @@ và [`SpringTransactionRunner`](../clean/with-ddd/bootstrap/src/main/java/com/ex
 
 | Cách khác | Vì sao không chọn |
 |-----------|-------------------|
-| `if` trong từng service, như `without-ddd` | Đường sửa đơn mới phải tự nhớ |
+| `if` trong từng service, như `without-ddd` | Thêm một đường code mới sửa đơn thì đường đó phải tự nhớ kiểm |
 | Chỉ dùng ràng buộc của database | Giữ được dữ liệu nhưng báo sai nguyên nhân, và không phải luật nào cũng viết được thành ràng buộc |
 | Chỉ kiểm ở web | Đường không qua web thì không được chặn |
 
@@ -187,7 +187,7 @@ thể sửa sau, và không đáng khoá cả hệ thống để giữ. Vernon d
 để giữ: không có thao tác nào làm nó sai. Coi nó là luật thì dễ dẫn tới một class `Product` ôm danh sách đơn, mỗi đơn mới phải
 khoá sản phẩm, và hai khách mua cùng một áo phải xếp hàng. Chương 19 sẽ quay lại chỗ này.
 
-## 4. Sáu cách giữ, từ yếu tới mạnh
+## 4. Sáu cách giữ một invariant
 
 ```mermaid
 flowchart TD
@@ -263,7 +263,7 @@ Chặn rộng nhất về dữ liệu, yếu nhất về lời giải thích, nh
 ràng buộc: file migration của repo không chặn được việc chèn thêm dòng vào đơn đã xác nhận.
 
 Các cách **không thay nhau**: repo dùng cách 3 hoặc 4 để nói lý do cho đúng, và cách 6 đỡ thêm đường sửa thẳng database cho
-những luật như số lượng, tồn kho, mã trùng.
+những luật như số lượng và tồn kho. Riêng mã trùng thì chỉ có cách 6 giữ được (mục 9).
 
 ## 5. Kiểm trước, đổi sau
 
@@ -282,7 +282,7 @@ Khi một thao tác bị từ chối, object phải **còn nguyên như trước
     }
 ```
 
-`Order.addLine` làm y vậy: cộng ra `total` trong một biến riêng, kiểm, rồi mới thay dòng.
+`Order.addLine` làm y vậy: cộng số lượng cũ với số mới ra một biến riêng, kiểm, rồi mới thay dòng.
 
 Tác giả thử hai lần phá trên đoạn `change` này, và **mọi test vẫn xanh cả hai lần**:
 
