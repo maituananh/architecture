@@ -427,7 +427,7 @@ Các số đổi JPA và thêm chức năng lấy từ thử nghiệm trên nhá
 | Nhược điểm | Bằng chứng | Nhờ đâu |
 |------------|------------|---------|
 | Một vòng gần rỗng mà vẫn phải nuôi | `domain-service`: 7 file, không method nào chứa quy tắc | Bản without-ddd không có hành vi để đặt vào đó |
-| Class gom việc phình to | `DefaultOrderApplicationService` 298 dòng, constructor 9 tham số | Gom theo nhóm |
+| Class gom việc phình to | `DefaultOrderApplicationService` 298 dòng (226 dòng code), constructor 9 tham số | Gom theo nhóm |
 | Ai dùng một việc cũng thấy cả nhóm | `OrderApplicationService` có chín method | Gom theo nhóm |
 | Đổi một chữ trong lõi là đổi API | Controller trả thẳng `OrderView`, như bản Hexagonal | Không có DTO riêng ở `web` |
 | Đổi cách lưu đụng nhiều file | Thử nghiệm JDBC: sửa, thêm, xoá 24 file, `n-layer` 19; phải bỏ một test đếm câu lệnh và một luật ArchUnit | Mỗi bảng có class riêng ở vòng ngoài |

@@ -247,7 +247,7 @@ Vì sao ra số đó:
 
 - **`n-layer`:** object nghiệp vụ chính là entity JPA, nên bỏ JPA là sửa năm entity và một class nhúng. `InventoryService` và
   `ProductService` dựa vào việc Hibernate tự lưu, nên phải thêm lệnh lưu, và compiler không chỉ ra chỗ nào: chỉ test đỏ mới
-  chỉ.
+  chỉ. File thứ chín là `OrderService`, phải đổi tên các repository và lời gọi lưu.
 - **Ba kiến trúc:** xoá 16 file entity, mapper, interface Spring Data và adapter cũ, viết 5 class mới, sửa build, cấu hình,
   class cấp mã đơn. Lõi không đổi vì entity JPA là class riêng, và use case vốn đã gọi `save`.
 - `n-layer` được giữ lại thư viện chứa `Page`, `Pageable` của Spring Data. Bỏ nốt thì phải sửa thêm.
@@ -273,6 +273,7 @@ Vì sao ra số đó:
 - Hexagonal và Onion thêm một **module** mới, nên phải viết file build và khai phụ thuộc. Clean đặt class nhận lệnh chung module
   `interface-adapters`.
 - Onion phải khai thêm vòng ngoài `cli` cho luật ArchUnit, nên sửa thêm một file test.
+- Ba kiến trúc chặn số âm vì use case thêm dòng tự kiểm `quantity < 1`, không dựa vào annotation của web.
 - `n-layer` để dòng đơn giảm còn 2, vì câu kiểm "ít nhất 1" nằm ở annotation trên request của web. Dòng **mới** với số âm thì
   database chặn. Viết câu kiểm trong service thì cũng chặn được: đây là chỗ đặt câu kiểm, không phải giới hạn của N-Layer.
   Email sai và địa chỉ rỗng thì lọt ở **cả bốn**.

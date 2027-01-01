@@ -265,7 +265,7 @@ thật nằm (rồi đổi `StockJpaEntity` thành `Stock`):
 | Ghi key thật | `JpaPaymentAttemptGateway` | `JpaPaymentAttemptAdapter` | `JpaPaymentAttemptRepository` |
 | Mở transaction | `SpringTransactionRunner` | `SpringTransactionRunner` | `SpringTransactionRunner` |
 
-Ba class "khoá thật" không tự mang `@Lock`. Nó nằm trên interface Spring Data bên dưới: `OrderJpaRepository` và
+Các class ở hai hàng "khoá thật" không tự mang `@Lock`. Nó nằm trên interface Spring Data bên dưới: `OrderJpaRepository` và
 `StockJpaRepository` (ở Onion là `OrderSpringDataRepository` và `StockSpringDataRepository`).
 
 `n-layer` không cần hai bảng này: service ghi `@Transactional` và gọi thẳng method có `@Lock`.

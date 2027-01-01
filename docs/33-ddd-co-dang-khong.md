@@ -133,8 +133,8 @@ Hai thay đổi nghiệp vụ, mỗi cái làm thật trên sáu bản, mỗi l�
   phần là do cách cắt class, không chỉ do DDD.
 - **File test không nằm trong bảng.** Thêm luật thì lượt nào cũng phải sửa 1 file test, vì dữ liệu cũ vượt trần. Thêm
   nhiều dòng thì chỉ hai bản Clean phải sửa 1 file, vì có một test dựng controller bằng tay. Bốn bản còn lại không sửa file test nào.
-- **Không lượt nào phải chép luật.** Cột `rule_places` đều là 1: người viết cẩn thận thì bản không DDD cũng không chép. Quy
-  tắc có sẵn thì không hẳn. Ở bản không DDD, câu kiểm R2 (chỉ đơn nháp mới sửa được dòng) viết hai lần, trong
+- **Không lượt nào phải chép luật.** Luật mới chỉ viết ở một chỗ (cột `rule_places` trong file CSV đều là 1): người viết cẩn
+  thận thì bản không DDD cũng không chép. Với quy tắc **đã có sẵn** thì không hẳn. Ở bản không DDD, câu kiểm R2 (chỉ đơn nháp mới sửa được dòng) viết hai lần, trong
   `AddOrderLineInteractor` và `RemoveOrderLineInteractor`; bản có DDD chỉ có một `ensureEditable()` trong `Order`.
 
 Đây là số file của hai thay đổi, trên một bài toán nhỏ, do một người làm. Đừng dùng chúng để đo công sức
@@ -142,7 +142,8 @@ Hai thay đổi nghiệp vụ, mỗi cái làm thật trên sáu bản, mỗi l�
 
 ### Đi tắt thì sao
 
-Cả hai phía đều đi tắt được, và compiler không phản đối bên nào.
+Làm cùng lượt "thêm nhiều dòng", tác giả thử thêm một kiểu viết ẩu: không gọi đường thêm dòng sẵn có mà thêm thẳng vào danh
+sách dòng của đơn. Cả hai phía đều viết được như vậy, và compiler không phản đối bên nào.
 
 - Không DDD, thêm thẳng vào `getLines()`: thêm trùng sản phẩm thì database chặn nhưng báo sai mã lỗi; thêm sản phẩm đã ngừng
   bán thì nhận 200, chỉ test bắt được.
@@ -239,7 +240,7 @@ Người đọc phải đoán 2 nghĩa là gì, và từ điển thành thứ kh
 |-------------------|--------|
 | Không quy tắc nào phải được hai use case trở lên nhớ | Không cần model dày |
 | Object gần như không có vòng đời: chỉ thêm, sửa, xem | Không DDD. Phần sản phẩm của cửa hàng gần như vậy, chỉ thêm một bước ngừng bán |
-| Cả nhóm dùng mỗi chữ với một nghĩa | Không chia bounded context |
+| Mỗi chữ chỉ có một nghĩa, ai trong nhóm cũng hiểu như nhau | Không chia bounded context |
 | Không hỏi được người làm nghiệp vụ | Đừng vẽ ranh giới theo đoán; model dày thì vẫn làm được |
 | Ứng dụng chỉ sống vài tháng | Viết ít lớp nhất, chấp nhận sau này khó sửa |
 

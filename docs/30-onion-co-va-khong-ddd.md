@@ -54,7 +54,7 @@ done
 ```
 
 Hai vùng nghiệp vụ `ordering` và `inventory` lặp lại **trong từng vòng**. Phần dùng chung thì mỗi vòng một kiểu:
-`sharedkernel/` ở `domain-model`, `domainservice/` và `application/` ở hai vòng ngoài. Vòng là module Gradle, vùng là package.
+`sharedkernel/` ở `domain-model`, `domainservice/` và `application/` ở hai vòng còn lại của lõi. Vòng là module Gradle, vùng là package.
 
 ### Tâm giống Clean từng dòng
 
@@ -132,7 +132,8 @@ Vẫn **không có quy tắc nào**: bốn interface và hai class nhỏ. `Payme
 | Trong repo chứa | Interface lưu và cấp mã | Một quy tắc cần nhiều object |
 | Ví dụ | `OrderRepository` | `DiscountService` ở [bản Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/DiscountService.java) |
 
-Bản Onion chưa có Domain Service theo nghĩa DDD (chương 34 dạy kỹ). Có những quy tắc không nằm trọn trong
+Bản Onion chưa có Domain Service theo nghĩa DDD (chương 34 dạy kỹ). Khi cần, sách đề xuất đặt nó ở vòng Domain Services,
+nhất là khi nó phải tự đọc dữ liệu qua interface; nếu chỉ tính trên các object được đưa sẵn thì đặt cạnh model cũng được. Có những quy tắc không nằm trọn trong
 một object, nhưng chúng đã có người giữ khác:
 
 | Quy tắc | Ai giữ |
@@ -179,7 +180,8 @@ Hai dòng đầu bảng xoá một câu kiểm trong `DefaultOrderApplicationSer
 Ba dòng đầu giống hai cặp trước. Dòng cuối khác [Hexagonal](28-hexagonal-co-va-khong-ddd.md#7-cố-tình-quên-một-luật): cả hai
 bản Onion đều có luật `web_does_not_call_repositories`.
 
-Lỗ thu tiền hai lần giờ đã thấy ở cả ba bản `with-ddd`, nên nó không do kiến trúc. Model chặn được việc đổi trạng thái, nhưng
+Đây là lỗ hổng của **bộ test**: code hôm nay vẫn hỏi trước khi thu, nhưng ai xoá dòng hỏi đó thì không test nào kêu. Lỗ hổng
+này giờ đã thấy ở cả ba bản `with-ddd`, nên nó không do kiến trúc. Model chặn được việc đổi trạng thái, nhưng
 không chặn được việc use case thu tiền trước khi hỏi model. Muốn canh thứ tự đó thì use case cần một test đếm số lần thu.
 
 ## 8. Được gì, mất gì
@@ -268,7 +270,7 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 2. Vì sao thêm DDD rồi mà vòng Domain Services vẫn không có quy tắc?
 3. Vì sao thử nghiệm "thêm nhiều dòng" cho số file bằng nhau ở Onion mà không bằng ở Clean?
 4. `application-service` dài ra hay ngắn đi? Trả lời đầy đủ.
-5. Lỗ hổng nào làm khách mất tiền mà có ở cả ba bản `with-ddd`, và thứ gì bắt được nó?
+5. Lỗ hổng nào trong bộ test có thể làm khách mất tiền, có ở cả ba bản `with-ddd`? Cần viết test gì để bắt nó?
 
 Đáp án: [phụ lục đáp án, chương 30](phu-luc-dap-an.md#chương-30).
 
