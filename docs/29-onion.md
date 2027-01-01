@@ -142,6 +142,10 @@ static final ArchRule web_does_not_call_repositories =
                 .haveSimpleNameEndingWith("Repository");
 ```
 
+**Bắt buộc hay tuỳ chọn.** Theo các bài của Palermo, thứ bắt buộc là model ở tâm, mọi phụ thuộc hướng vào tâm, và vòng
+trong khai interface cho vòng ngoài hiện thực. Số vòng trong lõi thì khác nhau tuỳ ứng dụng. Mỗi vòng một module, và tách
+`web` khỏi `infrastructure`, là lựa chọn của repo.
+
 ## 5. Có những loại class nào
 
 | Loại | Module | Đặt tên | Ai gọi nó |

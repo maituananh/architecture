@@ -106,8 +106,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B45](B45-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | 🟡 |
-| [B46](B46-doc-thu-va-phat-hanh.md) | Đọc thử từ đầu đến cuối, đóng sách | ⬜ |
+| [B45](B45-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | 🔵 |
+| [B46](B46-doc-thu-va-phat-hanh.md) | Đọc thử từ đầu đến cuối, đóng sách | 🟡 |
 
 ## Làm được song song, đổi thứ tự được
 

@@ -131,6 +131,8 @@ Hai thay đổi nghiệp vụ, mỗi cái làm thật trên sáu bản, mỗi l�
   chạy tốt ra để tách phần dùng chung.
 - **Onion không chênh về số file**, vì use case đã gom sẵn vào một class. Vậy chênh lệch "4 so với 2" file lõi ở hai bản kia một
   phần là do cách cắt class, không chỉ do DDD.
+- **File test không nằm trong bảng.** Thêm luật thì lượt nào cũng phải sửa 1 file test, vì dữ liệu cũ vượt trần. Thêm
+  nhiều dòng thì chỉ hai bản Clean phải sửa 1 file, vì có một test dựng controller bằng tay. Bốn bản còn lại không sửa file test nào.
 - **Không lượt nào phải chép luật.** Cột `rule_places` đều là 1: người viết cẩn thận thì bản không DDD cũng không chép. Quy
   tắc có sẵn thì không hẳn. Ở bản không DDD, câu kiểm R2 (chỉ đơn nháp mới sửa được dòng) viết hai lần, trong
   `AddOrderLineInteractor` và `RemoveOrderLineInteractor`; bản có DDD chỉ có một `ensureEditable()` trong `Order`.

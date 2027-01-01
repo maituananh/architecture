@@ -134,6 +134,10 @@ sáu luật. Hai luật đáng nhớ:
 Vòng thứ tư không có module riêng cho Spring hay Hibernate, vì đó là thư viện, không phải code của ta. `bootstrap` là phần
 code đứng ở vòng đó.
 
+**Bắt buộc hay tuỳ chọn.** Theo bài của Martin, thứ bắt buộc là luật phụ thuộc: code ở vòng trong không nhắc tên thứ gì ở
+vòng ngoài. Bốn vòng chỉ là hình phác, được phép nhiều hơn. Mỗi vòng một module Gradle, và `use-cases` chia bốn thư mục, là
+lựa chọn của repo.
+
 ## 5. Có những loại class nào
 
 | Loại | Module | Đặt tên | Ai gọi nó |

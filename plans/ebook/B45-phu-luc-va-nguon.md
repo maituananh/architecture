@@ -17,8 +17,20 @@
   ở `PLAN.md` mục 8 có một dòng trong `concept-map.md`.
 - [x] **B45.4 Đối chiếu nguồn:** với từng định nghĩa ở chương 4-37, mở lại nguồn, sửa chỗ nói quá hoặc nói sai.
   Danh sách nguồn ở cuối sách.
-- [ ] **B45.5 Ma trận yêu cầu** (`PLAN.md` mục 12): mỗi dòng ghi chương và file làm bằng chứng.
+- [x] **B45.5 Ma trận yêu cầu** (`PLAN.md` mục 12): mỗi dòng ghi chương và file làm bằng chứng. Kết quả ở
+  [ma-tran-yeu-cau.md](ma-tran-yeu-cau.md).
 
 ## Xong khi
 - `python3 book/build.py --check` không báo lỗi, kể cả ba kiểm tra mới.
 - Không còn câu "sẽ viết sau", "đang bổ sung" nào trong `docs/`.
+
+## Đã đối chiếu và chạy thật (01/01/2027)
+
+| Việc kiểm | Kết quả |
+|-----------|---------|
+| `python3 book/build.py --check`, dựng PDF, EPUB, HTML | Sạch; PDF 686 trang; HTML và EPUB không có link nội bộ hỏng |
+| Test của script dựng sách | 133 test qua |
+| Bảy lệnh chạy trong README, trên bản chép với PostgreSQL riêng | Cả bảy khởi động, đọc và tạo được sản phẩm |
+| `./gradlew check` cả repo (sau khi thêm comment), `check` của `template/` | Qua; báo cáo test của repo ghi 904 test, 0 đỏ, 0 bỏ qua |
+| 9 đoạn code lấy từ hai dự án mẫu | Khớp file gốc trên GitHub |
+| "sẽ viết sau", "đang bổ sung" trong `docs/` | Không còn |

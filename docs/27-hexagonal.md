@@ -120,6 +120,10 @@ Dòng thứ ba là điểm đáng chú ý: ba adapter là ba module riêng, nên
 dịch. [ArchitectureRulesTest](../hexagonal/without-ddd/bootstrap/src/test/java/com/example/shop/ArchitectureRulesTest.java) có
 sáu luật, trong đó ba luật "adapter đứng một mình" canh cùng chuyện đó, phòng khi ai thêm khai báo vào file build.
 
+**Bắt buộc hay tuỳ chọn.** Theo bài của Cockburn, thứ bắt buộc là tách trong với ngoài: lõi nói chuyện với bên ngoài qua
+port, và công nghệ nằm ở adapter. Bài không nói lõi chia thế nào bên trong. Tách `domain` khỏi `application`, chia `port/in`
+với `port/out`, và mỗi adapter một module, là lựa chọn của repo.
+
 ## 5. Có những loại class nào
 
 | Loại | Module | Đặt tên | Ai gọi nó |

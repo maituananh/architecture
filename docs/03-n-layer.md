@@ -178,6 +178,9 @@ của repository, thì dòng `import` đó đã là lỗi biên dịch. Từ ph�
 
 `LayerRulesTest` viết bằng **ArchUnit**, thư viện cho phép viết test về việc class nào được dùng class nào.
 
+**Bắt buộc hay tuỳ chọn.** N-Layer không có một tác giả đặt luật, nên đây là thói quen phổ biến. Ba lớp controller, service,
+repository và chiều đi xuống gần như dự án nào cũng có. Còn `dto`, `error`, `payment` thành package riêng là cách bày của repo.
+
 ## 5. Có những loại class nào
 
 | Loại | Vai trò | Đặt tên | Ai gọi nó |

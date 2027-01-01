@@ -50,7 +50,7 @@ người không còn hiểu hết. Hình chỉ vẽ những đường chính: ha
 bước nào cũng dùng tới.
 
 Dưới đây là mọi từ quan trọng trong sách, mỗi từ một câu. Đừng học thuộc. Đọc lướt một lần cho quen mặt, rồi quay lại khi gặp từ
-lạ. Từ nào thuộc chương chưa viết xong thì [bảng tra cứu](khai-niem/tra-cuu.md) có lời giải thích dài hơn.
+lạ. Muốn đọc dài hơn về một từ thì xem [bảng tra cứu](khai-niem/tra-cuu.md).
 
 ### Phần I. Đã gặp ở ba chương đầu
 
