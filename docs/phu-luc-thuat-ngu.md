@@ -164,3 +164,4 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | CQRS | Command Query Responsibility Segregation | Một model để ghi, model khác để đọc | 37 |
 | Event Sourcing | Event Sourcing | Lưu chuỗi thay đổi, trạng thái được tính ra từ đó | 37 |
 | snapshot | snapshot | Ảnh chụp trạng thái tại một điểm, để khỏi tính lại từ đầu | 37 |
+| test ghi lại hành vi | characterization test | Test viết cho hành vi đang có, trước khi sửa code | 39 |

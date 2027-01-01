@@ -94,6 +94,7 @@ title = "Phần X. Các kiến trúc khác, và áp dụng vào dự án của b
 chapters = [
     "docs/37-cac-kien-truc-khac.md",
     "docs/38-chon-kien-truc.md",
+    "docs/39-bat-dau-va-cai-tao.md",
 ]
 
 # Bản ngắn, đọc tạm trong lúc viết phần II đến X. Tên file còn đánh số theo thứ tự cũ vì nhiều comment trong code

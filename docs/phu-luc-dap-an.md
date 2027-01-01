@@ -1739,3 +1739,30 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 3. Khi quy tắc phải nhớ ở nhiều chỗ. Có đổi kiến trúc hay không cũng vậy; chương 15 làm ngay trong bản chia lớp.
 4. Vì nó khó ở chỗ nối với nhiều hệ thống ngoài, còn quy tắc phải bảo vệ thì rất ít.
 5. Thiếu chuyện hỏng của chính dự án mình.
+
+## Chương 39
+
+**Bài tập**
+
+1. Chưa. `NoteRepository` chỉ có `save` và `findById`, nên thêm `delete` vào interface, vào bản giả trong bộ nhớ và vào adapter
+   JPA. Cửa vào `DeleteNoteUseCase`, service, `DELETE /api/notes/{id}`, khai bean. Nhớ quyết định xoá một mã không tồn tại thì
+   trả gì, và viết test cho nó.
+
+2. Để commit sau. Bước 2 chỉ chuyển code; đổi câu báo lỗi cùng lúc thì khi test đỏ không biết do chuyển hay do sửa, và người xem
+   không phân biệt được dòng nào đổi thật.
+
+3. Đếm số lần hoàn tiền: huỷ đơn đã xác nhận thì hoàn đúng một lần; huỷ lần nữa bị từ chối và **không hoàn thêm**. Rồi thử phá
+   bằng cách dời câu kiểm trạng thái xuống sau lệnh hoàn tiền. Trường hợp hoàn tiền lỗi thì contract test L9 đã kiểm.
+
+4. Chưa ai thấy luật đó đỏ, nên không biết nó canh gì: gõ sai tên package hay tên class thì luật không khớp gì và có thể vẫn
+   xanh. Cho service dùng lại `FakePaymentClient`, chạy thấy đỏ, rồi bỏ ra.
+
+**Tự kiểm tra**
+
+1. Lõi không có annotation của Spring, nên Spring không tự tạo bean; controller cần một `RenameNoteUseCase` mà không có.
+2. Nó ghi lại hành vi **đang có**, nên xanh ngay khi viết. Muốn tin nó thì phải phá code cho nó đỏ. Test cho chức năng mới thì
+   đỏ trước vì chưa có code.
+3. Để nó không phải sửa khi code bên trong đổi chỗ: cùng một test đi qua cả năm bước.
+4. Rollback và khoá (đồng thời). Ràng buộc của database cũng vậy.
+5. Đích đẹp mà giữa đường không giao được thì rủi ro dồn hết vào cuối, và không có chỗ dừng khi hết thời gian.
+

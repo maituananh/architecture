@@ -285,4 +285,4 @@ DDD**: quy tắc ít. Một đơn gửi đến hai lần thì chặn bằng kho�
 
 - [Chương 33](33-ddd-co-dang-khong.md): DDD được gì, mất gì, khi nào không đáng, kèm số đo.
 - [Chương 37](37-cac-kien-truc-khac.md): bảy kiến trúc còn lại trong bảng ở mục 4.
-- Chương 39 đang được viết: bắt đầu một dự án mới, hoặc cải tạo dự án cũ.
+- [Chương 39](39-bat-dau-va-cai-tao.md): bắt đầu một dự án mới, hoặc cải tạo dự án cũ.

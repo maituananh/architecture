@@ -152,10 +152,10 @@ Lạc ở giữa sách thì quay lại hình này, xem mình đang đứng ở �
 | IX. Khi nghiệp vụ lớn hơn | 34-36 | Quy tắc không thuộc riêng ai thì đặt đâu? Hệ thống lớn lên thì sao? |
 | X. Áp dụng vào dự án của bạn | 37-39 | Còn những kiến trúc nào khác, chọn cái nào, bắt đầu từ đâu? |
 
-> **Sách đang được viết dần.** Đã có chương 1 đến 38. Từ chương 39 trở đi, bạn tạm đọc bản ngắn, theo đúng thứ tự trên:
-> [cách đọc](khai-niem/README.md), [nền tảng](khai-niem/1-nen-tang.md), [DDD chiến lược](khai-niem/5-ddd-chien-luoc.md),
-> [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md), [Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md),
-> [Onion](khai-niem/3-onion.md), [mở rộng](khai-niem/7-mo-rong.md).
+Muốn đọc lại nhanh một phần, có bản ngắn: [cách đọc](khai-niem/README.md), [nền tảng](khai-niem/1-nen-tang.md),
+[DDD chiến lược](khai-niem/5-ddd-chien-luoc.md), [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md),
+[Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md), [Onion](khai-niem/3-onion.md),
+[mở rộng](khai-niem/7-mo-rong.md).
 
 Cuối sách có phần để tra cứu:
 - [Tra cứu khái niệm](khai-niem/tra-cuu.md): danh sách mọi khái niệm, và những từ cùng tên khác nghĩa;
