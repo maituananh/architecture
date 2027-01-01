@@ -27,7 +27,8 @@ flowchart TD
 ## 1. Bắt đầu mới: thêm một use case vào khung
 
 Thư mục [template/](../template/README.md) của repo là một khung Hexagonal đã chia sẵn: sáu module, luật kiến trúc,
-PostgreSQL, và một use case mẫu là tạo và xem ghi chú (`Note`). Chép cả thư mục ra ngoài repo là chạy được.
+PostgreSQL, và một use case mẫu là tạo và xem ghi chú (`Note`). Chép cả thư mục ra ngoài repo là chạy được, miễn máy có JDK 21
+trở lên và Docker (test cũng cần Docker).
 
 Nhớ [chương 38](38-chon-kien-truc.md) trước đã: ứng dụng chủ yếu nhập, sửa, xem thì không cần khung này.
 
@@ -49,6 +50,8 @@ không phải viết lần hai.
 
 ### Bước 2: cửa vào
 
+File `RenameNoteUseCase.java`, trong package `application/port/in`:
+
 <!-- minh hoạ -->
 ```java
 public interface RenameNoteUseCase {
@@ -61,8 +64,9 @@ Cửa ra thì không cần thêm: `NoteRepository` đã có `findById` và `save
 
 ### Bước 3: test trước, bằng bản giả
 
-Viết `RenameNoteService` chỉ có một dòng ném `UnsupportedOperationException`, rồi viết hai test dùng `InMemoryNoteRepository`:
-đổi tiêu đề thì nội dung giữ nguyên, và tiêu đề rỗng thì ghi chú cũ còn nguyên.
+Viết `RenameNoteService` trong `application/service`, method `rename` chỉ ném `UnsupportedOperationException`. Rồi viết
+`RenameNoteServiceTest` trong thư mục test cùng package, dựng như `NoteServiceTest` có sẵn, với hai test: đổi tiêu đề thì nội
+dung giữ nguyên, và tiêu đề rỗng thì bị từ chối, ghi chú cũ còn nguyên.
 
 ```bash
 ./gradlew :application:test
@@ -70,10 +74,15 @@ Viết `RenameNoteService` chỉ có một dòng ném `UnsupportedOperationExcep
 
 ```text
 Đổi tiêu đề ghi chú > Tiêu đề rỗng thì giữ nguyên ghi chú cũ FAILED
+    java.lang.AssertionError:
     Expecting actual throwable to be an instance of:
+      com.example.app.domain.InvalidNoteException
+    but was:
       java.lang.UnsupportedOperationException: chưa viết
+...
 Đổi tiêu đề ghi chú > Đổi tiêu đề thì nội dung giữ nguyên FAILED
     java.lang.UnsupportedOperationException: chưa viết
+...
 7 tests completed, 2 failed
 ```
 
@@ -100,8 +109,18 @@ Chạy lại `:application:test` thì xanh. Tới đây chưa đụng gì tới 
 
 ### Bước 5: ra tới web, và một lần quên
 
-Thêm vào `NoteApiTest` một test gọi `PUT /api/notes/{id}/title` rồi đọc lại, chạy cho đỏ. Sau đó thêm `RenameNoteRequest`
-và method trong `NoteController`:
+Thêm vào `NoteApiTest` một test: tạo ghi chú, gọi `PUT /api/notes/{id}/title`, mong nhận 200, rồi đọc lại. File test mới có
+sẵn `post` và `get`, còn lệnh `PUT` bạn dựng bằng `HttpRequest` như trong `post`, thay `.POST(...)` bằng `.PUT(...)`. Chạy
+`./gradlew :bootstrap:test` cho đỏ.
+
+Sau đó thêm request trong `adapter-in-web`, package `adapter/web/dto`:
+
+<!-- minh hoạ -->
+```java
+public record RenameNoteRequest(@NotBlank String title) {}
+```
+
+Rồi trong `NoteController`: thêm field `renameNote` kiểu `RenameNoteUseCase`, thêm nó vào constructor, và thêm method:
 
 <!-- minh hoạ -->
 ```java
@@ -111,8 +130,8 @@ và method trong `NoteController`:
     }
 ```
 
-Chạy `check` ngay lúc này, **chưa khai bean**, để biết lỗi trông ra sao. Cả nhóm test API không khởi động được, và trong báo
-cáo test có câu:
+Chạy `./gradlew check` ngay lúc này, **chưa khai bean**, để biết lỗi trông ra sao. Cả nhóm test API không khởi động được, và
+trong báo cáo test (`bootstrap/build/reports/tests/test/index.html`) có câu:
 
 <!-- minh hoạ -->
 ```text
@@ -131,11 +150,11 @@ Lõi không có `@Service`, nên Spring không tự thấy nó. Khai trong `UseC
     }
 ```
 
-`./gradlew check` xanh: 18 test, thêm hai test use case và một test API.
+`./gradlew check` xanh với 18 test: 15 test có sẵn, thêm hai test use case và một test API.
 
 Đếm lại: bốn file mới (cửa vào, service, test của nó, request) và bốn file sửa (model, controller, chỗ lắp ráp, test API). Đó
-là cái giá của một thao tác một dòng trong khung này. N-Layer làm cùng việc với ít file hơn nhiều
-([chương 31](31-viec-hang-ngay.md#2-thêm-một-trường-phải-mở-những-đâu) đo cho việc thêm một trường).
+là cái giá của một thao tác một dòng trong khung này. N-Layer thường cần ít file hơn;
+[chương 31](31-viec-hang-ngay.md#2-thêm-một-trường-phải-mở-những-đâu) đo cho một việc khác là thêm một trường (6 file so với 15).
 
 ## 2. Hai danh sách để soát
 
@@ -160,7 +179,7 @@ Không phải dự án nào cũng cần mọi dòng. Bỏ dòng nào thì nên n
 | Hỏi | Đọc lại |
 |-----|---------|
 | Lõi có `import` thứ gì của framework hay database không? | [Chương 5](05-dao-chieu-phu-thuoc.md#8-nhìn-là-biết-đã-đảo-chiều-chưa) |
-| Controller có gọi tắt xuống chỗ lưu không? | [Chương 25](25-clean.md#9-thử-phá) |
+| Controller có gọi tắt xuống chỗ lưu không, và có luật nào chặn? | [Chương 5](05-dao-chieu-phu-thuoc.md#6-ba-người-gác-cửa) (lần phá 5), [chương 27](27-hexagonal.md#11-nhược-điểm) |
 | Quy tắc mới nằm một chỗ, hay vừa được chép thêm một bản? | [Chương 15](15-model-biet-giu-luat.md#4-luật-nào-vào-object-luật-nào-ở-ngoài) |
 | Có chỗ nào đặt thẳng trạng thái, bỏ qua method của model? | [Chương 17](17-entity-va-vong-doi.md#3-vòng-đời-là-một-phần-của-model) |
 | Gọi mạng ra ngoài trong lúc đang giữ khoá không? | [Chương 23](23-application-service.md#2-một-transaction-hay-hai) |
@@ -172,14 +191,16 @@ Không phải dự án nào cũng cần mọi dòng. Bỏ dòng nào thì nên n
 
 ## 3. Cải tạo dự án cũ: N-Layer, từng bước
 
-Dự án cũ thì không được dừng lại viết lại từ đầu. Cách an toàn là đổi từng bước nhỏ, và **sau mỗi bước ứng dụng vẫn chạy, test
-vẫn xanh**. Đang dở mà phải dừng thì vẫn giao được.
+Dự án cũ hiếm khi được ngừng phát triển để viết lại từ đầu. Cách an toàn là đổi từng bước nhỏ, và **sau mỗi bước ứng dụng vẫn
+chạy, test vẫn xanh**. Đang dở mà phải dừng thì vẫn giao được.
 
-Mục này làm thật trên bản `n-layer`, và chỉ tách đúng chỗ đau: **xác nhận đơn**, nơi có tiền, kho và trạng thái. Phần sản phẩm
-để yên.
+Mục này làm thật trên bản `n-layer`, và chỉ tách đúng chỗ đau: **xác nhận đơn**, nơi có tiền, kho và trạng thái. Đau hai
+chuyện, đều thuộc câu 2 của chương 38: muốn thử việc xác nhận thì phải bật Spring và database, và service dính chặt vào một cổng
+thanh toán cụ thể. Phần sản phẩm để yên.
 
-> Code của mục này nằm trên nhánh `exp/refactor/n-layer`, tách từ `main`, mỗi bước một commit. Nó **không** có trên `main`, nên
-> các đoạn dưới ghi là minh hoạ. Mỗi commit đã được build lại từ đầu: 67 contract test pass cả năm lần.
+> Code của mục này nằm trên nhánh `exp/refactor/n-layer`, tách từ tag `exp-base` (tag đánh dấu bản code mà mọi thử nghiệm của
+> sách xuất phát), mỗi bước một commit. Nó **không** có trên `main`, nên các đoạn dưới ghi là minh hoạ. Mỗi commit đã được build
+> lại từ đầu: 67 contract test pass cả năm lần.
 
 ### Bước 0: vá lưới trước khi cắt
 
@@ -189,7 +210,8 @@ Thử một lỗi rất dễ mắc khi sắp xếp lại code: câu "đơn có x
 nhận lại một đơn đã xác nhận thì vẫn nhận lỗi 409, transaction vẫn rollback, database vẫn đúng. Nhưng tiền đã bị thu. Cả 78 test
 đang có đều xanh, vì chúng chỉ nhìn mã trả về và dữ liệu.
 
-Nên trước khi đụng vào code, thêm một test đếm số lần thu:
+[Chương 15](15-model-biet-giu-luat.md#bẫy-hai-lời-kiểm-trong-service-phải-ở-lại) đã gặp một bẫy cùng họ. Nên trước khi đụng
+vào code, thêm một test đếm số lần thu, file `ConfirmChargesOnceTest.java` trong thư mục test của `n-layer`:
 
 <!-- minh hoạ -->
 ```java
@@ -209,6 +231,7 @@ dời đi đâu nó cũng không phải sửa. Dời câu kiểm xuống sau l�
 ```text
 Xác nhận đơn của n-layer > Đơn đã xác nhận, xác nhận lần nữa bằng key khác thì không thu tiền thêm FAILED
     org.mockito.exceptions.verification.TooManyActualInvocations:
+...
 79 tests completed, 1 failed
 ```
 
@@ -249,8 +272,8 @@ public interface PaymentGateway {
 
 ### Bước 2: xác nhận đơn ra class riêng
 
-Bước này chỉ cắt và dán: `confirm` cùng hai method phụ của nó sang `ConfirmOrderService`, controller gọi class mới. Không sửa
-logic, không đổi tên, không "tiện tay" làm đẹp. Đỏ thì biết ngay do cắt dán.
+Bước này chỉ chuyển code: `confirm` cùng `earlierResult` sang `ConfirmOrderService`, controller gọi class mới. Vài method nhỏ
+dùng chung thì chép phần cần dùng vào. Không sửa logic, không đổi tên, không "tiện tay" làm đẹp. Đỏ thì biết ngay do chuyển.
 
 Vẫn có những thứ phải quyết:
 
@@ -278,10 +301,12 @@ public interface OrderStore {
 }
 ```
 
-Tương tự có `PaymentAttemptStore` (tìm theo key, thêm mới) và `StockReservations` (giữ, trả). Hai class nhỏ trong `repository`
-hiện thực hai interface đầu bằng Spring Data; `InventoryService` khai thêm `implements StockReservations`. 81 test xanh.
+Tương tự có `PaymentAttemptStore` (tìm theo key, thêm mới) và `StockReservations` (giữ, trả). Cả ba interface nằm ở
+`service`, cạnh nơi dùng chúng. Hai class nhỏ trong `repository` hiện thực hai interface đầu bằng Spring Data, nên `repository`
+giờ phụ thuộc ngược lên `service`: đảo chiều phụ thuộc, như bước 1. `InventoryService` khai thêm `implements StockReservations`.
+81 test xanh.
 
-So với `OrderJpaRepository` có hàng chục method thừa hưởng, `OrderStore` chỉ có hai. Đó là thứ bản giả phải viết.
+`OrderJpaRepository` có hàng chục method thừa hưởng, `OrderStore` chỉ có hai, nên bản giả chỉ phải viết hai method.
 
 ### Bước 4: test không cần Spring
 
@@ -301,13 +326,15 @@ So với `OrderJpaRepository` có hàng chục method thừa hưởng, `OrderSto
     }
 ```
 
-`service` được `new` với bốn bản giả trong bộ nhớ. Dời câu kiểm xuống sau lệnh thu tiền lần nữa thì cả test này và test qua
+Test này nằm trong `ConfirmOrderServiceTest.java`, thư mục test, package `service`. `service` được `new` với bốn bản giả
+trong bộ nhớ. Dời câu kiểm xuống sau lệnh thu tiền lần nữa thì cả test này và test qua
 HTTP cùng đỏ, 83 test, 2 fail. Khác nhau ở thời gian: hai test mới chạy hết khoảng 0,013 giây, còn một test qua HTTP tốn gần
 10 giây, phần lớn là bật Spring (đo một lần trên máy người viết).
 
 Bản giả không thay được test qua HTTP: nó không rollback và không khoá. 67 contract test vẫn phải giữ.
 
-Và có một chỗ lộ ra chuyện chưa làm xong:
+Và có một chỗ lộ ra chuyện chưa làm xong. `OrderResponse` đọc `version` thành kiểu `long`, để `null` thì ném
+`NullPointerException`, nên test phải tự đặt:
 
 <!-- minh hoạ -->
 ```java
@@ -325,14 +352,14 @@ Và có một chỗ lộ ra chuyện chưa làm xong:
 | 3. Ba interface | 8 | +118, -19 | 81 |
 | 4. Test bằng bản giả | 1 | +117 | 83 |
 
-Xem lại được cả năm bước bằng:
+Ai có nhánh này thì xem lại được từng bước, kể cả phần dựng của hai file test mà các đoạn trên đã lược:
 
 <!-- minh hoạ -->
 ```bash
-git log --stat exp-base..exp/refactor/n-layer
+git log -p --reverse exp-base..exp/refactor/n-layer
 ```
 
-Nhánh và tag đó đang ở máy của tác giả; repo công khai chỉ có chúng nếu được đẩy lên.
+Nhánh và tag đó hiện ở máy của tác giả; repo công khai chỉ có chúng nếu được đẩy lên.
 
 ## 4. Bao giờ thì dừng
 
@@ -346,14 +373,23 @@ Còn lại những thứ trông "chưa sạch":
 | `Order` vẫn là entity JPA, test phải thò tay vào `version` | Khi quy tắc của đơn nhiều lên, hoặc cần đổi cách lưu ([chương 25](25-clean.md)) |
 | Quy tắc trạng thái vẫn nằm trong service, `ship`, `cancel` cũng vậy | Khi một quy tắc bị quên, hoặc phải chép lần nữa ([chương 15](15-model-biet-giu-luat.md#2-năm-bước-chuyển-mỗi-bước-vẫn-chạy-được)) |
 | `cancel` vẫn gọi thẳng `InventoryService` | Khi việc huỷ cần test riêng |
+| Vẫn gọi cổng thanh toán trong lúc đang giữ khoá ([ADR 006](adr/006-khoa-va-idempotency.md) chọn vậy) | Khi cổng chậm và nhiều người mua ([chương 23](23-application-service.md#2-một-transaction-hay-hai)) |
 | Phần sản phẩm y nguyên | Có thể không bao giờ |
 
 Hai điều nên làm khi dừng:
 
-- **Đừng dừng giữa một bước.** Một quy tắc đang nằm ở hai chỗ, hay một class chuyển dở, tệ hơn cả trước khi cải tạo. Mỗi bước
+- **Đừng dừng giữa một bước.** Một quy tắc đang nằm ở hai chỗ (câu báo lỗi chép sang ở bước 2 thì chưa phải), hay một class
+  chuyển dở, tệ hơn cả trước khi cải tạo. Mỗi bước
   một commit xanh là để lúc nào cũng có chỗ dừng.
 - **Ghi lại chỗ dừng.** Lúc này ứng dụng có hai cách viết cạnh nhau: xác nhận đơn đi qua interface, các thao tác khác gọi thẳng
-  repository. Điều đó ổn, miễn là một trang ADR nói vì sao, để người sau không tưởng là làm dở.
+  repository. Điều đó ổn, miễn là một trang ADR nói vì sao, để người sau không tưởng là làm dở. Vài dòng là đủ:
+
+<!-- minh hoạ -->
+```text
+Bối cảnh: xác nhận đơn cần test nhanh và cổng thanh toán phải đổi được.
+Quyết định: chỉ việc này đi qua interface; các thao tác khác giữ N-Layer.
+Xem lại khi: việc khác cũng cần test không có database.
+```
 
 ## Lỗi hay gặp
 

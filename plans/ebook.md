@@ -825,7 +825,8 @@ Vẫn giữ từ ngày 29/12/2026:
 | Fowler, [Plugin](https://martinfowler.com/eaaCatalog/plugin.html); Java, [ServiceLoader](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html); Eclipse, [Platform Architecture](https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/guide/arch.htm) | Chương 37, phần Microkernel (đã đọc ngày 31/12/2026) |
 
 Chưa đọc được: *Learning Domain-Driven Design* của Khononov, và hai cuốn sách đầy đủ
-của Evans và Vernon. Cũng chưa đọc được chương Microkernel trong *Software Architecture Patterns* của Mark Richards (trang
+của Evans và Vernon; *Working Effectively with Legacy Code* của Feathers (chương 39 chỉ mượn tên gọi characterization test).
+Cũng chưa đọc được chương Microkernel trong *Software Architecture Patterns* của Mark Richards (trang
 của O'Reilly từ chối máy đọc).
 
 Khi viết: diễn đạt lại bằng lời của sách này và ghi nguồn. Bài của Vernon không cho phép phát hành bản sửa đổi, nên không chép hình

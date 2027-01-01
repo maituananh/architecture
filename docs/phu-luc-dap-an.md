@@ -1752,7 +1752,8 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
    không phân biệt được dòng nào đổi thật.
 
 3. Đếm số lần hoàn tiền: huỷ đơn đã xác nhận thì hoàn đúng một lần; huỷ lần nữa bị từ chối và **không hoàn thêm**. Rồi thử phá
-   bằng cách dời câu kiểm trạng thái xuống sau lệnh hoàn tiền. Trường hợp hoàn tiền lỗi thì contract test L9 đã kiểm.
+   bằng cách thêm một lệnh hoàn tiền đặt trước `switch`, chạy khi đơn đã có mã giao dịch: đơn đã huỷ vẫn còn mã đó. Trường hợp
+   hoàn tiền lỗi thì contract test L9 đã kiểm.
 
 4. Chưa ai thấy luật đó đỏ, nên không biết nó canh gì: gõ sai tên package hay tên class thì luật không khớp gì và có thể vẫn
    xanh. Cho service dùng lại `FakePaymentClient`, chạy thấy đỏ, rồi bỏ ra.
@@ -1763,6 +1764,6 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 2. Nó ghi lại hành vi **đang có**, nên xanh ngay khi viết. Muốn tin nó thì phải phá code cho nó đỏ. Test cho chức năng mới thì
    đỏ trước vì chưa có code.
 3. Để nó không phải sửa khi code bên trong đổi chỗ: cùng một test đi qua cả năm bước.
-4. Rollback và khoá (đồng thời). Ràng buộc của database cũng vậy.
+4. Rollback và khoá, tức chuyện chạy đồng thời.
 5. Đích đẹp mà giữa đường không giao được thì rủi ro dồn hết vào cuối, và không có chỗ dừng khi hết thời gian.
 

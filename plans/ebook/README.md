@@ -100,13 +100,13 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | 🔵 |
 | [B42](B42-chuong-38.md) | Chương 38 Chọn kiến trúc nào | 🔵 |
 | [B43](B43-template.md) | Template dự án mới | 🔵 |
-| [B44](B44-chuong-39.md) | Chương 39 Bắt đầu, hoặc cải tạo dự án cũ | 🟡 |
+| [B44](B44-chuong-39.md) | Chương 39 Bắt đầu, hoặc cải tạo dự án cũ | 🔵 |
 
 ## Chặng 11. Hoàn thiện
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B45](B45-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | ⬜ |
+| [B45](B45-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | 🟡 |
 | [B46](B46-doc-thu-va-phat-hanh.md) | Đọc thử từ đầu đến cuối, đóng sách | ⬜ |
 
 ## Làm được song song, đổi thứ tự được
