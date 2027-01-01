@@ -268,6 +268,9 @@ thật nằm (rồi đổi `StockJpaEntity` thành `Stock`):
 Các class ở hai hàng "khoá thật" không tự mang `@Lock`. Nó nằm trên interface Spring Data bên dưới: `OrderJpaRepository` và
 `StockJpaRepository` (ở Onion là `OrderSpringDataRepository` và `StockSpringDataRepository`).
 
+Cẩn thận hai tên gần như đảo chữ. `JpaStockRepository` trong bảng là **class** hiện thực của Onion. Còn `StockJpaRepository`
+là **interface** Spring Data của Clean và Hexagonal, chỗ mang `@Lock`.
+
 `n-layer` không cần hai bảng này: service ghi `@Transactional` và gọi thẳng method có `@Lock`.
 
 ### Lời hứa không ai kiểm hộ

@@ -163,6 +163,8 @@ Khuyến mãi qua HTTP (D17, D25) > bớt hàng làm mất điều kiện thì m
 166 tests completed, 2 failed
 ```
 
+Con số 166 chỉ đếm test của module `bootstrap`, nơi có hai test đỏ này. Gradle đếm riêng cho từng module.
+
 Để ý ba điều:
 
 - Xoá cùng dòng đó trong `RemoveOrderLineService` thì `check` **vẫn xanh**. Test "bớt hàng làm mất điều kiện" chỉ kiểm trường

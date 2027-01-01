@@ -32,8 +32,5 @@
 | B46.3: link nội bộ của HTML (4879) và EPUB (4880), XML trong EPUB | Không link hỏng, XML hợp lệ |
 | `python3 book/build.py --check`, test của script dựng sách | Sạch; 134 test qua |
 
-Ba chỗ nhỏ người đọc thử nêu mà chưa sửa hết:
+Một chỗ người đọc thử nêu mà chưa sửa hết: chương 39 mục 3 còn dựa vào nhánh `exp/refactor/n-layer` chưa push.
 
-- chương 31: hai class tên gần giống nhau, `JpaStockRepository` và `StockJpaRepository`;
-- chương 39 mục 3: còn dựa vào nhánh `exp/refactor/n-layer` chưa push;
-- chương 34: con số "166 test" không ghi đếm ở đâu.
