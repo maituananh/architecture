@@ -1710,3 +1710,29 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
    trạng thái giữa chừng.
 5. Domain Event là tin báo một chuyện đã xảy ra, dữ liệu gốc vẫn là trạng thái. Event Sourcing lấy chính chuỗi sự kiện làm dữ
    liệu gốc.
+
+## Chương 38
+
+**Bài tập**
+
+1. N-Layer. Xem, đặt, huỷ là nhập, sửa, xem; luật "không trùng giờ" nằm một chỗ. Hai người đặt cùng lúc thì nên để database
+   canh bằng một ràng buộc, không phải chỉ một câu `if`. Kết quả đổi khi có duyệt, thứ tự ưu tiên theo cấp, tính phí, đặt định
+   kỳ: quy tắc bắt đầu rải rác, đi tiếp câu 3. Nối thêm với lịch của nhiều hệ thống ngoài thì đi câu 2.
+
+2. Hỏi lại: đổi sang database nào, khi nào, đã có ai yêu cầu chưa? Lý do đủ cho Clean là thứ đang xảy ra: nhiều việc người
+   dùng có nhiều bước, cần thử chúng mà không bật database, hoặc nhóm đông cần máy canh ranh giới.
+
+3. Món thứ tư, bounded context: tách hai nghĩa ra hai vùng, mỗi vùng đặt tên theo lời của phòng mình, dịch ở chỗ nối. Không
+   cần model dày hay aggregate, vì quy tắc ít.
+
+4. Chưa. Quên gọi một luật là chuyện của cách viết quy tắc, đổi sang Hexagonal thì luật vẫn là một method phải nhớ gọi. Hai
+   chỗ gọi cũng chưa tới dấu hiệu "ba method trở lên". Muốn chắc hơn thì đưa luật vào `Order` (chương 15), ngay trong bản chia
+   lớp.
+
+**Tự kiểm tra**
+
+1. N-Layer còn đủ không; đau vì công nghệ bên ngoài không; quy tắc rải rác không; nếu cần DDD thì lấy món nào.
+2. Chữa được code nghiệp vụ dính database và framework. Không chữa được quy tắc nằm rải rác.
+3. Khi quy tắc phải nhớ ở nhiều chỗ nhưng công nghệ bên ngoài không làm khó gì.
+4. Vì nó khó ở chỗ nối với nhiều hệ thống ngoài, còn quy tắc phải bảo vệ thì gần như không có.
+5. Thiếu chuyện hỏng của chính dự án mình.

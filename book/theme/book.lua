@@ -112,10 +112,18 @@ local function Table(tbl)
   return tbl
 end
 
--- Dòng `<!-- sang trang -->` trong bản thảo ép PDF sang trang mới. GitHub, EPUB và HTML không thấy gì.
+-- Mấy dấu viết trong bản thảo để dàn trang PDF. GitHub, EPUB và HTML không thấy gì. Chữ nhỏ dành cho bảng phải vừa một
+-- trang, và phải có đủ cả dấu mở lẫn dấu đóng.
+local LAYOUT = {
+  ['<!-- sang trang -->'] = '#pagebreak(weak: true)',
+  ['<!-- chữ nhỏ -->'] = '#[\n#set table(inset: 4pt)\n#show table.cell: set text(size: 9pt)',
+  ['<!-- hết chữ nhỏ -->'] = ']',
+}
+
 local function RawBlock(block)
-  if FORMAT == 'typst' and block.format == 'html' and block.text:match('^<!%-%- sang trang %-%->%s*$') then
-    return pandoc.RawBlock('typst', '#pagebreak(weak: true)')
+  local typst = LAYOUT[block.text:gsub('%s+$', '')]
+  if FORMAT == 'typst' and block.format == 'html' and typst then
+    return pandoc.RawBlock('typst', typst)
   end
 end
 

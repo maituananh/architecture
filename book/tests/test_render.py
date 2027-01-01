@@ -207,6 +207,19 @@ class RenderTest(unittest.TestCase):
         [after] = [number for number, page in enumerate(pages) if "Đoạn đứng sau" in page]
         self.assertEqual(before + 1, after)
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_small_text_marker_fits_a_long_table_on_one_page_of_the_pdf(self):
+        idea = "một ý đủ dài để bảng rộng hết trang, như bảng tổng hợp thật của sách"
+        table = "| Tên | Ý |\n|---|---|\n" + "".join(f"| dòng{number} | {idea} |\n" for number in range(40))
+
+        def pages_holding_the_table(chapter):
+            path = self.render("pdf", f"Mở đầu.\n\n<!-- sang trang -->\n\n{chapter}")
+            pages = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True).stdout.split("\f")
+            return sum("dòng" in page for page in pages)
+
+        self.assertEqual(2, pages_holding_the_table(table))
+        self.assertEqual(1, pages_holding_the_table(f"<!-- chữ nhỏ -->\n\n{table}\n<!-- hết chữ nhỏ -->\n"))
+
     def test_epub_has_one_file_per_chapter(self):
         path = self.render("epub")
 

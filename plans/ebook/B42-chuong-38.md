@@ -6,13 +6,13 @@
 
 ## Việc
 
-- [ ] **B42.1 Bảng tổng hợp một trang:** mọi kiến trúc, mỗi kiến trúc hai ưu, hai nhược, một câu "dùng khi". In vừa
+- [x] **B42.1 Bảng tổng hợp một trang:** mọi kiến trúc, mỗi kiến trúc hai ưu, hai nhược, một câu "dùng khi". In vừa
   một mặt A4.
-- [ ] **B42.2 Cây quyết định** (Mermaid), bốn câu hỏi: N-Layer đủ chưa, chọn kiến trúc nào, có cần DDD không, cần
+- [x] **B42.2 Cây quyết định** (Mermaid), bốn câu hỏi: N-Layer đủ chưa, chọn kiến trúc nào, có cần DDD không, cần
   đến mức nào.
-- [ ] **B42.3 Năm dự án giả định:** blog, quản lý nhân sự, bán hàng, ngân hàng, hệ thống tích hợp. Đi từng dự án
+- [x] **B42.3 Năm dự án giả định:** blog, quản lý nhân sự, bán hàng, ngân hàng, hệ thống tích hợp. Đi từng dự án
   qua cây, ra kết quả, nêu điều gì đổi thì kết quả đổi.
-- [ ] **B42.4 Những lý do sai** khi chọn kiến trúc.
+- [x] **B42.4 Những lý do sai** khi chọn kiến trúc.
 - [ ] **B42.5 Hoàn tất** theo [quy trình chung](README.md#quy-trình-viết-một-chương).
 
 ## Xong khi

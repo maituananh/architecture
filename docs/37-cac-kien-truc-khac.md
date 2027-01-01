@@ -709,4 +709,4 @@ Một câu để nhớ, là nhận định của người viết: **mỗi cái t
   [What do you mean by "Event-Driven"?](https://martinfowler.com/articles/201701-event-driven.html)
 - Chris Richardson: [Saga](https://microservices.io/patterns/data/saga.html),
   [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html).
-- Chương 38 đang được viết: chọn kiến trúc nào.
+- [Chương 38](38-chon-kien-truc.md): chọn kiến trúc nào.
