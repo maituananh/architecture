@@ -56,7 +56,7 @@ Không ai lười, không ai dở. Chỉ là công sức đặt nhầm chỗ.
 
 ### Vì sao nó ra đời
 
-Trong cuốn sách năm 2003, Evans nói thẳng một sự thật khó nghe: không phải phần nào của hệ thống cũng được trau chuốt như
+Trong *DDD Reference*, bản tóm tắt thuật ngữ của mình, Evans nói thẳng một sự thật khó nghe: không phải phần nào của hệ thống cũng được trau chuốt như
 nhau. Phải chọn trước. Ông còn để ý một thói quen: lập trình viên giỏi hay bị hút về phía hạ tầng kỹ thuật, hoặc về những
 bài toán gọn gàng mà không cần hiểu nghề vẫn làm được. Phần đáng giá nhất thì lại lộn xộn, phải hỏi nhiều, nên ít người
 giành.

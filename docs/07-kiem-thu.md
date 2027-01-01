@@ -454,8 +454,8 @@ Trong ba loại, loại cuối mới nhất với đa số người đọc, và 
 
 ### Chuyện hỏng
 
-Bạn viết lại cửa hàng theo Clean. Bản cũ có test gọi thẳng `OrderService`. Bản mới không còn class đó, nên test cũ không biên
-dịch được nữa.
+Bạn viết lại cửa hàng theo Clean. Giả sử bản cũ được kiểm bằng test gọi thẳng `OrderService` (repo không làm vậy). Bản mới
+không có class đó, nên test cũ không biên dịch được nữa.
 
 Vậy lấy gì chứng minh bản mới làm đúng như bản cũ? Bạn có thể viết test mới cho bản mới. Nhưng khi đó một người viết cả code
 lẫn test: hiểu sai một quy tắc thì hai bên sai giống nhau, và test vẫn xanh.
@@ -464,6 +464,9 @@ lẫn test: hiểu sai một quy tắc thì hai bên sai giống nhau, và test 
 
 Cần một bộ test không đổi khi bên trong đổi. Thứ duy nhất không đổi khi viết lại là **lời hứa với người gọi**: gửi yêu cầu
 này thì nhận câu trả lời kia. Test nào chỉ bám vào lời hứa đó thì sống qua mọi lần viết lại.
+
+Nhờ vậy thoát được cái bẫy ở trên: chạy bộ test trên **bản cũ trước**, thấy xanh, rồi mới chạy đúng bộ đó trên bản mới. Test
+đã được bản cũ xác nhận, không phải viết theo cách hiểu của người đang viết bản mới.
 
 ### Nó là gì
 
@@ -500,7 +503,7 @@ Các phương án khác và lý do không chọn ghi ở [ADR 002](adr/002-contr
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | Test công nghệ | Gọi thẳng một class, ví dụ gateway. Đổi tên class là phải sửa test |
-| "Contract test" theo Martin Fowler | Cùng tên, khác việc: kiểm xem đồ giả của một dịch vụ bên ngoài có trả giống dịch vụ thật không |
+| "Contract test" theo Martin Fowler | Cùng tên, khác việc: kiểm xem đồ giả của một dịch vụ bên ngoài có trả giống dịch vụ thật không. Gần với "Cách 2" ở mục 3 |
 | Consumer-driven contracts | Bên *gọi* viết ra điều mình cần, bên cung cấp chạy bộ đó để khỏi làm hỏng. Bộ test của repo do bên cung cấp viết |
 
 Gặp chữ "contract test" ở nơi khác thì hỏi lại người viết họ kiểm cái gì so với cái gì.
@@ -520,7 +523,8 @@ void remembersDeclinedPayment() {
 }
 ```
 
-Nó nhắc tên `OrderService`, `OrderJpaRepository` (ở đây là `orders`) và entity `Order`. Bản Clean không có class nào đúng như vậy.
+Nó nhắc tên `OrderService`, `OrderJpaRepository` (ở đây là `orders`) và entity `Order`. Bản Clean không có `OrderService`, còn
+hai class kia nằm ở package khác, nên test này không biên dịch được.
 
 Sau, cùng việc đó, hỏi qua HTTP. Đây là contract test mã C5:
 
@@ -545,7 +549,7 @@ test này. Nó chạy được trên cả bảy bản.
 | Được | Ví dụ |
 |------|-------|
 | Đổi bên trong mà không sửa test | Bảy bản chạy cùng 67 test |
-| Bắt được lỗi lắp ráp, lỗi HTTP, lỗi hai người chen nhau | Thử phá 3 ở mục 4: chỉ loại này fail, ở X2, X3, X5 |
+| Đi qua cả ứng dụng, nên bắt được lỗi mà đồ giả che mất | Thử phá 3 ở mục 4, quên khoá: chỉ loại này fail, ở X2, X3, X5 |
 
 | Mất | Ví dụ |
 |-----|-------|
@@ -771,5 +775,6 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer clean contract-t
 - Martin Fowler, [Test Double](https://martinfowler.com/bliki/TestDouble.html), 2006. Nửa trang, đủ năm cái tên của Meszaros.
 - Martin Fowler, [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html), 2007. Vì sao test bằng mock dính vào cách làm, và vì sao vẫn có người chọn nó.
 - Google Testing Blog, [Fake Your Way to Better Tests](https://testing.googleblog.com/2013/06/testing-on-toilet-fake-your-way-to.html), 2013. Fake cũng cần có test của riêng nó.
+- Martin Fowler, [Contract Test](https://martinfowler.com/bliki/ContractTest.html), 2011. Nghĩa khác của cùng cái tên.
 - Martin Fowler, [Test Pyramid](https://martinfowler.com/bliki/TestPyramid.html), 2012. Vì sao nên ít test chạy cả hệ thống.
 - ArchUnit, [Why test your architecture?](https://www.archunit.org/motivation).

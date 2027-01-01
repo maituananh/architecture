@@ -255,7 +255,7 @@ quyết định có hoàn tiền không; bước sau xử lý.
 Người bán không nói "đặt trạng thái thành `SHIPPED`". Họ nói "xuất giao". Đó cũng là tên method (chương 12). Bước này lớn
 nhất, nên làm hai lượt và chạy test giữa chừng.
 
-Evans gọi cách đặt tên này là **Intention-Revealing Interface** (tên nói lên ý định): đọc tên là biết method làm gì cho ai,
+Evans gọi cách đặt tên này là **Intention-Revealing Interface** (tên nói lên ý định): đọc tên là biết method làm gì,
 không phải mở ra xem nó làm thế nào. `order.cancel()` nói ý định. `order.setStatus(CANCELLED)` chỉ nói thao tác trên dữ liệu.
 
 **Lượt một, đổi trạng thái:**

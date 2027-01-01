@@ -581,7 +581,7 @@ Phân vân thì vẽ to trước. Tách một vùng to thành hai dễ hơn gộ
 
 Gộp cũng là một quyết định tốt. Hai vùng mà lần nào cũng đổi cùng nhau, từ nào cũng cùng nghĩa, thì thật ra là một.
 
-**Một subdomain có thể có nhiều vùng.** Verraes và Wirfs-Brock kể về một nhà bán buôn linh kiện mua lại đối thủ. Sau khi sáp
+**Một subdomain có thể có nhiều vùng.** Verraes và Wirfs-Brock kể về một nhà bán buôn linh kiện sáp nhập với đối thủ. Sau khi sáp
 nhập, công ty có *một* mảng bán hàng nhưng *hai* cách bán: cùng có đơn, có chiết khấu, mà quy trình và quy tắc khác nhau. Họ
 giữ hai vùng. Bài học của hai tác giả: câu "gộp được không?" là câu hỏi sai. Câu đúng là "có *nên* gộp không?".
 

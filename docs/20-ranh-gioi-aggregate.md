@@ -63,15 +63,16 @@ lên theo.
 
 ### Vì sao nó ra đời
 
-Chương 19 đã nói aggregate là gì: một nhóm object luôn đúng cùng nhau, chỉ có một cửa vào. Chương đó chưa trả lời câu khó hơn:
-nhóm tới đâu thì dừng? Object nào cũng nối với object khác, đơn nối sản phẩm, sản phẩm nối tồn kho. Đi theo dây nối thì cả
-cửa hàng là một nhóm.
+Chương 19 đã nói aggregate là gì, một nhóm object luôn đúng cùng nhau và chỉ có một cửa vào, và đã đưa bốn bước vẽ ranh giới.
+Vẫn còn chỗ dễ trượt: object nào cũng nối với object khác, đơn nối sản phẩm, sản phẩm nối tồn kho. Vẽ theo dây nối thì cả
+cửa hàng là một nhóm. Chương này học cách biết ranh giới đã vẽ là to quá hay nhỏ quá.
 
 ### Nó là gì
 
 **Ranh giới aggregate** là đường chia object nào ở trong một aggregate, object nào ở ngoài. Ở trong thì được nạp và lưu cùng
-nhau, luật đúng ngay khi transaction xong, và chung một khoá hay một số phiên bản. Ở ngoài thì chỉ được giữ bằng mã, và được
-đổi riêng.
+nhau, luật của nhóm đúng ngay khi transaction xong, và chung một khoá hay một số phiên bản. Ở ngoài thì chỉ được giữ bằng mã,
+và bình thường được đổi riêng. Khi một transaction phải sửa nhiều aggregate (mục 4 và 6) thì đó là cố ý, không làm chúng nhập
+thành một.
 
 Giống hồ sơ kẹp chung một kẹp: giấy trong kẹp đi cùng nhau, ai lấy là lấy cả kẹp. Giấy ở kẹp khác thì chỉ được ghi số hồ sơ.
 
@@ -85,20 +86,19 @@ Giống hồ sơ kẹp chung một kẹp: giấy trong kẹp đi cùng nhau, ai 
 
 ### Trước và sau
 
-Trước là `Product` ở trên, một số phiên bản cho mọi thứ. Sau là mỗi luật thật một nhóm:
+Trước là `Product` ở trên, một số phiên bản cho mọi thứ. Sau thì tách theo luật thật, thứ gì không chung luật với giá thì ra ngoài:
 
 <!-- minh hoạ -->
 ```java
 public class Product {                      // đổi giá chỉ đụng nhóm này
     private Money price;
-    private long version;
+    private long version;                   // kiểm lúc lưu
 }
 
 public class StockItem {                    // nhập hàng, giữ hàng chỉ đụng nhóm này
     private final Sku sku;                  // giữ mã, không giữ Product
     private long onHand;
-    private long reserved;
-    private long version;
+    private long reserved;                  // không có version: giữ bằng khoá dòng (chương 21)
 }
 
 public class Review {
@@ -107,8 +107,9 @@ public class Review {
 }
 ```
 
-Người phụ trách giá và thủ kho giờ sửa hai số phiên bản khác nhau, không ai bị từ chối vì người kia. Các bản `with-ddd` của
-repo cũng để `Product` và `StockItem` riêng. Mục 5 làm lại đúng việc này trên `Order`.
+Người phụ trách giá và thủ kho giờ không đụng chung dữ liệu nào, nên không ai bị từ chối vì người kia. Các bản `with-ddd` của
+repo cũng tách như vậy: `Product` được kiểm số phiên bản lúc lưu, còn `StockItem` thì khoá dòng trước khi đọc. Mục 5 làm lại
+việc tách này trên `Order`.
 
 ### Được gì, mất gì
 
@@ -121,7 +122,7 @@ repo cũng để `Product` và `StockItem` riêng. Mục 5 làm lại đúng vi�
 
 | Mất | Ví dụ |
 |-----|-------|
-| Luật trải trên hai nhóm phải giữ ở chỗ khác | R10, giữ đủ cho cả đơn, phải nhờ một transaction bọc nhiều `StockItem` |
+| Càng chia nhỏ, càng nhiều luật trải trên nhiều nhóm | Tồn kho chia theo mặt hàng thì R10, giữ đủ cho cả đơn, phải nhờ một transaction bọc nhiều `StockItem` (mục 4) |
 | Một màn hình phải đọc nhiều nhóm | Trang sản phẩm đọc giá, tồn và đánh giá ba lần |
 
 ### Khi nào dùng, khi nào thừa

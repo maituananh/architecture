@@ -247,7 +247,7 @@ Cả hai phía đều có chỗ để đi vào và đi ra, nhưng không ai vi�
 ### Vì sao nó ra đời
 
 Alistair Cockburn, năm 2005, muốn ứng dụng được người dùng, chương trình khác hay test tự động gọi như nhau, và chạy thử
-được khi chưa có database. Cách làm là để ứng dụng nói chuyện với mọi thứ bên ngoài qua những cái cổng do nó định ra. Chương
+được khi chưa có database. Cách làm là để ứng dụng nói chuyện với mọi thứ bên ngoài qua những cái cổng (*port*) do nó định ra. Chương
 27 kể kỹ. Chương 5 đã cho bạn nửa phía ra của ý này, dưới tên đảo chiều phụ thuộc.
 
 ### Nó là gì
@@ -289,6 +289,10 @@ Hàng "có bắt buộc không" là hàng đáng nhớ nhất. Ta xem từng c�
 
 Trước là `n-layer` ở trên: cửa vào mang hình của web, cửa ra là một class cụ thể. Sau là ba bản `without-ddd`.
 
+Chuyện công cụ dòng lệnh được chữa bởi **kiểu dữ liệu vào do lõi viết** (`ConfirmOrderInput` ở Clean, `...Command` ở hai bản
+kia): bên gọi nào cũng dựng được mà không cần biết web. Còn đặt thêm một interface trước use case hay không là chuyện khác,
+đoạn "Vì sao cửa vào không bắt buộc?" bên dưới nói.
+
 #### Cửa ra: ba bản gần như một
 
 Đây là cửa ra để lấy và lưu đơn, ở bản Clean:
@@ -305,7 +309,8 @@ public interface OrderGateway {
 }
 ```
 
-Bỏ chú thích và các dòng `package`, `import`, rồi so với bản Hexagonal. Cả file chỉ khác một dòng:
+Bỏ chú thích và các dòng `package`, `import`, rồi so với bản Hexagonal. Cả file chỉ khác một dòng (dòng `<` là Hexagonal,
+dòng `>` là Clean):
 
 ```text
 < public interface OrderRepository {
@@ -350,8 +355,8 @@ public interface OrderApplicationService {
 
 | Khác ở đâu | Clean | Hexagonal | Onion |
 |------------|-------|-----------|-------|
-| Gom hay tách | Mỗi việc một cửa | Mỗi việc một cửa | Chín việc một cửa |
-| Kết quả đi ra bằng cách nào | Đưa cho `output`, method trả về `void` | Trả về | Trả về |
+| Chín việc về đơn hàng | Mỗi việc một cửa | Mỗi việc một cửa | Chín việc chung một cửa |
+| Kết quả xác nhận đơn đi ra bằng cách nào | Đưa cho `output`, method trả về `void` | Trả về | Trả về |
 
 (`...Input` và `...Command` là một: gói dữ liệu đi vào. `OrderView` là gói dữ liệu đi ra, mục 5 nói kỹ.)
 
@@ -365,8 +370,8 @@ Controller là hạ tầng, use case là lõi. Hạ tầng nhắc tên lõi thì
 
 Vậy thêm cửa vào để làm gì?
 
-- **Được:** controller chỉ thấy việc nó được nhờ, không thấy phần còn lại của class. Kẹp thêm được một lớp bọc ngoài, như lớp mở
-  transaction ở chương 6. Test được controller với một use case giả, như `PresenterPerRequestTest` mà bạn sắp gặp ở mục 6.
+- **Được:** controller chỉ thấy việc nó được nhờ, không thấy phần còn lại của class. Kẹp thêm được một lớp bọc ngoài, ví dụ lớp
+  mở transaction theo cách 2 ở chương 6 (repo dùng cách khác). Test được controller với một use case giả, như `PresenterPerRequestTest` mà bạn sắp gặp ở mục 6.
 - **Mất:** bản Clean có 11 cửa vào, cửa nào cũng chỉ có một class đứng sau. Đang đọc controller mà muốn tới code thật thì phải đi
   qua interface, thêm một lần bấm.
 
@@ -383,7 +388,7 @@ Dự án nhỏ bỏ cửa vào đi thì mất rất ít. Bỏ cửa ra thì mấ
 |-----|-------|
 | Thêm interface, phần lớn chỉ có một bản dùng thật | `OrderGateway` chỉ có một bản chạy thật là bản JPA |
 | Đọc code phải đi qua interface mới tới chỗ làm thật | Từ controller tới use case là thêm một lần bấm |
-| Dữ liệu phải chép sang kiểu của lõi | Request của web và gói dữ liệu vào là hai class (mục 5) |
+| Cửa nói bằng kiểu của lõi, nên phải chép dữ liệu | Request của web được chép sang gói dữ liệu vào (mục 5) |
 
 Cửa không tự kiểm dữ liệu. Ba bản `without-ddd` có cửa vào riêng, mà email sai vẫn chỉ bị chặn ở lớp web. Muốn lõi tự chặn
 thì phải đặt câu kiểm trong lõi, là chuyện của phần IV.
@@ -392,7 +397,9 @@ thì phải đặt câu kiểm trong lõi, là chuyện của phần IV.
 
 **Cửa ra:** dùng khi muốn lõi không nhắc tên công nghệ, hoặc khi test cần đứng vào chỗ của nó.
 
-**Cửa vào:** dùng khi có nhiều bên gọi cùng một việc, hoặc cần kẹp thêm một lớp bọc quanh việc đó.
+**Kiểu dữ liệu vào riêng:** nên có khi từ hai loại bên gọi trở lên, như web và dòng lệnh.
+
+**Interface cửa vào:** dùng khi cần kẹp một lớp bọc quanh việc đó, hoặc muốn bên gọi chỉ thấy đúng việc nó được nhờ.
 
 **Thừa khi** ứng dụng nhỏ, một bên gọi, một database, không có ý định để lõi đứng riêng. Lúc đó controller gọi service và
 service gọi repository là đủ.

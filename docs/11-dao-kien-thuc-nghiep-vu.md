@@ -415,8 +415,9 @@ Dựng cả bức tường thì nặng. Có hai cách nhẹ hơn, mỗi cách tr
 
 Bạn mới vào một công ty lạ. Chưa biết ai với ai thì chưa dán được sự kiện nào. Hãy nhờ một người kể, và bạn vẽ lại từng câu.
 
-Domain Storytelling là cách của Stefan Hofer và Henning Schwentner. Mỗi câu có dạng *ai, làm gì, với cái gì, cùng ai*. Vẽ
-người thành hình tròn, việc thành mũi tên có số thứ tự.
+Domain Storytelling là cách của Stefan Hofer và Henning Schwentner. Mỗi câu có dạng *ai, làm gì, với cái gì, cùng ai*. Người,
+hệ thống và đồ vật trao tay được vẽ bằng biểu tượng, việc là mũi tên có số thứ tự. Hình dưới làm gọn hơn cách gốc: người
+thành hình tròn, đồ vật viết luôn trên mũi tên.
 
 ```mermaid
 flowchart LR
