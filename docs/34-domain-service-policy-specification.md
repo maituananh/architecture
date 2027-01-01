@@ -332,7 +332,8 @@ Thử thêm mã thứ ba, `GIAM5`: có mặt hàng từ 5 cái thì giảm 5 ph�
 ### Thử phá
 
 Thêm thì dễ. **Gỡ** thì khác, vì đơn lưu lại mã khách đã nhập. Thử trên ứng dụng thật: An có đơn nháp dùng `GIAM10`, 3 áo,
-được giảm 60.000đ. Rồi cho đơn mang một mã không còn trong danh sách, coi như chương trình đã bị gỡ.
+được giảm 60.000đ. Rồi cho đơn mang một mã không còn trong danh sách, coi như chương trình đã bị gỡ. (Muốn làm lại: xoá `GIAM10` khỏi danh sách
+trong `DiscountService.java` rồi khởi động lại ứng dụng, giữ nguyên database.)
 
 | An làm gì tiếp | Kết quả |
 |----------------|---------|
@@ -474,8 +475,8 @@ Khuyến mãi > D25: GIAM10 cần CẢ HAI điều kiện: đủ tiền và có 
 
 | Cách khác | Vì sao không chọn |
 |-----------|-------------------|
-| Viết câu `if` riêng trong từng chương trình | Phép ghép điều kiện bị chép lại ở mỗi nơi |
-| Dùng `Predicate<Order>` có sẵn của Java | Có sẵn `and`, `or`, `negate`, nhưng kiểu không nói đây là điều kiện của đơn hàng |
+| Mỗi chương trình là một class, tự viết câu `if` của mình | Cách ghép điều kiện bị chép lại ở mỗi class |
+| Dùng `Predicate<Order>` có sẵn của Java | Có sẵn `and`, `or`, `negate`, dùng được ngay. Interface riêng chỉ hơn ở cái tên: chữ ký nói `OrderSpecification`, và tìm nơi hiện thực nó là ra mọi điều kiện của đơn |
 
 Repo chọn interface riêng `OrderSpecification`. Với bài toán cỡ này, `Predicate` cũng là lựa chọn hợp lý.
 

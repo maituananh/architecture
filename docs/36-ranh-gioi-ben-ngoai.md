@@ -45,6 +45,10 @@ record LegacyPayRequest(String merchRef, String amt, String cardTkn) {}
 record LegacyPayResponse(String rspCd, String trxNo) {}
 ```
 
+Tên viết tắt là của họ: `merchRef` là mã yêu cầu phía cửa hàng, `amt` số tiền, `cardTkn` token của thẻ, `rspCd` mã trả lời,
+`trxNo` số giao dịch. Repo điền `Idempotency-Key` vào `merchRef`. LegacyPay (bản giả lập) nhớ mã đó, nên gửi lại cùng key thì
+nhận lại câu trả lời cũ, không bị thu lần hai.
+
 Lõi thì chỉ biết `PaymentPort`: đưa `Money`, nhận "thu được" hoặc "bị từ chối". Đứng giữa là lớp dịch:
 
 <!-- trích: hexagonal/with-ddd/adapter-out-payment/src/main/java/com/example/shop/adapter/payment/legacy/LegacyPaymentTranslator.java -->
@@ -206,8 +210,8 @@ Model được dựng để **giữ luật khi ghi**. Câu hỏi để xem khôn
 
 **Read Model là dữ liệu được nặn đúng theo câu hỏi của người xem, đọc mà không đi qua aggregate.**
 
-Ngoài đời: bảng doanh thu cuối ngày dán ở tường. Nó được chép từ sổ sách ra, đúng những cột người xem cần; không ai bán hàng
-bằng bảng đó.
+Ngoài đời: bảng doanh thu cuối ngày mà chủ cửa hàng hỏi. Người kế toán rút từ sổ sách ra đúng những cột cần xem, và không ai
+bán hàng bằng bảng đó. Rút ra mỗi lần được hỏi hay chép sẵn lên tường thì đều là Read Model.
 
 <!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/reporting/application/view/SalesReportRow.java -->
 ```java
@@ -245,8 +249,7 @@ vấn.
 | Repository ([chương 22](22-repository.md)) | Repository đưa ra cả aggregate để **sửa**. Read Model đưa ra con số để **xem** |
 | Bản sao của database | Read Model là hình dạng của câu trả lời. Ở đây nó không được lưu, tính lại mỗi lần hỏi |
 
-Danh sách đơn (`OrderSummary`, [chương 22](22-repository.md)) thì không có gì để nhầm: nó cũng là một Read Model, nhỏ hơn và
-chỉ của một vùng.
+Danh sách đơn (`OrderSummary`, [chương 22](22-repository.md)) cũng là một Read Model, nhỏ hơn và chỉ của một vùng.
 
 ### Trước và sau
 

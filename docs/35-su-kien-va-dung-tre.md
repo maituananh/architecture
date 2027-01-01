@@ -177,7 +177,7 @@ Nhớ hoàn lại.
 |-----------|-------------------|
 | Gọi thẳng bộ gửi email sau khi transaction xong | Cũng gửi sau commit, nhưng use case phải biết mọi việc theo sau |
 | Nghe sự kiện trước khi commit | Commit hỏng thì email đã đi |
-| Ghi tin vào database rồi có tác vụ gửi | Đó là Outbox, ngoài phạm vi sách (mục 5) |
+| Ghi tin vào database rồi có tác vụ gửi, gọi là Outbox (mục 5) | Không mất tin, nhưng thêm một bảng, một tác vụ nền và việc gửi lặp; ngoài phạm vi sách |
 
 Repo chọn sự kiện của model, xử lý sau commit.
 
@@ -189,13 +189,14 @@ thêm vào là: use case không cần biết ai làm gì tiếp.
 
 | Được | Ví dụ |
 |------|-------|
-| Thêm người nghe cho tin **đã có sẵn** không sửa đơn và use case | [Chương 14](14-context-map.md) làm thử: 0 file. Thêm điểm thưởng thì phải sửa 10 file, vì lúc đó chưa có tin "đơn đã huỷ" |
+| Thêm người nghe cho tin **đã có sẵn** không sửa đơn và use case | [Chương 14](14-context-map.md) làm thử: 0 file |
 | Việc phụ hỏng không kéo đơn hỏng theo | Email lỗi, đơn vẫn `CONFIRMED` |
 | Đơn không biết ai quan tâm | `Order` không import gì của email |
 
 | Mất | Ví dụ |
 |-----|-------|
 | Đọc use case không thấy hết chuyện gì xảy ra | Phải đi tìm listener |
+| Người nghe cần một tin chưa có thì vẫn phải sửa bên gửi | Thêm điểm thưởng: sửa 10 file của bán hàng, vì lúc đó chưa có tin "đơn đã huỷ" |
 | Việc phụ hỏng thì không ai làm lại | Mục 5 |
 | Đúng hay sai nằm ở một annotation | Đổi `AFTER_COMMIT` thành `BEFORE_COMMIT` mà test xanh |
 
@@ -387,7 +388,15 @@ loyaltyAccounts.addPoints(order.customerEmail(), order.total()); // cùng transa
     }
 ```
 
-`newTransaction` được cấu hình `REQUIRES_NEW`: luôn mở transaction mới, không dùng lại cái đang có.
+`newTransaction` được cấu hình như sau, trong constructor của listener:
+
+<!-- trích: hexagonal/with-ddd/adapter-in-event/src/main/java/com/example/shop/adapter/event/LoyaltyPointsListener.java -->
+```java
+        newTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+```
+
+*Propagation* là cách một đoạn code xử sự khi đã có sẵn một transaction. Mặc định của Spring là dùng chung cái đang có.
+`REQUIRES_NEW` thì luôn mở cái mới. Ở đây "cái đang có" là transaction của đơn, vừa commit xong: nó không ghi thêm được nữa.
 
 ### Thử phá
 
@@ -414,7 +423,7 @@ là một dòng `ERROR` trong log, và khách không có điểm. Nhớ hoàn l�
 |-----------|-------------------|
 | Cộng điểm trong cùng transaction với đơn | Phần điểm hỏng thì đơn cũng không bán được |
 | Use case gọi phần điểm sau khi commit | Use case của đơn phải biết có phần điểm |
-| Ghi tin vào database rồi làm lại tới khi được | Đó là Outbox, ngoài phạm vi sách (mục 5) |
+| Ghi tin vào database rồi làm lại tới khi được (Outbox, mục 5) | Không mất điểm, nhưng thêm một bảng và một tác vụ nền; ngoài phạm vi sách |
 
 Repo chọn nghe sự kiện sau commit, thử một lần.
 
@@ -423,12 +432,13 @@ Repo chọn nghe sự kiện sau commit, thử một lần.
 | Được | Ví dụ |
 |------|-------|
 | Phần điểm hỏng, đơn vẫn bán được | Test đổi tên bảng điểm: đơn vẫn `CONFIRMED` |
-| Đơn không phải chờ khoá tài khoản điểm | Hai transaction riêng |
+| Khoá của đơn và của kho đã thả trước khi đụng tới tài khoản điểm | Hai transaction riêng |
 | Mỗi transaction một aggregate | `LoyaltyAccount` sửa một mình |
 
 | Mất | Ví dụ |
 |-----|-------|
 | Có lúc đơn đã xác nhận mà chưa có điểm | Rất ngắn khi mọi thứ ổn; mãi mãi nếu listener hỏng |
+| Khách vẫn phải chờ phần điểm | Listener chạy trên thread của request |
 | Phải lo tin lặp, tin sai thứ tự, tin mất | Mục 5 |
 | Phải cấu hình transaction đúng | Thử phá ở trên |
 
@@ -467,7 +477,7 @@ Tài khoản điểm thưởng (D28) > D28: Tin huỷ đến trước tin xác n
 21 tests completed, 2 failed
 ```
 
-Chỉ test của `domain` bắt được. Test qua HTTP vẫn xanh, vì trong một lần chạy bình thường tin không bao giờ lặp: gửi lại yêu cầu
+Gradle chỉ in dòng đếm cho module có test đỏ, nên 21 là số test của riêng `domain`. Chỉ test của `domain` bắt được. Test qua HTTP vẫn xanh, vì trong một lần chạy bình thường tin không bao giờ lặp: gửi lại yêu cầu
 xác nhận thì use case trả kết quả cũ, không phát tin nữa (R12).
 
 Email không có chống lặp ở phía người nhận. Nó chỉ dựa vào việc tin được phát một lần.
@@ -483,6 +493,9 @@ Email không có chống lặp ở phía người nhận. Nó chỉ dựa vào v
 
 Huỷ đơn thì ghi **0 điểm**, không xoá dòng. Nếu tin "đã huỷ" tới trước, dòng 0 điểm nằm đó, và tin "đã xác nhận" tới muộn bị
 `putIfAbsent` bỏ qua.
+
+Sai thứ tự xảy ra được cả khi không có hàng đợi tin: đơn đã commit là ai cũng thấy, nên một request huỷ, chạy trên thread khác,
+có thể làm xong và trừ điểm trước khi thread xác nhận kịp cộng điểm, chẳng hạn vì nó còn đang chờ gửi email.
 
 Còn khi hai tin tới **cùng lúc**, trên hai request? Code khoá dòng tài khoản trước khi đọc (`findForUpdate`). Nhưng chưa có test
 nào canh: bỏ `@Lock` đi thì `check` vẫn xanh.
@@ -515,7 +528,7 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
 |-----------------|------------|----------------|
 | Đến hai lần | Điểm: nhớ theo đơn. Email: không | Điểm: test `domain` |
 | Sai thứ tự | Ghi 0 thay vì xoá | Test `domain` |
-| Đến cùng lúc | Khoá dòng tài khoản | Không |
+| Sai thứ tự, kiểu hai tin đến cùng lúc | Khoá dòng tài khoản | Không |
 | Không đến | Không làm lại. Listener lỗi thì có dòng log; ứng dụng tắt thì không có gì | Chỉ có test rằng đơn vẫn `CONFIRMED` |
 
 ## Lỗi hay gặp
