@@ -173,7 +173,7 @@ nên cả 67 contract test **chưa chạy** cái nào. Con số "1 fail" là ch�
 |------|------------|
 | Nghiệp vụ không dính Spring | Module `use-cases` có 12 class cần được tạo, không class nào có annotation của Spring |
 | Lắp được bộ khác cho việc khác | `InMemoryShop` lắp cũng những class đó với đồ giả, và 35 test chạy không cần Spring |
-| Đọc một file là biết mỗi use case lắp từ những gì | 13 method `@Bean` trong `UseCaseConfiguration` |
+| Đọc một file là biết mỗi use case lắp từ những gì | 13 method `@Bean` trong `UseCaseConfiguration`: 12 class đó và một `Clock` |
 
 | Mất | Bằng chứng |
 |-----|------------|
@@ -578,7 +578,7 @@ bọc và class thật là hai object khác nhau.
 
 Lý do đầy đủ ở [ADR 004](adr/004-transaction.md).
 
-### Bỏ hẳn transaction thì ai kêu?
+### Bỏ transaction của một use case thì ai kêu?
 
 Trong `ConfirmOrderInteractor`, thay `transaction.call(() -> confirmInTransaction(input))` bằng
 `confirmInTransaction(input)`. Quanh đó còn vài kiểu lạ như `Consumer` và `OutputBoundary`, cứ để yên, chương 25 mới nói tới.
@@ -593,7 +593,7 @@ Biên dịch xanh. Hãy đoán: bao nhiêu test nghiệp vụ sẽ fail?
 | Test nghiệp vụ, module `use-cases` | 35 | **1** |
 | Contract test, module `bootstrap` | 67 | 27 |
 
-Cả module nghiệp vụ mất transaction mà 34 trên 35 test vẫn xanh. Không phải test viết dở. Transaction chỉ có việc để làm khi
+Việc xác nhận đơn mất hẳn transaction mà 34 trên 35 test nghiệp vụ vẫn xanh. Không phải test viết dở. Transaction chỉ có việc để làm khi
 *có gì đó hỏng*, hoặc khi *hai người chen nhau*. Phần lớn test đi đường êm đẹp, một mình, nên không thấy gì khác.
 
 Contract test cũng phần lớn đi đường êm đẹp, sao lại fail tới 27? Vì chúng chạy với JPA thật. Bước đầu tiên của xác nhận đơn
@@ -630,7 +630,7 @@ Bài nào sửa code thì làm xong chạy `git restore n-layer clean`, và xoá
 2. Module lõi dùng `@Service` thì 67 contract test vẫn pass. Vậy cái mất là gì?
 3. Cổng thanh toán đã thu tiền, rồi database hỏng. Rollback trả lại những gì? Cái gì cứu được An?
 4. Vì sao gọi method có `@Transactional` từ một method khác trong cùng class thì không có transaction?
-5. Bỏ hẳn transaction mà chỉ 1 trên 35 test nghiệp vụ fail. Vì sao ít như vậy?
+5. Bỏ transaction của việc xác nhận đơn mà chỉ 1 trên 35 test nghiệp vụ fail. Vì sao ít như vậy?
 
 Đáp án: [phụ lục đáp án, chương 6](phu-luc-dap-an.md#chương-6).
 

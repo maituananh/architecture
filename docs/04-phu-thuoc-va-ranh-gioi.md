@@ -84,7 +84,7 @@ lạ. Muốn đọc dài hơn về một từ thì xem [bảng tra cứu](khai-n
 | Test kiến trúc | Test kiểm tra ai được phép biết ai, không kiểm tra kết quả | 7 |
 | Lõi và hạ tầng | Phần vẫn đúng khi đổi công nghệ, và phần công nghệ | 8 |
 | Use case | Một việc người dùng muốn làm, như "xác nhận đơn" | 8 |
-| Port (Hexagonal), boundary (Clean) | Cửa vào, cửa ra của lõi, viết dưới dạng interface. Hẹp hơn "ranh giới" ở trên | 8 |
+| Port (Hexagonal), boundary (Clean) | Interface ở mép lõi. Clean gọi cửa ra tới database, cổng thanh toán là gateway; chữ boundary dùng cho cửa vào và cửa trả kết quả | 8 |
 | Adapter, gateway | Người phiên dịch giữa lõi và một công nghệ cụ thể | 8 |
 | Presenter | Đổi kết quả thành thứ để hiển thị | 8 |
 | DTO | Object chỉ để chở dữ liệu | 3, 8 |
@@ -198,6 +198,9 @@ grep '^import' n-layer/src/main/java/com/example/shop/service/OrderService.java 
 | Đường ra bên ngoài: `payment`, `repository` | 5 | Khi đổi cổng thanh toán, đổi cách lưu |
 | Spring | 3 | Khi nâng phiên bản hoặc đổi framework |
 | Java | 5 | Gần như không bao giờ |
+
+`dto` nằm chung hàng đầu vì ở đây nó đổi theo yêu cầu của cửa hàng. Mục 4 tách kỹ hơn: hình dạng dữ liệu trả ra ngoài thuộc
+việc nói chuyện với bên ngoài, không phải nghiệp vụ.
 | JPA | **0** | |
 
 Cả 25 dòng nằm chung một class, mà chúng đổi vì bốn lý do khác nhau. Còn số 0 ở dòng cuối thì đáng ngờ. Chương 3 nói service
@@ -554,7 +557,8 @@ private static HttpStatus statusOf(ErrorCode code) {
 }
 ```
 
-Nhờ vậy việc số 3 chỉ còn là viết thêm một cửa vào, không chép lại quy tắc nào. (Vẫn còn một chỗ trộn nhỏ: `ship` trả về
+Nhờ vậy việc số 3 chỉ còn là viết thêm một cửa vào (một chỗ nhận yêu cầu rồi gọi service, như controller), không chép lại
+quy tắc nào. (Vẫn còn một chỗ trộn nhỏ: `ship` trả về
 `OrderResponse`, một DTO dựng cho JSON. Dòng lệnh bỏ qua nó được; chương 8 gỡ nốt.)
 
 <!-- minh hoạ -->

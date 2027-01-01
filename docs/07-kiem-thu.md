@@ -43,6 +43,9 @@ Hai lệnh chạy cùng một nhóm test, nhóm đơn nháp. Tác giả đo mỗ
 | Riêng bài test của R4 | khoảng 0,04 giây | khoảng 0,002 giây |
 | Phải có sẵn | Docker | Không cần gì |
 
+Hai con số 14 và 11 khác nhau vì contract test có thêm những việc chỉ thấy qua API, như kiểm email và địa chỉ (O3) hay lọc
+danh sách (O14).
+
 Nhìn hàng thứ ba cho công bằng: bản thân bài test qua HTTP không hề chậm. Cái chậm là khởi động Spring và PostgreSQL. Chờ
 một lần thì không sao. Nhưng khi đang viết code, bạn sửa một dòng, chạy lại, rồi sửa tiếp. Mười lần như vậy là gần hai phút
 ngồi chờ.
@@ -61,6 +64,8 @@ Lỗi nằm đâu đó giữa controller và database, phải mở nhật ký ra
 không cần Spring, không cần database. Với riêng R4 thì cách đó đủ. Nhưng đi xa hơn một bước, tới phần tính tổng tiền, là bạn
 phải dạy cho object giả bắt chước cả những việc Hibernate làm ngầm, như trả về object sau khi lưu và điền `version`. Lý do
 là `OrderService` giữ thẳng repository của Spring Data, mà repository đó hứa rất nhiều thứ. Chương 4 đếm được 33 method.
+Nói gọn: bài test R4 ở trên chậm vì ta chọn thử qua HTTP; còn cái khó do code gây ra là muốn thử nhanh thì phải giả cả
+Spring Data.
 
 Bản Clean dùng cùng một phép so sánh, nhưng class chứa nó chỉ nhận những interface nhỏ do chính nghiệp vụ viết ra. Giả một
 interface có ba method thì dễ. Vậy nên khi thấy một bài test khó viết, đừng vội tìm công cụ test xịn hơn. Hãy hỏi: đoạn code
@@ -103,7 +108,8 @@ Người đóng thế có nhiều kiểu. Ba kiểu bạn sẽ gặp thường x
 
 Meszaros còn hai tên nữa, ít gặp hơn. *Dummy* là thứ đưa vào cho đủ tham số mà không ai dùng tới. *Spy* là stub biết ghi lại
 những lần nó bị gọi, để test hỏi lại sau. Nếu theo sát nghĩa gốc thì `verify(...)` của Mockito gần với spy hơn, nhưng gần
-như ai cũng gọi nó là mock, và sách này theo cách gọi đó.
+như ai cũng gọi nó là mock, và sách này theo cách gọi đó. Phân biệt cho dễ: spy chỉ ghi lại, test tự hỏi và tự phán đúng sai;
+mock được dặn trước sẽ bị gọi thế nào và tự báo hỏng.
 
 ### Đừng nhầm với
 
@@ -191,9 +197,9 @@ ba bài test:
 | Sửa gì | Có phải lỗi không? | Stub | Mock | Fake |
 |--------|--------------------|------|------|------|
 | Đọc lại đơn thêm một lần trước khi trả về | Không | Im | Im | Im |
-| Đọc đơn bằng một method khác của cùng interface | Không | Kêu oan | Kêu oan | Im |
+| Thêm món: đọc đơn bằng `findByNumberForUpdate` thay cho `findByNumber` | Không, chỉ khoá thêm | Kêu oan | Kêu oan | Im |
 | Quên dòng `orders.save(order)` | **Có** | **Không thấy** | Kêu | Kêu |
-| Quên khoá đơn khi xuất giao | **Có** | Kêu | Kêu | **Không thấy** |
+| Xuất giao: đọc đơn bằng `findByNumber`, tức là quên khoá | **Có** | Kêu | Kêu | **Không thấy** |
 
 Hàng cuối làm trên use case xuất giao, vì thêm dòng vốn không khoá đơn. Không cột nào hoàn hảo:
 
@@ -263,7 +269,8 @@ một lần với bản fake này, một lần sau khi bỏ hết chữ `copy` t
 
 Code hỏng nặng, không đơn nào lưu được món hàng, mà toàn bộ test vẫn xanh. Chuyện gì xảy ra? Không chép thì use case nhận
 được đúng object đang nằm trong `Map`. Nó sửa object đó, thế là "dữ liệu đã lưu" cũng đổi theo, dù chưa ai gọi `save`.
-Database thật không cư xử như vậy. Bản fake lười đã **nói dối**: nó tỏ ra đã lưu.
+Gateway thật của bản Clean không cư xử như vậy: nó trả ra một bản chép, sửa mà không `save` thì mất. (`n-layer` thì khác, vì
+Hibernate tự lưu entity nó đang theo dõi, như chương 3.) Bản fake lười đã **nói dối**: nó tỏ ra đã lưu.
 
 ### Repo này có chỗ nào nói dối không?
 

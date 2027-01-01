@@ -705,8 +705,10 @@ Hậu quả thì nặng: không còn mã giao dịch thì không hoàn tiền đ
 **Thừa khi** hai bên ở cùng một chương trình, cùng một nhóm sửa, và hình dạng giống nhau. Fowler nói thẳng rằng DTO kiểu đó có
 hại, trừ khi màn hình cần một hình dạng khác hẳn với dữ liệu bên trong.
 
-Repo phạm lời khuyên này có chủ ý, để bạn thấy hai loại DTO đứng cạnh nhau. Nhưng chỉ ở hai chỗ, là xem đơn và xác nhận đơn. Sáu
-thao tác còn lại trả về một đơn thì `OrderController` đưa thẳng `OrderOutput` ra làm JSON.
+Bản Clean của repo phạm lời khuyên này có chủ ý ở hai chỗ, xem đơn và xác nhận đơn: `OrderResponse` hiện giống `OrderOutput`
+mà vẫn được chép ra, để bạn thấy hai loại DTO đứng cạnh nhau. Sáu thao tác còn lại trả về một đơn thì theo lời khuyên:
+`OrderController` đưa thẳng `OrderOutput` ra làm JSON. Cái giá của cách đó: ở sáu thao tác này, đổi tên một trường của
+`OrderOutput` là đổi luôn API.
 
 `OrderOutput` ra tới phía web rồi. Từ đó tới màn hình của An còn một bước nữa.
 
@@ -929,7 +931,7 @@ nói chuyện. Martin mở đầu bằng việc kể ra các kiến trúc đi tr
 
 Palermo còn nói thêm một câu đáng nhớ: Onion không hợp với các trang web nhỏ.
 
-Sách này dạy theo thứ tự ngược với năm ra đời, bắt đầu từ Clean. Lý do là Clean đặt tên cho nhiều vai nhất. Gặp đủ các vai ở
+Sách này không dạy theo năm ra đời: bắt đầu từ Clean, rồi Hexagonal, rồi Onion. Lý do là Clean đặt tên cho nhiều vai nhất. Gặp đủ các vai ở
 đó rồi thì Hexagonal và Onion chủ yếu là chuyện đổi tên, gom bớt, và nhấn vào chỗ khác.
 
 ### Một vai, bốn cái tên
