@@ -41,7 +41,13 @@ python3 book/build.py          # PDF, EPUB, HTML ở book/build/
 python3 book/build.py --check  # kiểm tra bản thảo
 ```
 
-Cần Python 3 và Node.js. Script tự tải Pandoc và Typst bản đã ghim. Hiện chỉ chạy trên Linux x86_64.
+Máy cần có:
+
+- Python 3, Node.js và npm;
+- Google Chrome, để vẽ sơ đồ. Không nằm ở `/usr/bin/google-chrome` thì đặt biến `CHROME_PATH` trỏ tới nó;
+- font Noto Serif và Noto Sans Mono, cho bản PDF.
+
+Script tự tải Pandoc, Typst và công cụ vẽ sơ đồ, đúng bản đã ghim. Hiện chỉ chạy trên Linux x86_64.
 
 ## Dự án mới
 
