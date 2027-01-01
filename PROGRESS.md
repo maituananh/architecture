@@ -27,8 +27,9 @@ Ngày 01/01/2027 người dùng yêu cầu push: `main`, các tag và các nhán
 module `exercises/bike-rental`. Các chương từ 24 trở đi lùi một số, sách thành 40 chương. Phần này chưa push, và tag `book-1.0` vẫn là bản
 39 chương.
 
-**Kế hoạch mới, chờ duyệt (01/01/2027):** cuốn thứ hai, sách bài tập DDD 30 bài, lời giải để sau cùng. Nội dung ở
-[kế hoạch](plans/bai-tap-ddd.md), 23 phase W01-W23 ở [bảng theo dõi](plans/bai-tap-ddd/README.md). Chưa viết bài nào.
+**Cuốn thứ hai, sách bài tập DDD 30 bài, lời giải để sau cùng:** kế hoạch xong ngày 02/01/2027, chưa viết bài nào. Người dùng sẽ bắt đầu ở
+phiên khác bằng `/phase W01`. Đọc [bảng theo dõi](plans/bai-tap-ddd/README.md) trước, rồi [kế hoạch](plans/bai-tap-ddd.md). Làm W01 và W02 rồi
+dừng cho người dùng chốt khuôn.
 
 **Bước tiếp theo (cuốn đầu):** người dùng đọc bản cuối, mở EPUB trên trình đọc thật, rồi duyệt. Tag `book-1.0` đã gắn (B46.6).
 B46.2 còn thiếu một lượt đọc liền cả sách để soát giọng văn. Chi tiết ở

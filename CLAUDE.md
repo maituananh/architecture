@@ -14,6 +14,8 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - `plans/phase-NN-*.md`: việc phải làm của từng phase code (đã xong phần code).
 - `plans/ebook/README.md`: bảng theo dõi phase viết sách B01-B47, quy trình viết một chương.
 - `plans/ebook.md`: nội dung từng chương của sách. Đọc đúng chương đang viết.
+- `plans/bai-tap-ddd/README.md`: cuốn thứ hai, sách bài tập DDD: bảng theo dõi phase W01-W23, quy trình, quy ước. Nội dung 30 bài ở
+  `plans/bai-tap-ddd.md`.
 
 ## Quy tắc luôn áp dụng
 - Mỗi lần chỉ làm một phase. Hết phase thì dừng, báo cáo, chờ duyệt. Không tự sang phase sau.

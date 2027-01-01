@@ -1,6 +1,6 @@
 ---
 name: phase
-description: Bắt đầu hoặc làm tiếp một phase của dự án theo file trong plans/. Dùng khi người dùng gõ /phase, hoặc nói "làm phase 2", "làm B06", "bắt đầu phase", "làm tiếp".
+description: Bắt đầu hoặc làm tiếp một phase của dự án theo file trong plans/. Dùng khi người dùng gõ /phase, hoặc nói "làm phase 2", "làm B06", "làm W01", "bắt đầu phase", "làm tiếp".
 argument-hint: "[mã phase, ví dụ B06; bỏ trống để làm tiếp]"
 ---
 
@@ -11,7 +11,11 @@ Phase viết sách có mã `B01` đến `B47`: file ở `plans/ebook/Bxx-*.md`, 
 README đó thay cho viết test và code. Người dùng yêu cầu cả một chặng thì làm liền các phase của chặng,
 báo cáo một lần ở cuối.
 
-1. Đọc `PROGRESS.md`, file phase tương ứng (`plans/ebook/Bxx-*.md` hoặc `plans/phase-NN-*.md`), và các mục `PLAN.md` mà file đó liệt
+Phase của sách bài tập DDD có mã `W01` đến `W23`: file ở `plans/bai-tap-ddd/Wxx-*.md`. Đọc `plans/bai-tap-ddd/README.md` trước: trạng
+thái, quy trình làm một bài, quy ước code và vẽ, chỗ nào phải dừng đều ở đó. Ở bước 4 làm theo quy trình trong file README đó. Phase W chỉ
+cần phase W đứng trước nó; không cần các phase B đã duyệt.
+
+1. Đọc `PROGRESS.md`, file phase tương ứng (`plans/ebook/Bxx-*.md`, `plans/bai-tap-ddd/Wxx-*.md` hoặc `plans/phase-NN-*.md`), và các mục `PLAN.md` mà file đó liệt
    kê ở "Đọc trước".
 2. Phase trước chưa được người dùng duyệt thì dừng và hỏi. Không tự coi là đã duyệt.
 3. Chạy `git status`. Có thay đổi chưa commit mà không phải của phase này thì hỏi trước khi làm.

@@ -8,7 +8,7 @@ Phase cần kiểm tra: $ARGUMENTS (trống thì lấy phase đang làm trong `P
 
 Kiểm tra bằng cách chạy thật, không dựa vào trí nhớ hay kết quả của lần chạy trước:
 
-1. Mọi việc trong file phase (`plans/ebook/Bxx-*.md` hoặc `plans/phase-NN-*.md`) đã đánh dấu, và phần "Xong khi" của file đó đều đúng.
+1. Mọi việc trong file phase (`plans/ebook/Bxx-*.md`, `plans/bai-tap-ddd/Wxx-*.md` hoặc `plans/phase-NN-*.md`) đã đánh dấu, và phần "Xong khi" của file đó đều đúng.
 2. Phase có code: chạy `check` của từng project thuộc phase. Đếm contract test đã chạy so với bảng
    ở PLAN.md mục 6; thiếu mã nào hoặc có test bị skip thì ghi ra.
 3. Phase đổi `contract-tests/` hoặc `build-logic/`: chạy `./gradlew check` cho cả repo.

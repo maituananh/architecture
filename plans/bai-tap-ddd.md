@@ -1,6 +1,6 @@
 # Sách bài tập DDD: kế hoạch chi tiết
 
-> Bản đề xuất ngày 01/01/2027, **chưa duyệt**. File này nói sách có gì. Việc phải làm và tiến độ ở
+> Viết ngày 01/01/2027, bổ sung ngày 02/01/2027. Người dùng sẽ bắt đầu làm ở một phiên khác. File này nói sách có gì. Việc phải làm và tiến độ ở
 > [bảng theo dõi](bai-tap-ddd/README.md), chia thành 23 phase nhỏ W01-W23.
 
 **Cuốn sách để làm gì:** người mới học DDD cầm một lời yêu cầu viết bằng lời thường, tự phân tích, tự vẽ, tự viết code, rồi mở lời giải
@@ -172,10 +172,10 @@ flowchart LR
 | Subdomain core | Giữ ví | Sai ở đây là mất tiền, mất khách |
 | Subdomain supporting | Phục vụ quán | Phải có, nhưng khách không chọn app vì nó |
 | Subdomain generic | Xác minh khách | Ở đâu cũng giống nhau, mua được (lượt 10) |
-| Invariant V1 | Số dư không âm | Lượt 8. Lúc nào cũng phải đúng |
-| Invariant V2 | Tổng tiêu một ngày không quá 5.000.000đ | Lượt 2, 4 |
-| Luật V3 | Ví khoá thì không tiêu được, vẫn nhận tiền | Lượt 6. Đây là điều kiện lúc làm, không phải điều luôn đúng của số liệu |
-| Aggregate | Một chiếc ví: số dư, số đã tiêu hôm nay, khoá hay không | V1, V2, V3 chỉ cần nhìn đúng ba thứ này |
+| Invariant L1 | Số dư không âm | Lượt 8. Lúc nào cũng phải đúng |
+| Invariant L2 | Tổng tiêu một ngày không quá 5.000.000đ | Lượt 2, 4 |
+| Luật L3 | Ví khoá thì không tiêu được, vẫn nhận tiền | Lượt 6. Đây là điều kiện lúc làm, không phải điều luôn đúng của số liệu |
+| Aggregate | Một chiếc ví: số dư, số đã tiêu hôm nay, khoá hay không | L1, L2, L3 chỉ cần nhìn đúng ba thứ này |
 | Aggregate root | `Wallet` | Muốn đổi tiền thì phải đi qua nó, không có cửa khác |
 | Value object | `Money`, `DailySpending` | Hai tờ 5.000đ như nhau thì coi là một; không ai hỏi "tờ nào" |
 | Nằm ngoài | Lịch sử giao dịch | Không luật nào cần đọc lại cả lịch sử. Để bên trong thì ví phình mãi |
@@ -207,15 +207,15 @@ final class Wallet {
     private DailySpending spending = new DailySpending(LocalDate.MIN, Money.ZERO);
     private boolean locked;
 
-    void topUp(Money amount) {                       // V3: ví khoá vẫn nhận tiền
+    void topUp(Money amount) {                       // L3: ví khoá vẫn nhận tiền
         balance = balance.plus(amount);
     }
 
     void pay(Money amount, LocalDate today) {
-        if (locked) throw new IllegalStateException("Ví đang khoá");                              // V3
+        if (locked) throw new IllegalStateException("Ví đang khoá");                              // L3
         Money spentToday = spending.totalOn(today).plus(amount);
-        if (spentToday.isMoreThan(DAILY_LIMIT)) throw new IllegalStateException("Quá mức tiêu trong ngày"); // V2
-        if (amount.isMoreThan(balance)) throw new IllegalStateException("Ví không đủ tiền");      // V1
+        if (spentToday.isMoreThan(DAILY_LIMIT)) throw new IllegalStateException("Quá mức tiêu trong ngày"); // L2
+        if (amount.isMoreThan(balance)) throw new IllegalStateException("Ví không đủ tiền");      // L1
         balance = balance.minus(amount);
         spending = new DailySpending(today, spentToday);
     }
@@ -234,7 +234,7 @@ Khoá ví rồi trả 10.000             từ chối: Ví đang khoá           
 Khoá ví rồi nhận lương 8.000.000   được                                 số dư 11,500,000
 ```
 
-Bỏ thử câu `if` giữ V2 rồi chạy lại: dòng thứ hai thành "được", số dư còn 3,500,000. Nỗi đau của khách quay về nguyên vẹn.
+Bỏ thử câu `if` giữ L2 rồi chạy lại: dòng thứ hai thành "được", số dư còn 3,500,000. Nỗi đau của khách quay về nguyên vẹn.
 
 **Phần 5. Khác mà vẫn đúng.** Để mức tiêu mỗi ngày ở một aggregate riêng cũng được.
 
@@ -286,7 +286,7 @@ ghi lại. Các con số trong luật do sách đặt ra, không phải quy đ�
 | Mục | Nội dung |
 |-----|----------|
 | Khách nói | Cuối tháng hai cột cộng lại lệch nhau; có người sửa thẳng số của tháng trước |
-| Luật | Tổng nợ bằng tổng có; ít nhất hai dòng; đã ghi sổ thì không sửa, sai thì lập bút toán đảo; không ghi vào tháng đã khoá |
+| Luật | Tổng nợ bằng tổng có; bút toán không rỗng, dòng nào cũng có tiền; đã ghi sổ thì không sửa, sai thì lập bút toán đảo; không ghi vào tháng đã khoá |
 | Vùng | Sổ cái (core của bài này), Chứng từ (supporting), Phần mềm thuế (bên ngoài) |
 | Aggregate | `JournalEntry` là root; `EntryLine` là value object; `AccountingPeriod` đứng riêng |
 | Bẫy | Trả `List<EntryLine>` sửa được ra ngoài; kiểm tổng ở màn hình |
@@ -412,7 +412,7 @@ ghi lại. Các con số trong luật do sách đặt ra, không phải quy đ�
 | Mục | Nội dung |
 |-----|----------|
 | Khách nói | Người ta canh đúng giây cuối đặt giá, người khác không kịp trả thêm, cãi nhau |
-| Luật | Giá sau cao hơn giá trước ít nhất một bước giá; hết giờ không nhận; có giá trong năm phút cuối thì kéo dài thêm năm phút; người đang dẫn không đặt đè chính mình; người bán không được đặt |
+| Luật | Giá sau cao hơn giá trước ít nhất một bước giá; hết giờ không nhận; có giá trong năm phút cuối thì giờ kết thúc dời thành năm phút sau lần đặt đó; người đang dẫn không đặt đè chính mình; người bán không được đặt |
 | Vùng | Phiên đấu giá (core), Đăng bán (supporting), Thanh toán (generic), Thông báo (generic) |
 | Aggregate | `Auction` là root, chỉ giữ giá cao nhất và giờ kết thúc. Lịch sử đặt giá dựng từ `BidPlaced` |
 | Bẫy | Giữ 800 lượt đặt giá trong `Auction` |
@@ -446,7 +446,7 @@ Mỗi bài dạy một dấu hiệu khác nhau để tách vùng, hoặc để *
 | Từ "phòng" | Đặt phòng: loại phòng, đêm. Lễ tân: phòng 304, ai đang ở. Buồng phòng: dơ hay sạch |
 | Luật | Mỗi loại phòng mỗi đêm nhận không quá số phòng cộng 5%; chỉ giao phòng trống và sạch |
 | Vùng | Đặt phòng (core), Lễ tân (supporting), Buồng phòng (supporting), Kênh bán phòng (bên ngoài) |
-| Aggregate | `RoomTypeCalendar`, `Stay`, `RoomCleaning` |
+| Aggregate | `RoomTypeCalendar` (Đặt phòng), `GuestRoom` (Lễ tân), `CleaningTask` (Buồng phòng) |
 | Bẫy | Gán số phòng ngay lúc đặt |
 | Code | Đặt lố 5%, gán phòng lúc nhận khách, hết phòng sạch thì báo |
 
@@ -459,7 +459,7 @@ Mỗi bài dạy một dấu hiệu khác nhau để tách vùng, hoặc để *
 | Từ "học sinh" | Giáo vụ: lớp, năm học. Giáo viên: điểm. Kế toán: người đóng tiền. Y tế: dị ứng gì |
 | Luật | Mỗi năm một học sinh ở đúng một lớp; điểm đã chốt thì sửa phải có lý do và người duyệt; miễn giảm không quá 100% học phí |
 | Vùng | Giảng dạy (core), Giáo vụ (supporting), Học phí (supporting), Y tế (supporting) |
-| Aggregate | `Enrolment`, `GradeSheet`, `TuitionAccount` |
+| Aggregate | `SchoolYearRecord` (Giáo vụ), `GradeSheet` (Giảng dạy), `TuitionAccount` (Học phí) |
 | Bẫy | Module "common" chứa class `Student` cho mọi người dùng |
 | Code | Ba class về cùng một bạn, nối nhau bằng `StudentId`; chia 74 cột về từng vùng |
 
@@ -468,7 +468,7 @@ Mỗi bài dạy một dấu hiệu khác nhau để tách vùng, hoặc để *
 
 | Mục | Nội dung |
 |-----|----------|
-| Khách nói | Giảng viên xoá một bài, học viên đang học 80% tụt còn 60% |
+| Khách nói | Giảng viên thay một bài cũ bằng bài mới, học viên đang xong 80% tụt còn 60% |
 | Luật | Chương nào cũng có bài thì mới phát hành được; bản đã phát hành không sửa, sửa thì ra bản mới; học đủ 80% và đậu bài cuối thì có chứng chỉ |
 | Vùng | Học (core), Soạn khoá (core), Bán khoá (supporting), Chứng chỉ (supporting), Phát video (generic, mua) |
 | Aggregate | `CourseDraft`, `PublishedCourse` (không đổi sau khi tạo), `Enrolment` |
@@ -546,9 +546,9 @@ Bài này nặng về bước 4 và 5: bảng 14 tính năng, mỗi cái qua hai
 
 | Mục | Nội dung |
 |-----|----------|
-| Khách nói | Ba hãng ba kiểu dữ liệu; hãng đổi một mã là màn hình của đại lý vỡ |
+| Khách nói | Mỗi hãng một kiểu dữ liệu; hãng đổi tên một trường là màn hình của đại lý vỡ |
 | Luật | Giá báo khách chỉ có hạn 15 phút; tên trên vé khớp giấy tờ; đã xuất vé thì không đổi tên |
-| Vùng | Bán vé (core), ba hãng bay (bên ngoài), Thanh toán (generic) |
+| Vùng | Bán vé (core), các hãng bay (bên ngoài), Thanh toán (generic) |
 | Aggregate | `TicketBooking` là root; `FareQuote` là value object có hạn |
 | Bẫy | Để mã riêng của hãng đi thẳng vào model, rồi rải `if (airline == ...)` khắp nơi |
 | Code | Hai hãng giả trả dữ liệu khác nhau, hai bộ dịch, một model. Đổi dữ liệu của một hãng, đếm số file phải sửa |
@@ -625,11 +625,11 @@ Lời khách dài một trang, lộn xộn, có chỗ tự mâu thuẫn. Lời g
 
 | Mục | Nội dung |
 |-----|----------|
-| Khách nói | Một giỏ có hàng của ba shop; một shop huỷ thì mã giảm giá, phí ship, tiền trả cho shop tính lại sao? |
+| Khách nói | Một giỏ có hàng của ba shop; một shop huỷ thì hoàn khách bao nhiêu, mã giảm giá tính sao, khi nào trả tiền cho shop? |
 | Luật | Giỏ tách thành đơn theo từng shop; phần giảm giá chia cho các đơn phải cộng lại đúng bằng số giảm; tiền chỉ trả shop sau bảy ngày không khiếu nại; phí sàn theo ngành hàng |
 | Vùng | Mua hàng (core), Đối soát (core), Gian hàng (supporting), Khuyến mãi (supporting), Vận chuyển (bên ngoài), Thanh toán (generic) |
 | Aggregate | `Checkout`, `ShopOrder`, `ShopPayout`; phép chia tiền là một domain service |
-| Code | Chia 100.000đ cho ba đơn không rơi đồng lẻ; một shop huỷ, tính lại; bảng vùng nào giao cho đội nào |
+| Code | Chia 100.000đ cho ba đơn không rơi đồng lẻ; một shop huỷ, tính tiền hoàn; bảng vùng nào giao cho đội nào |
 
 #### Bài 30. Hệ thống cũ
 **Bài học:** yêu cầu thật thường rơi vào đống code cũ. Không viết lại, cắt một vùng nhỏ.
@@ -693,6 +693,7 @@ Mỗi khái niệm gặp ở ít nhất hai bài, trừ hai dòng cuối.
 - Một module `exercises/ddd-workbook`, Java thuần, mỗi bài một package: `com.example.workbook.wallet`, `com.example.workbook.milktea`...
 - Package nào cũng đứng một mình. `Money` chép lại ở từng bài cần nó, để người đọc mở đúng một thư mục là hiểu cả bài.
 - Mỗi bài có: các class của model, một `Demo` in ra câu chuyện của khách, và test vừa đủ: mỗi luật một test, tên test là câu luật.
+- Chạy câu chuyện của một bài: `./gradlew -q :exercises:ddd-workbook:demo -Pbai=wallet`.
 - Vài chục tới khoảng 200 dòng mỗi bài; chặng 5 có thể dài hơn. Chỗ nào cần lưu thì dùng repository trong bộ nhớ.
 
 **Bản thảo**
@@ -739,7 +740,7 @@ HTML. Hiện nó ghi cứng cho một cuốn (tên file ra, chỗ để đáp á
 
 ## 10. Chỗ cần bạn quyết
 
-Mỗi dòng đều có phương án tôi sẽ làm nếu bạn không nói gì khác.
+Ngày 02/01/2027 người dùng nói sẽ bắt đầu ở phiên khác và không đổi dòng nào, nên phiên đó làm theo cột phải. Đổi ý lúc nào cũng được.
 
 | Câu hỏi | Nếu bạn không nói gì |
 |---------|----------------------|
