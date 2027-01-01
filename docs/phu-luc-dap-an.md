@@ -118,9 +118,9 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
    `DataIntegrityViolationException`: tên lỗi mà database báo khi SKU bị trùng. Dòng cuối cho thấy service đang lo chuyện
    của database.
 
-2. Compiler báo 6 lỗi, ở `InventoryService` và `StockResponse`. Sửa xong lại hiện thêm 3 lỗi: với `setReserved(getReserved()
-   + ...)`, nó báo cái bên trong trước. Chỗ nó không thấy là tên cột: khởi động thì gặp `missing column [held] in table
-   [stock]`. Thêm `@Column(name = "reserved")` là xong, tổng cộng 3 file, và 78 test pass. Lần này câu truy vấn trong
+2. Compiler báo 6 lỗi, ở `InventoryService` và `StockResponse`. Sửa xong lại hiện thêm 3 lỗi: với
+   `setReserved(getReserved() + ...)`, nó báo cái bên trong trước. Chỗ nó không thấy là tên cột: khởi động thì gặp
+   `missing column [held] in table [stock]`. Thêm `@Column(name = "reserved")` là xong, tổng cộng 3 file, và 78 test pass. Lần này câu truy vấn trong
    `StockJpaRepository` không vỡ, vì nó chỉ nhắc tới `sku`. Đó là may, không phải nhờ thiết kế.
 
 3. Ba file: `PaymentClient` mới, `FakePaymentClient` thêm `implements`, và `OrderService` đổi tên kiểu. 78 test vẫn pass.
