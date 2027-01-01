@@ -12,6 +12,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Cửa vào HTTP của tồn kho.
+ *
+ * <p>Class mẫu của khái niệm INVERSION OF CONTROL (chương 5): ứng dụng không tự gọi hai method dưới đây. Spring đọc
+ * annotation rồi gọi khi có request tới.
+ */
 @RestController
 @RequestMapping("/api/inventory")
 public class InventoryController {

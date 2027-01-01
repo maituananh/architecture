@@ -9,7 +9,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/** Một sản phẩm trong đơn. Tên và giá được chép lại lúc thêm, nên không đổi theo sản phẩm. */
+/**
+ * Một sản phẩm trong đơn. Tên và giá được chép lại lúc thêm, nên không đổi theo sản phẩm.
+ *
+ * <p>Class mẫu cho PRIMITIVE OBSESSION (chương 16): mã sản phẩm là {@code String}, giá là {@code long}.
+ */
 @Entity
 @Table(name = "order_lines")
 public class OrderLine {

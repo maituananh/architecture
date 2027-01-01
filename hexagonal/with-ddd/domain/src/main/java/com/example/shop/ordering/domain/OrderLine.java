@@ -12,6 +12,8 @@ import com.example.shop.sharedkernel.Sku;
  *
  * <p>Không đổi được: muốn đổi số lượng thì {@link Order} thay dòng khác. Ở ngoài package không có cách
  * nào sửa đơn mà không đi qua {@link Order} (case D8).
+ *
+ * <p>Bản không DDD: {@code OrderLine} có {@code setQuantity} công khai, sửa được dòng mà không qua đơn.
  */
 public record OrderLine(Sku sku, String productName, Money unitPrice, Quantity quantity) {
 

@@ -13,6 +13,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>Làm cùng việc với {@code @Transactional}: ném exception ra ngoài thì rollback. Khác ở chỗ lõi gọi
  * nó qua interface của chính mình, nên lõi không dính Spring.
+ *
+ * <p>Class mẫu của TRANSACTION, ROLLBACK (chương 6).
  */
 @Component
 class SpringTransactionRunner implements TransactionRunner {

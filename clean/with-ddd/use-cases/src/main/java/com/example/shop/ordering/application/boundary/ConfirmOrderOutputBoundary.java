@@ -14,6 +14,8 @@ import com.example.shop.ordering.application.model.OrderOutput;
  * </ul>
  *
  * <p>Interactor gọi đúng một trong hai method, đúng một lần.
+ *
+ * <p>Bản không DDD có class cùng tên, làm cùng việc này.
  */
 public interface ConfirmOrderOutputBoundary {
 

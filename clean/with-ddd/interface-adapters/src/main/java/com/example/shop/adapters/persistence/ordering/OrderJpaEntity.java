@@ -15,6 +15,14 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Một đơn hàng, theo hình dạng của bảng.
+ *
+ * <p>Class mẫu của khái niệm KHOÁ LẠC QUAN Ở AGGREGATE ROOT (chương 21): một cột version cho cả đơn lẫn các dòng, vì
+ * sửa một dòng cũng là sửa đơn. Chỗ tự tăng version khi chỉ các dòng đổi ở {@code JpaOrderGateway}.
+ *
+ * <p>Bản không DDD cũng có cột version này.
+ */
 @Entity
 @Table(schema = "ordering", name = "orders")
 class OrderJpaEntity {

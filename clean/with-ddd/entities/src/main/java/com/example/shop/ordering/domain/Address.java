@@ -2,7 +2,11 @@ package com.example.shop.ordering.domain;
 
 import com.example.shop.sharedkernel.InvalidValueException;
 
-/** Địa chỉ giao hàng. Value Object: hai địa chỉ giống hệt nhau là một (case D5). */
+/**
+ * Địa chỉ giao hàng. Value Object: hai địa chỉ giống hệt nhau là một (case D5).
+ *
+ * <p>Bản không DDD: {@code ShippingAddress} gồm các chuỗi, chỉ được kiểm ở web.
+ */
 public record Address(String recipientName, String phone, String street, String city) {
 
     public Address {

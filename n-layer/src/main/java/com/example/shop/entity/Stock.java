@@ -4,7 +4,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Tồn kho của một sản phẩm. */
+/**
+ * Tồn kho của một sản phẩm.
+ *
+ * <p>Class mẫu cho chỗ chưa ĐÓNG GÓI (chương 4): ai cũng đặt được số tồn và số đã giữ.
+ */
 @Entity
 @Table(name = "stock")
 public class Stock {

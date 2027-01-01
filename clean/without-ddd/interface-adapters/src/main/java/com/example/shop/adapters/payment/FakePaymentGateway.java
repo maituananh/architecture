@@ -23,6 +23,8 @@ import org.springframework.stereotype.Component;
  *
  * <p>Giống cổng thật ở một điểm quan trọng: nhớ kết quả theo Idempotency-Key, nên gọi lại cùng key
  * không thu tiền lần hai. Chỉ nhớ trong bộ nhớ, khởi động lại là mất.
+ *
+ * <p>Class mẫu của INTERFACE (chương 4) và chữ L trong SOLID (chương 5).
  */
 @Component
 class FakePaymentGateway implements PaymentGateway {

@@ -10,6 +10,8 @@ package com.example.shop.ordering.application.boundary;
  *       quả; ở đây kết quả đi ra qua {@link ConfirmOrderOutputBoundary}.
  *   <li>Đọc thêm: docs/khai-niem/4-clean.md.
  * </ul>
+ *
+ * <p>Bản không DDD có class cùng tên, làm cùng việc này.
  */
 public interface ConfirmOrderInputBoundary {
 

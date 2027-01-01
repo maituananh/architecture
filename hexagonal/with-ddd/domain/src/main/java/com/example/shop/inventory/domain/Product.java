@@ -9,6 +9,8 @@ import com.example.shop.sharedkernel.Sku;
  * <p>Case D15: phần này CỐ Ý giữ là CRUD đơn giản, không làm aggregate. Chỉ có một quy tắc là "ngừng
  * bán thì không dùng nữa"; thêm lớp ở đây chỉ tốn công. Vì là dữ liệu CRUD nên nó để record so sánh mọi
  * trường, khác với Entity như {@link StockItem} chỉ so định danh.
+ *
+ * <p>Bản không DDD: {@code Product} là class có setter, use case tự hỏi {@code isDiscontinued()}.
  */
 public record Product(Sku sku, String name, Money price, boolean discontinued, Long version) {
 

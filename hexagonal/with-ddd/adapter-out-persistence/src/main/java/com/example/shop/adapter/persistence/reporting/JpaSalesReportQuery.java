@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 /**
  * Một câu SQL đọc thẳng bảng của cả hai context (case D19). Chỉ đọc: việc ghi vẫn phải đi qua
  * aggregate của từng context.
+ *
+ * <p>Bản không DDD không có báo cáo này.
  */
 @Component
 class JpaSalesReportQuery implements SalesReportQuery {

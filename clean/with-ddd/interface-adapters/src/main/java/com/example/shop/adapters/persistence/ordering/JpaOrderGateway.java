@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 /**
  * Gateway viết bằng JPA. Mọi chuyện riêng của JPA và database dừng lại ở đây, use case chỉ thấy
  * {@link Order}. Khái niệm Gateway được giải thích ở {@link OrderGateway}.
+ *
+ * <p>Bản không DDD cũng có class này. Ở đây nó lưu và dựng lại cả aggregate.
  */
 @Repository
 class JpaOrderGateway implements OrderGateway {

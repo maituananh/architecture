@@ -8,6 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+/**
+ * Đọc và ghi tồn kho.
+ *
+ * <p>Class mẫu của khái niệm KHOÁ BI QUAN (chương 3): xem {@link #findAllForUpdate}.
+ */
 public interface StockJpaRepository extends JpaRepository<Stock, String> {
 
     /**

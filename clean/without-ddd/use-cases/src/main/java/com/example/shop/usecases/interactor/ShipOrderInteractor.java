@@ -9,6 +9,11 @@ import com.example.shop.entities.OrderStatus;
 import com.example.shop.entities.exception.InvalidOrderStateException;
 import com.example.shop.entities.exception.OrderNotFoundException;
 
+/**
+ * Xuất giao một đơn đã xác nhận.
+ *
+ * <p>Class mẫu của chữ S trong SOLID (chương 5): nó chỉ phải sửa khi việc xuất giao đổi.
+ */
 public class ShipOrderInteractor implements ShipOrderInputBoundary {
 
     private final OrderGateway orders;

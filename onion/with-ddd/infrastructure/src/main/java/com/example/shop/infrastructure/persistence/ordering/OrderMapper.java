@@ -17,6 +17,8 @@ import java.util.Map;
  *
  * <p>Class mẫu của khái niệm PERSISTENCE IGNORANCE (case D11): domain không biết mình được lưu thế nào.
  * Cái giá là phải viết mapper này.
+ *
+ * <p>Bản không DDD cũng có mapper. Khác ở chỗ bên này đơn phải được dựng lại qua {@code Order.restore()}.
  */
 final class OrderMapper {
 

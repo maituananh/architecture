@@ -13,6 +13,12 @@ import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Nghiệp vụ tồn kho.
+ *
+ * <p>Class mẫu của khái niệm PHỤ THUỘC (chương 4): nó cần {@code StockJpaRepository}, và không nhắc tên class nào
+ * của đơn hàng. Đơn hàng gọi sang đây, chiều ngược lại thì không.
+ */
 @Service
 public class InventoryService {
 

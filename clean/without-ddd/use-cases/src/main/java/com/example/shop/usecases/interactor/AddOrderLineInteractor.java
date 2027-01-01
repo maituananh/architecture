@@ -16,6 +16,12 @@ import com.example.shop.entities.exception.ProductNotFoundException;
 import com.example.shop.entities.exception.QuantityLimitExceededException;
 import java.util.Optional;
 
+/**
+ * Thêm sản phẩm vào đơn nháp.
+ *
+ * <p>Class mẫu của khái niệm ĐỘ GẮN KẾT (chương 4): mọi thứ ở đây phục vụ đúng một việc. So với
+ * {@code OrderService} của n-layer, nơi một class lo mọi việc về đơn.
+ */
 public class AddOrderLineInteractor implements AddOrderLineInputBoundary {
 
     private static final int MAX_QUANTITY_PER_LINE = 10_000;

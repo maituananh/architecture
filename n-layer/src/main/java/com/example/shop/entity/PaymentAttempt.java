@@ -9,6 +9,8 @@ import org.springframework.data.domain.Persistable;
  * Kết quả của một lần thử thanh toán, lưu theo Idempotency-Key.
  *
  * <p>Nhờ bảng này, client gửi lại cùng yêu cầu (mạng chập chờn, bấm hai lần) sẽ nhận lại kết quả cũ.
+ *
+ * <p>Class mẫu của IDEMPOTENCY-KEY (chương 3).
  */
 @Entity
 @Table(name = "payment_attempts")

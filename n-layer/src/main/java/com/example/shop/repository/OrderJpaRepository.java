@@ -11,6 +11,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+/**
+ * Đọc và ghi đơn hàng.
+ *
+ * <p>Class mẫu của khái niệm KHOÁ BI QUAN (chương 3): xem {@link #findForUpdate}.
+ */
 public interface OrderJpaRepository extends JpaRepository<Order, String> {
 
     @Query(value = "select nextval('order_number_seq')", nativeQuery = true)

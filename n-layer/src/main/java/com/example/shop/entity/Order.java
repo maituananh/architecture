@@ -19,6 +19,8 @@ import java.util.List;
  *
  * <p>Class này chỉ chứa dữ liệu. Mọi quy tắc (khi nào được sửa, khi nào được xác nhận...) nằm trong
  * OrderService.
+ *
+ * <p>Class mẫu của ANEMIC DOMAIN MODEL (chương 15) và khoá lạc quan (chương 3).
  */
 @Entity
 @Table(name = "orders")

@@ -27,6 +27,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * Nơi duy nhất đổi lỗi sang HTTP.
  *
  * <p>Mọi lỗi đều trả về cùng một định dạng, theo chuẩn RFC 9457 (application/problem+json).
+ *
+ * <p>Class mẫu của MỘT ĐỊNH DẠNG LỖI (chương 3) và TÁCH MỐI BẬN TÂM (chương 4).
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

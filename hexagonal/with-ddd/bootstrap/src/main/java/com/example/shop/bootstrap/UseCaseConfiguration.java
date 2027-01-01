@@ -63,6 +63,8 @@ import org.springframework.context.annotation.Configuration;
  * <p>Các class của lõi không có {@code @Service}, vì thế chúng được tạo tay ở đây. Còn bản hiện thực của
  * các port ra thì không khai ở đây: Spring tự tìm thấy (component scan) nhờ
  * {@code @Repository} hoặc {@code @Component} trên chúng. Đọc thêm: docs/khai-niem/1-nen-tang.md.
+ *
+ * <p>Bản không DDD lắp theo đúng cách này.
  */
 @Configuration
 class UseCaseConfiguration {

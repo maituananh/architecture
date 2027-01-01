@@ -12,6 +12,13 @@ import com.example.shop.ordering.domain.ProductSnapshot;
 import com.example.shop.sharedkernel.Quantity;
 import com.example.shop.sharedkernel.Sku;
 
+/**
+ * Thêm sản phẩm vào đơn nháp.
+ *
+ * <p>Use case chỉ điều phối, luật của đơn nằm trong {@code Order} (chương 23).
+ *
+ * <p>Bản không DDD: service cùng tên tự kiểm trạng thái, số lượng, và tự tính lại tổng.
+ */
 public class AddOrderLineService implements AddOrderLineUseCase {
 
     private final OrderRepository orders;

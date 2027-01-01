@@ -6,6 +6,12 @@ import com.example.shop.entity.OrderStatus;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Đơn hàng khi trả ra ngoài API.
+ *
+ * <p>Class mẫu của khái niệm DTO (chương 8): chỉ chở dữ liệu. Tách khỏi entity {@code Order} để JSON trả ra không đi
+ * theo hình dạng của bảng.
+ */
 public record OrderResponse(
         String orderNumber,
         OrderStatus status,

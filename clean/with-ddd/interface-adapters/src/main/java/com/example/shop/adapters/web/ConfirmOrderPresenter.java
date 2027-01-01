@@ -16,6 +16,8 @@ import com.example.shop.ordering.application.model.OrderOutput;
  * </ul>
  *
  * <p>Giữ kết quả trong field, nên MỖI REQUEST MỘT PRESENTER. Không được biến nó thành bean.
+ *
+ * <p>Bản không DDD có class cùng tên, làm cùng việc này.
  */
 class ConfirmOrderPresenter implements ConfirmOrderOutputBoundary {
 
