@@ -73,6 +73,7 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | entity (của Clean) | entity | Object ở vòng trong cùng của Clean, giữ quy tắc chung của nghiệp vụ; khác entity của JPA và của DDD | 25 |
 | phía gọi vào | driving, primary | Phía mở lời với lõi: web, dòng lệnh, test | 27 |
 | phía được gọi | driven, secondary | Phía lõi mở lời nhờ việc: database, cổng thanh toán | 27 |
+| Ports and Adapters | Ports and Adapters | Tên chính Cockburn dùng cho Hexagonal: lõi có các cửa, công nghệ cắm vào cửa | 27 |
 | Domain Model (vòng của Onion) | Domain Model | Vòng ở tâm: object của nghiệp vụ, không biết gì về bên ngoài | 29 |
 | Domain Services (vòng của Onion) | Domain Services | Vòng quanh tâm: interface lưu và lấy object; khác Domain Service của DDD | 29 |
 | Application Core | Application Core | Ba vòng trong của Onion, biên dịch và chạy được không cần hạ tầng | 29 |
@@ -164,4 +165,6 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | CQRS | Command Query Responsibility Segregation | Một model để ghi, model khác để đọc | 37 |
 | Event Sourcing | Event Sourcing | Lưu chuỗi thay đổi, trạng thái được tính ra từ đó | 37 |
 | snapshot | snapshot | Ảnh chụp trạng thái tại một điểm, để khỏi tính lại từ đầu | 37 |
+| điều phối tập trung | Orchestration | Trong Saga, một nơi ra lệnh từng bước | 37 |
+| tự phối hợp | Choreography | Trong Saga, không ai ra lệnh, mỗi bên nghe tin rồi làm phần mình | 37 |
 | test ghi lại hành vi | characterization test | Test viết cho hành vi đang có, trước khi sửa code | 39 |
