@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class InventoryService {
+public class InventoryService implements StockReservations {
 
     private final StockJpaRepository stocks;
 
@@ -43,7 +43,7 @@ public class InventoryService {
         return new ReceiveStockResponse(lockedStocks.stream().map(StockResponse::from).toList());
     }
 
-    /** Giữ hàng cho cả đơn, hoặc không giữ gì nếu có một sản phẩm không đủ. */
+    @Override
     @Transactional
     public void reserve(Map<String, Long> quantityBySku) {
         List<Stock> lockedStocks = lockStocks(quantityBySku);
@@ -62,7 +62,7 @@ public class InventoryService {
         }
     }
 
-    /** Trả lại phần đã giữ. */
+    @Override
     @Transactional
     public void release(Map<String, Long> quantityBySku) {
         for (Stock stock : lockStocks(quantityBySku)) {

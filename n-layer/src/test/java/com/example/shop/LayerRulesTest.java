@@ -53,4 +53,14 @@ class LayerRulesTest {
                     .dependOnClassesThat()
                     .haveSimpleName("FakePaymentClient")
                     .because("service chỉ cần biết cổng thanh toán làm được gì, không cần biết cổng nào");
+
+    @ArchTest
+    static final ArchRule confirmation_does_not_use_repositories =
+            noClasses()
+                    .that()
+                    .haveSimpleName("ConfirmOrderService")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("..repository..")
+                    .because("muốn thử việc xác nhận đơn mà không cần database");
 }

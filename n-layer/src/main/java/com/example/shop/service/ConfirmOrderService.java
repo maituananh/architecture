@@ -8,8 +8,6 @@ import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
 import com.example.shop.payment.ChargeResult;
 import com.example.shop.payment.PaymentGateway;
-import com.example.shop.repository.OrderJpaRepository;
-import com.example.shop.repository.PaymentAttemptJpaRepository;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,19 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConfirmOrderService {
 
-    private final OrderJpaRepository orders;
-    private final PaymentAttemptJpaRepository paymentAttempts;
-    private final InventoryService inventoryService;
+    private final OrderStore orders;
+    private final PaymentAttemptStore paymentAttempts;
+    private final StockReservations stock;
     private final PaymentGateway paymentClient;
 
     public ConfirmOrderService(
-            OrderJpaRepository orders,
-            PaymentAttemptJpaRepository paymentAttempts,
-            InventoryService inventoryService,
+            OrderStore orders,
+            PaymentAttemptStore paymentAttempts,
+            StockReservations stock,
             PaymentGateway paymentClient) {
         this.orders = orders;
         this.paymentAttempts = paymentAttempts;
-        this.inventoryService = inventoryService;
+        this.stock = stock;
         this.paymentClient = paymentClient;
     }
 
@@ -52,7 +50,7 @@ public class ConfirmOrderService {
                                                 "Không có đơn " + orderNumber + "."));
 
         // 2. Yêu cầu này đã xử lý rồi thì trả lại kết quả cũ.
-        Optional<PaymentAttempt> earlierAttempt = paymentAttempts.findById(idempotencyKey);
+        Optional<PaymentAttempt> earlierAttempt = paymentAttempts.findByKey(idempotencyKey);
         if (earlierAttempt.isPresent()) {
             return earlierResult(order, earlierAttempt.get());
         }
@@ -74,7 +72,7 @@ public class ConfirmOrderService {
         }
 
         // 4. Giữ hàng trước khi thu tiền, để không thu tiền của đơn không có hàng.
-        inventoryService.reserve(order.quantityBySku());
+        stock.reserve(order.quantityBySku());
 
         // 5. Thu tiền. Cổng thanh toán hỏng thì exception làm rollback mọi thứ ở trên.
         ChargeResult chargeResult =
@@ -85,16 +83,16 @@ public class ConfirmOrderService {
             case ChargeResult.Approved(String paymentReference) -> {
                 order.setStatus(OrderStatus.CONFIRMED);
                 order.setPaymentReference(paymentReference);
-                paymentAttempts.save(
+                paymentAttempts.add(
                         PaymentAttempt.approved(idempotencyKey, orderNumber, paymentReference));
-                OrderResponse saved = OrderResponse.from(orders.saveAndFlush(order));
+                OrderResponse saved = OrderResponse.from(orders.save(order));
                 yield new ConfirmOrderResult.Confirmed(saved);
             }
             case ChargeResult.Declined(String reason) -> {
-                inventoryService.release(order.quantityBySku());
+                stock.release(order.quantityBySku());
                 order.setStatus(OrderStatus.PAYMENT_FAILED);
-                paymentAttempts.save(PaymentAttempt.declined(idempotencyKey, orderNumber, reason));
-                orders.saveAndFlush(order);
+                paymentAttempts.add(PaymentAttempt.declined(idempotencyKey, orderNumber, reason));
+                orders.save(order);
                 yield new ConfirmOrderResult.PaymentDeclined(orderNumber, reason);
             }
         };
