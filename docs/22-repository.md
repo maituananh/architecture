@@ -262,7 +262,7 @@ lại code sẽ thấy. Thử xong thì trả code về: `git restore clean`.
 
 | Mất | Ví dụ |
 |-----|-------|
-| Gần 300 dòng chỉ để lưu một aggregate | Hai entity JPA, embeddable, mapper, gateway, repository; `Order` và `OrderLine` là 281 dòng |
+| Hơn 300 dòng chỉ để lưu một aggregate | Hai entity JPA, embeddable, mapper, gateway, repository: 304 dòng, còn hơn cả `Order` và `OrderLine` cộng lại (283 dòng) |
 | Hibernate không tự nhận ra thay đổi | Phải gọi `save`; quên là mất (mục 5) |
 | Mỗi lần thêm trường sửa ba chỗ | Model, entity JPA, mapper |
 

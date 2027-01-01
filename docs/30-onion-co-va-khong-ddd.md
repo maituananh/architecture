@@ -217,7 +217,7 @@ onion/without-ddd/domain-model: 410 dòng, trong đó 276 dòng code
 onion/without-ddd/domain-service: 136 dòng, trong đó 36 dòng code
 onion/without-ddd/application-service: 819 dòng, trong đó 501 dòng code
 onion/without-ddd: 79 file
-onion/with-ddd/domain-model: 696 dòng, trong đó 415 dòng code
+onion/with-ddd/domain-model: 702 dòng, trong đó 415 dòng code
 onion/with-ddd/domain-service: 132 dòng, trong đó 33 dòng code
 onion/with-ddd/application-service: 850 dòng, trong đó 455 dòng code
 onion/with-ddd: 91 file

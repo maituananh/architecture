@@ -184,7 +184,7 @@ Cũng phải nói thật phần **không** chặn được:
 
 | Mất | Bằng chứng |
 |-----|------------|
-| Tổng số dòng không giảm | `Order` từ 111 lên 231 dòng; hai file cộng lại từ 441 lên 470 |
+| Tổng số dòng không giảm | `Order` từ 113 lên 233 dòng; hai file cộng lại từ 443 lên 472 |
 | Class lưu trữ giờ biết luật | `Order` là JPA entity, giờ import thêm `BusinessException` và `ErrorCode` |
 | Hiểu một thao tác phải mở hai file | Đọc `addLine` ở service rồi mở tiếp `Order.addLine` |
 | Một số luật được kiểm ở hai nơi, dễ tưởng thừa | `ensureCanBeConfirmed` được gọi trong service và trong `confirm` (xem bước 2) |

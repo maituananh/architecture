@@ -178,7 +178,7 @@ nên cả 67 contract test **chưa chạy** cái nào. Con số "1 fail" là ch�
 | Mất | Bằng chứng |
 |-----|------------|
 | Thêm use case nào cũng phải ghé qua đây | Quên thì biên dịch vẫn xanh, chạy mới biết |
-| File dài dần theo ứng dụng | 139 dòng ở `clean/without-ddd`, 200 dòng ở `hexagonal/with-ddd` |
+| File dài dần theo ứng dụng | 139 dòng ở `clean/without-ddd`, 202 dòng ở `hexagonal/with-ddd` |
 | Muốn biết object thật là class nào thì phải tìm thêm một bước | File cấu hình chỉ ghi `OrderGateway`. Phải tìm class hiện thực nó mới ra `JpaOrderGateway`. Bài tập 1 làm việc này |
 | Đổi constructor là sửa ít nhất hai nơi lắp | `UseCaseConfiguration` và `InMemoryShop`. Bù lại, quên một nơi thì không biên dịch được |
 

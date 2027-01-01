@@ -848,7 +848,7 @@ interface hứa điều gì thì **mỗi bản hiện thực** cần một test 
 
 | Mất | Bằng chứng |
 |-----|------------|
-| Làm máy móc thì sinh ra hàng loạt class nhỏ | Tách `OrderService` theo chữ S: 330 dòng trong 1 file thành 509 dòng trong 9 file |
+| Làm máy móc thì sinh ra hàng loạt class nhỏ | Tách `OrderService` theo chữ S: 330 dòng trong 1 file thành 520 dòng trong 9 file |
 | Không có số đo, dễ thành cãi nhau | "Một nhóm người yêu cầu" là ai thì phải hỏi cửa hàng, không hỏi compiler được |
 
 ### Khi nào dùng, khi nào thừa

@@ -173,8 +173,8 @@ Repo chỉ bọc giá trị có luật, có phép tính, hoặc dễ truyền nh
 
 | Mất | Ví dụ |
 |-----|-------|
-| Thêm file | Sáu kiểu giá trị của `clean/with-ddd`: 6 file, 131 dòng |
-| Phải bọc và bóc | `.value()` và `.amount()` xuất hiện 55 lần, trong 16 file |
+| Thêm file | Sáu kiểu giá trị của `clean/with-ddd`: 6 file, 137 dòng |
+| Phải bọc và bóc | `.value()` và `.amount()` xuất hiện 56 lần, trong 17 file |
 | Lưu xuống database phải trải ra | Mục 6 |
 | Thêm một bước khi đọc code | Muốn biết `Sku` chứa gì phải mở file |
 

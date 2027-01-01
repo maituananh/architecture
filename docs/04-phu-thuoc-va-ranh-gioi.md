@@ -451,7 +451,7 @@ ba cách dựng ranh giới.
 
 | Mất | Bằng chứng |
 |---|---|
-| Nhiều file, nhiều dòng hơn | Chín thao tác về đơn: 330 dòng trong 1 file thành 509 dòng trong 9 file |
+| Nhiều file, nhiều dòng hơn | Chín thao tác về đơn: 330 dòng trong 1 file thành 520 dòng trong 9 file |
 | Phần dùng chung phải tìm chỗ ở mới | Tính lại tổng tiền phải tách thành file thứ mười, `OrderTotals` |
 | Muốn thấy cả vòng đời của đơn thì phải mở nhiều file | `OrderService` cuộn một lượt là thấy hết |
 
@@ -794,7 +794,7 @@ có `private` cũng không ngăn được.
 
 | Mất | Bằng chứng |
 |---|---|
-| Class dài hơn | `Stock` 46 dòng, `StockItem` 102 dòng, tính cả chú thích |
+| Class dài hơn | `Stock` 50 dòng, `StockItem` 102 dòng, tính cả chú thích |
 | Muốn làm gì mới cũng phải thêm method | Kiểm kê không còn là một dòng `setOnHand` |
 | Thư viện quen ghi thẳng vào object thì phải chiều nó | `Stock` có constructor trống và ghi chú "Dành cho Hibernate" |
 
