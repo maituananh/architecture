@@ -353,7 +353,8 @@ trường sai thì có thêm `errors`, chỉ ra từng trường đó.
 
 Phân biệt 400 và 409: số lượng `-1` hay email thiếu `@` là **viết sai**, chưa cần biết gì về cửa hàng cũng thấy, nên
 là 400. Còn thêm áo vào đơn đã xác nhận, mua món đã hết, hay mua quá 10.000 cái là **viết đúng nhưng cửa hàng không
-cho**, nên là 409.
+cho**, nên là 409. R4 vì thế bị chặn ở hai kiểu: số lượng nhỏ hơn 1 bị coi là viết sai (400), còn trần 10.000 là quy định
+của riêng cửa hàng (409).
 
 Tất cả đường dẫn của API:
 
@@ -442,14 +443,15 @@ xem_kho AO-THUN
 ```
 
 So với tình huống 1: ở đây **không có câu trả lời nào**, nên cũng không có gì để nhớ. Đơn vẫn là `DRAFT`. Con số 2
-đang giữ là của đơn trước, không phải của đơn này. Mọi thứ như thể An chưa bấm gì.
+đang giữ là của đơn trước, không phải của đơn này. Phía cửa hàng như thể An chưa bấm gì.
 
 Nhưng khoan: không có câu trả lời **không** có nghĩa là chưa thu tiền. Có thể cổng đã thu xong rồi mới hỏng, chưa kịp
 báo lại. An không biết, ứng dụng cũng không biết. Vì vậy phải gửi lại với đúng key cũ. Cổng thanh toán cũng nhớ key:
 đã thu rồi thì nó trả lại giao dịch cũ, không thu thêm. Chương 3 nói kỹ chỗ này.
 
-Trong lệnh dưới, An vẫn dùng thẻ cũ. Đổi `tok_error` thành `tok_ok` chỉ để báo cho cổng giả lập biết là nó đã hoạt
-động trở lại:
+Với cổng giả lập, `paymentToken` vừa đóng vai cái thẻ vừa là nút chọn kết quả. Trong lệnh dưới, An vẫn dùng thẻ cũ; đổi
+`tok_error` thành `tok_ok` chỉ để bảo cổng giả rằng nó đã hoạt động trở lại. Cổng giả hỏng *trước khi* thu, nên lệnh này
+không cho thấy được trường hợp đã thu rồi mới hỏng:
 
 ```bash
 xac_nhan $DON an-5 tok_ok
@@ -520,9 +522,13 @@ xem_kho QUAN-JEAN
 {"sku":"QUAN-JEAN","onHand":1,"reserved":1,"available":0}
 ```
 
+Đọc khối trên: hai dòng đầu là của người mua được, ba dòng kế là của người còn lại (ai được trả lời trước thì in trước). Hai
+dòng `status` sau đó là đơn của An rồi đơn của Bình. Chú ý `"status":409` là mã HTTP, còn `"status":"CONFIRMED"` là trạng
+thái đơn: hai thứ chỉ trùng tên.
+
 Đúng một người mua được (R9). Người kia nhận 409, đơn vẫn là `DRAFT` và không mất tiền, vì ứng dụng giữ hàng **trước**
-rồi mới thu tiền. Muốn thử lại thì nhập thêm 1 quần, rồi chạy lại với hai key mới. Người thắng có thể đổi, nhưng luôn
-chỉ có một người.
+rồi mới thu tiền. Muốn thử lại thì nhập thêm 1 quần, đổi `an-7` và `binh-1` thành hai key chưa dùng, rồi chạy lại cả khối lệnh: nó tạo hai
+đơn mới, mà key cũ thì đã thuộc về đơn cũ. Người thắng có thể đổi, nhưng luôn chỉ có một người.
 
 Tình huống này chỉ hỏng khi hai yêu cầu chen vào nhau đúng lúc. Bấm thử bằng tay cả trăm lần có thể vẫn không thấy
 lỗi. Vì vậy repo có test gửi hai yêu cầu song song: X1 trong

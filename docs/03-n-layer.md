@@ -172,7 +172,7 @@ tên ở xa: `OrderStatus` để lọc đơn, và `PaymentUnavailableException` 
 | `repository`, `entity` | `service`, `controller` | Không ai, chỉ là thói quen |
 
 Vì sao phải nhờ tới test? **Module** là một project con của Gradle, có `build.gradle.kts` riêng và được biên dịch riêng. Code
-trong một module chỉ thấy những module mà nó khai báo. `n-layer` chỉ có **một** module, nên bảy package nhìn thấy nhau hết:
+trong một module chỉ thấy những module mà nó khai báo. `n-layer` chỉ có **một** module, nên cả bảy package (năm cái trong hình, thêm `dto` và `error`) nhìn thấy nhau hết:
 controller gọi thẳng repository vẫn biên dịch được. Nếu chúng nằm ở hai module, và module của controller không khai báo module
 của repository, thì dòng `import` đó đã là lỗi biên dịch. Từ phần V, sách dùng đúng cách này.
 
@@ -276,7 +276,8 @@ public OrderResponse confirm(
 ```
 
 Controller không quyết định gì về đơn hàng. Nó làm ba việc: lấy dữ liệu ra khỏi HTTP, gọi service, đổi câu trả lời trở lại
-HTTP. Mọi `BusinessException` được đổi thành số HTTP ở một nơi duy nhất,
+HTTP. Dòng `case Confirmed(OrderResponse order)` vừa kiểm tra kết quả thuộc loại `Confirmed`, vừa lấy luôn `order` bên trong
+ra (Java gọi là record pattern). Mọi `BusinessException` được đổi thành số HTTP ở một nơi duy nhất,
 [GlobalExceptionHandler](../n-layer/src/main/java/com/example/shop/controller/GlobalExceptionHandler.java). Nhờ vậy service
 chỉ nói "đơn không còn sửa được", không phải biết tới số 409.
 
@@ -287,7 +288,8 @@ Chúng cùng đọc thấy đơn `DRAFT`, cùng thấy hợp lệ, và cùng đi
 tiền hai lần.
 
 Cách chặn là **khoá bi quan** (pessimistic lock): khoá trước rồi mới làm, ai đến sau phải chờ. Giống phòng thử đồ: vào trong,
-chốt cửa, xong mới mở cho người sau. Ở
+chốt cửa, xong mới mở cho người sau. "Phải chờ" ở đây là người cũng xin khoá, hoặc muốn ghi vào đơn đó.
+Ai chỉ đọc mà không xin khoá thì vẫn đọc được. Ở
 [OrderJpaRepository.java](../n-layer/src/main/java/com/example/shop/repository/OrderJpaRepository.java):
 
 <!-- trích: n-layer/src/main/java/com/example/shop/repository/OrderJpaRepository.java -->
@@ -299,11 +301,13 @@ Optional<Order> findForUpdate(String orderNumber);
 
 Bạn sẽ không tìm thấy dòng nào "mở khoá": database tự mở khi transaction kết thúc, dù là commit hay rollback.
 
-Câu truy vấn này **cố ý** không đọc kèm các dòng của đơn. Tác giả đã thử trực tiếp trên PostgreSQL: gộp khoá đơn và đọc dòng
-vào một câu, trong lúc một request khác đang thêm món. Chờ khoá xong, câu gộp trả về đơn đã cập nhật, nhưng các dòng thì vẫn
-là dòng **cũ**. Giữ hàng theo dòng cũ thì số hàng giữ sẽ lệch với đơn. Vì thế phải có khoá rồi mới đọc các dòng, bằng một
-câu riêng. Bạn sẽ không thấy câu riêng đó trong `confirm`: Hibernate tự gửi nó khi `order.getLines()` được dùng lần đầu, ở
-bước 3.
+Câu truy vấn này **cố ý** không đọc kèm các dòng của đơn. Tác giả đã thử trực tiếp trên PostgreSQL: gộp khoá đơn và đọc các
+dòng (các món) vào một câu, trong lúc một request khác đang thêm món. Chờ khoá xong, câu gộp trả về đơn đã cập nhật, nhưng các
+dòng thì vẫn là dòng **cũ**. Lý do: chờ xong, PostgreSQL chỉ lấy bản mới của những bản ghi nó vừa phải chờ; bản ghi được
+thêm trong lúc đó thì câu lệnh đã bắt đầu từ trước nên không thấy. Giữ hàng theo dòng cũ thì số hàng giữ sẽ lệch với đơn. Vì
+thế phải có khoá rồi mới đọc các dòng, bằng một câu riêng. Bạn sẽ không thấy câu riêng đó trong `confirm`: Hibernate không đọc
+các dòng ngay, mà đợi tới lần đầu `order.getLines()` được dùng, ở bước 3, mới tự gửi câu lệnh. Cách đó gọi là **đọc muộn**
+(lazy loading).
 
 ### Bước 2: key này đã xử lý chưa
 
@@ -379,7 +383,7 @@ sau cùng. Thiếu hàng thì dừng ngay, An chưa mất đồng nào. Làm ng�
 lỗi.
 
 **Khoá đơn rồi, sao còn khoá tồn?** Vì tình huống 4 của chương 2: An và Bình giành cái quần cuối cùng. Đó là **hai đơn khác
-nhau**, nên khoá đơn không chặn được họ. `lockStocks` khoá các dòng tồn. An tới trước thì giữ được, Bình phải chờ; tới lượt
+nhau**, nên khoá đơn không chặn được họ. `lockStocks` khoá các bản ghi tồn kho. An tới trước thì giữ được, Bình phải chờ; tới lượt
 Bình thì khả dụng đã là 0, và Bình nhận lỗi `INSUFFICIENT_STOCK`.
 
 **Vì sao khoá theo thứ tự SKU?** Giờ giả sử đơn của An có áo và quần, đơn của Bình cũng vậy. Nếu đơn của An khoá áo rồi chờ quần,
@@ -447,10 +451,15 @@ Hai chỗ có vẻ ngược với điều vừa nói, nhưng không ngược:
   database, nên ném không làm mất gì.
 - "Thiếu hàng" hay "đơn trống" cũng là chuyện nghiệp vụ, mà service ném luôn. Ở đó không có gì mới cần lưu, nên rollback là vừa ý.
 
-Vậy câu hỏi để chọn là: **có điều gì vừa xảy ra cần lưu lại không?** Có thì trả về. Không thì cứ ném.
+Vậy câu hỏi để chọn là: **ta có một câu trả lời cần ghi lại không?** Có thì trả về. Không thì cứ ném. Cổng hỏng không phải là
+"chắc chắn không có gì xảy ra": tiền có thể đã bị thu. Nhưng ta không biết, nên không có gì đúng để ghi. Kẽ hở đó được nói ngay
+dưới đây.
 
 **Đã tra key ở bước 2, sao bước 7 còn có thể trùng?** Khoá đơn không chặn được hai *đơn khác nhau* gửi cùng một key đúng lúc. Cả
-hai đều thấy "chưa có". Khoá chính của bảng `payment_attempts` chặn người lưu sau, và người đó nhận 409.
+hai đều thấy "chưa có", cùng giữ hàng và cùng gọi cổng thanh toán. Cổng nhận ra key đã gặp nên không thu lần nữa: người đến sau nhận
+lại giao dịch của đơn kia (đó là cổng giả của repo). Tới bước 7, khoá chính của bảng `payment_attempts` chặn người lưu sau. Cả
+transaction của người đó rollback, nên hàng vừa giữ được trả lại, đơn vẫn như cũ, và họ nhận 409 với mã
+`CONCURRENT_MODIFICATION`.
 
 **Vì sao bước 5 còn gửi key cho cổng thanh toán?** Vì bảng `payment_attempts` của ta vẫn có một kẽ hở: ứng dụng chết ngay
 sau khi thu tiền, trước khi kịp lưu; hoặc cổng thu xong rồi mới hỏng, như tình huống 2 của chương 2. Khi đó bảng chưa có gì.
@@ -480,7 +489,7 @@ sau làm lại. Cách này gọi là **khoá lạc quan** (optimistic lock): c�
 `Order` có một cột `version`, tăng lên mỗi lần lưu. Hibernate lưu kèm điều kiện "`version` vẫn là số tôi đã đọc". Không khớp
 nghĩa là có người vừa sửa trước, và người sau nhận lỗi 409 `CONCURRENT_MODIFICATION`.
 
-Không xin khoá trước không có nghĩa là không bao giờ chờ. PostgreSQL tự khoá dòng nào đang được **ghi**, tới hết transaction. An
+Không xin khoá trước không có nghĩa là không bao giờ chờ. PostgreSQL tự khoá bản ghi nào đang được **ghi**, tới hết transaction. An
 thêm một món đúng lúc đơn đang được xác nhận: request thêm món vẫn đọc được đơn, nhưng tới lúc ghi thì phải chờ, rồi bị `version`
 từ chối. Ngược lại cũng vậy: đang ghi dở món mới thì request xác nhận phải chờ ở bước 1.
 
@@ -577,22 +586,21 @@ Bạn có thể tự đếm số file. Mỗi số là một bản, `n-layer` đ�
 
 ```bash
 for p in n-layer */without-ddd */with-ddd; do
-  find $p -path '*/src/main/*' -name '*.java' ! -name package-info.java | wc -l
+  echo "$p $(find $p -path '*/src/main/*' -name '*.java' ! -name package-info.java | wc -l)"
 done
 ```
 
 ```text
-39
-100
-95
-79
-113
-158
-91
+n-layer 39
+clean/without-ddd 100
+hexagonal/without-ddd 95
+onion/without-ddd 79
+clean/with-ddd 113
+hexagonal/with-ddd 158
+onion/with-ddd 91
 ```
 
-Muốn biết số nào của bản nào, thêm `echo $p` ngay trước `find`. Số 158 là của bản có thêm phần nâng cao ở cuối sách, nên đừng so
-thẳng với các bản kia.
+`hexagonal/with-ddd` có thêm phần nâng cao ở cuối sách, nên đừng so thẳng số 158 với các bản kia.
 
 ## 11. Nhược điểm: bốn chỗ bắt đầu đau
 
