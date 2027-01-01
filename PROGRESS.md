@@ -17,11 +17,12 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B42, chương 38 (chọn kiến trúc nào). B08 đến B41 (chương 6 đến 37, code bài phòng khám, bốn thử nghiệm) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên sách, tên
-tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
+**Đang làm:** B44, chương 39 (bắt đầu, hoặc cải tạo dự án cũ). B08 đến B43 (chương 6 đến 38, code bài phòng khám, bốn thử
+nghiệm, template) đã xong, chờ duyệt. B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026. Người dùng đã chốt tên
+sách, tên tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
 
-**Bước tiếp theo:** B43, theo [bảng theo dõi](plans/ebook/README.md).
+**Bước tiếp theo:** B45, theo [bảng theo dõi](plans/ebook/README.md).
 
 ## Chờ người dùng quyết
 Ba chỗ 67 contract test không bắt được, lộ ra khi viết sách. Chưa thêm test vì `PLAN.md` chốt 67 mã.
