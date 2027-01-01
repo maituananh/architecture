@@ -14,14 +14,18 @@
 | 9 Tình huống nâng cao | Xong code D16-D19, D25, D26, chờ duyệt; D20, D21, D27 (minh hoạ trong sách) và sách chưa làm |
 | 10 | Chưa bắt đầu |
 
-**Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
+**Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 47 phase nhỏ B01-B47.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B46 (đọc thử từ đầu đến cuối, đóng sách), còn hai việc ở dưới. B08 đến B45 (chương 6 đến 40, code bài phòng khám, bốn
+**Đang làm:** B46 (đọc thử từ đầu đến cuối, đóng sách), còn hai việc ở dưới. B08 đến B45 (chương 6 đến 40 trừ chương 24, code bài phòng khám, bốn
 thử nghiệm, template, cải tạo `n-layer`, phụ lục, ma trận yêu cầu) đã xong, chờ duyệt. Chỗ yêu cầu 8 làm khác ghi ở
 [ma trận yêu cầu](plans/ebook/ma-tran-yeu-cau.md). B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026.
 Người dùng đã chốt tên sách, tên tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
 Ngày 01/01/2027 người dùng yêu cầu push: `main`, các tag và các nhánh `exp/*` lên GitHub.
+
+**Mới xong, chờ duyệt:** B47 (01/01/2027), theo góp ý của người dùng: chương 24 chỉ từng bước đi từ một yêu cầu tới bản thiết kế, kèm
+module `exercises/bike-rental`. Các chương từ 24 trở đi lùi một số, sách thành 40 chương. Phần này chưa push, và tag `book-1.0` vẫn là bản
+39 chương.
 
 **Bước tiếp theo:** người dùng đọc bản cuối, mở EPUB trên trình đọc thật, rồi duyệt. Tag `book-1.0` đã gắn (B46.6).
 B46.2 còn thiếu một lượt đọc liền cả sách để soát giọng văn. Chi tiết ở

@@ -113,7 +113,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B47](B47-chuong-tu-yeu-cau-toi-thiet-ke.md) | Chương 24 Từ một yêu cầu tới bản thiết kế, từng bước | 🟡 |
+| [B47](B47-chuong-tu-yeu-cau-toi-thiet-ke.md) | Chương 24 Từ một yêu cầu tới bản thiết kế, từng bước | 🔵 |
 
 Chương mới chen vào giữa, nên từ ngày 01/01/2027 các chương từ 24 trở đi lùi một số. Cột "Việc" ở các bảng trên đã theo số mới;
 tên file phase và mã commit giữ số cũ (`B24-chuong-24.md` là phase của chương 25).

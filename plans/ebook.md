@@ -765,7 +765,7 @@ Clean, Hexagonal, Onion và DDD. Kèm giải thích ngắn Saga và Outbox, vì 
 
 ## 6. Các phase
 
-Chia thành 11 chặng, 46 phase nhỏ. Bảng theo dõi, quy trình viết một chương và điều kiện xong nằm ở
+Chia thành 12 chặng, 47 phase nhỏ. Bảng theo dõi, quy trình viết một chương và điều kiện xong nằm ở
 [plans/ebook/README.md](ebook/README.md).
 
 | Chặng | Phase | Chương | Việc ngoài viết |
