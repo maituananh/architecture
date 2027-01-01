@@ -339,7 +339,7 @@ private void requireTotalWithinLimit(Money addedAmount) {
 phần thêm dòng thành một class dùng chung, để hai use case không chép quy tắc của nhau.
 
 Đừng đọc số file quá xa. Một phần chênh lệch đến từ việc Clean để mỗi việc một class, nên phần dùng chung thành thêm file.
-Cùng thử nghiệm này trên Onion, hai bản đều đụng 2 file lõi. Cái chắc chắn khác là bản không DDD phải sửa một use case đang
+Cùng thử nghiệm này trên Onion (chương 29, 30), nơi các use case về đơn được gom vào một class, hai bản đều đụng 2 file lõi. Cái chắc chắn khác là bản không DDD phải sửa một use case đang
 chạy tốt.
 
 ## 7. Cố tình quên một luật
@@ -403,7 +403,7 @@ gateway dựng lại đơn, và ai cũng gọi được.
 
 | Được | Bằng chứng | Nhờ đâu |
 |------|------------|---------|
-| Interactor không còn so hay đặt trạng thái đơn | 7 chỗ so và 5 chỗ đặt, còn 0. Muốn hỏi thì hỏi bằng câu nghiệp vụ, như `isPaidAndNotShipped()` | Model dày |
+| Interactor không còn so hay đặt trạng thái đơn | 7 chỗ so và 5 chỗ đặt, còn 0 (chương 25 đếm 11 lời `getStatus()`: 7 chỗ so này, và 4 lời chỉ để ghép trạng thái vào câu báo lỗi). Muốn hỏi thì hỏi bằng câu nghiệp vụ, như `isPaidAndNotShipped()` | Model dày |
 | Interactor ngắn hơn | `use-cases` từ 659 xuống 595 dòng code | Model dày |
 | Đơn đang có không bị đặt trạng thái tuỳ ý | `Order` không có setter; luật ArchUnit `entities_have_no_setters`. Trừ cửa `restore`, mục 7 | Model dày |
 | Giá trị sai không tạo ra được | `new Quantity(0)` ném lỗi ngay | Value object |

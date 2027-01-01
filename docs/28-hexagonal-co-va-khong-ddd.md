@@ -230,8 +230,8 @@ Số của hai thử nghiệm trên cặp này, lấy từ [book/data/experiment
 | Trong đó thuộc lõi | 4 | 2 |
 
 Trùng từng con số với cặp Clean, và lời dặn ở [chương 26](26-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới) vẫn
-đúng: đừng đọc "4 so với 2" quá xa. Một phần chênh đến từ việc mỗi việc một class; trên Onion, nơi use case được gom, hai bản
-đều đụng 2 file lõi. Cái khác chắc chắn là bản không DDD phải mở một use case đang chạy tốt ra để tách.
+đúng: đừng đọc "4 so với 2" quá xa. Một phần chênh đến từ việc mỗi việc một class; trên Onion, nơi use case được gom vào một
+class (chương 29), hai bản đều đụng 2 file lõi. Cái khác chắc chắn là bản không DDD phải mở một use case đang chạy tốt ra để tách.
 
 ## 7. Cố tình quên một luật
 
@@ -296,7 +296,9 @@ giữ được thứ tự giữa việc hỏi và việc thu tiền. Hai bảng 
 | Phải dịch giữa hai vùng | `StockRequest`, `SellableProduct`, `ProductSnapshot`, `StockRequests` | Bounded context |
 | Thêm một hàng rào phải tự canh | Mục 7: chỉ ArchUnit giữ ranh giới vùng | Hai vùng chung module |
 
-Số file và số dòng đếm bằng lệnh dưới đây, cùng cách lọc như chương 26, ở commit `e242aef`:
+Số file và số dòng đếm bằng lệnh dưới đây, cùng cách lọc như chương 26, ở commit `e242aef`, tức trước khi bản này được thêm
+phần nâng cao. Chương 26 đo bản Clean ở thời điểm muộn hơn, nên `domain` 402 ở đây và `entities` 415 ở đó không trùng khít
+dù hai model gần như giống nhau.
 
 ```bash
 for p in without-ddd with-ddd; do

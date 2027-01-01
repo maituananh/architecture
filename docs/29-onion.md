@@ -416,7 +416,7 @@ Con số 71 gồm 67 contract test và 4 luật kiến trúc.
 | Bên trong lõi có chỗ cho từng thứ | Ba module: model, lưu và tìm, use case | Kiến trúc: các vòng |
 | Ít file nhất trong ba bản | 79, so với 95 của Hexagonal và 100 của Clean | Repo gom use case theo nhóm |
 | Lõi test được không cần Spring, database | 35 test của `application-service` chạy hết khoảng 0,3 giây | Interface ở trong, hiện thực ở ngoài |
-| Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của ba vòng trong; 118 test qua ngay lượt đầu | Interface ở trong |
+| Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của ba vòng trong; cả 118 test của bản này (lúc đo) qua ngay lượt đầu | Interface ở trong |
 | Thêm "nhiều dòng một lần" đụng ít file | 3 sửa, 1 thêm; bản Clean, Hexagonal là 3 sửa, 4 thêm | Một class gom các việc về đơn |
 
 Các số đổi JPA và thêm chức năng lấy từ thử nghiệm trên nhánh riêng, đủ ở

@@ -456,7 +456,7 @@ hộ.
 | Ưu điểm | Bằng chứng | Nhờ đâu |
 |---------|------------|---------|
 | Lõi chạy và test được không cần Spring, database | 35 test của `application` chạy hết khoảng 0,3 giây | Port ra, lõi chỉ JDK |
-| Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của `domain`, `application`; 120 test qua ngay lượt đầu | Port ra |
+| Đổi cách lưu không đụng lõi | Thay JPA bằng JDBC: 0 file của `domain`, `application`; cả 120 test của bản này (lúc đo) qua ngay lượt đầu | Port ra |
 | Phụ thuộc sai chiều không biên dịch được, kể cả giữa hai adapter | Thử phá 1 và 2 | Kiến trúc, cộng mỗi adapter một module |
 | Ít hơn Clean năm class (cái giá ở mục 11) | Mục 5 | Trả kết quả thay vì đẩy qua presenter |
 | Hai phía có tên rõ | `adapter-in-*`, `adapter-out-*`, `port/in`, `port/out` | Cách đặt tên theo mẫu |
@@ -476,7 +476,7 @@ Một chỗ **không** hơn, dù hay được quảng cáo. Thêm kênh dòng l�
 | Đọc một luồng phải nhảy qua nhiều file | Xác nhận đơn: controller, port vào, service, port ra, adapter, mapper | Mỗi port thêm một chặng |
 | Phải chép dữ liệu giữa các hình | `OrderMapper` viết tay 95 dòng | Tách domain khỏi JPA |
 | Nhiều interface chỉ có một bản | 11 port vào, mỗi cái đúng một service | Repo chọn mỗi use case một cửa vào |
-| Đổi một chữ trong lõi là đổi API | Đổi `total` thành `totalAmount` trong `OrderView`: web vẫn biên dịch, 6 contract test đỏ | Bỏ DTO riêng của web |
+| Đổi một chữ trong lõi là đổi API | Đổi `total` thành `totalAmount` trong `OrderView`: web vẫn biên dịch, 6 contract test đỏ | Bỏ DTO riêng của web. Bản Clean cũng vậy ở sáu thao tác trả thẳng `OrderOutput`, chỉ xem và xác nhận đơn được che |
 | Đổi công nghệ đụng nhiều file hơn | Thử nghiệm JDBC: sửa, thêm, xoá 24 file, `n-layer` 19; không file nào thuộc lõi | Mỗi bảng có class riêng ở adapter |
 | Web đi tắt được tới database | Cho `OrderController` tiêm thẳng `OrderRepository`: cả build vẫn xanh. Bản Clean có luật chặn | Module web thấy cả `port/out`, không luật nào cấm |
 | Phải tự lo transaction và lắp ráp | `TransactionRunner`, `SpringTransactionRunner`, `UseCaseConfiguration` 139 dòng | Lõi không dính Spring |
