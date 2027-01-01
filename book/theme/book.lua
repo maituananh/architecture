@@ -75,6 +75,17 @@ local function keep_step_name(cell)
   end
 end
 
+-- EPUB và HTML: cho tên class trong bảng xuống dòng trước chữ hoa và sau dấu câu, đúng như book.typ làm cho PDF.
+-- Không có chỗ này thì máy màn hình hẹp bẻ tên ở giữa một chữ. <wbr /> không đi theo khi người đọc chép tên.
+local function breakable(code)
+  local text = code.text:gsub('&', '&amp;'):gsub('<', '&lt;'):gsub('>', '&gt;')
+  -- Pandoc viết lại cả trang khi nhúng. Trong HTML, <wbr /> thành <wbr></wbr> là sai nên phải đưa vào <wbr>.
+  -- EPUB là XHTML: ở đó thẻ rỗng phải tự đóng, và <wbr></wbr> thì hợp lệ.
+  local tag = FORMAT:match('^epub') and '<wbr />' or '<wbr>'
+  text = text:gsub('[%./_]', '%0\1'):gsub('(%l)(%u)', '%1\1%2'):gsub('\1', tag)
+  return pandoc.RawInline('html', '<code>' .. text .. '</code>')
+end
+
 local function Table(tbl)
   local longest = {}   -- ô dài nhất của mỗi cột
   local word = {}      -- từ dài nhất của mỗi cột: hẹp hơn thế thì chữ tràn sang ô bên cạnh
@@ -103,11 +114,13 @@ local function Table(tbl)
   for _, length in ipairs(longest) do
     total = total + length
   end
-  if total <= FITS then
-    return nil
+  if total > FITS then
+    for i, share in ipairs(shares(longest, word)) do
+      tbl.colspecs[i] = { tbl.colspecs[i][1], share }
+    end
   end
-  for i, share in ipairs(shares(longest, word)) do
-    tbl.colspecs[i] = { tbl.colspecs[i][1], share }
+  if FORMAT ~= 'typst' then      -- sau khi đo, vì đo cần chữ của ô
+    tbl = tbl:walk({ Code = breakable })
   end
   return tbl
 end

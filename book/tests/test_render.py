@@ -113,6 +113,20 @@ class RenderTest(unittest.TestCase):
         self.assertGreater(len([page for page in pages if "hangdai" in page]), 1)
         self.assertTrue(any("hangdai60" in page for page in pages), "không mất dòng nào")
 
+    def test_long_name_in_a_table_may_break_before_a_capital_letter(self):
+        chapter = "Gọi `OrderService`.\n\n| Vai | Tên |\n|---|---|\n| Cửa | `ConfirmOrderUseCase` ở `a/B.java` |\n"
+
+        html = self.render("html", chapter).read_text()
+        with zipfile.ZipFile(self.render("epub", chapter)) as epub:
+            pages = "".join(epub.read(name).decode() for name in epub.namelist() if name.endswith(".xhtml"))
+
+        self.assertNotIn("</wbr>", html, "trong HTML, wbr không có thẻ đóng")
+        pages = pages.replace("<wbr></wbr>", "<wbr />")      # hai cách viết như nhau trong XHTML
+        for text, br in ((html, "<wbr>"), (pages, "<wbr />")):
+            self.assertIn(f"<code>Confirm{br}Order{br}Use{br}Case</code>", text)
+            self.assertIn(f"<code>a/{br}B.{br}java</code>", text)
+            self.assertIn("<code>OrderService</code>", text, "ngoài bảng thì giữ nguyên")
+
     def test_diagram_is_an_image_in_every_format(self):
         diagram = "```mermaid\nflowchart LR\n    A[Khách] --> B[Đơn hàng]\n```\n"
 
