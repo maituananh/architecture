@@ -8,20 +8,15 @@ import com.example.shop.dto.PageResponse;
 import com.example.shop.entity.Order;
 import com.example.shop.entity.OrderLine;
 import com.example.shop.entity.OrderStatus;
-import com.example.shop.entity.PaymentAttempt;
 import com.example.shop.entity.Product;
 import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
-import com.example.shop.payment.ChargeResult;
 import com.example.shop.payment.PaymentGateway;
 import com.example.shop.repository.OrderJpaRepository;
-import com.example.shop.repository.PaymentAttemptJpaRepository;
 import com.example.shop.repository.ProductJpaRepository;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,19 +39,16 @@ public class OrderService {
 
     private final OrderJpaRepository orders;
     private final ProductJpaRepository products;
-    private final PaymentAttemptJpaRepository paymentAttempts;
     private final InventoryService inventoryService;
     private final PaymentGateway paymentClient;
 
     public OrderService(
             OrderJpaRepository orders,
             ProductJpaRepository products,
-            PaymentAttemptJpaRepository paymentAttempts,
             InventoryService inventoryService,
             PaymentGateway paymentClient) {
         this.orders = orders;
         this.products = products;
-        this.paymentAttempts = paymentAttempts;
         this.inventoryService = inventoryService;
         this.paymentClient = paymentClient;
     }
@@ -125,82 +117,6 @@ public class OrderService {
         return saveWithNewTotal(order);
     }
 
-    // ----- Xác nhận đơn -----
-
-    /**
-     * Xác nhận đơn: giữ hàng, thu tiền, lưu đơn. Tất cả trong một transaction.
-     *
-     * <p>Thứ tự các bước là có chủ ý, xem docs/03-n-layer.md.
-     */
-    @Transactional
-    public ConfirmOrderResult confirm(
-            String orderNumber, String idempotencyKey, String paymentToken) {
-        // 1. Khoá đơn trước tiên. Hai yêu cầu cho cùng một đơn sẽ lần lượt đi qua, không chen nhau.
-        Order order = findOrderForUpdate(orderNumber);
-
-        // 2. Yêu cầu này đã xử lý rồi thì trả lại kết quả cũ.
-        Optional<PaymentAttempt> earlierAttempt = paymentAttempts.findById(idempotencyKey);
-        if (earlierAttempt.isPresent()) {
-            return earlierResult(order, earlierAttempt.get());
-        }
-
-        // 3. Đơn có xác nhận được không?
-        if (order.getStatus() != OrderStatus.DRAFT
-                && order.getStatus() != OrderStatus.PAYMENT_FAILED) {
-            throw invalidState(order, "xác nhận");
-        }
-        if (order.getLines().isEmpty()) {
-            throw new BusinessException(
-                    ErrorCode.ORDER_EMPTY, "Đơn " + orderNumber + " chưa có sản phẩm nào.");
-        }
-
-        // 4. Giữ hàng trước khi thu tiền, để không thu tiền của đơn không có hàng.
-        inventoryService.reserve(quantityBySku(order));
-
-        // 5. Thu tiền. Cổng thanh toán hỏng thì exception làm rollback mọi thứ ở trên.
-        ChargeResult chargeResult =
-                paymentClient.charge(idempotencyKey, order.getTotal(), paymentToken);
-
-        // 6 và 7. Ghi lại kết quả.
-        return switch (chargeResult) {
-            case ChargeResult.Approved(String paymentReference) -> {
-                order.setStatus(OrderStatus.CONFIRMED);
-                order.setPaymentReference(paymentReference);
-                paymentAttempts.save(
-                        PaymentAttempt.approved(idempotencyKey, orderNumber, paymentReference));
-                yield new ConfirmOrderResult.Confirmed(save(order));
-            }
-            case ChargeResult.Declined(String reason) -> {
-                inventoryService.release(quantityBySku(order));
-                order.setStatus(OrderStatus.PAYMENT_FAILED);
-                paymentAttempts.save(PaymentAttempt.declined(idempotencyKey, orderNumber, reason));
-                save(order);
-                yield new ConfirmOrderResult.PaymentDeclined(orderNumber, reason);
-            }
-        };
-    }
-
-    private static ConfirmOrderResult earlierResult(Order order, PaymentAttempt attempt) {
-        if (!attempt.getOrderNumber().equals(order.getOrderNumber())) {
-            throw new BusinessException(
-                    ErrorCode.IDEMPOTENCY_KEY_REUSED,
-                    "Idempotency-Key này đã dùng cho một đơn khác.");
-        }
-        if (attempt.isDeclined()) {
-            return new ConfirmOrderResult.PaymentDeclined(
-                    order.getOrderNumber(), attempt.getDeclineReason());
-        }
-        return new ConfirmOrderResult.Confirmed(OrderResponse.from(order));
-    }
-
-    private static Map<String, Long> quantityBySku(Order order) {
-        Map<String, Long> quantityBySku = new TreeMap<>();
-        for (OrderLine line : order.getLines()) {
-            quantityBySku.put(line.getSku(), (long) line.getQuantity());
-        }
-        return quantityBySku;
-    }
-
     // ----- Vòng đời đơn -----
 
     @Transactional
@@ -209,7 +125,7 @@ public class OrderService {
         if (order.getStatus() != OrderStatus.CONFIRMED) {
             throw invalidState(order, "xuất giao");
         }
-        inventoryService.deduct(quantityBySku(order));
+        inventoryService.deduct(order.quantityBySku());
         order.setStatus(OrderStatus.SHIPPED);
         return save(order);
     }
@@ -232,7 +148,7 @@ public class OrderService {
                 // Chưa giữ hàng, chưa thu tiền, nên không có gì phải trả lại.
             }
             case CONFIRMED -> {
-                inventoryService.release(quantityBySku(order));
+                inventoryService.release(order.quantityBySku());
                 // Hoàn tiền lỗi thì exception làm rollback cả việc trả hàng: đơn vẫn CONFIRMED.
                 paymentClient.refund(order.getPaymentReference(), order.getTotal());
             }

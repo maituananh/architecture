@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import com.example.shop.entity.Order;
+import com.example.shop.service.ConfirmOrderService;
 import com.example.shop.service.OrderService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,8 @@ class GlobalExceptionHandlerTest {
     @Autowired private MockMvcTester mvc;
 
     @MockitoBean private OrderService orderService;
+
+    @MockitoBean private ConfirmOrderService confirmOrderService;
 
     @Test
     @DisplayName("Hai người sửa cùng một đơn thì người sau nhận 409 CONCURRENT_MODIFICATION")

@@ -11,6 +11,7 @@ import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
 import com.example.shop.service.ConfirmOrderResult.Confirmed;
 import com.example.shop.service.ConfirmOrderResult.PaymentDeclined;
+import com.example.shop.service.ConfirmOrderService;
 import com.example.shop.service.OrderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -35,8 +36,11 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    public OrderController(OrderService orderService) {
+    private final ConfirmOrderService confirmOrderService;
+
+    public OrderController(OrderService orderService, ConfirmOrderService confirmOrderService) {
         this.orderService = orderService;
+        this.confirmOrderService = confirmOrderService;
     }
 
     @PostMapping
@@ -74,7 +78,8 @@ public class OrderController {
             @PathVariable String orderNumber,
             @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 100) String idempotencyKey,
             @Valid @RequestBody ConfirmOrderRequest request) {
-        return switch (orderService.confirm(orderNumber, idempotencyKey, request.paymentToken())) {
+        return switch (confirmOrderService.confirm(
+                orderNumber, idempotencyKey, request.paymentToken())) {
             case Confirmed(OrderResponse order) -> order;
             // Tới đây transaction đã commit, nên ném exception không làm mất PAYMENT_FAILED.
             case PaymentDeclined(String number, String reason) ->

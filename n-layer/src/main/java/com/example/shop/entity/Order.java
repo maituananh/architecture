@@ -13,6 +13,8 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Đơn hàng.
@@ -107,5 +109,14 @@ public class Order {
 
     public Long getVersion() {
         return version;
+    }
+
+    /** Số lượng theo SKU, thứ tự cố định để khoá tồn kho không giẫm nhau. */
+    public Map<String, Long> quantityBySku() {
+        Map<String, Long> quantityBySku = new TreeMap<>();
+        for (OrderLine line : lines) {
+            quantityBySku.put(line.getSku(), (long) line.getQuantity());
+        }
+        return quantityBySku;
     }
 }
