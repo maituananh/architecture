@@ -198,10 +198,10 @@ grep '^import' n-layer/src/main/java/com/example/shop/service/OrderService.java 
 | Đường ra bên ngoài: `payment`, `repository` | 5 | Khi đổi cổng thanh toán, đổi cách lưu |
 | Spring | 3 | Khi nâng phiên bản hoặc đổi framework |
 | Java | 5 | Gần như không bao giờ |
+| JPA | **0** | |
 
 `dto` nằm chung hàng đầu vì ở đây nó đổi theo yêu cầu của cửa hàng. Mục 4 tách kỹ hơn: hình dạng dữ liệu trả ra ngoài thuộc
 việc nói chuyện với bên ngoài, không phải nghiệp vụ.
-| JPA | **0** | |
 
 Cả 25 dòng nằm chung một class, mà chúng đổi vì bốn lý do khác nhau. Còn số 0 ở dòng cuối thì đáng ngờ. Chương 3 nói service
 dính chặt vào JPA, vậy mà không `import` nào nhắc tới. Phần "Thử phá" sẽ cho thấy vì sao.
