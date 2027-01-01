@@ -86,6 +86,16 @@ repository.
 Chữ ký chưa đủ. Javadoc của interface ghi hai **lời hứa** mà bản hiện thực nào cũng phải giữ: `findByNumberForUpdate` chờ
 khoá xong thì thấy các dòng mới nhất, và `save` ném `ConcurrentModificationException` nếu đơn đã bị người khác sửa (chương 21).
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Service gọi thẳng Spring Data, như `n-layer` | Lõi dính JPA, và thấy cả `deleteById` dù không được xoá đơn |
+| Thêm repository cho dòng đơn | Lưu được một dòng mà không đi qua đơn |
+| Một `Repository<T>` chung cho mọi loại | Loại nào cũng nhận đủ bộ method, kể cả method không nên có |
+
+Repo chọn mỗi aggregate một interface, do lõi viết, chỉ gồm việc lõi cần.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |

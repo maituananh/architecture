@@ -111,6 +111,16 @@ case nào sửa danh sách đó. Cửa mở thì hôm nay chưa hại, hại là
 Cũng phải nói thật: constructor của `OrderLine` công khai, ai cũng tạo được một dòng rời. Dòng rời đó không nhét vào đơn đang
 có được, vì không method nào nhận nó, trừ cửa nạp lại `restore` (chương 17).
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Trả danh sách thật và dặn nhau đừng sửa | Lời dặn không có gì canh |
+| Dòng đơn có repository riêng | Sửa dòng không đi qua đơn, không ai kiểm tổng và trạng thái |
+| Dòng đơn là class đổi được, method đổi để kín trong package | Vẫn đúng, nhưng phải canh tầm nhìn của từng method. Với `record` thì không có gì để canh |
+
+Repo chọn đưa ra bản chép không sửa được, và dòng là `record`.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |
@@ -215,6 +225,15 @@ có chủ ý: hai aggregate không cầm object của nhau.
 
 Không có gì để gọi: `OrderLine` không có đường tới `StockItem`. Luật `ordering_uses_inventory_only_through_its_api` trong
 `ArchitectureRulesTest` còn cấm vùng bán hàng dùng gì của kho ngoài phần `api` (chương 13).
+
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Dòng đơn giữ object `Product` hoặc `StockItem` | Sửa đơn có thể lỡ tay sửa kho, và nạp đơn kéo theo cả kho |
+| Chỉ giữ mã, cần tên và giá thì hỏi lại | Đổi giá hôm nay làm đổi đơn hôm qua, trái R6 |
+
+Repo chọn giữ mã, và chép tên cùng giá lúc thêm dòng.
 
 ### Được gì, mất gì
 

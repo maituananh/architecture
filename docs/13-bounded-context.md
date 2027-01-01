@@ -283,6 +283,16 @@ vào dòng đơn. Bounded context chỉ làm cho việc chép đó có *tên ri�
 Đây là cái giá thật của đường ranh. Ứng dụng không bao giờ ghi dòng đó, vì nó luôn hỏi kho trước. Nhưng một người sửa tay trong
 database thì ghi được.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Một class `Product` cho cả bán hàng lẫn kho, như `without-ddd` | Bán hàng cầm được cả `setName`, `setPrice`. Class phình theo nhu cầu của mọi bên |
+| Mỗi vùng một module Gradle | Compiler canh giúp, nhưng bản Clean sẽ từ 4 module thành 7 hoặc 8 (mục 3) |
+| Mỗi vùng một ứng dụng, một database | Giữ hàng và lưu đơn không còn chung được một transaction |
+
+Repo chọn hai package trong cùng ứng dụng, một cửa `InventoryApi`, và ArchUnit canh đường tắt.
+
 ### Được gì, mất gì
 
 | Được | Bằng chứng |

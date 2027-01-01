@@ -171,6 +171,16 @@ một ràng buộc database chỉ kiểm lúc commit, rồi phát tin trong tran
 
 Nhớ hoàn lại.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Gọi thẳng bộ gửi email sau khi transaction xong | Cũng gửi sau commit, nhưng use case phải biết mọi việc theo sau |
+| Nghe sự kiện trước khi commit | Commit hỏng thì email đã đi |
+| Ghi tin vào database rồi có tác vụ gửi | Đó là Outbox, ngoài phạm vi sách (mục 5) |
+
+Repo chọn sự kiện của model, xử lý sau commit.
+
 ### Được gì, mất gì
 
 Có một cách rẻ hơn cần so trước: gọi thẳng bộ gửi email **sau khi** `transaction.call(...)` trả về, bọc trong `try`. Cách đó cũng
@@ -255,6 +265,16 @@ Nó nằm trong package `ordering.api`, đúng cái "tờ tin" đã gặp ở [c
 ```
 
 `OrderNotice` là interface chung của các bản tin. `OrderEvent` là `sealed`, nên thêm một sự kiện mới mà quên đổi nó thành bản tin thì `switch` này không compile.
+
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Đưa thẳng `OrderConfirmed` của model cho vùng khác | Model đổi là mọi người nghe phải sửa |
+| Gửi cả object `Order` | Người nghe gọi được cả method đổi đơn |
+| Gửi một `Map` hoặc chuỗi JSON | Sai tên trường thì compiler không biết |
+
+Repo chọn một `record` riêng chỉ có dữ liệu đơn giản.
 
 ### Được gì, mất gì
 
@@ -387,6 +407,16 @@ Xoá dòng `setPropagationBehavior(...)` trong constructor của listener, rồi
 Lúc listener chạy, transaction cũ đã commit nhưng chưa được dọn khỏi thread. Bỏ `REQUIRES_NEW` thì code dùng lại nó, và câu ghi
 đầu tiên ném `No active transaction for update or delete query`. Listener bắt lỗi, nên API vẫn trả thành công; dấu vết duy nhất
 là một dòng `ERROR` trong log, và khách không có điểm. Nhớ hoàn lại.
+
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Cộng điểm trong cùng transaction với đơn | Phần điểm hỏng thì đơn cũng không bán được |
+| Use case gọi phần điểm sau khi commit | Use case của đơn phải biết có phần điểm |
+| Ghi tin vào database rồi làm lại tới khi được | Đó là Outbox, ngoài phạm vi sách (mục 5) |
+
+Repo chọn nghe sự kiện sau commit, thử một lần.
 
 ### Được gì, mất gì
 

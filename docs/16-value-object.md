@@ -152,6 +152,16 @@ Nhưng có một chỗ kiểu riêng **không** bảo vệ được: nơi dữ l
 Cùng lý do, `Address` có bốn trường đều là `String`: đảo số điện thoại với tên người nhận khi gọi `new Address(...)` thì
 compiler không biết.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Kiểu có sẵn, kiểm ở web và service, như `n-layer` | Truyền nhầm vẫn compile được, và luật phải nhớ viết lại ở nhiều nơi |
+| Annotation validation trên trường của model | Chỉ kiểm khi có ai gọi bộ kiểm; `new` trong lõi thì lọt. Lõi lại dính thư viện |
+| Bọc mọi `String` và mọi số | Thêm file và thêm `.value()` cho cả những giá trị không có luật nào |
+
+Repo chỉ bọc giá trị có luật, có phép tính, hoặc dễ truyền nhầm.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |

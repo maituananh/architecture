@@ -136,6 +136,16 @@ Cả hai lưới không phải của riêng DDD: bản `n-layer` cũng có `@Ver
 
 Qua API thì đọc và lưu luôn chung một transaction, nên contract test không đi tới đường này.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Không làm gì, người lưu sau đè người trước | Đơn có hai dòng mà tổng chỉ tính một |
+| Khoá đơn cả khi sửa dòng nháp | Bắt xếp hàng cho một việc hiếm khi đụng nhau |
+| Mỗi dòng một số phiên bản | Hai người thêm hai dòng không đụng nhau, nhưng tổng của đơn vẫn lệch |
+
+Repo chọn một số phiên bản ở root.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |
@@ -241,6 +251,16 @@ Xoá dòng `@Lock` của `findAllForUpdate`, chạy lệnh đó năm lần:
 | `X4` hai đơn, hai mặt hàng, mười vòng | 5/5 | Một lần chạy: phải giữ 20 cái, database ghi 10 |
 
 `X4` đáng sợ hơn `X1`: hai mươi đơn đều báo xác nhận thành công, nhưng một nửa việc giữ hàng biến mất, không có lỗi nào.
+
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Khoá lạc quan cho tồn kho | Món được nhiều người giành thì người đến sau liên tục phải làm lại |
+| Một câu `update` kèm điều kiện còn đủ hàng | Gọn và nhanh, nhưng R9 chuyển xuống SQL, model không còn giữ |
+| Để một ràng buộc `check` chặn | Bán lố thì bị chặn, nhưng hai lần giữ vẫn có thể ghi đè nhau mà số vẫn hợp lệ |
+
+Repo chọn khoá dòng rồi mới đọc.
 
 ### Được gì, mất gì
 

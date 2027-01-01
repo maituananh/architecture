@@ -119,6 +119,16 @@ Sai hoàn toàn nguyên nhân. Khách tải lại, thử lại, và nhận đún
 và [`SpringTransactionRunner`](../clean/with-ddd/bootstrap/src/main/java/com/example/shop/bootstrap/SpringTransactionRunner.java)
 đổi mọi `DataIntegrityViolationException` thành lỗi tranh chấp. **Lưới cuối giữ được dữ liệu, không giữ được lời giải thích.**
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| `if` trong từng service, như `without-ddd` | Đường sửa đơn mới phải tự nhớ |
+| Chỉ dùng ràng buộc của database | Giữ được dữ liệu nhưng báo sai nguyên nhân, và không phải luật nào cũng viết được thành ràng buộc |
+| Chỉ kiểm ở web | Đường không qua web thì không được chặn |
+
+Repo chọn đặt luật trong method của model, và để database làm lưới cuối.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |
@@ -346,6 +356,15 @@ repo, mỗi lớp một kiểu sai:
 | Gọi `new Quantity(-1)` trong code | `Quantity` | `InvalidValueException` |
 | Cộng dồn quá 10.000 | `Order` | `QuantityLimitExceededException`, đơn không đổi |
 | Chèn số lượng 0 thẳng vào bảng | Database | `violates check constraint` |
+
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Chỉ kiểm ở web | Gọi use case từ chỗ khác thì dữ liệu sai đi thẳng vào |
+| Chỉ kiểm trong model | Lỗi chỉ hiện sau khi đã vào tới lõi, và mỗi lần báo một lỗi |
+
+Repo chọn kiểm ở cả hai nơi.
 
 ### Được gì, mất gì
 

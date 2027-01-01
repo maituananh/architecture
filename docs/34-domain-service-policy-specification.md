@@ -470,6 +470,15 @@ Khuyến mãi > D25: GIAM10 cần CẢ HAI điều kiện: đủ tiền và có 
 
 Đơn trong test có 2 cái giá 400.000đ: đủ tiền, thiếu số lượng. Bỏ vế sau thì nó được giảm 80.000đ. Nhớ hoàn lại.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Viết câu `if` riêng trong từng chương trình | Phép ghép điều kiện bị chép lại ở mỗi nơi |
+| Dùng `Predicate<Order>` có sẵn của Java | Có sẵn `and`, `or`, `negate`, nhưng kiểu không nói đây là điều kiện của đơn hàng |
+
+Repo chọn interface riêng `OrderSpecification`. Với bài toán cỡ này, `Predicate` cũng là lựa chọn hợp lý.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |

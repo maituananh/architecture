@@ -108,6 +108,16 @@ Chỉ **một** test đỏ, ở đúng một dòng `assertThat(restored).isEqual
 luồng hiện tại không đưa đơn vào `Set` hay làm khoá `Map`, và không so hai đơn với nhau. Lỗi này nằm im tới ngày có người làm
 thế. Vì vậy `equals` của Entity đáng có một test riêng, dù chỉ một dòng.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| So bằng mọi trường | Đơn đổi trạng thái là thành "đơn khác" |
+| Không viết `equals`, như `n-layer` | Đọc một đơn hai lần ra hai object "không bằng nhau" |
+| Lấy khoá tự tăng lúc lưu làm định danh | Đơn chưa lưu thì chưa biết là đơn nào, và con số đó không phải mã đọc cho khách |
+
+Repo chọn so theo `OrderNumber`, cấp trước khi đơn được tạo.
+
 ### Được gì, mất gì
 
 | Được | Ví dụ |
@@ -274,6 +284,16 @@ Tác giả thử bỏ từng nửa, và thử thêm một mũi tên khác:
 
 Mỗi mũi tên, và mỗi mũi tên *không có*, đáng một test.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| `setStatus` công khai, service tự kiểm | Mỗi use case viết lại bảng chuyển trạng thái. Quên một chỗ là đơn đi ngược |
+| Mỗi trạng thái một class (`DraftOrder`, `ConfirmedOrder`) | Compiler chặn được nhiều hơn, nhưng thêm nhiều class, và lúc đọc phải chọn đúng class |
+| Dùng thư viện máy trạng thái | Thêm một thư viện vào lõi cho một sơ đồ nhỏ |
+
+Repo chọn một `enum` và mỗi mũi tên một method.
+
 ## 4. Factory: hai cửa sinh ra một đơn
 <!-- khái niệm: Factory -->
 
@@ -384,6 +404,16 @@ Không cần sửa gì: test `D7` đã cho thấy `restore` tin người gọi �
 
 Một đơn **đã xuất giao mà không có dòng nào**, trái hẳn R1, và code chạy bình thường. Java không có cách nói "chỉ repository
 được gọi". Thứ giữ nó là tên method, một dòng comment, và người review.
+
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Một constructor công khai nhận mọi trường | Ai cũng xin được một đơn mới đã xác nhận |
+| `restore` kiểm lại mọi luật của hôm nay | Siết luật xong thì đơn cũ vượt mức không mở ra được |
+| Một class `OrderFactory` riêng | Chỉ có hai cách sinh ra đơn, hai method `static` là đủ |
+
+Repo chọn constructor kín và hai cửa có tên.
 
 ### Được gì, mất gì
 

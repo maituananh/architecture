@@ -517,6 +517,16 @@ Nếu test đó nằm trong bộ test của đội kho, chiều thứ Sáu đã 
 - **Được:** đầu nguồn biết ngay mình vừa làm gãy ai.
 - **Mất:** hai đội phải cùng nuôi một bộ test. Test viết dở thì đầu nguồn bị chặn oan.
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Bán hàng gọi thẳng `StockItemRepository` | Bán hàng phải biết kho khoá và giữ hàng ra sao. Kho đổi cách làm là sửa cả hai vùng |
+| Bán hàng phát sự kiện, kho giữ hàng sau | Thu tiền xong mới biết hết hàng, trong khi R10 đòi biết ngay |
+| Cửa trả thẳng `StockItem`, `Product` | Model của kho thành lời hứa với bên ngoài, đổi bên trong là gãy bán hàng |
+
+Repo chọn một interface với kiểu riêng của cửa.
+
 ## 4. Shared Kernel
 <!-- khái niệm: Shared Kernel -->
 

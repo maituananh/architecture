@@ -416,6 +416,15 @@ public class Shipment {
 }
 ```
 
+### Các phương án đã cân nhắc
+
+| Cách khác | Vì sao không chọn |
+|-----------|-------------------|
+| Giữ một `Order` ôm tất cả, chỉ nới khoá | Nạp vẫn nặng, và luật nào đụng dữ liệu nào vẫn không rõ |
+| Mỗi bảng một aggregate | Tổng tiền và luật "đã xác nhận thì không sửa dòng" không còn ai giữ |
+
+Cách làm ở đây là tách theo luật: dữ liệu nào cùng phải đúng ngay thì ở chung.
+
 ### Được gì, mất gì
 
 - **Được:** đơn vị giao và khách không còn làm nhau lỗi; đơn nạp nhẹ; hồ sơ khách chỉ có một bản.
