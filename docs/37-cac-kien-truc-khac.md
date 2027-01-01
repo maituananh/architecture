@@ -16,7 +16,8 @@
 
 **Chương này khác các chương trước.** Nó viết theo bài của những người đặt tên hoặc mô tả kỹ nhất từng kiến trúc. Repo không
 dựng thử kiến trúc nào trong bảy kiến trúc này để đo. Vài chỗ repo đã làm một phần, chương nói rõ chỗ nào. Code trong chương
-phần lớn là **minh hoạ**, chưa chạy. Câu nào là nhận định của người viết sách thì có ghi.
+phần lớn là **minh hoạ**, chưa chạy. Trước mỗi bảng được, mất có ghi ý lấy từ đâu. Các mục "Khi nào cần" và "So với những gì
+đã học" mà không dẫn tên ai là nhận định của người viết sách.
 
 ## 1. Ba loại câu hỏi
 
@@ -29,12 +30,13 @@ việc khác loại, chọn cái này không bỏ được cái kia. Các tên b
 | Chạy **mấy ứng dụng** | Một (monolith), hay nhiều (Microservices) |
 | Dữ liệu **lưu và truyền** thế nào | Event-Driven, CQRS, Event Sourcing |
 
-Vì khác loại nên một hệ thống dùng được nhiều cái cùng lúc. Một cửa hàng đã lớn có thể trông như sau:
+Vì khác loại nên một hệ thống dùng được nhiều cái cùng lúc. Một cửa hàng đã lớn có thể có hai ứng dụng chạy riêng (đã đi theo
+Microservices, mục 5), trong đó ứng dụng bán hàng chia module, và một module của nó dùng ý Microkernel:
 
 ```mermaid
 flowchart LR
     accTitle: Một hệ thống dùng cùng lúc nhiều kiến trúc
-    subgraph A["Ứng dụng bán hàng (modular monolith)"]
+    subgraph A["Ứng dụng bán hàng, chia module"]
         O["Đơn hàng<br/>Hexagonal, CQRS"]
         K["Khuyến mãi<br/>Microkernel"]
         O --> K
@@ -91,19 +93,26 @@ Bản [hexagonal/with-ddd/](../hexagonal/with-ddd/) đã đi một phần đư�
                             "com.example.shop.inventory.application..");
 ```
 
-Chưa đủ độc lập ở ba chỗ. Xác nhận đơn dùng một transaction cho cả hai vùng. Báo cáo `join` bảng của hai vùng
-([chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model)). Và các module Gradle của repo chia theo tầng kỹ thuật, đúng kiểu mà
-Grzybek nói là không phải module.
+Chưa đủ độc lập ở mấy chỗ:
 
-Một bản modular chặt hơn sẽ để mỗi vùng là một module Gradle, chỉ lộ cửa của nó:
+- xác nhận đơn dùng một transaction cho cả hai vùng;
+- báo cáo `join` bảng của hai vùng ([chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model));
+- lỗi của kho khai ở `inventory.domain`, và adapter web `import` thẳng chúng. Luật ở trên không thấy chỗ này, vì nó chỉ xét
+  package `ordering`;
+- hai vùng dùng chung `Money`, `Sku`, `Quantity`;
+- các module Gradle của repo chia theo tầng kỹ thuật, đúng kiểu mà Grzybek nói là không phải module.
+
+Một bản modular chặt hơn sẽ để mỗi vùng là một module Gradle, chỉ lộ cửa của nó. Cái giá là thêm module phải nuôi
+([chương 13](13-bounded-context.md) ước bản Clean đi từ 4 module lên 7 hoặc 8):
 
 <!-- minh hoạ -->
 ```kotlin
 // settings.gradle.kts: chia theo nghiệp vụ
-include("ordering-api", "ordering", "inventory-api", "inventory", "app")
+include("shared-kernel", "inventory-api", "inventory", "ordering", "app")
 
 // ordering/build.gradle.kts: chỉ thấy cửa của kho, không thấy ruột
 dependencies {
+    implementation(project(":shared-kernel"))       // Money, Sku, Quantity
     implementation(project(":inventory-api"))
 }
 ```
@@ -116,7 +125,7 @@ Bài của Grzybek chỉ định nghĩa, phần so ưu nhược ông để cho b
 |------|-------|
 | Ranh giới nghiệp vụ rõ mà chưa phải trả giá của mạng | Gọi kho vẫn là gọi method |
 | Vẽ sai ranh giới thì sửa được bằng refactor | Dời class giữa hai package, IDE làm giúp |
-| Là bước đệm nếu sau này cần tách | Cửa `InventoryApi` đã có sẵn ([chương 36](36-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn)) |
+| Là bước đệm nếu sau này cần tách | Bán hàng đã chỉ đi qua `InventoryApi`, dù cửa này còn phải đổi ([chương 36](36-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn)) |
 
 | Mất | Ví dụ |
 |-----|-------|
@@ -164,12 +173,14 @@ flowchart TD
 <!-- minh hoạ -->
 ```text
 features/
-  addorderline/   AddOrderLineEndpoint, AddOrderLineHandler
-  confirmorder/   ConfirmOrderEndpoint, ConfirmOrderHandler
-  salesreport/    SalesReportEndpoint   (một câu SQL, không cần gì thêm)
+  addorderline/   AddOrderLineEndpoint, AddOrderLineHandler, AddOrderLineSql
+  confirmorder/   ConfirmOrderEndpoint, ConfirmOrderHandler, ConfirmOrderSql
+  salesreport/    SalesReportEndpoint, SalesReportSql
+model/            Order      (dùng chung cho những lát phải giữ luật)
 ```
 
-Mỗi lát tự chọn cách làm. Báo cáo chỉ có một câu SQL thì viết thẳng. Xác nhận đơn có luật thì dùng model:
+Mỗi lát tự chọn cách làm. Báo cáo không có luật nào: endpoint gọi thẳng câu SQL. Xác nhận đơn có luật: handler nạp đơn bằng SQL
+của lát mình, gọi `Order` trong `model/` để giữ luật, rồi lưu. Cửa vào của lát đó:
 
 <!-- minh hoạ -->
 ```java
@@ -190,8 +201,8 @@ class ConfirmOrderEndpoint {
 }
 ```
 
-So với bản Hexagonal của repo: xác nhận đơn ở đó nằm rải ở `adapter-in-web`, `application` và `domain`. Ở đây, mở một thư mục là
-thấy.
+So với bản Hexagonal của repo: xác nhận đơn ở đó nằm rải ở `adapter-in-web`, `application`, `domain`,
+`adapter-out-persistence` và `adapter-out-payment`. Ở đây, phần riêng của việc đó nằm trong một thư mục.
 
 ### Được gì, mất gì
 
@@ -213,7 +224,7 @@ Nhận định của người viết sách:
 |-----|-------|
 | Luật dùng chung dễ bị chép | "Chỉ đơn nháp mới sửa được dòng" (R2) cần ở cả lát thêm dòng lẫn lát bỏ dòng |
 
-Cách chữa cái mất thứ hai là giữ model chung cho các luật đó. [Chương 33](33-ddd-co-dang-khong.md) đã thấy R2 bị viết hai lần
+Cách chữa luật bị chép là giữ model chung, như thư mục `model/` ở trên. [Chương 33](33-ddd-co-dang-khong.md) đã thấy R2 bị viết hai lần
 ngay ở bản chia lớp không DDD, nên cái mất này không riêng của Vertical Slice.
 
 ### Khi nào cần
@@ -257,6 +268,7 @@ Repo có hai chương trình khuyến mãi, viết ngay trong lõi:
 
 <!-- trích: hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/DiscountService.java -->
 ```java
+        Money halfMillion = new Money(500_000);
         return new DiscountService(
                 List.of(
                         new Promotion(
@@ -288,11 +300,18 @@ List<Promotion> promotions = ServiceLoader.load(PromotionPlugin.class).stream()
 
 Mỗi plug-in là một jar riêng, khai tên class của mình trong thư mục `META-INF/services`.
 
+Với khuôn hiện tại, plug-in thêm được mã mới, điều kiện mới (`OrderSpecification` là interface) và mức giảm mới theo phần trăm
+hay số tiền. Nó **không** thêm được kiểu giảm mới như "mua 2 tặng 1": `Discount` là `sealed`, và
+[chương 34](34-domain-service-policy-specification.md) đã nói muốn thêm kiểu đó phải đổi chữ ký. Điểm cắm chỉ mở đúng chỗ bạn
+đã đoán trước.
+
 ### Được gì, mất gì
+
+Hai bảng là nhận định của người viết sách; lỗi `ServiceConfigurationError` lấy từ tài liệu Java.
 
 | Được | Ví dụ |
 |------|-------|
-| Thêm tính năng không sửa lõi | Thả thêm một jar là có chương trình mới |
+| Thêm tính năng không sửa lõi | Thả thêm một jar là có mã giảm giá mới, trong các kiểu giảm lõi đã biết |
 | Mỗi khách một bộ tính năng | Cửa hàng A cài "giảm 10%", cửa hàng B thì không |
 
 | Mất | Ví dụ |
@@ -311,8 +330,8 @@ Hai dòng cuối của bảng "Mất" đi cùng việc **tìm plug-in lúc chạ
 ### So với những gì đã học
 
 `PaymentPort` với hai adapter đã mang hình dạng này: lõi đặt interface, bên ngoài cắm vào
-([chương 27](27-hexagonal.md)). Khác ở quy mô: Microkernel coi việc cắm thêm là trục chính của cả hệ thống, và thường cho người
-ngoài viết phần cắm.
+([chương 27](27-hexagonal.md)). Khác ở quy mô: Microkernel coi việc cắm thêm là trục chính của cả một ứng dụng hay một module, và
+thường cho người ngoài viết phần cắm.
 
 ## 5. Microservices
 
@@ -342,12 +361,12 @@ xác nhận đơn không còn chung transaction, huỷ đơn hoàn tiền hỏng
 
 Không còn chung transaction thì làm sao "giữ hàng, thu tiền, xác nhận" khỏi dở dang? Một cách hay dùng là
 [**Saga**](https://microservices.io/patterns/data/saga.html), Chris Richardson mô tả là một chuỗi transaction cục bộ. Bước sau
-hỏng thì chạy **hành động bù**, tức thao tác ngược để gỡ việc bước trước đã commit.
+hỏng thì chạy **bước bù** ([chương 35](35-su-kien-va-dung-tre.md)), tức thao tác ngược để gỡ việc bước trước đã commit.
 
 <!-- minh hoạ -->
 ```java
 inventory.reserve(orderNumber, goods);                 // bước 1, commit ở kho
-ChargeResult result = payment.charge(key, total, token);
+ChargeResult result = payment.charge(key, total, token); // bước 2, cổng thanh toán
 if (result instanceof ChargeResult.Declined) {
     inventory.release(orderNumber, goods);             // bù cho bước 1
     markPaymentFailed(orderNumber);
@@ -356,14 +375,14 @@ if (result instanceof ChargeResult.Declined) {
 confirmOrder(orderNumber);                             // bước 3, commit ở bán hàng
 ```
 
-Đoạn trên chỉ cho thấy thứ tự. Saga thật phải **ghi lại đang ở bước nào**, để ứng dụng tắt giữa chừng rồi bật lại còn đi tiếp
+`reserve` ở đây nhận thêm mã đơn, khác repo, để kho nhận ra lời gọi lặp. Đoạn trên chỉ cho thấy thứ tự. Saga thật phải **ghi lại đang ở bước nào**, để ứng dụng tắt giữa chừng rồi bật lại còn đi tiếp
 hoặc bù.
 
 Có hai cách điều khiển. **Orchestration**: một nơi ra lệnh từng bước, như đoạn trên. **Choreography**: không ai ra lệnh, mỗi
 service nghe tin của service trước rồi làm phần mình.
 
-Saga không trả lại được sự cách ly của transaction: trong lúc chuỗi chưa xong, người khác đã nhìn thấy hàng bị giữ. Và hành
-động bù phải tự viết, không có rollback tự động.
+Saga không có **sự cô lập** giữa các bên đang chạy như transaction của database: trong lúc chuỗi chưa xong, người khác đã nhìn
+thấy hàng bị giữ. Và bước bù phải tự viết, không có rollback tự động.
 
 ### Được gì, mất gì
 
@@ -379,7 +398,7 @@ Theo Lewis và Fowler:
 |-----|-------|
 | Gọi qua mạng chậm hơn và có thể hỏng | Kho không trả lời thì thêm dòng làm sao? |
 | Dời việc qua ranh giới rất khó | Chuyển "giá bán" từ kho sang bán hàng là sửa hai service và dời dữ liệu |
-| Dữ liệu chỉ khớp sau một lúc | Phải viết hành động bù, trạng thái chờ |
+| Dữ liệu chỉ khớp sau một lúc | Phải viết bước bù, trạng thái chờ |
 | Vận hành nặng | Triển khai tự động, giám sát, lần lỗi qua nhiều service |
 
 ### Khi nào cần
@@ -391,7 +410,7 @@ monolith, vì ranh giới đúng khó thấy lúc đầu và sửa ranh giới g
 
 ### So với những gì đã học
 
-Microservices trả lời "chạy mấy ứng dụng". Bên trong mỗi service vẫn phải chọn N-Layer, Clean, Hexagonal hay Onion. Bounded
+Microservices trả lời "chạy mấy ứng dụng". Bên trong mỗi service vẫn phải chọn cách xếp code: N-Layer, Clean, Hexagonal, Onion hay Vertical Slice. Bounded
 Context là gợi ý tốt cho đường cắt, nhưng một context **không bắt buộc** là một service.
 
 ## 6. Event-Driven
@@ -408,7 +427,7 @@ Fowler, trong [bài năm 2017](https://martinfowler.com/articles/201701-event-dr
 |------|-----------------|-----------------|
 | *Event Notification* | Chỉ báo "có chuyện", thường kèm mã | Luồng việc không hiện ra trong code |
 | *Event-Carried State Transfer* | Đủ dữ liệu để bên nghe khỏi hỏi lại | Dữ liệu bị chép ở nhiều nơi |
-| *Event Sourcing* | Sự kiện là dữ liệu gốc (mục 8) | Phát lại khó khi có gọi ra ngoài |
+| *Event Sourcing* | Sự kiện là dữ liệu gốc (mục 8) | Khó tính lại từ sự kiện khi có gọi ra ngoài |
 | *CQRS* | Ông xếp chung dù không nhất thiết dùng sự kiện (mục 7) | Thêm độ phức tạp của hai model |
 
 ### Hình
@@ -426,7 +445,7 @@ giao tin giữa các ứng dụng.
 
 ### Với cửa hàng này
 
-Repo đã có kiểu nhẹ, trong một ứng dụng ([chương 35](35-su-kien-va-dung-tre.md)). Tờ tin của nó:
+Repo đã có kiểu nhẹ, trong một ứng dụng ([chương 35](35-su-kien-va-dung-tre.md)). Bản tin của nó:
 
 <!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/api/OrderConfirmedNotice.java -->
 ```java
@@ -434,23 +453,25 @@ public record OrderConfirmedNotice(String orderNumber, String customerEmail, lon
         implements OrderNotice {}
 ```
 
-Tờ này mang theo email và tổng tiền, nên bên gửi email không phải hỏi lại. Theo bảng trên, đó là một chút *Event-Carried State
+Bản tin này mang theo email và tổng tiền, nên bên gửi email không phải hỏi lại. Theo bảng trên, đó là một chút *Event-Carried State
 Transfer*.
 
 ### Outbox
 
-Khi bên nghe là ứng dụng khác, có một lỗ hổng: đơn đã commit mà ứng dụng tắt trước khi tin được gửi.
+Báo tin có một lỗ hổng, và repo đang có nó dù bên nghe ở cùng ứng dụng: tin chỉ nằm trong bộ nhớ, ứng dụng tắt sau khi đơn
+commit mà listener chưa chạy là tin mất.
 [**Transactional Outbox**](https://microservices.io/patterns/data/transactional-outbox.html) ghi tin vào một bảng **trong cùng
-transaction** với đơn, rồi một tiến trình khác đọc bảng đó và gửi. Đơn đã lưu thì tin chắc chắn đã lưu. Tin có thể được gửi hai
-lần, nên bên nhận phải chịu được tin lặp. Chương 35 có
-[đoạn SQL minh hoạ](35-su-kien-va-dung-tre.md#tin-không-đến).
+transaction** với đơn, rồi một tác vụ khác đọc bảng đó và gửi. Đơn đã lưu thì tin chắc chắn đã lưu. Tin có thể được gửi hai
+lần, nên bên nhận phải chịu được tin lặp. Chương 35 có [sơ đồ của Outbox](35-su-kien-va-dung-tre.md#tin-không-đến).
 
 ### Được gì, mất gì
+
+Ý "bên phát không dính bên nghe" và "khó thấy cả luồng" là của Fowler; các ý còn lại đã gặp ở chương 35.
 
 | Được | Ví dụ |
 |------|-------|
 | Bên phát không dính bên nghe | Thêm "báo đóng gói" mà không sửa xác nhận đơn |
-| Việc phụ không làm hỏng việc chính | Máy chủ email sập, đơn vẫn xác nhận |
+| Việc phụ không làm hỏng việc chính | Máy chủ email sập, đơn vẫn xác nhận, **nếu** bên nghe chạy sau commit |
 
 | Mất | Ví dụ |
 |-----|-------|
@@ -495,8 +516,8 @@ Hai model có thể dùng chung database như hình, hoặc mỗi bên một kho
 
 ### Với cửa hàng này
 
-Repo đọc danh sách đơn và báo cáo bằng đường riêng, không dựng aggregate
-([chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model)). Nhiều người gọi mức này là CQRS nhẹ. Định nghĩa của Fowler nói về hai
+Repo đọc danh sách đơn và báo cáo bằng đường riêng, không dựng aggregate. Dữ liệu trả về theo đường đó là **Read Model** đã
+học ở [chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model). Nhiều người gọi mức này là CQRS nhẹ. Định nghĩa của Fowler nói về hai
 model tách bạch, mức đó repo chưa tới: xem một đơn vẫn đi qua `Order`. Nếu tách hẳn:
 
 <!-- minh hoạ -->
@@ -509,11 +530,13 @@ public interface ConfirmOrderUseCase {
 // Đường đọc: trả thẳng hình dạng màn hình cần, không đụng tới Order
 public interface OrderScreens {
     OrderDetailScreen orderDetail(String orderNumber);
-    Page<OrderSummaryRow> orderList(int page);
+    PageResult<OrderSummaryRow> orderList(int page);
 }
 ```
 
 ### Được gì, mất gì
+
+Theo bài của Fowler; ví dụ là của sách.
 
 | Được | Ví dụ |
 |------|-------|
@@ -560,34 +583,51 @@ một điểm, để khỏi tính từ đầu.
 
 <!-- minh hoạ -->
 ```java
+sealed interface OrderChange {
+    record Created() implements OrderChange {}
+    record LineAdded(Sku sku, Quantity newQuantity) implements OrderChange {}
+    record LineRemoved(Sku sku) implements OrderChange {}
+    record Confirmed() implements OrderChange {}
+}
+
 class Order {
 
     private final Map<Sku, Quantity> lines = new HashMap<>();
     private OrderStatus status = OrderStatus.DRAFT;
 
-    static Order from(List<OrderEvent> history) {
+    // Quyết định: kiểm luật, rồi trả về chuyện sẽ ghi. Chưa đổi gì cả.
+    OrderChange.LineRemoved removeLine(Sku sku) {
+        if (status != OrderStatus.DRAFT) {
+            throw new IllegalStateException("Đơn không còn sửa được.");
+        }
+        return new OrderChange.LineRemoved(sku);
+    }
+
+    static Order from(List<OrderChange> history) {
         Order order = new Order();
-        history.forEach(order::apply);          // phát lại từng chuyện đã xảy ra
+        history.forEach(order::apply);          // tính lại từ từng chuyện đã xảy ra
         return order;
     }
 
-    private void apply(OrderEvent event) {
-        switch (event) {
-            case OrderCreated created -> status = OrderStatus.DRAFT;
-            case LineAdded added -> lines.put(added.sku(), added.newQuantity());
-            case LineRemoved removed -> lines.remove(removed.sku());
-            case OrderConfirmed confirmed -> status = OrderStatus.CONFIRMED;
+    private void apply(OrderChange change) {
+        switch (change) {
+            case OrderChange.Created created -> status = OrderStatus.DRAFT;
+            case OrderChange.LineAdded added -> lines.put(added.sku(), added.newQuantity());
+            case OrderChange.LineRemoved removed -> lines.remove(removed.sku());
+            case OrderChange.Confirmed confirmed -> status = OrderStatus.CONFIRMED;
         }
     }
 }
 ```
 
-`apply` không kiểm luật nào: chuyện đã xảy ra thì không từ chối được. Luật được kiểm trước đó, lúc quyết định có ghi sự kiện mới
-hay không.
+Để ý hai việc tách nhau. `removeLine` kiểm luật R2 và chỉ **trả về** chuyện sẽ ghi; ai gọi nó thì ghi chuyện đó vào kho.
+`apply` không kiểm luật nào: chuyện đã xảy ra thì không từ chối được.
 
 Repo **không** làm thế. Nó có Domain Event nhưng vẫn lưu trạng thái. Có sự kiện không có nghĩa là Event Sourcing.
 
 ### Được gì, mất gì
+
+Theo bài của Fowler, trừ dòng đầu của bảng "Mất" là nhận định của người viết sách.
 
 | Được | Ví dụ |
 |------|-------|
@@ -643,8 +683,9 @@ Một câu để nhớ, là nhận định của người viết: **mỗi cái t
 
 1. **Phân loại.** "Chúng tôi chuyển từ Hexagonal sang Event-Driven." Câu này sai ở đâu? Viết lại cho đúng.
 2. **Chọn cho cửa hàng.** Cửa hàng được 20 chuỗi khác thuê dùng, mỗi chuỗi muốn cách tính phí giao hàng riêng, do đội của họ tự
-   viết. Kiến trúc nào trong chương giải quyết, và cái giá lớn nhất là gì?
-3. **Saga.** Thêm bước "đặt xe giao hàng" sau khi thu tiền. Đặt xe hỏng thì những hành động bù nào phải chạy, theo thứ tự nào?
+   viết. Kiến trúc nào trong chương giải quyết? Cái giá nào bạn phải trả ngay, dù tìm plug-in bằng cách nào?
+3. **Saga.** Thêm bước "đặt xe giao hàng" sau khi thu tiền và **trước** khi đơn được xác nhận. Đặt xe hỏng thì những bước bù nào
+   phải chạy, theo thứ tự nào, và đơn nên ở trạng thái gì?
 4. **Có cần không.** Chủ cửa hàng muốn biết "ai đã đổi giá áo thun, lúc nào". Có cần Event Sourcing không?
 
 ## Tự kiểm tra

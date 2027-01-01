@@ -97,8 +97,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | 🟡 |
-| [B42](B42-chuong-38.md) | Chương 38 Chọn kiến trúc nào | ⬜ |
+| [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | 🔵 |
+| [B42](B42-chuong-38.md) | Chương 38 Chọn kiến trúc nào | 🟡 |
 | [B43](B43-template.md) | Template dự án mới | ⬜ |
 | [B44](B44-chuong-39.md) | Chương 39 Bắt đầu, hoặc cải tạo dự án cũ | ⬜ |
 

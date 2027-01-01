@@ -1689,13 +1689,14 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
    "chuyển" từ cái này sang cái kia. Viết lại: "Trong ứng dụng viết theo Hexagonal, chúng tôi đổi vài lời gọi trực tiếp giữa
    các vùng thành sự kiện."
 
-2. Microkernel: lõi đặt một điểm cắm "tính phí giao hàng", mỗi chuỗi viết một plug-in. Cái giá lớn nhất là điểm cắm thành lời
-   hứa với người ngoài, đổi nó là vỡ plug-in của họ. Nhận định thêm của người viết: code của họ chạy trong tiến trình của bạn,
-   nên một plug-in viết ẩu làm chậm hoặc sập cả lõi.
+2. Microkernel: lõi đặt một điểm cắm "tính phí giao hàng", mỗi chuỗi viết một plug-in. Phải trả ngay: điểm cắm thành lời hứa
+   với người ngoài, đổi nó là vỡ plug-in của họ. Nhận định thêm của người viết: code của họ chạy trong tiến trình của bạn, nên
+   một plug-in viết ẩu làm chậm hoặc sập cả lõi.
 
-3. Ngược thứ tự: hoàn tiền, rồi nhả hàng và đánh dấu đơn không thành. Hoàn tiền cũng có thể hỏng, nên phải ghi lại đang ở bước
-   nào để thử lại, và không được nhả hàng rồi quên khoản tiền. Trước khi bù, nên hỏi người bán: đặt xe hỏng thì huỷ đơn, hay
-   giữ đơn và đặt lại sau?
+3. Ngược thứ tự: hoàn tiền, rồi nhả hàng. Đơn chưa xác nhận nên không có gì để huỷ, nhưng cũng không nên ghi `PAYMENT_FAILED`
+   vì thẻ không có lỗi. Sáu trạng thái của repo không có trạng thái nào đúng nghĩa: giữ `DRAFT` để khách thử lại, hoặc thêm
+   trạng thái mới, là việc phải hỏi người bán. Hoàn tiền cũng có thể hỏng, nên phải ghi lại đang ở bước nào để thử lại, và
+   không được nhả hàng rồi quên khoản tiền.
 
 4. Không. Một bảng ghi "giá cũ, giá mới, ai, lúc nào" mỗi lần đổi giá là đủ. Event Sourcing đáng tính khi trạng thái phải được
    giải trình và dựng lại từ lịch sử.
