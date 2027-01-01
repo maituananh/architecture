@@ -372,7 +372,7 @@ chuyện gì xảy ra, tác giả cho service in trạng thái đơn ngay trư�
 
 Bốn lần đó là thu tiền một đơn đã trả tiền rồi. Sau đó `confirm` ném lỗi, transaction huỷ mọi thứ trong database, test nhận
 đúng mã lỗi nó chờ. Còn tiền thì đã đi: cổng thanh toán không biết rollback (chương 3). (Hai cột chênh nhau 2 lần ở hàng đầu
-vì các test chạy đồng thời, mỗi lần chạy một khác.)
+vì trong các test chạy đồng thời, bao nhiêu request tới được bước thu tiền tuỳ request nào nhanh hơn, mỗi lần chạy một khác.)
 
 `ensureEditable` trước `findSellableProduct` cũng nên giữ: xoá nó thì test vẫn xanh, nhưng thêm một mã không tồn tại vào đơn
 đã xác nhận sẽ trả `PRODUCT_NOT_FOUND` thay vì `ORDER_NOT_EDITABLE`.

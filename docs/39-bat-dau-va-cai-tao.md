@@ -109,8 +109,8 @@ Chạy lại `:application:test` thì xanh. Tới đây chưa đụng gì tới 
 
 ### Bước 5: ra tới web, và một lần quên
 
-Thêm vào `NoteApiTest` một test: tạo ghi chú, gọi `PUT /api/notes/{id}/title`, mong nhận 200, rồi đọc lại. File test mới có
-sẵn `post` và `get`, còn lệnh `PUT` bạn dựng bằng `HttpRequest` như trong `post`, thay `.POST(...)` bằng `.PUT(...)`. Chạy
+Thêm vào `NoteApiTest` một test: tạo ghi chú, gọi `PUT /api/notes/{id}/title`, mong nhận 200, rồi đọc lại. `NoteApiTest` lúc này
+mới chỉ có `post` và `get`, còn lệnh `PUT` bạn dựng bằng `HttpRequest` như trong `post`, thay `.POST(...)` bằng `.PUT(...)`. Chạy
 `./gradlew :bootstrap:test` cho đỏ.
 
 Sau đó thêm request trong `adapter-in-web`, package `adapter/web/dto`:
@@ -208,7 +208,7 @@ Bộ 67 contract test là lưới đỡ khi cắt dán code. Câu phải hỏi: 
 
 Thử một lỗi rất dễ mắc khi sắp xếp lại code: câu "đơn có xác nhận được không" bị dời xuống **sau** lệnh thu tiền. Khách xác
 nhận lại một đơn đã xác nhận thì vẫn nhận lỗi 409, transaction vẫn rollback, database vẫn đúng. Nhưng tiền đã bị thu. Cả 78 test
-đang có đều xanh, vì chúng chỉ nhìn mã trả về và dữ liệu.
+đang có, gồm 67 contract test và 11 test khác, đều xanh, vì chúng chỉ nhìn mã trả về và dữ liệu.
 
 [Chương 15](15-model-biet-giu-luat.md#bẫy-hai-lời-kiểm-trong-service-phải-ở-lại) đã gặp một bẫy cùng họ. Nên trước khi đụng
 vào code, thêm một test đếm số lần thu, file `ConfirmChargesOnceTest.java` trong thư mục test của `n-layer`:
@@ -221,7 +221,8 @@ vào code, thêm một test đếm số lần thu, file `ConfirmChargesOnceTest.
         verify(paymentClient, times(1)).charge(any(), anyLong(), any());
 ```
 
-`paymentClient` là `@MockitoSpyBean`: vẫn là cổng giả lập thật, nhưng đếm được lời gọi. Test gọi qua HTTP, nên code bên trong
+`confirm` là method phụ trong file test, mỗi lần gọi gửi một `Idempotency-Key` mới. `paymentClient` là `@MockitoSpyBean`: vẫn
+là cổng giả lập thật, nhưng đếm được lời gọi. Test gọi qua HTTP, nên code bên trong
 dời đi đâu nó cũng không phải sửa. Dời câu kiểm xuống sau lệnh thu tiền để xem nó bắt được không:
 
 ```bash
@@ -301,7 +302,28 @@ public interface OrderStore {
 }
 ```
 
-Tương tự có `PaymentAttemptStore` (tìm theo key, thêm mới) và `StockReservations` (giữ, trả). Cả ba interface nằm ở
+Tương tự có `PaymentAttemptStore` và `StockReservations`:
+
+<!-- minh hoạ -->
+```java
+public interface PaymentAttemptStore {
+
+    Optional<PaymentAttempt> findByKey(String idempotencyKey);
+
+    /** Thêm mới. Key đã có thì phải báo lỗi, không được ghi đè. */
+    void add(PaymentAttempt attempt);
+}
+
+public interface StockReservations {
+
+    /** Giữ hàng cho cả đơn, hoặc không giữ gì nếu có một sản phẩm không đủ. */
+    void reserve(Map<String, Long> quantityBySku);
+
+    void release(Map<String, Long> quantityBySku);
+}
+```
+
+ Cả ba interface nằm ở
 `service`, cạnh nơi dùng chúng. Hai class nhỏ trong `repository` hiện thực hai interface đầu bằng Spring Data, nên `repository`
 giờ phụ thuộc ngược lên `service`: đảo chiều phụ thuộc, như bước 1. `InventoryService` khai thêm `implements StockReservations`.
 81 test xanh.
@@ -327,8 +349,9 @@ giờ phụ thuộc ngược lên `service`: đảo chiều phụ thuộc, như 
 ```
 
 Test này nằm trong `ConfirmOrderServiceTest.java`, thư mục test, package `service`. `service` được `new` với bốn bản giả
-trong bộ nhớ. Dời câu kiểm xuống sau lệnh thu tiền lần nữa thì cả test này và test qua
-HTTP cùng đỏ, 83 test, 2 fail. Khác nhau ở thời gian: hai test mới chạy hết khoảng 0,013 giây, còn một test qua HTTP tốn gần
+trong bộ nhớ, mỗi bản cho một interface: `OrderStore`, `PaymentAttemptStore`, `StockReservations`, `PaymentGateway`. File còn
+một test thứ hai, cho trường hợp thẻ bị từ chối. Dời câu kiểm xuống sau lệnh thu tiền lần nữa thì cả test này và test qua
+HTTP cùng đỏ, 83 test, 2 fail. Khác nhau ở thời gian: hai test trong `ConfirmOrderServiceTest` chạy hết khoảng 0,013 giây, còn một test qua HTTP tốn gần
 10 giây, phần lớn là bật Spring (đo một lần trên máy người viết).
 
 Bản giả không thay được test qua HTTP: nó không rollback và không khoá. 67 contract test vẫn phải giữ.
@@ -371,14 +394,14 @@ Còn lại những thứ trông "chưa sạch":
 | Còn lại | Khi nào mới đáng làm |
 |---------|----------------------|
 | `Order` vẫn là entity JPA, test phải thò tay vào `version` | Khi quy tắc của đơn nhiều lên, hoặc cần đổi cách lưu ([chương 25](25-clean.md)) |
-| Quy tắc trạng thái vẫn nằm trong service, `ship`, `cancel` cũng vậy | Khi một quy tắc bị quên, hoặc phải chép lần nữa ([chương 15](15-model-biet-giu-luat.md#2-năm-bước-chuyển-mỗi-bước-vẫn-chạy-được)) |
+| Quy tắc trạng thái vẫn nằm trong service, `ship`, `cancel` cũng vậy | Nên là lần cải tạo kế tiếp, đừng đợi tới khi quên: đơn có vòng đời mà chuyển sai là mất tiền, tức câu 3 của chương 38. Lần này chỉ chữa câu 2 ([chương 15](15-model-biet-giu-luat.md#2-năm-bước-chuyển-mỗi-bước-vẫn-chạy-được)) |
 | `cancel` vẫn gọi thẳng `InventoryService` | Khi việc huỷ cần test riêng |
 | Vẫn gọi cổng thanh toán trong lúc đang giữ khoá ([ADR 006](adr/006-khoa-va-idempotency.md) chọn vậy) | Khi cổng chậm và nhiều người mua ([chương 23](23-application-service.md#2-một-transaction-hay-hai)) |
 | Phần sản phẩm y nguyên | Có thể không bao giờ |
 
 Hai điều nên làm khi dừng:
 
-- **Đừng dừng giữa một bước.** Một quy tắc đang nằm ở hai chỗ (câu báo lỗi chép sang ở bước 2 thì chưa phải), hay một class
+- **Đừng dừng giữa một bước.** Một quy tắc đang nằm ở hai chỗ (câu báo lỗi chép sang ở bước 2 thì không tính: nó chỉ là lời văn, sửa lệch thì khách đọc hai câu khác nhau chứ không đơn nào bị xử sai), hay một class
   chuyển dở, tệ hơn cả trước khi cải tạo. Mỗi bước
   một commit xanh là để lúc nào cũng có chỗ dừng.
 - **Ghi lại chỗ dừng.** Lúc này ứng dụng có hai cách viết cạnh nhau: xác nhận đơn đi qua interface, các thao tác khác gọi thẳng

@@ -225,7 +225,7 @@ Nhận định của người viết sách:
 | Luật dùng chung dễ bị chép | "Chỉ đơn nháp mới sửa được dòng" (R2) cần ở cả lát thêm dòng lẫn lát bỏ dòng |
 
 Cách chữa luật bị chép là giữ model chung, như thư mục `model/` ở trên. [Chương 33](33-ddd-co-dang-khong.md) đã thấy R2 bị viết hai lần
-ngay ở bản chia lớp không DDD, nên cái mất này không riêng của Vertical Slice.
+ngay ở bản Clean không DDD, nơi mỗi use case một class, nên cái mất này không riêng của Vertical Slice.
 
 ### Khi nào cần
 
@@ -375,6 +375,10 @@ if (result instanceof ChargeResult.Declined) {
 confirmOrder(orderNumber);                             // bước 3, commit ở bán hàng
 ```
 
+Đoạn này mới bù cho một kiểu hỏng là thẻ bị từ chối. `charge` ném lỗi, tức không biết đã thu chưa, thì không được bù ngay: phải
+gọi lại cổng với cùng key cho ra kết quả. Còn `confirmOrder` hỏng sau khi đã thu thì hoặc làm lại bước 3, hoặc bù cả hai: hoàn
+tiền rồi mới nhả hàng.
+
 `reserve` ở đây nhận thêm mã đơn, khác repo, để kho nhận ra lời gọi lặp. Đoạn trên chỉ cho thấy thứ tự. Saga thật phải **ghi lại đang ở bước nào**, để ứng dụng tắt giữa chừng rồi bật lại còn đi tiếp
 hoặc bù.
 
@@ -427,8 +431,8 @@ Fowler, trong [bài năm 2017](https://martinfowler.com/articles/201701-event-dr
 |------|-----------------|-----------------|
 | *Event Notification* | Chỉ báo "có chuyện", thường kèm mã | Luồng việc không hiện ra trong code |
 | *Event-Carried State Transfer* | Đủ dữ liệu để bên nghe khỏi hỏi lại | Dữ liệu bị chép ở nhiều nơi |
-| *Event Sourcing* | Sự kiện là dữ liệu gốc (mục 8) | Khó tính lại từ sự kiện khi có gọi ra ngoài |
-| *CQRS* | Ông xếp chung dù không nhất thiết dùng sự kiện (mục 7) | Thêm độ phức tạp của hai model |
+| *Event Sourcing* | Sự kiện là dữ liệu gốc (mục 8) | Khó *phát lại*, tức chạy lại chuỗi sự kiện để dựng lại dữ liệu, khi trong đó có lời gọi ra ngoài |
+| *CQRS* | Ông xếp chung dù không nhất thiết dùng sự kiện (mục 7) | Thêm độ phức tạp của hai model, một để ghi, một để đọc |
 
 ### Hình
 

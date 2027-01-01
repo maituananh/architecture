@@ -181,7 +181,8 @@ Nghe người làm nghiệp vụ nói, để ý các chữ **luôn**, **không b
 > "Nếu điều này sai trong năm phút rồi mới được sửa, có sao không?"
 
 "Có, khách bị trừ tiền hai lần" thì luật đó phải giữ ngay, trong cùng transaction. "Không, cuối ngày đối soát là được" thì có
-thể sửa sau, và không đáng khoá cả hệ thống để giữ. Vernon dùng chữ invariant cho loại đầu: phải nhất quán ngay.
+thể sửa sau, và không đáng khoá cả hệ thống để giữ. Vernon dùng chữ invariant cho loại đầu: phải nhất quán ngay, tức
+dữ liệu khớp với luật ngay khi thao tác xong.
 
 **Invariant giả** là quan hệ trong dữ liệu bị tưởng là luật. "Một sản phẩm *có* nhiều đơn" đúng là sự thật, nhưng không có gì
 để giữ: không có thao tác nào làm nó sai. Coi nó là luật thì dễ dẫn tới một class `Product` ôm danh sách đơn, mỗi đơn mới phải

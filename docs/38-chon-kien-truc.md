@@ -53,7 +53,8 @@ Câu trả lời mặc định là **còn**. Chỉ đi tiếp khi thấy vài d�
 - ngoài web còn cách gọi vào khác;
 - sống nhiều năm, nhiều nhóm cùng sửa một service.
 
-Đây là kinh nghiệm, không phải luật, và không có con số nào là ranh giới.
+Đây là kinh nghiệm, không phải luật, và không có con số nào là ranh giới. "Không còn đủ" cũng không có nghĩa là phải bỏ
+N-Layer. Nó chỉ có nghĩa là nên hỏi tiếp hai câu sau, và câu trả lời có thể làm ngay trong N-Layer.
 
 Dấu hiệu "phải nhớ gọi" trông như thế này. Trong bản `n-layer`, luật "chỉ đơn nháp mới sửa được" là một method riêng:
 
@@ -70,7 +71,8 @@ Dấu hiệu "phải nhớ gọi" trông như thế này. Trong bản `n-layer`,
 
 Hiện `addLine` và `removeLine` gọi nó, tức mới hai chỗ. Method thứ ba sửa dòng mà quên gọi thì không có gì báo. Chương 3 lấy
 mốc ba method để nghĩ tới cách khác; [chương 33](33-ddd-co-dang-khong.md#6-khi-nào-không-đáng) nói quy tắc chưa tới hai use
-case phải nhớ thì không cần model dày. Hai chỗ nằm giữa hai mốc: chưa gấp, nhưng đừng đợi tới chỗ thứ tư.
+case phải nhớ thì không cần model dày. Hai mốc đó không mâu thuẫn: hai chỗ gọi là đã qua mốc "chưa cần" mà chưa tới mốc "nên
+làm". Chưa gấp, nhưng đừng đợi tới chỗ thứ tư.
 
 ### Câu 2: đau vì công nghệ bên ngoài không?
 
@@ -190,7 +192,7 @@ DDD**: quy tắc ít. Một đơn gửi đến hai lần thì chặn bằng kho�
 | "Cho code sạch" | "Sạch" không phải một chuyện hỏng, nên không biết khi nào đã đủ | Việc nào đang khó làm, khó thử? |
 | "Cho đồng bộ cả dự án" | Phần đơn giản thêm file mà không thêm quy tắc nào được giữ | Phần này có quy tắc gì? |
 | "Tách microservices cho khỏi rối" | Rối trong một ứng dụng, tách ra thành rối qua mạng | Vẽ được ranh giới trong một ứng dụng chưa? |
-| "DDD để thêm tính năng nhanh hơn" | Thêm một luật thì số file không giảm. Thêm chức năng dùng lại luật cũ thì có đỡ vài file, nhưng chỉ ở hai trong ba bản ([chương 33](33-ddd-co-dang-khong.md#3-mười-hai-lượt-thử)) | Quy tắc nào đang bị quên? |
+| "DDD để thêm tính năng nhanh hơn" | Thêm một luật thì số file không giảm. Thêm chức năng dùng lại luật cũ thì có đỡ vài file, nhưng chỉ ở Clean và Hexagonal, không ở Onion ([chương 33](33-ddd-co-dang-khong.md#3-mười-hai-lượt-thử)) | Quy tắc nào đang bị quên? |
 | "Để ghi vào hồ sơ xin việc" | Người trả giá là người bảo trì sau bạn | Ai sẽ đọc code này? |
 
 <!-- sang trang -->
