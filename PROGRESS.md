@@ -17,14 +17,13 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B46 (đọc thử từ đầu đến cuối, đóng sách), còn ba việc ở dưới. B08 đến B45 (chương 6 đến 39, code bài phòng khám, bốn
+**Đang làm:** B46 (đọc thử từ đầu đến cuối, đóng sách), còn hai việc ở dưới. B08 đến B45 (chương 6 đến 39, code bài phòng khám, bốn
 thử nghiệm, template, cải tạo `n-layer`, phụ lục, ma trận yêu cầu) đã xong, chờ duyệt. Chỗ yêu cầu 8 làm khác ghi ở
 [ma trận yêu cầu](plans/ebook/ma-tran-yeu-cau.md). B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026.
 Người dùng đã chốt tên sách, tên tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
-Các nhánh `exp/*` và tag `exp-base` chỉ có ở máy này; chương 39 mục 3 cần nhánh `exp/refactor/n-layer` được đẩy lên.
-Link tới code trong sách trỏ lên nhánh `main` trên GitHub, nên chỉ mở được đủ sau khi push.
+Ngày 01/01/2027 người dùng yêu cầu push: `main`, các tag và các nhánh `exp/*` lên GitHub.
 
-**Bước tiếp theo:** người dùng đọc bản cuối và mở EPUB trên trình đọc thật. Duyệt xong thì gắn tag `book-1.0` (B46.6).
+**Bước tiếp theo:** người dùng đọc bản cuối, mở EPUB trên trình đọc thật, rồi duyệt. Tag `book-1.0` đã gắn (B46.6).
 B46.2 còn thiếu một lượt đọc liền cả sách để soát giọng văn. Chi tiết ở
 [file phase](plans/ebook/B46-doc-thu-va-phat-hanh.md).
 

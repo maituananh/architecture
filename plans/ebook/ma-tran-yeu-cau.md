@@ -14,7 +14,7 @@ Rà ngày 01/01/2027, theo từng ý trong `prompt.md`. "Một phần" nghĩa l�
 | 6 Thư viện, lõi chỉ dùng JDK | Đạt | `gradle/libs.versions.toml`, mục 6 của bốn chương, `verifyCoreIsPure` | |
 | 7 CRUD, use case, lỗi | Đạt | Chương 31 (thêm sửa xoá, đường đọc tắt, lỗi, đồng thời), chương 23 mục 3 (D15), chương 26, 28, 30 mục 3-4 | |
 | 8 Case DDD | Một phần | Bảng "Từ case DDD tới mục sách" trong concept-map, D1-D28; `--check` kiểm đủ mã; cách khác đã cân nhắc được bàn ở từng mục (D1 ở chương 12 mục 3) | Xem dưới bảng |
-| 9 So sánh hai trục | Đạt trên máy này | Chương 26, 28, 30, 32, 33; `book/data/experiments.csv` tách code chính và test | 20 nhánh `exp/` chỉ có ở máy này, chưa push, nên người đọc chưa tự đếm lại được |
+| 9 So sánh hai trục | Đạt | Chương 26, 28, 30, 32, 33; `book/data/experiments.csv` tách code chính và test | Các nhánh `exp/` đã push ngày 01/01/2027, người đọc tự đếm lại được |
 | 10 Chất lượng code | Đạt | Comment đầu class ở mọi class mẫu; `check` của cả repo và của `template` qua; bảy lệnh chạy ở [README](../../README.md) đã chạy thử | `n-layer` không có test use case bằng fake, vì nó không có lớp use case |
 | 11 Dễ học | Đạt | `--check` kiểm khuôn chương; [thuật ngữ](../../docs/phu-luc-thuat-ngu.md), [đáp án](../../docs/phu-luc-dap-an.md), cây quyết định (chương 38 mục 1), danh sách soát (chương 39 mục 2), [template](../../template/README.md) | |
 

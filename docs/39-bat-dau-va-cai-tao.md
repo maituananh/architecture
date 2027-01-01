@@ -375,14 +375,14 @@ Và có một chỗ lộ ra chuyện chưa làm xong. `OrderResponse` đọc `ve
 | 3. Ba interface | 8 | +118, -19 | 81 |
 | 4. Test bằng bản giả | 1 | +117 | 83 |
 
-Ai có nhánh này thì xem lại được từng bước, kể cả phần dựng của hai file test mà các đoạn trên đã lược:
+Xem lại được từng bước, kể cả phần dựng của hai file test mà các đoạn trên đã lược:
 
 <!-- minh hoạ -->
 ```bash
-git log -p --reverse exp-base..exp/refactor/n-layer
+git log -p --reverse exp-base..origin/exp/refactor/n-layer
 ```
 
-Nhánh và tag đó hiện ở máy của tác giả; repo công khai chỉ có chúng nếu được đẩy lên.
+Nhánh và tag đó có sẵn khi bạn clone repo. `origin/` là tên Git đặt cho nhánh lấy từ repo công khai về.
 
 ## 4. Bao giờ thì dừng
 

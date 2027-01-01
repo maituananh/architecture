@@ -12,10 +12,10 @@
   Đã làm một phần. Còn thiếu: một người đọc liền cả sách để soát giọng văn.
 - [ ] **B46.3 Xem từng trang PDF:** code bị cắt, bảng tràn lề, hình quá to, trang gần trống. Mở EPUB trên một trình
   đọc thật.
-  Đã làm phần PDF. Còn thiếu: mở EPUB trên trình đọc thật (máy này không có).
+  Đã làm phần PDF; EPUB qua EPUBCheck. Còn thiếu: mở EPUB trên trình đọc thật (máy này không có).
 - [x] **B46.4 `README.md` của repo:** giới thiệu, máy cần gì, lệnh chạy từng project, cách dựng sách.
 - [x] **B46.5 Clone sạch** ra thư mục tạm: `./gradlew check` pass, `python3 book/build.py` ra đủ ba file.
-- [ ] **B46.6 Tag** `book-1.0` ở máy. Đưa sách lên GitHub Release chỉ khi bạn yêu cầu.
+- [x] **B46.6 Tag** `book-1.0` ở máy. Đưa sách lên GitHub Release chỉ khi bạn yêu cầu.
 
 ## Xong khi
 - Bạn đã đọc và duyệt bản cuối.
@@ -35,5 +35,13 @@
 | B46.5: clone sạch, `./gradlew check --no-build-cache` và `check` của `template/` | Qua; 889 và 15 test, 0 đỏ, 0 bỏ qua |
 | B46.5: clone sạch, `python3 book/build.py` | Ra đủ PDF, EPUB, HTML |
 
-Một chỗ người đọc thử nêu mà chưa sửa hết: chương 39 mục 3 còn dựa vào nhánh `exp/refactor/n-layer` chưa push.
+Lượt chạy cuối, sau khi thêm test R3, đổi bìa và sửa các chương liên quan:
+
+| Việc kiểm | Kết quả |
+|-----------|---------|
+| Clone sạch, `./gradlew check --no-build-cache` và `check` của `template/` | Qua; 892 và 15 test, 0 đỏ, 0 bỏ qua |
+| `python3 book/build.py --check`, test của script dựng sách | Sạch; 137 test qua |
+| Dựng sách | PDF 689 trang, EPUB, HTML. Bìa tiếng Anh, ruột sách tiếng Việt |
+| EPUBCheck 5.4.0 | 0 lỗi, 0 cảnh báo |
+| Link nội bộ của HTML (4884) và EPUB (4885), toạ độ chữ trong PDF | Không link hỏng, không chữ tràn lề |
 
