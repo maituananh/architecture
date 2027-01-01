@@ -1,4 +1,4 @@
-# Chương 27: Hexagonal Architecture (Ports và Adapters)
+# Chương 28: Hexagonal Architecture (Ports và Adapters)
 
 ## Mục tiêu
 
@@ -9,7 +9,7 @@
 - chỉ ra Hexagonal bỏ bớt gì so với Clean, và không nói gì về bên trong lõi.
 
 Đây là kiến trúc thứ hai. Bản đọc là [hexagonal/without-ddd/](../hexagonal/without-ddd/): cùng cửa hàng, cùng API, cùng 67
-contract test. Chương theo đúng 12 mục của [chương 3](03-n-layer.md) và [chương 25](25-clean.md).
+contract test. Chương theo đúng 12 mục của [chương 3](03-n-layer.md) và [chương 26](26-clean.md).
 
 ## 1. Vì sao nó ra đời
 
@@ -282,7 +282,7 @@ public ConfirmOrderResult confirm(ConfirmOrderCommand command) {
 ```
 
 So với interactor của Clean, chỗ này ngắn hơn: không có "việc để làm sau". Bảy bước bên trong `confirmInTransaction` đi y như
-[chương 25](25-clean.md#8-đọc-code-từng-bước); khác ở tên biến, tên interface và câu trả về:
+[chương 26](26-clean.md#8-đọc-code-từng-bước); khác ở tên biến, tên interface và câu trả về:
 
 <!-- trích: hexagonal/without-ddd/application/src/main/java/com/example/shop/application/service/ConfirmOrderService.java -->
 ```java
@@ -448,7 +448,7 @@ Trong `ConfirmOrderService`, nhánh `Approved`, xoá `orders.save(order);`.
 73 tests completed, 14 failed
 ```
 
-22 test đỏ, đúng con số của [bản Clean](25-clean.md#thử-4-bỏ-lệnh-lưu-đơn), và cùng lý do: port ra trả bản chép, không ai lưu
+22 test đỏ, đúng con số của [bản Clean](26-clean.md#thử-4-bỏ-lệnh-lưu-đơn), và cùng lý do: port ra trả bản chép, không ai lưu
 hộ.
 
 ## 10. Ưu điểm
@@ -465,7 +465,7 @@ Con số đổi JPA lấy từ thử nghiệm làm thật trên nhánh riêng, s
 [book/data/experiments.csv](../book/data/experiments.csv).
 
 Một chỗ **không** hơn, dù hay được quảng cáo. Thêm kênh dòng lệnh thì bản này không sửa file lõi nào, chỉ thêm module
-`adapter-in-cli`; nhưng `n-layer` cũng không sửa file lõi nào, như [chương 25](25-clean.md#10-ưu-điểm) đã đo. Cùng thử nghiệm
+`adapter-in-cli`; nhưng `n-layer` cũng không sửa file lõi nào, như [chương 26](26-clean.md#10-ưu-điểm) đã đo. Cùng thử nghiệm
 đó cho thấy email sai và địa chỉ rỗng vẫn lọt ở bản này, vì hai phép kiểm ấy chỉ nằm ở lớp web.
 
 ## 11. Nhược điểm
@@ -488,7 +488,7 @@ có lớp, không có chỗ quy định cho quy tắc nghiệp vụ.
 
 Đó là tự do: một lõi nhỏ thì `domain` và `application` không cần chia thêm gì. Đó cũng là chỗ lúng túng. Ở bản này, `service/` là 13 class nằm phẳng cạnh
 nhau, `Order` chỉ chứa dữ liệu, và trong các service có 11 lời gọi `getStatus()`, 5 lời gọi `setStatus(...)`. Chỗ đau 3 của
-[chương 3](03-n-layer.md#chỗ-đau-3-một-quy-tắc-nằm-rải-ở-nhiều-method) còn nguyên. Chương 28 xem DDD trả lời câu "bên trong
+[chương 3](03-n-layer.md#chỗ-đau-3-một-quy-tắc-nằm-rải-ở-nhiều-method) còn nguyên. Chương 29 xem DDD trả lời câu "bên trong
 chia thế nào" ra sao.
 
 ## 12. Khi nào dùng, khi nào không
@@ -539,11 +539,11 @@ Bài nào sửa code thì làm xong chạy `git restore hexagonal`, và xoá nh�
 4. So với bản Clean, bản này bỏ bớt gì?
 5. Hexagonal không trả lời câu hỏi nào mà bạn vẫn phải trả lời?
 
-Đáp án: [phụ lục đáp án, chương 27](phu-luc-dap-an.md#chương-27).
+Đáp án: [phụ lục đáp án, chương 28](phu-luc-dap-an.md#chương-28).
 
 ## Đọc thêm
 
 - Alistair Cockburn, [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/), 2005. Bản gốc, đáng đọc
   đoạn về hình lục giác và phía trái, phải.
 - [Bản ngắn về Hexagonal](khai-niem/5-hexagonal.md).
-- [Chương 28](28-hexagonal-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.
+- [Chương 29](29-hexagonal-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.

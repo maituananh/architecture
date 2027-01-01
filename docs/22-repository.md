@@ -68,7 +68,7 @@ mọi method khác của `JpaRepository`.
 
 **Sau,** lõi tự viết interface chỉ gồm thứ nó cần. Bản Onion gọi nó đúng tên:
 
-Module chứa nó tên là `domain-service`. Đó là tên một vòng của Onion (chương 29), không phải Domain Service ở chương 23.
+Module chứa nó tên là `domain-service`. Đó là tên một vòng của Onion (chương 30), không phải Domain Service ở chương 23.
 
 <!-- trích: onion/with-ddd/domain-service/src/main/java/com/example/shop/ordering/domainservice/OrderRepository.java -->
 ```java
@@ -142,7 +142,7 @@ xoá đơn: cửa hàng không xoá đơn, huỷ là một trạng thái.
 
 Tên method nên nói điều nghiệp vụ cần. `findByNumberForUpdate` nghe giống SQL (`FOR UPDATE`), nhưng điều cửa hàng cần là
 "người sửa sau phải chờ", và đó là lời hứa của method. Interface thuộc về **bên cần nó**,
-tức là lõi (chương 4). Lõi cụ thể là vòng nào thì ba kiến trúc trả lời khác nhau; chương 26, 28 và 30 bàn.
+tức là lõi (chương 4). Lõi cụ thể là vòng nào thì ba kiến trúc trả lời khác nhau; chương 27, 29 và 31 bàn.
 
 ## 3. Model không biết mình được lưu thế nào
 <!-- khái niệm: Persistence Ignorance -->

@@ -1,8 +1,8 @@
-# B24. Chương 24 Thực hành phòng khám
+# B24. Chương 25 Thực hành phòng khám
 
-- **Kết quả:** `docs/24-thuc-hanh-phong-kham.md`, bài giải trong phụ lục C.
+- **Kết quả:** `docs/25-thuc-hanh-phong-kham.md`, bài giải trong phụ lục C.
 - **Cần xong trước:** B22, B23.
-- **Đọc trước:** ebook.md chương 24; `exercises/clinic`; các mẫu trống ở chương 12, 13, 20.
+- **Đọc trước:** ebook.md chương 25; `exercises/clinic`; các mẫu trống ở chương 12, 13, 20.
 
 ## Việc
 

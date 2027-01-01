@@ -49,7 +49,7 @@ Mỗi nhánh chạy 70 contract test (67 cũ và T1-T3). T2, T3 đã thấy đ�
 nhánh thử nghiệm, tôi hạ đơn giá trong dữ liệu của các test đó xuống 1.000đ, giữ nguyên điều chúng khẳng định. `main` không
 đổi. Người dùng chưa duyệt cách xử lý này.
 
-**Điều chương 36 (so sánh) phải nói kèm:**
+**Điều chương 37 (so sánh) phải nói kèm:**
 
 - Với một luật mới trên một đường đi đã có, DDD **không** giảm số file hay số chỗ phải nhớ.
 - Khác biệt thấy được ở đây chỉ là test: luật trong aggregate thử bằng `Order` trần, luật trong use case cần fake. Thử nghiệm

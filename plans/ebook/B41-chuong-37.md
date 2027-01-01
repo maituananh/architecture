@@ -1,8 +1,8 @@
-# B41. Chương 37 Bản đồ các kiến trúc khác
+# B41. Chương 38 Bản đồ các kiến trúc khác
 
-- **Kết quả:** `docs/37-cac-kien-truc-khac.md`: bảy kiến trúc, không có code trong repo.
+- **Kết quả:** `docs/38-cac-kien-truc-khac.md`: bảy kiến trúc, không có code trong repo.
 - **Cần xong trước:** B40.
-- **Đọc trước:** ebook.md chương 37; `docs/khai-niem/7-mo-rong.md`.
+- **Đọc trước:** ebook.md chương 38; `docs/khai-niem/7-mo-rong.md`.
 - **Nguồn:** với mỗi kiến trúc, đọc bài của người đặt tên hoặc mô tả nó kỹ nhất, ghi vào ebook.md mục 8 trước khi
   viết.
 
@@ -33,5 +33,5 @@ quan hệ với bốn kiến trúc đã học.
 Chương này viết theo tài liệu, không có thử nghiệm trong repo.
 
 Người đọc thử nêu 2 chỗ nặng, 6 chỗ vừa và nhiều chỗ nhẹ; đã sửa. Hai chỗ nặng ở đoạn Outbox: dẫn tới "đoạn SQL minh hoạ"
-không có ở chương 35, và nói lỗ mất tin chỉ có khi bên nghe là ứng dụng khác, trong khi repo đang có nó. Chưa cho đọc lại lần
+không có ở chương 36, và nói lỗ mất tin chỉ có khi bên nghe là ứng dụng khác, trong khi repo đang có nó. Chưa cho đọc lại lần
 hai.

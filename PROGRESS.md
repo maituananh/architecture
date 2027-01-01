@@ -17,7 +17,7 @@
 **Ebook:** phần sách và thử nghiệm còn lại của các phase trên, cùng Phase 5 và 10, đã chuyển sang 46 phase nhỏ B01-B46.
 Tiến độ từng phase ở [bảng theo dõi](plans/ebook/README.md), không chép lại ở đây.
 
-**Đang làm:** B46 (đọc thử từ đầu đến cuối, đóng sách), còn hai việc ở dưới. B08 đến B45 (chương 6 đến 39, code bài phòng khám, bốn
+**Đang làm:** B46 (đọc thử từ đầu đến cuối, đóng sách), còn hai việc ở dưới. B08 đến B45 (chương 6 đến 40, code bài phòng khám, bốn
 thử nghiệm, template, cải tạo `n-layer`, phụ lục, ma trận yêu cầu) đã xong, chờ duyệt. Chỗ yêu cầu 8 làm khác ghi ở
 [ma trận yêu cầu](plans/ebook/ma-tran-yeu-cau.md). B01 đến B05 đã duyệt ngày 30/12/2026, B06 và B07 ngày 31/12/2026.
 Người dùng đã chốt tên sách, tên tác giả, và repo công khai. Code bốn project `onion/*` và `clean/*` cũng đang chờ xem.
@@ -40,7 +40,7 @@ Lỗ thu tiền hai lần ở ba bản `with-ddd` (xoá `order.ensureCanBeConfir
 xoá `order.ensureEditable()` thì test vẫn xanh, chỉ sai mã lỗi; chưa sửa.
 
 Ở `hexagonal/without-ddd`, `OrderController` tiêm thẳng được `OrderRepository` mà cả build vẫn xanh. `clean` có luật
-`controllers_do_not_call_gateways`, `hexagonal` không có luật tương ứng. Chưa thêm; chương 27 nói rõ chỗ này.
+`controllers_do_not_call_gateways`, `hexagonal` không có luật tương ứng. Chưa thêm; chương 28 nói rõ chỗ này.
 
 Một lỗi lộ ra khi viết chương 23, mới chạy thật trên `onion/with-ddd`, chưa sửa code: gọi thẳng service tạo sản phẩm với giá 0,
 tên quá 200 ký tự hay SKU quá 32 ký tự thì bị báo "SKU đã được dùng", vì repository coi mọi lỗi ràng buộc là trùng khoá.
@@ -53,14 +53,14 @@ Hai chỗ lộ ra khi thử thêm kênh dòng lệnh (B26, trên nhánh `exp/cli
 
 Ở B27, luật mới (trần 100.000.000đ) đụng contract test O10 và test R4. Trên nhánh thử nghiệm đã hạ đơn giá trong dữ liệu các test đó; `main` không đổi.
 
-Khuyến mãi (`hexagonal/with-ddd`), chạy thật khi viết chương 34, chưa sửa code hay thêm test:
+Khuyến mãi (`hexagonal/with-ddd`), chạy thật khi viết chương 35, chưa sửa code hay thêm test:
 
 - Xoá `discounts.reprice(order)` ở use case bỏ dòng mà `check` vẫn xanh.
 - Bỏ câu `if` "giảm không quá tiền hàng" trong `Order.applyDiscount` mà `check` vẫn xanh.
 - Gỡ một chương trình thì đơn nháp đang mang mã đó không sửa dòng được nữa (400), nhưng vẫn xác nhận được với mức giảm cũ.
 - Test `D25` không phân biệt "một mặt hàng từ 3 món" với "tổng số món từ 3".
 
-Sự kiện (`hexagonal/with-ddd`), chạy thật khi viết chương 35, chưa sửa code hay thêm test:
+Sự kiện (`hexagonal/with-ddd`), chạy thật khi viết chương 36, chưa sửa code hay thêm test:
 
 - Đổi listener email sang `BEFORE_COMMIT` mà `check` vẫn xanh; commit hỏng thì email vẫn đi. Đề xuất: thêm test dựng một lần
   commit hỏng.

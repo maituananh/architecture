@@ -1,8 +1,8 @@
-# B42. Chương 38 Chọn kiến trúc nào
+# B42. Chương 39 Chọn kiến trúc nào
 
-- **Kết quả:** `docs/38-chon-kien-truc.md`.
+- **Kết quả:** `docs/39-chon-kien-truc.md`.
 - **Cần xong trước:** B41.
-- **Đọc trước:** ebook.md chương 38; bảng ưu nhược điểm ở chương 3, 25, 27, 29, 33, 37.
+- **Đọc trước:** ebook.md chương 39; bảng ưu nhược điểm ở chương 3, 26, 28, 30, 34, 38.
 
 ## Việc
 
@@ -27,9 +27,9 @@
 | Link trong bản dựng | HTML 4694, EPUB 4695, hỏng 0 |
 | Trang PDF của chương | Trang 495-502; bảng tổng hợp nằm trọn trang 501 |
 | Trích `requireEditable` | Khớp code `n-layer` |
-| Số đo trong chương | Đối chiếu lại với chương 25, 32, 33 |
+| Số đo trong chương | Đối chiếu lại với chương 26, 33, 34 |
 
 Người đọc thử nêu 4 lỗi nặng, 5 lỗi vừa, 9 ý nhẹ và vài chỗ ở từng dự án giả định. Đã sửa: cây quyết định để ai cũng đi qua
 câu 3 (trước đó người ở lại N-Layer không bao giờ tới được ngôn ngữ chung hay bounded context, và dự án tích hợp ra sai kết
-quả); ba câu nói trái với số đo ở chương 32, 33; cột "Mất" của N-Layer; điều kiện bị rơi khi tóm tắt chương 37; đáp án.
+quả); ba câu nói trái với số đo ở chương 33, 34; cột "Mất" của N-Layer; điều kiện bị rơi khi tóm tắt chương 38; đáp án.
 Chưa cho đọc lại lần hai.

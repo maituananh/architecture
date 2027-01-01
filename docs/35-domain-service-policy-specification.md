@@ -1,4 +1,4 @@
-# Chương 34: Quy tắc không thuộc riêng ai
+# Chương 35: Quy tắc không thuộc riêng ai
 
 ## Mục tiêu
 
@@ -92,7 +92,7 @@ Bản tóm tắt của Evans gọi nó là một interface đứng riêng. Ở �
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | Application Service ([chương 23](23-application-service.md)) | Application Service kể các bước: nạp đơn, gọi model, lưu. Nó không tự quyết được giảm bao nhiêu |
-| Vòng *Domain Services* của Onion ([chương 29](29-onion.md)) | Đó là tên một vòng, chứa interface lưu và lấy object, không chứa quy tắc nào ([chương 30, mục 5](30-onion-co-va-khong-ddd.md#5-vòng-domain-services-sau-khi-thêm-ddd)) |
+| Vòng *Domain Services* của Onion ([chương 30](30-onion.md)) | Đó là tên một vòng, chứa interface lưu và lấy object, không chứa quy tắc nào ([chương 31, mục 5](31-onion-co-va-khong-ddd.md#5-vòng-domain-services-sau-khi-thêm-ddd)) |
 | `@Service` của Spring | Chỉ bảo Spring tạo object. `DiscountService` không có annotation này; `UseCaseConfiguration` tự tạo nó |
 
 ### Trước và sau
@@ -562,7 +562,7 @@ Chỗ này repo còn hở hai điều.
 4. Câu `if` hết đủ từ lúc nào?
 5. Ở repo này, ai tính phần giảm và ai giữ luật "giảm không quá tiền hàng"?
 
-Đáp án: [phụ lục đáp án, chương 34](phu-luc-dap-an.md#chương-34).
+Đáp án: [phụ lục đáp án, chương 35](phu-luc-dap-an.md#chương-35).
 
 ## Đọc thêm
 
@@ -571,4 +571,4 @@ Chỗ này repo còn hở hai điều.
   nói khi nào không nên dùng.
 - [ddd-by-examples/library](https://github.com/ddd-by-examples/library): class `PlacingOnHoldPolicy`, một danh sách policy quyết
   ai được giữ chỗ sách nào. Mỗi cái trả lời cho phép hay từ chối **kèm lý do**, thứ mà `isSatisfiedBy` ở đây không làm được.
-- [Chương 35](35-su-kien-va-dung-tre.md): sự kiện và đúng trễ.
+- [Chương 36](36-su-kien-va-dung-tre.md): sự kiện và đúng trễ.

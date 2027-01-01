@@ -1,4 +1,4 @@
-# Chương 31: Những việc ngày nào cũng làm
+# Chương 32: Những việc ngày nào cũng làm
 
 ## Mục tiêu
 
@@ -319,9 +319,9 @@ Bài nào sửa code thì làm xong chạy `git restore` cho thư mục đó và
 4. Lõi không biết JPA thì đòi khoá bằng cách nào, và ai kiểm rằng lời đó được giữ?
 5. Vì sao `isNew()` trả `false` mà 67 contract test vẫn xanh?
 
-Đáp án: [phụ lục đáp án, chương 31](phu-luc-dap-an.md#chương-31).
+Đáp án: [phụ lục đáp án, chương 32](phu-luc-dap-an.md#chương-32).
 
 ## Đọc thêm
 
 - [ADR 003](adr/003-dinh-dang-loi.md): định dạng lỗi. [ADR 006](adr/006-khoa-va-idempotency.md): khoá và Idempotency-Key.
-- [Chương 32](32-so-sanh-ba-kien-truc.md): đặt ba kiến trúc và `n-layer` cạnh nhau, có số đo.
+- [Chương 33](33-so-sanh-ba-kien-truc.md): đặt ba kiến trúc và `n-layer` cạnh nhau, có số đo.

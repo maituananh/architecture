@@ -2,7 +2,7 @@
 
 - **Kết quả:** module `exercises/clinic`, Java thuần, chạy bằng `./gradlew :exercises:clinic:check`.
 - **Cần xong trước:** B20 (đã chốt cách vẽ ranh giới).
-- **Đọc trước:** ebook.md chương 24; `.claude/rules/java-code.md`, `core-modules.md`.
+- **Đọc trước:** ebook.md chương 25; `.claude/rules/java-code.md`, `core-modules.md`.
 - **Không làm:** Spring, database, API. Không dùng lại class nào của bảy project.
 
 ## Bài toán

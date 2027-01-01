@@ -12,7 +12,7 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - `PLAN.md`: quyết định đã chốt. Đọc đúng mục cần: 3 nghiệp vụ, 4 API, 5 transaction và khoá,
   6 contract test, 7 cấu trúc và tên class, 8 khái niệm, 9 case DDD.
 - `plans/phase-NN-*.md`: việc phải làm của từng phase code (đã xong phần code).
-- `plans/ebook/README.md`: bảng theo dõi phase viết sách B01-B46, quy trình viết một chương.
+- `plans/ebook/README.md`: bảng theo dõi phase viết sách B01-B47, quy trình viết một chương.
 - `plans/ebook.md`: nội dung từng chương của sách. Đọc đúng chương đang viết.
 
 ## Quy tắc luôn áp dụng

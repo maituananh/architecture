@@ -36,8 +36,8 @@ flowchart TD
     V --> A["<b>Aggregate</b> (19)"]
     U["<b>Ngôn ngữ chung</b> (12)"] --> B["<b>Bounded Context</b> (13)"]
     B --> X["<b>Context Map</b> (14)"]
-    C --> K(["<b>Clean, Hexagonal, Onion</b><br/>chưa dùng DDD (25, 27, 29)"])
-    A --> E(["<b>Thêm DDD vào</b><br/>(26, 28, 30)"])
+    C --> K(["<b>Clean, Hexagonal, Onion</b><br/>chưa dùng DDD (26, 28, 30)"])
+    A --> E(["<b>Thêm DDD vào</b><br/>(27, 29, 31)"])
     X --> E
     K --> E
     classDef nay fill:#fff3d6,stroke:#b8860b
@@ -126,17 +126,17 @@ lạ. Muốn đọc dài hơn về một từ thì xem [bảng tra cứu](khai-n
 
 | Từ | Một câu | Chương |
 |----|---------|--------|
-| Interactor, Input Boundary, Output Boundary | Tên riêng của Clean cho use case, cửa vào, cửa trả kết quả | 25 |
-| Driving, driven | Tên riêng của Hexagonal cho phía gọi vào và phía được gọi | 27 |
-| Vòng Domain Services | Tên riêng của Onion cho vòng ngay ngoài model | 29 |
-| Domain Service | Quy tắc cần nhiều object nên không object nào giữ một mình | 34 |
-| Policy, Specification | Quy tắc thay được; điều kiện ghép được | 34 |
-| Domain Event | Một chuyện đã xảy ra trong nghiệp vụ, như "đơn đã xác nhận" | 35 |
-| Integration Event | Bản tin công khai của một vùng gửi cho vùng khác | 35 |
-| Eventual Consistency | Bây giờ có thể lệch, nhưng lát nữa sẽ khớp | 35 |
-| Anticorruption Layer | Lớp phiên dịch, không cho từ ngữ của hệ thống ngoài lọt vào | 36 |
-| Read Model | Dữ liệu sắp sẵn để đọc, tách khỏi model để ghi | 36 |
-| Modular Monolith, Vertical Slice, Microservices, Microkernel | Những cách khác để chia một hệ thống thành phần | 37 |
+| Interactor, Input Boundary, Output Boundary | Tên riêng của Clean cho use case, cửa vào, cửa trả kết quả | 26 |
+| Driving, driven | Tên riêng của Hexagonal cho phía gọi vào và phía được gọi | 28 |
+| Vòng Domain Services | Tên riêng của Onion cho vòng ngay ngoài model | 30 |
+| Domain Service | Quy tắc cần nhiều object nên không object nào giữ một mình | 35 |
+| Policy, Specification | Quy tắc thay được; điều kiện ghép được | 35 |
+| Domain Event | Một chuyện đã xảy ra trong nghiệp vụ, như "đơn đã xác nhận" | 36 |
+| Integration Event | Bản tin công khai của một vùng gửi cho vùng khác | 36 |
+| Eventual Consistency | Bây giờ có thể lệch, nhưng lát nữa sẽ khớp | 36 |
+| Anticorruption Layer | Lớp phiên dịch, không cho từ ngữ của hệ thống ngoài lọt vào | 37 |
+| Read Model | Dữ liệu sắp sẵn để đọc, tách khỏi model để ghi | 37 |
+| Modular Monolith, Vertical Slice, Microservices, Microkernel | Những cách khác để chia một hệ thống thành phần | 38 |
 | Event-Driven, CQRS, Event Sourcing, Saga, Outbox | Những cách khác để lưu dữ liệu và báo tin cho nhau | 35 (Outbox), 37 |
 
 Bây giờ tới việc đầu tiên.
@@ -393,8 +393,8 @@ public OrderService(
 ```
 
 Sau là cách của bản `clean/without-ddd`: mỗi thao tác một class. Đây là class chỉ lo thêm món. Đuôi `Interactor` là cách đặt
-tên của Clean, chương 25 mới học; giờ cứ coi nó là "class lo đúng một việc". (Bản này cố ý chưa làm đủ như Clean gốc: quy
-tắc vẫn nằm ngoài entity. Chương 25 nói rõ.)
+tên của Clean, chương 26 mới học; giờ cứ coi nó là "class lo đúng một việc". (Bản này cố ý chưa làm đủ như Clean gốc: quy
+tắc vẫn nằm ngoài entity. Chương 26 nói rõ.)
 
 <!-- trích: clean/without-ddd/use-cases/src/main/java/com/example/shop/usecases/interactor/AddOrderLineInteractor.java -->
 ```java

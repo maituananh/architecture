@@ -1,8 +1,8 @@
-# B35. Chương 31 Những việc ngày nào cũng làm
+# B35. Chương 32 Những việc ngày nào cũng làm
 
-- **Kết quả:** `docs/31-viec-hang-ngay.md`: CRUD, đọc danh sách, lỗi, khoá, mỗi việc đặt cạnh nhau ở ba kiến trúc.
+- **Kết quả:** `docs/32-viec-hang-ngay.md`: CRUD, đọc danh sách, lỗi, khoá, mỗi việc đặt cạnh nhau ở ba kiến trúc.
 - **Cần xong trước:** B34.
-- **Đọc trước:** ebook.md chương 31; ADR 003, 006; `OrderSummaryQuery` (Hexagonal, Onion), `OrderSummaryGateway`
+- **Đọc trước:** ebook.md chương 32; ADR 003, 006; `OrderSummaryQuery` (Hexagonal, Onion), `OrderSummaryGateway`
   (Clean); `ApiExceptionHandler` của ba bản; các class lưu đơn của ba bản.
 
 ## Việc

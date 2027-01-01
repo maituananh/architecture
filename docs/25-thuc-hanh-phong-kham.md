@@ -1,4 +1,4 @@
-# Chương 24: Thực hành, đặt lịch phòng khám
+# Chương 25: Thực hành, đặt lịch phòng khám
 
 ## Mục tiêu
 
@@ -197,7 +197,7 @@ Làm tiếp trên lời giải của bạn.
 4. `DoctorSchedule` của bài giải là lịch một ngày của một bác sĩ. Luật nào một object như vậy không tự giữ được?
 5. Test dựng hai bản của một lịch dạy điều gì?
 
-Đáp án: [phụ lục đáp án, chương 24](phu-luc-dap-an.md#chương-24).
+Đáp án: [phụ lục đáp án, chương 25](phu-luc-dap-an.md#chương-25).
 
 ## Đọc thêm
 

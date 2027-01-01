@@ -7,7 +7,7 @@
 ## Việc
 
 - [x] **B05.1 Bổ sung cho đủ khuôn:** vì sao nó ra đời, một hình, cây thư mục, bảng class, bảng thư viện.
-- [x] **B05.2 Sơ đồ luồng xác nhận đơn** (Mermaid `sequenceDiagram`). Đây là **sơ đồ mẫu**: chương 25, 27, 29 vẽ
+- [x] **B05.2 Sơ đồ luồng xác nhận đơn** (Mermaid `sequenceDiagram`). Đây là **sơ đồ mẫu**: chương 26, 28, 30 vẽ
   lại cùng các bước, cùng tên bước, chỉ đổi tên người tham gia.
 - [x] **B05.3 Bốn chỗ đau:** mỗi chỗ dẫn tới chương dạy khái niệm chữa nó, theo bảng trong ebook.md. Đoạn code gây
   đau ở đây chính là phần "trước" của các chương sau.

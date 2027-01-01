@@ -1,8 +1,8 @@
-# B31. Chương 27 Hexagonal, chưa dùng DDD
+# B31. Chương 28 Hexagonal, chưa dùng DDD
 
-- **Kết quả:** `docs/27-hexagonal.md` đủ khuôn 12 mục.
+- **Kết quả:** `docs/28-hexagonal.md` đủ khuôn 12 mục.
 - **Cần xong trước:** B30.
-- **Đọc trước:** ebook.md mục 3.2 và chương 27; `hexagonal/without-ddd/`; `docs/khai-niem/5-hexagonal.md`.
+- **Đọc trước:** ebook.md mục 3.2 và chương 28; `hexagonal/without-ddd/`; `docs/khai-niem/5-hexagonal.md`.
 - **Nguồn:** Alistair Cockburn, bài "Hexagonal Architecture" (2005).
 
 ## Việc

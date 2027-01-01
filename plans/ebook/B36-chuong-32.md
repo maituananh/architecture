@@ -1,8 +1,8 @@
-# B36. Chương 32 So sánh ba kiến trúc
+# B36. Chương 33 So sánh ba kiến trúc
 
-- **Kết quả:** `docs/32-so-sanh-ba-kien-truc.md`.
+- **Kết quả:** `docs/33-so-sanh-ba-kien-truc.md`.
 - **Cần xong trước:** B35.
-- **Đọc trước:** ebook.md chương 32; `book/data/experiments.csv`; bảng ưu nhược điểm ở chương 3, 25, 27, 29.
+- **Đọc trước:** ebook.md chương 33; `book/data/experiments.csv`; bảng ưu nhược điểm ở chương 3, 26, 28, 30.
 
 ## Việc
 
@@ -29,4 +29,4 @@
 | Hai thử nghiệm B25, B26 | Số lấy từ `book/data/experiments.csv`; lý do đối chiếu với diff các nhánh `exp/*` |
 
 Người đọc thử nêu 6 chỗ nặng, 11 chỗ vừa, 10 chỗ nhẹ; đã sửa, chủ yếu là những câu kết luận đi quá số đo. Các bảng ưu
-nhược điểm ở chương 3, 25, 27, 29 không phải sửa. Chưa cho đọc lại lần hai.
+nhược điểm ở chương 3, 26, 28, 30 không phải sửa. Chưa cho đọc lại lần hai.

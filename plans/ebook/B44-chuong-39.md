@@ -1,8 +1,8 @@
-# B44. Chương 39 Bắt đầu, hoặc cải tạo dự án cũ
+# B44. Chương 40 Bắt đầu, hoặc cải tạo dự án cũ
 
-- **Kết quả:** `docs/39-bat-dau-va-cai-tao.md`.
+- **Kết quả:** `docs/40-bat-dau-va-cai-tao.md`.
 - **Cần xong trước:** B42, B43.
-- **Đọc trước:** ebook.md chương 39; `template/`; `n-layer/`.
+- **Đọc trước:** ebook.md chương 40; `template/`; `n-layer/`.
 
 ## Việc
 

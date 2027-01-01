@@ -1,4 +1,4 @@
-# Chương 36: Ranh giới với bên ngoài
+# Chương 37: Ranh giới với bên ngoài
 
 ## Mục tiêu
 
@@ -294,7 +294,7 @@ Có ba cách lấy cùng một báo cáo. Repo chọn cách hai.
 |------|-----|
 | 1 | Chậm dần theo số đơn; repository phải mọc thêm method chỉ để xem |
 | 2 | Câu SQL biết bảng của cả hai vùng |
-| 3 | Cần sự kiện cho mọi thay đổi; một tin mất là số sai ([chương 35](35-su-kien-va-dung-tre.md)) |
+| 3 | Cần sự kiện cho mọi thay đổi; một tin mất là số sai ([chương 36](36-su-kien-va-dung-tre.md)) |
 
 Cách 3 ở repo này còn xa: mới có sự kiện "đã xác nhận" và "đã huỷ", chưa có xuất giao, đổi tên sản phẩm hay đổi tồn.
 
@@ -363,7 +363,7 @@ không kéo theo tiến trình kho. Cái giá thì thấy ngay trong code hiện
 
 | Đang làm | Sau khi tách |
 |----------|--------------|
-| Xác nhận đơn: giữ hàng rồi thu tiền; cổng không trả lời thì rollback nhả luôn chỗ giữ | Rollback bên bán hàng không nhả được gì ở kho: cần bước bù ([chương 35](35-su-kien-va-dung-tre.md)) |
+| Xác nhận đơn: giữ hàng rồi thu tiền; cổng không trả lời thì rollback nhả luôn chỗ giữ | Rollback bên bán hàng không nhả được gì ở kho: cần bước bù ([chương 36](36-su-kien-va-dung-tre.md)) |
 | Huỷ đơn: `release` rồi mới `refund`; hoàn hỏng thì rollback, kho vẫn giữ (R14) | Kho đã nhả mà đơn vẫn `CONFIRMED` |
 | Thêm dòng hỏi `getSellableProduct` | Kho sập thì không thêm được dòng |
 | Báo cáo `join` hai schema | Phải chọn cách 1 hoặc 3 |
@@ -428,10 +428,10 @@ danh mục ở [chương 13](13-bounded-context.md), và đó là tách package,
 4. Vì sao đổi tên một trạng thái mà compiler không báo gì cho báo cáo?
 5. Tách kho thành ứng dụng riêng thì interface `InventoryApi` giúp được gì, và phải đổi gì?
 
-Đáp án: [phụ lục đáp án, chương 36](phu-luc-dap-an.md#chương-36).
+Đáp án: [phụ lục đáp án, chương 37](phu-luc-dap-an.md#chương-37).
 
 ## Đọc thêm
 
 - Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Anticorruption Layer và Conformist.
 - [ADR 008](adr/008-ranh-gioi-context.md): ranh giới hai vùng của repo, và khi nào xem lại.
-- [Chương 37](37-cac-kien-truc-khac.md): bản đồ các kiến trúc khác.
+- [Chương 38](38-cac-kien-truc-khac.md): bản đồ các kiến trúc khác.

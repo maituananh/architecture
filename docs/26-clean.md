@@ -1,4 +1,4 @@
-# Chương 25: Clean Architecture
+# Chương 26: Clean Architecture
 
 ## Mục tiêu
 
@@ -70,7 +70,7 @@ Martin nói rõ bốn vòng chỉ là hình phác. Bạn có thể cần nhiều
 
 **Một chỗ bản trong sách làm khác bản gốc, có chủ ý.** Theo Martin, vòng Entities chứa **quy tắc nghiệp vụ** chung của cả
 doanh nghiệp. Bản `without-ddd` thì chưa: `Order` ở đây chỉ chứa dữ liệu, mọi quy tắc nằm ở vòng Use Cases, giống cách
-viết Transaction Script của `n-layer`. Làm vậy để bạn thấy riêng phần công của kiến trúc. Chương 26 mới đưa quy tắc vào
+viết Transaction Script của `n-layer`. Làm vậy để bạn thấy riêng phần công của kiến trúc. Chương 27 mới đưa quy tắc vào
 entity.
 
 ## 3. Từ mới
@@ -672,7 +672,7 @@ biết tới nó, nên không lưu hộ. Code phải nói rõ mình lưu gì, v�
 
 Con số đổi JPA lấy từ một thử nghiệm làm thật trên cả `n-layer` và bản Clean, trên nhánh riêng, không nằm trên `main`. Cả hai
 phải sửa một ít test, bản Clean còn phải bỏ một luật ArchUnit nói về entity của JPA. Kết quả đủ ở
-[book/data/experiments.csv](../book/data/experiments.csv). Chương 31 đến 33 sẽ đặt mọi bản cạnh nhau. Thời gian test là số
+[book/data/experiments.csv](../book/data/experiments.csv). Chương 32 đến 34 sẽ đặt mọi bản cạnh nhau. Thời gian test là số
 ghi trong báo cáo test trên máy của tác giả, chưa tính Gradle khởi động.
 
 Nói cho công bằng về một chỗ **không** hơn. Một thử nghiệm khác cho cửa hàng thêm kênh dòng lệnh, với ba lệnh tạo đơn, thêm
@@ -761,7 +761,7 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 4. Bỏ `orders.save(order)`: vì sao bản Clean có test đỏ, còn `n-layer` thì không?
 5. Trong bốn chỗ đau của [chương 3](03-n-layer.md#11-nhược-điểm-bốn-chỗ-bắt-đầu-đau), bản này chữa được chỗ nào, chỗ nào chưa?
 
-Đáp án: [phụ lục đáp án, chương 25](phu-luc-dap-an.md#chương-25).
+Đáp án: [phụ lục đáp án, chương 26](phu-luc-dap-an.md#chương-26).
 
 ## Đọc thêm
 
@@ -770,4 +770,4 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 - Robert C. Martin, *Clean Architecture*, Prentice Hall, 2017. Bản dài. Tác giả cuốn sách này không trích gì từ đó.
 - Vài ý khác của Martin, như *Screaming Architecture* và *Humble Object*, có ở
   [bản ngắn về Clean Architecture](khai-niem/4-clean.md).
-- [Chương 26](26-clean-co-va-khong-ddd.md): cùng kiến trúc này, nhưng quy tắc nằm trong entity.
+- [Chương 27](27-clean-co-va-khong-ddd.md): cùng kiến trúc này, nhưng quy tắc nằm trong entity.

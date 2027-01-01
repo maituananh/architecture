@@ -352,7 +352,7 @@ tâm". Hai cách tìm khác nhau cùng chỉ vào một chỗ thì đáng tin h�
 |-------------|------------|
 | Sơ đồ luồng xử lý (flowchart) | Flowchart vẽ *máy làm gì, rẽ nhánh nào*. Tường giấy kể *chuyện gì đã xảy ra*, và ai cũng dán được |
 | Buổi họp lấy yêu cầu | Ở đó một người hỏi, một người trả lời. Ở đây mọi người cùng dán, cùng cãi |
-| Phần mềm chạy bằng sự kiện | Dán giấy cam không có nghĩa là code phải gửi tin. Trong bản Clean, mọi tờ cam ở trên chỉ thành trạng thái, dòng hàng hoặc con số. (Bản Hexagonal có thêm class riêng cho vài sự kiện, như `OrderConfirmed`; chương 35 dạy cách đó) |
+| Phần mềm chạy bằng sự kiện | Dán giấy cam không có nghĩa là code phải gửi tin. Trong bản Clean, mọi tờ cam ở trên chỉ thành trạng thái, dòng hàng hoặc con số. (Bản Hexagonal có thêm class riêng cho vài sự kiện, như `OrderConfirmed`; chương 36 dạy cách đó) |
 | Thiết kế database | Giấy ghi *hành vi*, không ghi bảng và cột |
 
 ### Trước và sau

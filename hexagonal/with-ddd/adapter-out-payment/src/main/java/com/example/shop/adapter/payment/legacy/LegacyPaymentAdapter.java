@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * Cắm LegacyPay vào {@link PaymentPort}. Bật bằng {@code shop.payment.provider=legacy}.
  *
- * <p>Class mẫu của ADAPTER (chương 8), chữ O trong SOLID (chương 5) và ANTI-CORRUPTION LAYER (case D18, chương 36).
+ * <p>Class mẫu của ADAPTER (chương 8), chữ O trong SOLID (chương 5) và ANTI-CORRUPTION LAYER (case D18, chương 37).
  * Bản không DDD không có phần này.
  */
 @Component

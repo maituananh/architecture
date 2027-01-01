@@ -1,4 +1,4 @@
-# Chương 30: Onion: có DDD thì thế nào, không có thì sao
+# Chương 31: Onion: có DDD thì thế nào, không có thì sao
 
 ## Mục tiêu
 
@@ -8,7 +8,7 @@
 - phân biệt được vòng *Domain Services* của Onion với Domain Service của DDD, trên code thật;
 - đếm code đúng cách, và biết một con số dễ đánh lừa.
 
-[Chương 29](29-onion.md) đọc bản [onion/without-ddd/](../onion/without-ddd/) và chỉ ra chỗ nó lệch bài gốc: model ở tâm
+[Chương 30](30-onion.md) đọc bản [onion/without-ddd/](../onion/without-ddd/) và chỉ ra chỗ nó lệch bài gốc: model ở tâm
 không có hành vi. Bản [onion/with-ddd/](../onion/with-ddd/) là chỗ trả món nợ đó.
 
 ## 1. Cái gì giữ nguyên
@@ -82,7 +82,7 @@ hai bản kia được chép ra, nên model của nó lớn hơn.
 
 ## 3. Thêm dòng vào đơn
 
-Phần thân method giống [chương 26, mục 3](26-clean-co-va-khong-ddd.md#3-thêm-dòng-vào-đơn): `order.ensureEditable()`, hỏi
+Phần thân method giống [chương 27, mục 3](27-clean-co-va-khong-ddd.md#3-thêm-dòng-vào-đơn): `order.ensureEditable()`, hỏi
 `inventory`, rồi `order.addLine(...)`. Chỗ khác của Onion là nó nằm trong một class gom, nên nhìn constructor thấy ngay cả
 nhóm việc cần gì:
 
@@ -97,7 +97,7 @@ Từ 9 tham số còn 8. Hai thứ của vùng kho gộp thành một cái cửa
 ## 4. Xác nhận đơn
 
 Ba bước `order.ensureCanBeConfirmed()`, `inventory.reserve(...)`, rồi thu tiền, bạn đã đọc hai lần, ở
-[Clean](26-clean-co-va-khong-ddd.md#4-xác-nhận-đơn) và [Hexagonal](28-hexagonal-co-va-khong-ddd.md#4-xác-nhận-đơn). Lần thứ
+[Clean](27-clean-co-va-khong-ddd.md#4-xác-nhận-đơn) và [Hexagonal](29-hexagonal-co-va-khong-ddd.md#4-xác-nhận-đơn). Lần thứ
 ba chỉ khác tên class chứa nó. Method huỷ cho thấy rõ hơn chuyện quy tắc đã đi đâu:
 
 <!-- trích: onion/with-ddd/application-service/src/main/java/com/example/shop/ordering/application/DefaultOrderApplicationService.java -->
@@ -132,7 +132,7 @@ Vẫn **không có quy tắc nào**: bốn interface và hai class nhỏ. `Payme
 | Trong repo chứa | Interface lưu và cấp mã | Một quy tắc cần nhiều object |
 | Ví dụ | `OrderRepository` | `DiscountService` ở [bản Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/DiscountService.java) |
 
-Bản Onion chưa có Domain Service theo nghĩa DDD (chương 34 dạy kỹ). Khi cần, sách đề xuất đặt nó ở vòng Domain Services,
+Bản Onion chưa có Domain Service theo nghĩa DDD (chương 35 dạy kỹ). Khi cần, sách đề xuất đặt nó ở vòng Domain Services,
 nhất là khi nó phải tự đọc dữ liệu qua interface; nếu chỉ tính trên các object được đưa sẵn thì đặt cạnh model cũng được. Có những quy tắc không nằm trọn trong
 một object, nhưng chúng đã có người giữ khác:
 
@@ -156,7 +156,7 @@ vòng này ghi đúng chuyện đó.
 | Thêm chức năng "thêm nhiều dòng": file sửa và thêm | 3 và 1 | 3 và 1 |
 | Trong đó thuộc lõi | 2 | 2 |
 
-**Hai bản bằng nhau ở cả hai thử nghiệm.** Ở [Clean](26-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới), thêm
+**Hai bản bằng nhau ở cả hai thử nghiệm.** Ở [Clean](27-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới), thêm
 chức năng làm bản không DDD đụng 4 file lõi, bản có DDD 2. Ở Onion cả hai đều 2, vì use case đã gom vào một class nên phần
 dùng chung không thành file mới. Số file không thấy được cái khác nhau thật: bản không DDD phải tách phần thêm dòng cũ ra cho
 hai nơi dùng, bản có DDD gọi `order.addLine` nhiều lần.
@@ -177,7 +177,7 @@ Hai dòng đầu bảng xoá một câu kiểm trong `DefaultOrderApplicationSer
 | Đơn hàng dùng thẳng `StockItemRepository` | Chuyện bình thường | 1 test đỏ |
 | Controller tiêm thẳng `OrderRepository` | 1 test đỏ | 1 test đỏ |
 
-Ba dòng đầu giống hai cặp trước. Dòng cuối khác [Hexagonal](28-hexagonal-co-va-khong-ddd.md#7-cố-tình-quên-một-luật): cả hai
+Ba dòng đầu giống hai cặp trước. Dòng cuối khác [Hexagonal](29-hexagonal-co-va-khong-ddd.md#7-cố-tình-quên-một-luật): cả hai
 bản Onion đều có luật `web_does_not_call_repositories`.
 
 Dòng thứ hai từng là lỗ hổng của **bộ test**. Xoá câu hỏi thì không test nào đỏ, mà đơn đã xác nhận bị thu tiền lần nữa, và
@@ -186,8 +186,8 @@ thu tiền trước khi hỏi model. Giờ mỗi bản có một test đếm s�
 
 ## 8. Được gì, mất gì
 
-Phần được và mất của **model dày** đã cân ở [chương 26](26-clean-co-va-khong-ddd.md#8-được-gì-mất-gì), phần của **chia vùng**
-ở [chương 28](28-hexagonal-co-va-khong-ddd.md#8-được-gì-mất-gì). Riêng ở Onion:
+Phần được và mất của **model dày** đã cân ở [chương 27](27-clean-co-va-khong-ddd.md#8-được-gì-mất-gì), phần của **chia vùng**
+ở [chương 29](29-hexagonal-co-va-khong-ddd.md#8-được-gì-mất-gì). Riêng ở Onion:
 
 | Được | Bằng chứng | Nhờ đâu |
 |------|------------|---------|
@@ -273,10 +273,10 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 5. Vì sao xoá câu hỏi trạng thái trước khi thu tiền lại lọt qua được mọi test chỉ xem mã lỗi và database? Loại test nào
    bắt được?
 
-Đáp án: [phụ lục đáp án, chương 30](phu-luc-dap-an.md#chương-30).
+Đáp án: [phụ lục đáp án, chương 31](phu-luc-dap-an.md#chương-31).
 
 ## Đọc thêm
 
 - Jeffrey Palermo, [Onion Architecture, phần 4](https://jeffreypalermo.com/2013/08/onion-architecture-part-4-after-four-years/),
   2013: nhìn lại sau bốn năm, trong đó ông nói kiến trúc này dùng được có hoặc không có các mẫu của DDD.
-- [Chương 31](31-viec-hang-ngay.md): những việc ngày nào cũng làm, đặt ba kiến trúc cạnh nhau.
+- [Chương 32](32-viec-hang-ngay.md): những việc ngày nào cũng làm, đặt ba kiến trúc cạnh nhau.

@@ -55,7 +55,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | [B21](B21-chuong-21-22.md) | Chương 21 Nhiều người cùng lúc, chương 22 Repository | 🔵 |
 | [B22](B22-chuong-23.md) | Chương 23 Application Service | 🔵 |
 | [B23](B23-code-phong-kham.md) | Code bài giải mẫu phòng khám | 🔵 |
-| [B24](B24-chuong-24.md) | Chương 24 Thực hành phòng khám | 🔵 |
+| [B24](B24-chuong-24.md) | Chương 25 Thực hành phòng khám | 🔵 |
 
 ## Chặng 6. Thử nghiệm lấy số liệu
 
@@ -70,37 +70,37 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B29](B29-chuong-25.md) | Chương 25 Clean, chưa dùng DDD | 🔵 |
-| [B30](B30-chuong-26.md) | Chương 26 Clean: có và không DDD | 🔵 |
-| [B31](B31-chuong-27.md) | Chương 27 Hexagonal, chưa dùng DDD | 🔵 |
-| [B32](B32-chuong-28.md) | Chương 28 Hexagonal: có và không DDD | 🔵 |
-| [B33](B33-chuong-29.md) | Chương 29 Onion, chưa dùng DDD | 🔵 |
-| [B34](B34-chuong-30.md) | Chương 30 Onion: có và không DDD | 🔵 |
+| [B29](B29-chuong-25.md) | Chương 26 Clean, chưa dùng DDD | 🔵 |
+| [B30](B30-chuong-26.md) | Chương 27 Clean: có và không DDD | 🔵 |
+| [B31](B31-chuong-27.md) | Chương 28 Hexagonal, chưa dùng DDD | 🔵 |
+| [B32](B32-chuong-28.md) | Chương 29 Hexagonal: có và không DDD | 🔵 |
+| [B33](B33-chuong-29.md) | Chương 30 Onion, chưa dùng DDD | 🔵 |
+| [B34](B34-chuong-30.md) | Chương 31 Onion: có và không DDD | 🔵 |
 
 ## Chặng 8. Đặt tất cả cạnh nhau
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B35](B35-chuong-31.md) | Chương 31 Những việc ngày nào cũng làm | 🔵 |
-| [B36](B36-chuong-32.md) | Chương 32 So sánh ba kiến trúc | 🔵 |
-| [B37](B37-chuong-33.md) | Chương 33 DDD có đáng không | 🔵 |
+| [B35](B35-chuong-31.md) | Chương 32 Những việc ngày nào cũng làm | 🔵 |
+| [B36](B36-chuong-32.md) | Chương 33 So sánh ba kiến trúc | 🔵 |
+| [B37](B37-chuong-33.md) | Chương 34 DDD có đáng không | 🔵 |
 
 ## Chặng 9. Khi nghiệp vụ lớn hơn
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B38](B38-chuong-34.md) | Chương 34 Domain Service, Policy, Specification | 🔵 |
-| [B39](B39-chuong-35.md) | Chương 35 Sự kiện và đúng trễ | 🔵 |
-| [B40](B40-chuong-36.md) | Chương 36 Ranh giới với bên ngoài | 🔵 |
+| [B38](B38-chuong-34.md) | Chương 35 Domain Service, Policy, Specification | 🔵 |
+| [B39](B39-chuong-35.md) | Chương 36 Sự kiện và đúng trễ | 🔵 |
+| [B40](B40-chuong-36.md) | Chương 37 Ranh giới với bên ngoài | 🔵 |
 
 ## Chặng 10. Các kiến trúc khác và áp dụng
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [B41](B41-chuong-37.md) | Chương 37 Bản đồ các kiến trúc khác | 🔵 |
-| [B42](B42-chuong-38.md) | Chương 38 Chọn kiến trúc nào | 🔵 |
+| [B41](B41-chuong-37.md) | Chương 38 Bản đồ các kiến trúc khác | 🔵 |
+| [B42](B42-chuong-38.md) | Chương 39 Chọn kiến trúc nào | 🔵 |
 | [B43](B43-template.md) | Template dự án mới | 🔵 |
-| [B44](B44-chuong-39.md) | Chương 39 Bắt đầu, hoặc cải tạo dự án cũ | 🔵 |
+| [B44](B44-chuong-39.md) | Chương 40 Bắt đầu, hoặc cải tạo dự án cũ | 🔵 |
 
 ## Chặng 11. Hoàn thiện
 
@@ -108,6 +108,15 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 |-------|------|------------|
 | [B45](B45-phu-luc-va-nguon.md) | Phụ lục, đối chiếu nguồn, rà ma trận yêu cầu | 🔵 |
 | [B46](B46-doc-thu-va-phat-hanh.md) | Đọc thử từ đầu đến cuối, đóng sách | 🟡 |
+
+## Chặng 12. Bổ sung theo góp ý
+
+| Phase | Việc | Trạng thái |
+|-------|------|------------|
+| [B47](B47-chuong-tu-yeu-cau-toi-thiet-ke.md) | Chương 24 Từ một yêu cầu tới bản thiết kế, từng bước | 🟡 |
+
+Chương mới chen vào giữa, nên từ ngày 01/01/2027 các chương từ 24 trở đi lùi một số. Cột "Việc" ở các bảng trên đã theo số mới;
+tên file phase và mã commit giữ số cũ (`B24-chuong-24.md` là phase của chương 25).
 
 ## Làm được song song, đổi thứ tự được
 
@@ -137,11 +146,11 @@ là bước 4 tới 7.
 
 | Loại chương | Khuôn ở ebook.md | Chương |
 |-------------|------------------|--------|
-| Khái niệm | 3.1, tám mục, **bắt buộc có "vì sao nó ra đời", "được gì, mất gì", "khi nào thừa"** | 4-8, 10, 12-14, 15-23, 34-36 |
-| Kiến trúc, chưa dùng DDD | 3.2, mười hai mục | 3, 25, 27, 29 |
-| Có DDD, không DDD | 3.3, chín mục | 26, 28, 30 |
+| Khái niệm | 3.1, tám mục, **bắt buộc có "vì sao nó ra đời", "được gì, mất gì", "khi nào thừa"** | 4-8, 10, 12-14, 15-23, 35-37 |
+| Kiến trúc, chưa dùng DDD | 3.2, mười hai mục | 3, 26, 28, 30 |
+| Có DDD, không DDD | 3.3, chín mục | 27, 29, 31 |
 
-Chương 1, 2, 9, 11, 24, 31-33, 37-39 không theo khuôn nào, viết đúng các mục trong ebook.md.
+Chương 1, 2, 9, 11, 24, 25, 32-34, 38-40 không theo khuôn nào, viết đúng các mục trong ebook.md.
 
 ## Điều kiện xong chung cho mọi phase viết chương
 

@@ -131,8 +131,8 @@ flowchart TD
 
 Bạn chưa cần hiểu các từ này. Chỉ cần nhớ hai điều:
 
-- Chương 4 đến 24 làm ra **từng ô** của hình, mỗi lần một ô. Hai ô xanh là nơi giữ quy tắc của cửa hàng.
-- Từ chương 25, bạn gặp Clean, Hexagonal và Onion. Bản **có DDD** của cả ba đều có đủ các ô này, chỉ khác nhau ở chỗ đặt
+- Chương 4 đến 25 làm ra **từng ô** của hình, mỗi lần một ô. Hai ô xanh là nơi giữ quy tắc của cửa hàng.
+- Từ chương 26, bạn gặp Clean, Hexagonal và Onion. Bản **có DDD** của cả ba đều có đủ các ô này, chỉ khác nhau ở chỗ đặt
   mỗi ô vào thư mục nào và ai được gọi ai. Bản **không có DDD** thì thiếu hai ô xanh, nên quy tắc phải nằm ở chỗ khác.
 
 Lạc ở giữa sách thì quay lại hình này, xem mình đang đứng ở ô nào.
@@ -144,13 +144,13 @@ Lạc ở giữa sách thì quay lại hình này, xem mình đang đứng ở �
 | I. Khởi động | 1-3 | Bài toán là gì, và cách viết quen thuộc bắt đầu đau ở đâu? |
 | II. Khái niệm nền | 4-8 | Làm sao để quy tắc nghiệp vụ không dính vào database? |
 | III. DDD chiến lược | 9-14 | Hiểu nghiệp vụ và chia nó thành từng vùng ra sao? |
-| IV. DDD chiến thuật | 15-24 | Viết class thế nào để không ai phá được quy tắc? |
-| V. Clean Architecture | 25-26 | Mỗi việc của người dùng nằm ở đâu? Có DDD thì khác gì? |
-| VI. Hexagonal | 27-28 | Vì sao chỉ cần chia trong và ngoài? Có DDD thì khác gì? |
-| VII. Onion | 29-30 | Bên trong chia mấy vòng? Có DDD thì khác gì? |
-| VIII. Đặt tất cả cạnh nhau | 31-33 | Cùng một thay đổi, mỗi cách viết tốn bao nhiêu công? |
-| IX. Khi nghiệp vụ lớn hơn | 34-36 | Quy tắc không thuộc riêng ai thì đặt đâu? Hệ thống lớn lên thì sao? |
-| X. Áp dụng vào dự án của bạn | 37-39 | Còn những kiến trúc nào khác, chọn cái nào, bắt đầu từ đâu? |
+| IV. DDD chiến thuật | 15-25 | Viết class thế nào để không ai phá được quy tắc? |
+| V. Clean Architecture | 26-27 | Mỗi việc của người dùng nằm ở đâu? Có DDD thì khác gì? |
+| VI. Hexagonal | 28-29 | Vì sao chỉ cần chia trong và ngoài? Có DDD thì khác gì? |
+| VII. Onion | 30-31 | Bên trong chia mấy vòng? Có DDD thì khác gì? |
+| VIII. Đặt tất cả cạnh nhau | 32-34 | Cùng một thay đổi, mỗi cách viết tốn bao nhiêu công? |
+| IX. Khi nghiệp vụ lớn hơn | 35-37 | Quy tắc không thuộc riêng ai thì đặt đâu? Hệ thống lớn lên thì sao? |
+| X. Áp dụng vào dự án của bạn | 38-40 | Còn những kiến trúc nào khác, chọn cái nào, bắt đầu từ đâu? |
 
 Muốn đọc lại nhanh một phần, có bản ngắn: [cách đọc](khai-niem/README.md), [nền tảng](khai-niem/1-nen-tang.md),
 [DDD chiến lược](khai-niem/2-ddd-chien-luoc.md), [DDD chiến thuật](khai-niem/3-ddd-chien-thuat.md),
@@ -171,7 +171,7 @@ Cuối sách có phần để tra cứu:
 
 **Đọc từ đầu.** Dành cho người mới. Mỗi chương chỉ dùng những gì chương trước đã dạy, nên đừng nhảy cóc.
 
-**Đọc nhanh, 14 chương.** Dành cho người cần nắm ý chính trước: 1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 25, 26, 32, 38. Bạn
+**Đọc nhanh, 15 chương.** Dành cho người cần nắm ý chính trước: 1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 24, 26, 27, 33, 39. Bạn
 sẽ gặp vài từ của những chương bị bỏ qua, khi đó tra ở [phụ lục thuật ngữ](phu-luc-thuat-ngu.md). Lộ trình này chỉ đi
 qua một kiến trúc là Clean. Hexagonal và Onion để đọc sau, vì khi đã hiểu một cái thì hai cái kia rất nhanh.
 

@@ -622,7 +622,7 @@ public record StockRequest(Sku sku, Quantity quantity) {}
 
 Tờ tin `OrderConfirmedNotice` thì ngược lại: chỉ gồm `String` và `long`, và ở `hexagonal/with-ddd` có luật
 `integration_events_carry_only_plain_values` *bắt* phải vậy ("integration event" là tên tiếng Anh của tin gửi sang vùng khác,
-chương 35). Tờ tin có thể đi sang chương trình khác, nơi không có class của mình. Cửa gọi thẳng trong cùng một chương trình thì dùng mẩu chung được.
+chương 36). Tờ tin có thể đi sang chương trình khác, nơi không có class của mình. Cửa gọi thẳng trong cùng một chương trình thì dùng mẩu chung được.
 
 Vậy chép hai bản có dở hẳn không? Tác giả đã đổi cả `clean/with-ddd` sang cách chép để biết giá:
 
@@ -743,7 +743,7 @@ public interface PaymentPort {
     ChargeResult charge(String idempotencyKey, Money amount, String paymentToken);
 ```
 
-Đoạn code dịch bạn đã đọc ở chương 8. Chương 36 sẽ đi hết từng dòng. Ở đây chỉ so hậu quả:
+Đoạn code dịch bạn đã đọc ở chương 8. Chương 37 sẽ đi hết từng dòng. Ở đây chỉ so hậu quả:
 
 | Chuyện xảy ra | Nếu theo | Nếu dịch |
 |---------------|----------|----------|
@@ -768,7 +768,7 @@ Biết ai trên ai dưới rồi, còn phải chọn cách nói chuyện. Repo c
 - **Gọi thẳng:** bán hàng gọi `inventory.reserve(...)` và *chờ câu trả lời*.
 - **Báo tin:** bán hàng phát một tờ tin "đơn đã xác nhận" rồi đi tiếp. Ai muốn thì nghe. Bán hàng không biết ai đang nghe.
 
-(Tờ tin này là một *sự kiện*, tờ giấy cam ở chương 11, nay gửi đi cho bên khác. Nó có tên riêng và cả một chương, chương 35.
+(Tờ tin này là một *sự kiện*, tờ giấy cam ở chương 11, nay gửi đi cho bên khác. Nó có tên riêng và cả một chương, chương 36.
 Ở đây chỉ cần ý trên.)
 
 | Tự hỏi | Giữ hàng | Trừ kho lúc xuất giao | Cộng điểm |

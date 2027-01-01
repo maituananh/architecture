@@ -175,7 +175,7 @@ Test `D13` trong `JpaGatewayTest` kiểm đúng trường hợp đó. Chuyện h
 
 **Một transaction, một aggregate?** Lời khuyên thường gặp, và Fowler cũng viết vậy: transaction không nên vượt qua ranh giới
 aggregate. **Repo không theo trọn lời này.** Xác nhận đơn đổi `Order` và nhiều `StockItem` trong cùng một transaction, vì hai
-vùng chung một database và làm vậy đơn giản. Cái giá: hai vùng bị buộc vào nhau, khó tách ra chạy riêng. Mục 5 và chương 35
+vùng chung một database và làm vậy đơn giản. Cái giá: hai vùng bị buộc vào nhau, khó tách ra chạy riêng. Mục 5 và chương 36
 quay lại.
 
 ## 3. Tham chiếu bằng mã
@@ -286,7 +286,7 @@ Vaughn Vernon, trong loạt bài *Effective Aggregate Design*, đưa bốn lời
 | Tham chiếu aggregate khác **bằng mã** | `OrderLine` giữ `Sku` |
 | Ngoài ranh giới thì **nhất quán cuối cùng** | Chỉ điểm thưởng làm vậy; xác nhận đơn thì không |
 
-"Nhất quán cuối cùng" nghĩa là cho phép lệch một lúc rồi đuổi kịp (chương 4 đã kể tên, chương 35 học kỹ).
+"Nhất quán cuối cùng" nghĩa là cho phép lệch một lúc rồi đuổi kịp (chương 4 đã kể tên, chương 36 học kỹ).
 
 Cách làm khi gặp bài mới:
 

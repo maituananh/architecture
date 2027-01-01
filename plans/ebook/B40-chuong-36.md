@@ -1,8 +1,8 @@
-# B40. Chương 36 Ranh giới với bên ngoài
+# B40. Chương 37 Ranh giới với bên ngoài
 
-- **Kết quả:** `docs/36-ranh-gioi-ben-ngoai.md` (D18, D19, D21).
+- **Kết quả:** `docs/37-ranh-gioi-ben-ngoai.md` (D18, D19, D21).
 - **Cần xong trước:** B39.
-- **Đọc trước:** ebook.md chương 36; package `adapter/payment/legacy`, `JpaSalesReportQuery`;
+- **Đọc trước:** ebook.md chương 37; package `adapter/payment/legacy`, `JpaSalesReportQuery`;
   `LegacyPaymentApiTest`, `SalesReportApiTest`.
 - **Nguồn:** Evans, DDD Reference (Anticorruption Layer, Conformist).
 

@@ -6,17 +6,17 @@ Rà ngày 01/01/2027, theo từng ý trong `prompt.md`. "Một phần" nghĩa l�
 
 | Yêu cầu | Kết quả | Bằng chứng | Còn thiếu hoặc làm khác |
 |---------|---------|------------|-------------------------|
-| 1 Multi-module, ArchUnit, thử phụ thuộc sai | Đạt | `build-logic/.../VerifyCoreIsPure.kt`, sáu `ArchitectureRulesTest`; lỗi nhận được ở chương 25, 27, 29 | Bản Hexagonal không chặn controller gọi thẳng repository; chương 27 nói rõ |
+| 1 Multi-module, ArchUnit, thử phụ thuộc sai | Đạt | `build-logic/.../VerifyCoreIsPure.kt`, sáu `ArchitectureRulesTest`; lỗi nhận được ở chương 26, 28, 30 | Bản Hexagonal không chặn controller gọi thẳng repository; chương 28 nói rõ |
 | 2 DI, transaction | Đạt | Chương 6, [ADR 004](../../docs/adr/004-transaction.md), [ADR 005](../../docs/adr/005-dependency-injection.md) | |
-| 3 Khái niệm, `concept-map.md` | Đạt | [concept-map](../../docs/concept-map.md) tra hai chiều; cùng tên khác nghĩa ở [tra cứu](../../docs/khai-niem/tra-cuu.md), chương 17, 25, 29; `--check` kiểm mỗi khái niệm mức Code có một dòng | |
-| 4 Lớp, sơ đồ luồng | Đạt | Mục 4, 7, 8 của chương 3, 25, 27, 29 | Câu "bắt buộc hay tuỳ chọn" mới thêm ở B45.5 |
-| 5 Bảng class | Đạt | Mục 5 của chương 3, 25, 27, 29; khác nhau giữa hai bản ở chương 26, 28, 30 | |
+| 3 Khái niệm, `concept-map.md` | Đạt | [concept-map](../../docs/concept-map.md) tra hai chiều; cùng tên khác nghĩa ở [tra cứu](../../docs/khai-niem/tra-cuu.md), chương 17, 26, 30; `--check` kiểm mỗi khái niệm mức Code có một dòng | |
+| 4 Lớp, sơ đồ luồng | Đạt | Mục 4, 7, 8 của chương 3, 26, 28, 30 | Câu "bắt buộc hay tuỳ chọn" mới thêm ở B45.5 |
+| 5 Bảng class | Đạt | Mục 5 của chương 3, 26, 28, 30; khác nhau giữa hai bản ở chương 27, 29, 31 | |
 | 6 Thư viện, lõi chỉ dùng JDK | Đạt | `gradle/libs.versions.toml`, mục 6 của bốn chương, `verifyCoreIsPure` | |
-| 7 CRUD, use case, lỗi | Đạt | Chương 31 (thêm sửa xoá, đường đọc tắt, lỗi, đồng thời), chương 23 mục 3 (D15), chương 26, 28, 30 mục 3-4 | |
+| 7 CRUD, use case, lỗi | Đạt | Chương 32 (thêm sửa xoá, đường đọc tắt, lỗi, đồng thời), chương 23 mục 3 (D15), chương 27, 29, 31 mục 3-4 | |
 | 8 Case DDD | Một phần | Bảng "Từ case DDD tới mục sách" trong concept-map, D1-D28; `--check` kiểm đủ mã; cách khác đã cân nhắc được bàn ở từng mục (D1 ở chương 12 mục 3) | Xem dưới bảng |
-| 9 So sánh hai trục | Đạt | Chương 26, 28, 30, 32, 33; `book/data/experiments.csv` tách code chính và test | Các nhánh `exp/` đã push ngày 01/01/2027, người đọc tự đếm lại được |
+| 9 So sánh hai trục | Đạt | Chương 27, 29, 31, 33, 34; `book/data/experiments.csv` tách code chính và test | Các nhánh `exp/` đã push ngày 01/01/2027, người đọc tự đếm lại được |
 | 10 Chất lượng code | Đạt | Comment đầu class ở mọi class mẫu; `check` của cả repo và của `template` qua; bảy lệnh chạy ở [README](../../README.md) đã chạy thử | `n-layer` không có test use case bằng fake, vì nó không có lớp use case |
-| 11 Dễ học | Đạt | `--check` kiểm khuôn chương; [thuật ngữ](../../docs/phu-luc-thuat-ngu.md), [đáp án](../../docs/phu-luc-dap-an.md), cây quyết định (chương 38 mục 1), danh sách soát (chương 39 mục 2), [template](../../template/README.md) | |
+| 11 Dễ học | Đạt | `--check` kiểm khuôn chương; [thuật ngữ](../../docs/phu-luc-thuat-ngu.md), [đáp án](../../docs/phu-luc-dap-an.md), cây quyết định (chương 39 mục 1), danh sách soát (chương 40 mục 2), [template](../../template/README.md) | |
 
 ## Yêu cầu 8 khác chỗ nào
 
@@ -32,9 +32,9 @@ Rà ngày 01/01/2027, theo từng ý trong `prompt.md`. "Một phần" nghĩa l�
 
 | Ý trong `prompt.md` | Bằng chứng |
 |---------------------|------------|
-| Mỗi khác biệt ghi do model giàu hành vi hay do phần riêng của DDD | Cột "Nhờ đâu" ở mục 8 của chương 26, 28, 30 |
-| `onion` và `clean` không DDD lệch bản gốc có chủ ý | Chương 25 mục 3, chương 29 mục 8 |
-| `domain-service` của Onion gần rỗng | Chương 29 mục 11, chương 30 |
-| Lỗ hổng do không dùng Outbox, Saga: chết giữa lúc thu tiền, tin sau commit bị mất | Chương 23 mục 2, chương 35 mục 5 |
+| Mỗi khác biệt ghi do model giàu hành vi hay do phần riêng của DDD | Cột "Nhờ đâu" ở mục 8 của chương 27, 29, 31 |
+| `onion` và `clean` không DDD lệch bản gốc có chủ ý | Chương 26 mục 3, chương 30 mục 8 |
+| `domain-service` của Onion gần rỗng | Chương 30 mục 11, chương 31 |
+| Lỗ hổng do không dùng Outbox, Saga: chết giữa lúc thu tiền, tin sau commit bị mất | Chương 23 mục 2, chương 36 mục 5 |
 | Schema khác nhau được ghi là hệ quả | Chương 13, [ADR 008](../../docs/adr/008-ranh-gioi-context.md) |
 | Ghi nguồn | Mục "Đọc thêm" mỗi chương, [phụ lục nguồn](../../docs/phu-luc-nguon.md) |

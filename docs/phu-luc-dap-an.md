@@ -1229,7 +1229,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 2. `Order` nằm ở module trong cùng, không thấy được cổng thanh toán, và test của nó sẽ cần cổng giả. Muốn service khỏi hỏi
    trạng thái thì để `cancel()` **trả về** những việc phải hoàn lại (trả hàng, hoàn tiền), hoặc ghi lại một sự
-   kiện "đơn đã huỷ" (chương 35). Service vẫn phải làm theo, và vẫn phải hoàn tiền xong rồi mới cất (R14).
+   kiện "đơn đã huỷ" (chương 36). Service vẫn phải làm theo, và vẫn phải hoàn tiền xong rồi mới cất (R14).
 
 3. Tác giả thêm `PAYMENT_PENDING` trên bản sao và gọi thử từng method của `Order`:
 
@@ -1246,7 +1246,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 
 4. `Order`: ghi nhận đơn đã được duyệt (`approve()`), và `ensureCanBeConfirmed` từ chối đơn trên 5 triệu chưa duyệt. Service:
    thêm use case "duyệt đơn" và kiểm người gọi có phải chủ cửa hàng không. Trình tự xác nhận không đổi. Nếu ngưỡng 5 triệu
-   hay thay đổi thì tách nó ra một object riêng chuyên giữ chính sách đó (chương 34).
+   hay thay đổi thì tách nó ra một object riêng chuyên giữ chính sách đó (chương 35).
 
 **Tự kiểm tra**
 
@@ -1256,7 +1256,7 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 4. Khoá trên đơn và tồn kho, và một kết nối database.
 5. Gần như không có luật nào cần nhiều dữ liệu khớp với nhau; thêm lớp chỉ tốn công.
 
-## Chương 24
+## Chương 25
 
 Bảy bước của chương có bài giải riêng ở [phụ lục bài giải phòng khám](phu-luc-phong-kham.md).
 
@@ -1287,7 +1287,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Một người không hẹn hai bác sĩ cùng giờ.
 5. Aggregate chỉ đúng trên bản đang cầm; khi lưu vẫn cần khoá hoặc phiên bản.
 
-## Chương 25
+## Chương 26
 
 **Bài tập**
 
@@ -1325,7 +1325,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Chữa được chỗ đau 1, 2 và 4: use case không còn biết JPA, test được không cần Spring, đổi database không sửa lõi. Chỗ đau
    3, quy tắc nằm rải, còn nguyên.
 
-## Chương 26
+## Chương 27
 
 **Bài tập**
 
@@ -1382,7 +1382,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Mọi dòng, trừ dòng `InventoryApi`. Value object và việc đặt tên theo lời người bán được DDD nhấn mạnh, nhưng dùng được ở
    bất cứ đâu.
 
-## Chương 27
+## Chương 28
 
 **Bài tập**
 
@@ -1413,7 +1413,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Hai output boundary, hai presenter và `OrderResponse`.
 5. Bên trong lõi chia thế nào, và quy tắc nghiệp vụ đặt ở đâu.
 
-## Chương 28
+## Chương 29
 
 **Bài tập**
 
@@ -1454,7 +1454,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Đổi: câu `if` kiểm đơn thành `ensureCanBeConfirmed()`, giữ và trả hàng đi qua `InventoryApi`, đổi trạng thái thành
    `confirm` và `markPaymentFailed`. Giữ: khoá đơn, tra key, thứ tự các bước, hai nhánh, ghi `PaymentAttempt`.
 
-## Chương 29
+## Chương 30
 
 **Bài tập**
 
@@ -1482,7 +1482,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Từ việc gom 11 use case vào 3 application service.
 5. Model ở tâm chỉ có dữ liệu; quy tắc nằm trong use case. Palermo đặt hành vi trong model.
 
-## Chương 30
+## Chương 31
 
 **Bài tập**
 
@@ -1513,7 +1513,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    409, nên database và mã lỗi đều đúng. Một test ở use case đếm số lần thu bắt được.
 
 
-## Chương 31
+## Chương 32
 
 **Bài tập**
 
@@ -1539,7 +1539,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 5. Dùng lại key lần lượt thì bước tra key đã chặn, không tới lệnh lưu. Ghi đè chỉ xảy ra khi hai đơn gửi cùng key đúng cùng
    một lúc, và không contract test nào tạo được khoảnh khắc đó. Chỉ test của adapter, lưu hai kết quả cùng key, bắt được.
 
-## Chương 32
+## Chương 33
 
 **Bài tập**
 
@@ -1549,7 +1549,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    còn bản Onion nhận một service thay cho nhiều cửa vào.
 
 2. Ở ba kiến trúc: viết một class mới hiện thực `PaymentGateway`, `PaymentPort` hay `PaymentService` ở vòng ngoài, đánh dấu
-   `@Component`, và chọn giữa nó và cổng giả bằng profile (cách ở bài tập 1 chương 27). Đừng xoá cổng giả: contract test cần
+   `@Component`, và chọn giữa nó và cổng giả bằng profile (cách ở bài tập 1 chương 28). Đừng xoá cổng giả: contract test cần
    nó. Không file lõi nào đổi. Ở `n-layer` không có interface: `OrderService` khai báo thẳng `FakePaymentClient`, nên phải tách
    interface trước, hoặc đổi kiểu trong `OrderService`.
 
@@ -1567,7 +1567,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Không. `n-layer` cũng không phải sửa lõi.
 5. `ConfirmOrder` và `GetOrder`, vì bản Clean đưa kết quả ra qua presenter.
 
-## Chương 33
+## Chương 34
 
 **Bài tập**
 
@@ -1592,7 +1592,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 4. Thứ tự giữa việc hỏi đơn và việc gọi hệ thống ngoài. Phải có test ở use case.
 5. Ví dụ: không quy tắc nào phải nhớ ở hai nơi; object không có vòng đời.
 
-## Chương 34
+## Chương 35
 
 **Bài tập**
 
@@ -1632,7 +1632,7 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 4. Khi các điều kiện phải được ghép theo nhiều cách, do từng chương trình chọn.
 5. `DiscountService` tính; `Order.applyDiscount` giữ luật.
 
-## Chương 35
+## Chương 36
 
 **Bài tập**
 
@@ -1657,7 +1657,7 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 4. Thao tác ngược với một việc đã commit; phải viết khi một quy trình đi qua nhiều transaction và một bước sau hỏng.
 5. Đến hai lần, đến sai thứ tự (hoặc cùng lúc), và không đến.
 
-## Chương 36
+## Chương 37
 
 **Bài tập**
 
@@ -1681,7 +1681,7 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 5. Giúp biết phải sửa ở đâu, vì bên bán hàng chỉ đi qua cửa đó. Phải thêm mã chống lặp vào `reserve`, đưa các lỗi của kho vào
    cửa, và chấp nhận không còn transaction chung, lời gọi có thể không có trả lời.
 
-## Chương 37
+## Chương 38
 
 **Bài tập**
 
@@ -1711,13 +1711,13 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 5. Domain Event là tin báo một chuyện đã xảy ra, dữ liệu gốc vẫn là trạng thái. Event Sourcing lấy chính chuỗi sự kiện làm dữ
    liệu gốc.
 
-## Chương 38
+## Chương 39
 
 **Bài tập**
 
 1. Câu 1: còn. Xem, đặt, huỷ là nhập, sửa, xem; luật "không trùng giờ" nằm một chỗ. Câu 3: không. **N-Layer.** Hai người đặt
    cùng lúc thì một câu `if` không đủ; để database canh bằng ràng buộc loại trừ trên khoảng giờ
-   ([chương 24](24-thuc-hanh-phong-kham.md#đọc-thêm)), vì khoá duy nhất không bắt được hai khoảng chồng nhau. Khoá dòng của
+   ([chương 25](25-thuc-hanh-phong-kham.md#đọc-thêm)), vì khoá duy nhất không bắt được hai khoảng chồng nhau. Khoá dòng của
    phòng trước khi kiểm, hoặc coi "lịch của một phòng" là một aggregate ([chương 19](19-aggregate.md)), cũng được. Kết quả đổi
    khi có duyệt, thứ tự ưu tiên theo cấp, tính phí, đặt định kỳ: quy tắc rải ra thì câu 3 thành có. Phải nối với lịch của nhiều
    hệ thống ngoài thì câu 1 thành hết, đi tiếp câu 2.
@@ -1740,7 +1740,7 @@ hiểu. Thêm một đơn 2 áo và 2 quần thì mới canh được. `MinimumQ
 4. Vì nó khó ở chỗ nối với nhiều hệ thống ngoài, còn quy tắc phải bảo vệ thì rất ít.
 5. Thiếu chuyện hỏng của chính dự án mình.
 
-## Chương 39
+## Chương 40
 
 **Bài tập**
 

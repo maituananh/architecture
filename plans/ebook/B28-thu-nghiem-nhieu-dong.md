@@ -51,7 +51,7 @@ danh sách của đơn.
 | ba bản `without-ddd` | không phản đối | K3: 409 `CONCURRENT_MODIFICATION` (database chặn, câu báo sai); K2: 200, sản phẩm ngừng bán lọt vào đơn | chỉ contract test K2, K3 |
 | ba bản `with-ddd` | không phản đối | mọi lần thêm nhiều dòng trả 500, vì `lines()` trả bản sao | lần chạy đầu tiên |
 
-**Điều chương 36 (so sánh) phải nói kèm:**
+**Điều chương 37 (so sánh) phải nói kèm:**
 
 - Bản không DDD **không chép luật** vì người viết chọn tách ra dùng chung. Không gì bắt phải làm vậy; chép cũng biên dịch được.
 - Bản DDD không chặn ở compiler. `Order.restore` công khai, nhận danh sách dòng bất kỳ và không kiểm R4.

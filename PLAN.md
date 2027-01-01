@@ -357,14 +357,14 @@ phase chưa xong.
 
 | Khái niệm | Nói đơn giản | Mức | Ở đâu |
 |-----------|--------------|-----|-------|
-| Transaction Script | Mỗi thao tác là một kịch bản từ trên xuống, dữ liệu để riêng | Code | chương 3, 25: `OrderService` của N-Layer; các bản without-ddd |
-| Dependency Rule | Lớp trong không biết lớp ngoài | Code | chương 5, 25: `verifyCoreIsPure`, ArchUnit |
+| Transaction Script | Mỗi thao tác là một kịch bản từ trên xuống, dữ liệu để riêng | Code | chương 3, 26: `OrderService` của N-Layer; các bản without-ddd |
+| Dependency Rule | Lớp trong không biết lớp ngoài | Code | chương 5, 26: `verifyCoreIsPure`, ArchUnit |
 | DIP | Bên cần dùng định nghĩa interface, bên ngoài hiện thực | Code | chương 5: `PaymentPort` |
-| Port, Adapter | Ổ cắm và phích cắm | Code | chương 8, 27: `OrderRepository`, `JpaOrderPersistenceAdapter` |
-| Use Case Interactor | Class thực hiện đúng một việc người dùng muốn làm | Code | chương 8, 25: `ConfirmOrderInteractor` |
-| Boundary | Cửa vào và cửa ra của use case | Code | chương 8, 25: `ConfirmOrderInputBoundary`, `ConfirmOrderOutputBoundary` |
-| Presenter | Đổi kết quả thành thứ để hiển thị | Code | chương 8, 25: `ConfirmOrderPresenter` |
-| Gateway | Cửa ra dữ liệu và hệ thống ngoài, theo cách gọi của Clean | Code | chương 8, 25: `OrderGateway`, `PaymentGateway` |
+| Port, Adapter | Ổ cắm và phích cắm | Code | chương 8, 28: `OrderRepository`, `JpaOrderPersistenceAdapter` |
+| Use Case Interactor | Class thực hiện đúng một việc người dùng muốn làm | Code | chương 8, 26: `ConfirmOrderInteractor` |
+| Boundary | Cửa vào và cửa ra của use case | Code | chương 8, 26: `ConfirmOrderInputBoundary`, `ConfirmOrderOutputBoundary` |
+| Presenter | Đổi kết quả thành thứ để hiển thị | Code | chương 8, 26: `ConfirmOrderPresenter` |
+| Gateway | Cửa ra dữ liệu và hệ thống ngoài, theo cách gọi của Clean | Code | chương 8, 26: `OrderGateway`, `PaymentGateway` |
 
 ### Chiến lược: chia bài toán
 
@@ -421,7 +421,7 @@ phase chưa xong.
 | Dùng DDD cho CRUD thuần | Thêm lớp mà không có quy tắc nào để giữ | Code | D15: phần sản phẩm |
 | God Aggregate | Aggregate ôm mọi thứ | Minh hoạ | D20 |
 | Repository cho mọi bảng | Mỗi bảng một repository, mất ranh giới | Minh hoạ | D11 |
-| DDD-lite | Chỉ có Entity, Value Object, bỏ ngôn ngữ và context | Minh hoạ | D3, chương 33 |
+| DDD-lite | Chỉ có Entity, Value Object, bỏ ngôn ngữ và context | Minh hoạ | D3, chương 34 |
 
 ### Chỉ nhắc tên
 
@@ -464,6 +464,9 @@ Chi tiết các case thêm code ở Phase 9:
 Đổi ngày 30/12/2026: 39 chương, 10 phần, thay cho đề cương 36 chương ngày 29/12. Khái niệm và thuật ngữ dạy
 trước (mỗi khái niệm: vì sao có, được gì, mất gì, khi nào thừa), rồi tới kiến trúc theo thứ tự Clean, Hexagonal,
 Onion. Mỗi kiến trúc hai chương: bản chưa dùng DDD, rồi so sánh có và không có DDD.
+
+Ngày 01/01/2027, người dùng yêu cầu thêm một chương chỉ từng bước đi từ một yêu cầu tới bản thiết kế. Nó là chương 24, các
+chương từ 24 trở đi lùi một số, sách thành 40 chương.
 - Nội dung từng chương: [plans/ebook.md](plans/ebook.md).
 - Việc và tiến độ: [plans/ebook/README.md](plans/ebook/README.md).
 - Tên file từng chương: [phase B03](plans/ebook/B03-danh-so-va-hinh-thuc.md).
@@ -476,7 +479,7 @@ câu tự kiểm tra.
 ## 11. Các phase
 
 Việc chi tiết của từng phase nằm trong `plans/`, đánh dấu tiến độ ngay ở đó. Phần sách, thử nghiệm và
-tổng kết còn lại của các phase dưới đây đã chuyển sang phase B01-B46, bảng đối chiếu ở cuối
+tổng kết còn lại của các phase dưới đây đã chuyển sang phase B01-B47, bảng đối chiếu ở cuối
 [plans/ebook/README.md](plans/ebook/README.md).
 
 | Phase | File | Kết quả chính |
@@ -504,12 +507,12 @@ tổng kết còn lại của các phase dưới đây đã chuyển sang phase 
 | 1 Multi-module, ArchUnit | 1-4, 6-8 | `verifyCoreIsPure`, ArchUnit, lỗi compile ghi trong sách |
 | 2 DI, transaction | 2 (áp dụng lại 3-8) | chương 6, ADR 004, 005 |
 | 3 Khái niệm | 2-9 | mục 8, `concept-map.md` |
-| 4 Layer, sơ đồ luồng | 1-4 | sơ đồ xác nhận đơn ở chương 3, 25, 27, 29 |
-| 5 Bảng class | 2-4, 6-8 | bảng trong chương 3, 25-30 |
+| 4 Layer, sơ đồ luồng | 1-4 | sơ đồ xác nhận đơn ở chương 3, 26, 28, 30 |
+| 5 Bảng class | 2-4, 6-8 | bảng trong chương 3, 26-31 |
 | 6 Dependencies | 1-4 | version catalog, bảng thư viện mỗi chương |
-| 7 CRUD, use case, lỗi | 1, 2, 6 | chương 31, D15 |
-| 8 Case DDD | 6, 9 | 28 case, test "thử phá", chương 10-23, 34-36 |
-| 9 So sánh hai trục | 4, 8, 10 | 20 nhánh `exp/`, chương 26, 28, 30, 32, 33, 38 |
+| 7 CRUD, use case, lỗi | 1, 2, 6 | chương 32, D15 |
+| 8 Case DDD | 6, 9 | 28 case, test "thử phá", chương 10-23, 35-37 |
+| 9 So sánh hai trục | 4, 8, 10 | 20 nhánh `exp/`, chương 27, 29, 31, 33, 34, 39 |
 | 10 Chất lượng code | mọi phase | unit test không Spring, comment class mẫu |
 | 11 Dễ học | mọi phase | khuôn chương, phụ lục, template |
 

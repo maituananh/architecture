@@ -1,8 +1,8 @@
-# B30. Chương 26 Clean: có DDD thì thế nào, không có thì sao
+# B30. Chương 27 Clean: có DDD thì thế nào, không có thì sao
 
-- **Kết quả:** `docs/26-clean-co-va-khong-ddd.md` theo khuôn chín mục. Hai chương 28, 30 làm theo mẫu này.
+- **Kết quả:** `docs/27-clean-co-va-khong-ddd.md` theo khuôn chín mục. Hai chương 29, 31 làm theo mẫu này.
 - **Cần xong trước:** B29 và cả chặng 6 (B25-B28).
-- **Đọc trước:** ebook.md mục 3.3 (có bản xem thử) và chương 26; `clean/without-ddd/`, `clean/with-ddd/`;
+- **Đọc trước:** ebook.md mục 3.3 (có bản xem thử) và chương 27; `clean/without-ddd/`, `clean/with-ddd/`;
   `book/data/experiments.csv`; phần "Ghi lại" cuối `plans/phase-08-clean-with-ddd.md`.
 
 ## Việc

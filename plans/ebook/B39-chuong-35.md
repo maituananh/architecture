@@ -1,8 +1,8 @@
-# B39. Chương 35 Sự kiện và đúng trễ
+# B39. Chương 36 Sự kiện và đúng trễ
 
-- **Kết quả:** `docs/35-su-kien-va-dung-tre.md` (D16, D26, D27, D28), ADR 011.
+- **Kết quả:** `docs/36-su-kien-va-dung-tre.md` (D16, D26, D27, D28), ADR 011.
 - **Cần xong trước:** B38.
-- **Đọc trước:** ebook.md chương 35; `OrderConfirmed`, `OrderNotices`, `OrderConfirmedNotice`,
+- **Đọc trước:** ebook.md chương 36; `OrderConfirmed`, `OrderNotices`, `OrderConfirmedNotice`,
   `SpringOrderNoticePublisher`, `LoyaltyPointsListener`, `LoyaltyAccount`; `OrderConfirmationEmailTest`,
   `LoyaltyPointsTest`.
 - **Nguồn:** Evans, DDD Reference (Domain Events); Vernon phần 2.

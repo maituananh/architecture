@@ -1,4 +1,4 @@
-# Chương 26: Clean: có DDD thì thế nào, không có thì sao
+# Chương 27: Clean: có DDD thì thế nào, không có thì sao
 
 ## Mục tiêu
 
@@ -8,11 +8,11 @@
 - biết cái giá của việc thêm DDD, bằng con số;
 - biết một loại lỗi mà model dày (chương 15) **không** chặn được.
 
-[Chương 25](25-clean.md) đọc bản [clean/without-ddd/](../clean/without-ddd/). Chương này đặt nó cạnh
+[Chương 26](26-clean.md) đọc bản [clean/without-ddd/](../clean/without-ddd/). Chương này đặt nó cạnh
 [clean/with-ddd/](../clean/with-ddd/): cùng cửa hàng, cùng kiến trúc, khác ở cách viết phần lõi. Phần lõi đó là thứ bạn đã
 học ở phần III và IV.
 
-Bài học riêng của cặp này: **quy tắc chuyển từ Interactor về Entities**. Chương 25 đã nói bản `without-ddd` cố ý lệch bản gốc ở
+Bài học riêng của cặp này: **quy tắc chuyển từ Interactor về Entities**. Chương 26 đã nói bản `without-ddd` cố ý lệch bản gốc ở
 đúng chỗ này. Bản `with-ddd` quay về gần với ý của Martin hơn.
 
 ## 1. Cái gì giữ nguyên
@@ -183,7 +183,7 @@ Hai chữ mới trong code, đều đã học:
 
 ## 4. Xác nhận đơn
 
-Vẫn bảy bước. So với [hình ở chương 25](25-clean.md#7-đi-theo-một-request-xác-nhận-đơn), hai ô vàng đã chuyển từ Interactor
+Vẫn bảy bước. So với [hình ở chương 26](26-clean.md#7-đi-theo-một-request-xác-nhận-đơn), hai ô vàng đã chuyển từ Interactor
 sang `Order`, và có thêm một cột cho nó.
 
 ```mermaid
@@ -339,7 +339,7 @@ private void requireTotalWithinLimit(Money addedAmount) {
 phần thêm dòng thành một class dùng chung, để hai use case không chép quy tắc của nhau.
 
 Đừng đọc số file quá xa. Một phần chênh lệch đến từ việc Clean để mỗi việc một class, nên phần dùng chung thành thêm file.
-Cùng thử nghiệm này trên Onion (chương 29, 30), nơi các use case về đơn được gom vào một class, hai bản đều đụng 2 file lõi. Cái chắc chắn khác là bản không DDD phải sửa một use case đang
+Cùng thử nghiệm này trên Onion (chương 30, 31), nơi các use case về đơn được gom vào một class, hai bản đều đụng 2 file lõi. Cái chắc chắn khác là bản không DDD phải sửa một use case đang
 chạy tốt.
 
 ## 7. Cố tình quên một luật
@@ -412,7 +412,7 @@ gateway dựng lại đơn, và ai cũng gọi được.
 
 | Được | Bằng chứng | Nhờ đâu |
 |------|------------|---------|
-| Interactor không còn so hay đặt trạng thái đơn | 7 chỗ so và 5 chỗ đặt, còn 0 (chương 25 đếm 11 lời `getStatus()`: 7 chỗ so này, và 4 lời chỉ để ghép trạng thái vào câu báo lỗi). Muốn hỏi thì hỏi bằng câu nghiệp vụ, như `isPaidAndNotShipped()` | Model dày |
+| Interactor không còn so hay đặt trạng thái đơn | 7 chỗ so và 5 chỗ đặt, còn 0 (chương 26 đếm 11 lời `getStatus()`: 7 chỗ so này, và 4 lời chỉ để ghép trạng thái vào câu báo lỗi). Muốn hỏi thì hỏi bằng câu nghiệp vụ, như `isPaidAndNotShipped()` | Model dày |
 | Interactor ngắn hơn | `use-cases` từ 659 xuống 595 dòng code | Model dày |
 | Đơn đang có không bị đặt trạng thái tuỳ ý | `Order` không có setter; luật ArchUnit `entities_have_no_setters`. Trừ cửa `restore`, mục 7 | Model dày |
 | Giá trị sai không tạo ra được | `new Quantity(0)` ném lỗi ngay | Value object |
@@ -507,11 +507,11 @@ Bài nào sửa code thì làm xong chạy `git restore clean`, và xoá những
 4. `ordering` cần giữ hàng. Nó biết gì về `inventory`?
 5. Trong bảng "Được", những dòng nào bạn vẫn có được nếu không chia vùng nghiệp vụ nào?
 
-Đáp án: [phụ lục đáp án, chương 26](phu-luc-dap-an.md#chương-26).
+Đáp án: [phụ lục đáp án, chương 27](phu-luc-dap-an.md#chương-27).
 
 ## Đọc thêm
 
-- [Chương 27](27-hexagonal.md): kiến trúc thứ hai, Hexagonal.
+- [Chương 28](28-hexagonal.md): kiến trúc thứ hai, Hexagonal.
 - Robert C. Martin, [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html),
   2012, đoạn về Entities.
 - Bản ngắn của cùng so sánh này: [C16 trong bản ngắn về Clean](khai-niem/4-clean.md).

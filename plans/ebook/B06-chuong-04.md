@@ -9,7 +9,7 @@
 ## Việc
 
 - [x] **B06.1 Bản đồ khái niệm:** một bảng mọi từ trong sách, mỗi từ một câu và số chương. Lấy từ ebook.md mục 4
-  cộng các từ của chương 34-36. Thêm một hình cho thấy khái niệm nào dựa trên khái niệm nào.
+  cộng các từ của chương 35-37. Thêm một hình cho thấy khái niệm nào dựa trên khái niệm nào.
 - [x] **B06.2 Phụ thuộc:** đếm `import` của `OrderService`, tô ba nhóm nghiệp vụ, Spring, JPA.
 - [x] **B06.3 Độ dính, độ gắn kết:** đổi tên cột `status` thì phải sửa những file nào, làm thật rồi đếm.
 - [x] **B06.4 Tách mối bận tâm, đóng gói:** getter và setter cho mọi trường thì `private` không còn nghĩa.

@@ -58,7 +58,7 @@ gọi phổ biến.
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | Use case (chương 8) | Use case là **việc** người dùng muốn làm. Application Service là **class** làm việc đó. Bên Clean class ấy tên là Interactor |
-| Domain Service (chương 34) | Object **giữ một luật** cần nhiều object mà không thuộc riêng object nào, như tính giảm giá từ đơn và các chương trình. Application Service không giữ luật. `InventoryService` chỉ tìm các mặt hàng rồi bảo từng cái tự giữ, nên vẫn là người kể bước |
+| Domain Service (chương 35) | Object **giữ một luật** cần nhiều object mà không thuộc riêng object nào, như tính giảm giá từ đơn và các chương trình. Application Service không giữ luật. `InventoryService` chỉ tìm các mặt hàng rồi bảo từng cái tự giữ, nên vẫn là người kể bước |
 | `PaymentService` của bản Onion | Là cửa ra hệ thống ngoài, đúng vai `PaymentGateway` |
 | `@Service` của Spring | Chỉ bảo Spring tạo object, không nói gì về vai |
 
@@ -245,7 +245,7 @@ Phần sản phẩm của bản có DDD viết gần như bản không có. Sử
 Đếm các file có chữ "Product" trong tên, không kể test: `clean/without-ddd` có 14 file, `clean/with-ddd` có 16. Hai file thêm là
 `ProductSnapshot` và `SellableProduct`, và cả hai phục vụ **đơn hàng**, không phải việc quản lý sản phẩm.
 
-Thử làm "đủ bộ DDD" cho sản phẩm, gồm cả **sự kiện** (thông báo một việc đã xảy ra, chương 35):
+Thử làm "đủ bộ DDD" cho sản phẩm, gồm cả **sự kiện** (thông báo một việc đã xảy ra, chương 36):
 
 <!-- minh hoạ -->
 ```java
@@ -336,7 +336,7 @@ Nhìn cột phải theo nhóm:
 "Đưa luật vào model" không có nghĩa là **mọi** luật. Luật nào cần gọi hệ thống ngoài, cần nhiều aggregate, hay cần so với mọi
 object khác đang có thì nằm chỗ khác. Muốn test bốn luật ở dòng giữa thì phải dựng cả use case.
 
-Xác nhận đơn (R10, R11) sửa đơn và nhiều `StockItem` trong một transaction, lệch với lời khuyên "mỗi transaction một aggregate". Chương 35
+Xác nhận đơn (R10, R11) sửa đơn và nhiều `StockItem` trong một transaction, lệch với lời khuyên "mỗi transaction một aggregate". Chương 36
 quay lại chuyện này.
 
 Đến đây là hết phần khái niệm. Phần V, VI, VII đặt chính những class này vào ba kiến trúc.

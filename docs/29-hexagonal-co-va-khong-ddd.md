@@ -1,4 +1,4 @@
-# Chương 28: Hexagonal: có DDD thì thế nào, không có thì sao
+# Chương 29: Hexagonal: có DDD thì thế nào, không có thì sao
 
 ## Mục tiêu
 
@@ -8,7 +8,7 @@
 - phân biệt được `InventoryApi` với một port vào;
 - biết cái giá của cặp này bằng con số, và chỗ nào DDD không giúp.
 
-[Chương 27](27-hexagonal.md) kết thúc bằng một câu hỏi bỏ ngỏ: kiến trúc nói rõ trong và ngoài, nhưng **bên trong lõi chia thế
+[Chương 28](28-hexagonal.md) kết thúc bằng một câu hỏi bỏ ngỏ: kiến trúc nói rõ trong và ngoài, nhưng **bên trong lõi chia thế
 nào?** Chương này đặt [hexagonal/without-ddd/](../hexagonal/without-ddd/) cạnh
 [hexagonal/with-ddd/](../hexagonal/with-ddd/) để xem DDD trả lời ra sao: chia theo vùng nghiệp vụ trước, mỗi vùng có model và
 port của mình.
@@ -89,7 +89,7 @@ lõi được tham gia cuộc nào**.
 
 ## 3. Thêm dòng vào đơn
 
-Việc làm ở đây giống hệt cặp Clean ([chương 26, mục 3](26-clean-co-va-khong-ddd.md#3-thêm-dòng-vào-đơn)): quy tắc từ use case
+Việc làm ở đây giống hệt cặp Clean ([chương 27, mục 3](27-clean-co-va-khong-ddd.md#3-thêm-dòng-vào-đơn)): quy tắc từ use case
 chuyển vào `Order`, riêng chuyện ngừng bán (R5) vào `Product` của vùng kho. Chỗ đáng nhìn ở Hexagonal là **use case cần những gì**, và constructor nói điều đó.
 
 **Không DDD.** Use case đơn hàng cầm thẳng `ProductRepository`, nơi lưu sản phẩm:
@@ -131,7 +131,7 @@ ChargeResult chargeResult =
         payment.charge(command.idempotencyKey(), order.total(), command.paymentToken());
 ```
 
-So với bản không DDD ở [chương 27](27-hexagonal.md#8-đọc-code-từng-bước): hai câu `if` của bước 3 thành
+So với bản không DDD ở [chương 28](28-hexagonal.md#8-đọc-code-từng-bước): hai câu `if` của bước 3 thành
 `order.ensureCanBeConfirmed()`, và việc giữ hàng thành `inventory.reserve(goods)`. Khoá đơn, tra key và thứ tự các bước y
 nguyên. Hai nhánh sau khi thu tiền giữ hình cũ, nhưng bên trong đổi:
 
@@ -207,7 +207,7 @@ Hexagonal không nói tới.
 ## 5. Test cùng một quy tắc
 
 Quy tắc R4, "cộng dồn không quá 10.000". Code hai bài test giống cặp Clean
-([chương 26, mục 5](26-clean-co-va-khong-ddd.md#5-test-cùng-một-quy-tắc)), nên chỉ so chỗ đặt:
+([chương 27, mục 5](27-clean-co-va-khong-ddd.md#5-test-cùng-một-quy-tắc)), nên chỉ so chỗ đặt:
 
 | | Không DDD | Có DDD |
 |---|-----------|--------|
@@ -229,9 +229,9 @@ Số của hai thử nghiệm trên cặp này, lấy từ [book/data/experiment
 | Thêm chức năng "thêm nhiều dòng": file sửa và thêm | 3 và 4 | 2 và 3 |
 | Trong đó thuộc lõi | 4 | 2 |
 
-Trùng từng con số với cặp Clean, và lời dặn ở [chương 26](26-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới) vẫn
+Trùng từng con số với cặp Clean, và lời dặn ở [chương 27](27-clean-co-va-khong-ddd.md#6-thêm-luật-mới-thêm-chức-năng-mới) vẫn
 đúng: đừng đọc "4 so với 2" quá xa. Một phần chênh đến từ việc mỗi việc một class; trên Onion, nơi use case được gom vào một
-class (chương 29), hai bản đều đụng 2 file lõi. Cái khác chắc chắn là bản không DDD phải mở một use case đang chạy tốt ra để tách.
+class (chương 30), hai bản đều đụng 2 file lõi. Cái khác chắc chắn là bản không DDD phải mở một use case đang chạy tốt ra để tách.
 
 ## 7. Cố tình quên một luật
 
@@ -252,7 +252,7 @@ Hai dòng đầu bảng xoá một câu kiểm:
 | Controller tiêm thẳng `OrderRepository` | Cả build xanh | Cả build xanh |
 
 Ở dòng đầu, bản có DDD vẫn lộ một chỗ sai: thêm mã sản phẩm không tồn tại vào đơn đã xác nhận thì báo `PRODUCT_NOT_FOUND`
-thay vì `ORDER_NOT_EDITABLE`. Hai dòng đầu giống cặp Clean, giải thích ở [chương 26, mục 7](26-clean-co-va-khong-ddd.md#7-cố-tình-quên-một-luật).
+thay vì `ORDER_NOT_EDITABLE`. Hai dòng đầu giống cặp Clean, giải thích ở [chương 27, mục 7](27-clean-co-va-khong-ddd.md#7-cố-tình-quên-một-luật).
 
 Dòng thứ ba là của riêng DDD. Thêm vào `ShipOrderService`:
 
@@ -275,11 +275,11 @@ Code **biên dịch được**: hai vùng chung hai module Gradle là `domain` v
 compiler.
 
 Dòng cuối là chỗ cả hai cùng hở: DDD chia bên trong lõi, không chặn được bên ngoài đi tắt vào port ra
-([chương 27, mục 11](27-hexagonal.md#11-nhược-điểm)).
+([chương 28, mục 11](28-hexagonal.md#11-nhược-điểm)).
 
 ## 8. Được gì, mất gì
 
-Những cái được và mất của **model dày** giống cặp Clean ([chương 26, mục 8](26-clean-co-va-khong-ddd.md#8-được-gì-mất-gì)):
+Những cái được và mất của **model dày** giống cặp Clean ([chương 27, mục 8](27-clean-co-va-khong-ddd.md#8-được-gì-mất-gì)):
 ở đây 11 lời gọi `getStatus()` và 5 lời gọi `setStatus()` trong use case còn 0, test quy tắc không cần fake, và model không
 giữ được thứ tự giữa việc hỏi và việc thu tiền. Hai bảng dưới chỉ ghi phần riêng của việc **chia vùng** ở Hexagonal.
 
@@ -296,8 +296,8 @@ giữ được thứ tự giữa việc hỏi và việc thu tiền. Hai bảng 
 | Phải dịch giữa hai vùng | `StockRequest`, `SellableProduct`, `ProductSnapshot`, `StockRequests` | Bounded context |
 | Thêm một hàng rào phải tự canh | Mục 7: chỉ ArchUnit giữ ranh giới vùng | Hai vùng chung module |
 
-Số file và số dòng đếm bằng lệnh dưới đây, cùng cách lọc như chương 26, ở commit `e242aef`, tức trước khi bản này được thêm
-phần nâng cao. Chương 26 đo bản Clean ở thời điểm muộn hơn, nên `domain` 402 ở đây và `entities` 415 ở đó không trùng khít
+Số file và số dòng đếm bằng lệnh dưới đây, cùng cách lọc như chương 27, ở commit `e242aef`, tức trước khi bản này được thêm
+phần nâng cao. Chương 27 đo bản Clean ở thời điểm muộn hơn, nên `domain` 402 ở đây và `entities` 415 ở đó không trùng khít
 dù hai model gần như giống nhau.
 
 ```bash
@@ -371,9 +371,9 @@ Bài nào sửa code thì làm xong chạy `git restore hexagonal`.
 4. Vì sao đi tắt sang vùng kho vẫn biên dịch được?
 5. Ở việc xác nhận đơn, những dòng nào đổi khi thêm DDD, và cái gì giữ nguyên?
 
-Đáp án: [phụ lục đáp án, chương 28](phu-luc-dap-an.md#chương-28).
+Đáp án: [phụ lục đáp án, chương 29](phu-luc-dap-an.md#chương-29).
 
 ## Đọc thêm
 
-- [Chương 29](29-onion.md): kiến trúc thứ ba, Onion.
+- [Chương 30](30-onion.md): kiến trúc thứ ba, Onion.
 - [README của hexagonal/with-ddd](../hexagonal/with-ddd/README.md): đường đọc code theo khái niệm.

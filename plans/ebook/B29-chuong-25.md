@@ -1,8 +1,8 @@
-# B29. Chương 25 Clean, chưa dùng DDD
+# B29. Chương 26 Clean, chưa dùng DDD
 
-- **Kết quả:** `docs/25-clean.md` đủ khuôn 12 mục.
+- **Kết quả:** `docs/26-clean.md` đủ khuôn 12 mục.
 - **Cần xong trước:** B22 (hết phần khái niệm).
-- **Đọc trước:** ebook.md mục 3.2 và chương 25; `clean/without-ddd/`; `docs/khai-niem/4-clean.md`; phần "Ghi lại"
+- **Đọc trước:** ebook.md mục 3.2 và chương 26; `clean/without-ddd/`; `docs/khai-niem/4-clean.md`; phần "Ghi lại"
   cuối `plans/phase-04-clean-without-ddd.md`.
 - **Nguồn:** Robert C. Martin, bài "The Clean Architecture" (2012).
 

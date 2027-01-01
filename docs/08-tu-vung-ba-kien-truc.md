@@ -248,7 +248,7 @@ Cả hai phía đều có chỗ để đi vào và đi ra, nhưng không ai vi�
 
 Alistair Cockburn, năm 2005, muốn ứng dụng được người dùng, chương trình khác hay test tự động gọi như nhau, và chạy thử
 được khi chưa có database. Cách làm là để ứng dụng nói chuyện với mọi thứ bên ngoài qua những cái cổng (*port*) do nó định ra. Chương
-27 kể kỹ. Chương 5 đã cho bạn nửa phía ra của ý này, dưới tên đảo chiều phụ thuộc.
+28 kể kỹ. Chương 5 đã cho bạn nửa phía ra của ý này, dưới tên đảo chiều phụ thuộc.
 
 ### Nó là gì
 
@@ -880,7 +880,7 @@ thứ khác nhau.
 |--------------|----------|--------------------|-------|
 | JPA | Object ứng với một dòng trong bảng | Nó có bảng không? | Chương 3 |
 | DDD | Thứ có danh tính riêng, đổi nội dung vẫn là nó | Hai cái giống hệt nhau có vẫn là hai không? | Chương 17 |
-| Clean | Thứ nằm ở phần trong cùng của lõi, mang những quy tắc chung nhất của nghiệp vụ | Nó có ở module `entities` không? | Chương 25 |
+| Clean | Thứ nằm ở phần trong cùng của lõi, mang những quy tắc chung nhất của nghiệp vụ | Nó có ở module `entities` không? | Chương 26 |
 
 Lấy ba class có thật ở `clean/with-ddd` ra hỏi:
 
@@ -900,7 +900,7 @@ Bảng này lấy bản có DDD. Ở `clean/without-ddd`, `Order` cũng nằm tr
 | "Service" nghĩa là | Class trong repo |
 |--------------------|------------------|
 | Người kể các bước của use case | `OrderService` (`n-layer`), `ConfirmOrderService` (Hexagonal), `DefaultOrderApplicationService` (Onion) |
-| Quy tắc nghiệp vụ cần nhiều object, không object nào giữ một mình | `DiscountService` (`hexagonal/with-ddd`), chương 34 |
+| Quy tắc nghiệp vụ cần nhiều object, không object nào giữ một mình | `DiscountService` (`hexagonal/with-ddd`), chương 35 |
 | Một hệ thống ngoài, nhìn từ trong lõi | `PaymentService` (Onion): là cửa ra, đúng vai của `PaymentGateway` bên Clean |
 
 Các class ở hàng đầu lấy từ những bản chưa dùng DDD, nên chúng vừa kể bước vừa giữ luôn quy tắc. Phần IV tách hai việc đó ra.
@@ -967,7 +967,7 @@ tên gọi. (Ô "Adapter cho database" của N-Layer cũng chỉ là gần đún
 thẳng entity của JPA.)
 
 Bây giờ thử lấy tay che cột đầu, nhìn một hàng bất kỳ và nói xem đó là vai gì. Làm được thì bạn đã sẵn sàng cho phần V. Bảng
-này sẽ quay lại ở các chương 25 tới 32.
+này sẽ quay lại ở các chương 26 tới 33.
 
 Phần II kết thúc ở đây. Năm chương của phần này trả lời câu hỏi *code đặt ở đâu, ai được gọi ai*. Còn một câu hỏi lớn chưa đụng
 tới: *một "đơn hàng" thật ra là gì, và ai có quyền trả lời câu đó?* Không kiến trúc nào trả lời giúp bạn. Đó là việc của phần III.

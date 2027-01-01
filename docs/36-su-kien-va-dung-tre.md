@@ -1,4 +1,4 @@
-# Chương 35: Sự kiện và đúng trễ
+# Chương 36: Sự kiện và đúng trễ
 
 ## Mục tiêu
 
@@ -539,7 +539,7 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
 | Ghi database trong listener `AFTER_COMMIT` mà không mở transaction mới | Không ghi được, request vẫn báo thành công | `REQUIRES_NEW` |
 | Tài khoản chỉ giữ tổng điểm | Tin lặp làm cộng hai lần | Nhớ đã xử lý đơn nào |
 | Tưởng phát sự kiện là đã chắc chắn được làm | Mất tin mà không ai biết | Nói rõ mất được hay không; không được thì cần Outbox |
-| Biến mọi lời gọi thành sự kiện | Không đọc được luồng chạy | Chỉ việc được phép trễ ([chương 33](33-ddd-co-dang-khong.md#5-bốn-kiểu-làm-ddd-nửa-vời)) |
+| Biến mọi lời gọi thành sự kiện | Không đọc được luồng chạy | Chỉ việc được phép trễ ([chương 34](34-ddd-co-dang-khong.md#5-bốn-kiểu-làm-ddd-nửa-vời)) |
 
 ## Bài tập
 
@@ -556,7 +556,7 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
 4. Bước bù là gì, và khi nào phải viết nó?
 5. Ba điều có thể sai với một tin nhắn là gì?
 
-Đáp án: [phụ lục đáp án, chương 35](phu-luc-dap-an.md#chương-35).
+Đáp án: [phụ lục đáp án, chương 36](phu-luc-dap-an.md#chương-36).
 
 ## Đọc thêm
 
@@ -565,4 +565,4 @@ chịu được tin lặp, như `LoyaltyAccount`. Repo **không** làm Outbox; n
   [phần 2](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf), 2011: nối các aggregate bằng đúng
   trễ.
 - [ADR 011](adr/011-domain-event-sau-commit.md): vì sao sự kiện được xử lý sau commit.
-- [Chương 36](36-ranh-gioi-ben-ngoai.md): ranh giới với bên ngoài, và khi hệ thống lớn lên.
+- [Chương 37](37-ranh-gioi-ben-ngoai.md): ranh giới với bên ngoài, và khi hệ thống lớn lên.

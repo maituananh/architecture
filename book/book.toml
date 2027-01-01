@@ -53,52 +53,52 @@ chapters = [
     "docs/21-nhieu-nguoi-cung-luc.md",
     "docs/22-repository.md",
     "docs/23-application-service.md",
-    "docs/24-thuc-hanh-phong-kham.md",
+    "docs/25-thuc-hanh-phong-kham.md",
 ]
 
 [[part]]
 title = "Phần V. Clean Architecture"
 chapters = [
-    "docs/25-clean.md",
-    "docs/26-clean-co-va-khong-ddd.md",
+    "docs/26-clean.md",
+    "docs/27-clean-co-va-khong-ddd.md",
 ]
 
 [[part]]
 title = "Phần VI. Hexagonal"
 chapters = [
-    "docs/27-hexagonal.md",
-    "docs/28-hexagonal-co-va-khong-ddd.md",
+    "docs/28-hexagonal.md",
+    "docs/29-hexagonal-co-va-khong-ddd.md",
 ]
 
 [[part]]
 title = "Phần VII. Onion"
 chapters = [
-    "docs/29-onion.md",
-    "docs/30-onion-co-va-khong-ddd.md",
+    "docs/30-onion.md",
+    "docs/31-onion-co-va-khong-ddd.md",
 ]
 
 [[part]]
 title = "Phần VIII. Đặt tất cả cạnh nhau"
 chapters = [
-    "docs/31-viec-hang-ngay.md",
-    "docs/32-so-sanh-ba-kien-truc.md",
-    "docs/33-ddd-co-dang-khong.md",
+    "docs/32-viec-hang-ngay.md",
+    "docs/33-so-sanh-ba-kien-truc.md",
+    "docs/34-ddd-co-dang-khong.md",
 ]
 
 [[part]]
 title = "Phần IX. Khi nghiệp vụ lớn hơn"
 chapters = [
-    "docs/34-domain-service-policy-specification.md",
-    "docs/35-su-kien-va-dung-tre.md",
-    "docs/36-ranh-gioi-ben-ngoai.md",
+    "docs/35-domain-service-policy-specification.md",
+    "docs/36-su-kien-va-dung-tre.md",
+    "docs/37-ranh-gioi-ben-ngoai.md",
 ]
 
 [[part]]
 title = "Phần X. Các kiến trúc khác, và áp dụng vào dự án của bạn"
 chapters = [
-    "docs/37-cac-kien-truc-khac.md",
-    "docs/38-chon-kien-truc.md",
-    "docs/39-bat-dau-va-cai-tao.md",
+    "docs/38-cac-kien-truc-khac.md",
+    "docs/39-chon-kien-truc.md",
+    "docs/40-bat-dau-va-cai-tao.md",
 ]
 
 # Bản ngắn, viết trước các chương, giữ lại để ôn nhanh. Số trong tên file theo thứ tự riêng của phần này, và nhiều

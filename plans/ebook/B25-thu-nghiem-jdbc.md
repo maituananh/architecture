@@ -51,7 +51,7 @@
 
 67 contract test chạy trong mỗi nhánh. `git grep -l jakarta.persistence` trong project của nhánh không còn gì.
 
-**Điều chương 36 (so sánh) phải nói kèm, để không thổi phồng:**
+**Điều chương 37 (so sánh) phải nói kèm, để không thổi phồng:**
 
 - `n-layer` được giữ `spring-data-commons` cho `Page`, `Pageable`. Bỏ nốt thì số file sửa còn cao hơn.
 - Lượt đầu `n-layer` đỏ 34/78 test vì thiếu lệnh lưu, compiler không chỉ ra chỗ nào. Ba bản kia qua ngay vì use case đã gọi

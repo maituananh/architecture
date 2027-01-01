@@ -9,7 +9,7 @@ import java.time.LocalTime;
  *   <li>Là gì: giá trị không có danh tính; hai khung cùng giờ là như nhau (chương 16).
  *   <li>Vì sao cần: "hai khung có chồng nhau không" là câu hỏi dễ viết sai ở mép. Viết một lần ở đây.
  *   <li>Không có bản without-ddd: đây là bài tập độc lập của sách.
- *   <li>Đọc thêm: chương 24.
+ *   <li>Đọc thêm: chương 25.
  * </ul>
  */
 public record TimeSlot(LocalTime start, LocalTime end) {

@@ -1,4 +1,4 @@
-# Chương 37: Bản đồ các kiến trúc khác
+# Chương 38: Bản đồ các kiến trúc khác
 
 ## Mục tiêu
 
@@ -96,7 +96,7 @@ Bản [hexagonal/with-ddd/](../hexagonal/with-ddd/) đã đi một phần đư�
 Chưa đủ độc lập ở mấy chỗ:
 
 - xác nhận đơn dùng một transaction cho cả hai vùng;
-- báo cáo `join` bảng của hai vùng ([chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model));
+- báo cáo `join` bảng của hai vùng ([chương 37](37-ranh-gioi-ben-ngoai.md#2-read-model));
 - lỗi của kho khai ở `inventory.domain`, và adapter web `import` thẳng chúng. Luật ở trên không thấy chỗ này, vì nó chỉ xét
   package `ordering`;
 - hai vùng dùng chung `Money`, `Sku`, `Quantity`;
@@ -125,7 +125,7 @@ Bài của Grzybek chỉ định nghĩa, phần so ưu nhược ông để cho b
 |------|-------|
 | Ranh giới nghiệp vụ rõ mà chưa phải trả giá của mạng | Gọi kho vẫn là gọi method |
 | Vẽ sai ranh giới thì sửa được bằng refactor | Dời class giữa hai package, IDE làm giúp |
-| Là bước đệm nếu sau này cần tách | Bán hàng đã chỉ đi qua `InventoryApi`, dù cửa này còn phải đổi ([chương 36](36-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn)) |
+| Là bước đệm nếu sau này cần tách | Bán hàng đã chỉ đi qua `InventoryApi`, dù cửa này còn phải đổi ([chương 37](37-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn)) |
 
 | Mất | Ví dụ |
 |-----|-------|
@@ -224,7 +224,7 @@ Nhận định của người viết sách:
 |-----|-------|
 | Luật dùng chung dễ bị chép | "Chỉ đơn nháp mới sửa được dòng" (R2) cần ở cả lát thêm dòng lẫn lát bỏ dòng |
 
-Cách chữa luật bị chép là giữ model chung, như thư mục `model/` ở trên. [Chương 33](33-ddd-co-dang-khong.md) đã thấy R2 bị viết hai lần
+Cách chữa luật bị chép là giữ model chung, như thư mục `model/` ở trên. [Chương 34](34-ddd-co-dang-khong.md) đã thấy R2 bị viết hai lần
 ngay ở bản Clean không DDD, nơi mỗi use case một class, nên cái mất này không riêng của Vertical Slice.
 
 ### Khi nào cần
@@ -302,7 +302,7 @@ Mỗi plug-in là một jar riêng, khai tên class của mình trong thư mục
 
 Với khuôn hiện tại, plug-in thêm được mã mới, điều kiện mới (`OrderSpecification` là interface) và mức giảm mới theo phần trăm
 hay số tiền. Nó **không** thêm được kiểu giảm mới như "mua 2 tặng 1": `Discount` là `sealed`, và
-[chương 34](34-domain-service-policy-specification.md) đã nói muốn thêm kiểu đó phải đổi chữ ký. Điểm cắm chỉ mở đúng chỗ bạn
+[chương 35](35-domain-service-policy-specification.md) đã nói muốn thêm kiểu đó phải đổi chữ ký. Điểm cắm chỉ mở đúng chỗ bạn
 đã đoán trước.
 
 ### Được gì, mất gì
@@ -330,7 +330,7 @@ Hai dòng cuối của bảng "Mất" đi cùng việc **tìm plug-in lúc chạ
 ### So với những gì đã học
 
 `PaymentPort` với hai adapter đã mang hình dạng này: lõi đặt interface, bên ngoài cắm vào
-([chương 27](27-hexagonal.md)). Khác ở quy mô: Microkernel coi việc cắm thêm là trục chính của cả một ứng dụng hay một module, và
+([chương 28](28-hexagonal.md)). Khác ở quy mô: Microkernel coi việc cắm thêm là trục chính của cả một ứng dụng hay một module, và
 thường cho người ngoài viết phần cắm.
 
 ## 5. Microservices
@@ -354,14 +354,14 @@ flowchart LR
 
 ### Với cửa hàng này
 
-Tách kho thành service riêng. [Chương 36](36-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn) đã liệt kê những chỗ sẽ gãy: giữ hàng và
+Tách kho thành service riêng. [Chương 37](37-ranh-gioi-ben-ngoai.md#3-tách-ra-xa-hơn) đã liệt kê những chỗ sẽ gãy: giữ hàng và
 xác nhận đơn không còn chung transaction, huỷ đơn hoàn tiền hỏng thì kho đã lỡ nhả hàng, `InventoryApi` phải đổi.
 
 ### Saga
 
 Không còn chung transaction thì làm sao "giữ hàng, thu tiền, xác nhận" khỏi dở dang? Một cách hay dùng là
 [**Saga**](https://microservices.io/patterns/data/saga.html), Chris Richardson mô tả là một chuỗi transaction cục bộ. Bước sau
-hỏng thì chạy **bước bù** ([chương 35](35-su-kien-va-dung-tre.md)), tức thao tác ngược để gỡ việc bước trước đã commit.
+hỏng thì chạy **bước bù** ([chương 36](36-su-kien-va-dung-tre.md)), tức thao tác ngược để gỡ việc bước trước đã commit.
 
 <!-- minh hoạ -->
 ```java
@@ -449,7 +449,7 @@ giao tin giữa các ứng dụng.
 
 ### Với cửa hàng này
 
-Repo đã có kiểu nhẹ, trong một ứng dụng ([chương 35](35-su-kien-va-dung-tre.md)). Bản tin của nó:
+Repo đã có kiểu nhẹ, trong một ứng dụng ([chương 36](36-su-kien-va-dung-tre.md)). Bản tin của nó:
 
 <!-- trích: hexagonal/with-ddd/application/src/main/java/com/example/shop/ordering/api/OrderConfirmedNotice.java -->
 ```java
@@ -466,11 +466,11 @@ Báo tin có một lỗ hổng, và repo đang có nó dù bên nghe ở cùng �
 commit mà listener chưa chạy là tin mất.
 [**Transactional Outbox**](https://microservices.io/patterns/data/transactional-outbox.html) ghi tin vào một bảng **trong cùng
 transaction** với đơn, rồi một tác vụ khác đọc bảng đó và gửi. Đơn đã lưu thì tin chắc chắn đã lưu. Tin có thể được gửi hai
-lần, nên bên nhận phải chịu được tin lặp. Chương 35 có [sơ đồ của Outbox](35-su-kien-va-dung-tre.md#tin-không-đến).
+lần, nên bên nhận phải chịu được tin lặp. Chương 36 có [sơ đồ của Outbox](36-su-kien-va-dung-tre.md#tin-không-đến).
 
 ### Được gì, mất gì
 
-Ý "bên phát không dính bên nghe" và "khó thấy cả luồng" là của Fowler; các ý còn lại đã gặp ở chương 35.
+Ý "bên phát không dính bên nghe" và "khó thấy cả luồng" là của Fowler; các ý còn lại đã gặp ở chương 36.
 
 | Được | Ví dụ |
 |------|-------|
@@ -481,7 +481,7 @@ lần, nên bên nhận phải chịu được tin lặp. Chương 35 có [sơ �
 |-----|-------|
 | Khó thấy cả luồng | Đọc service xác nhận không biết có email hay không |
 | Dữ liệu đúng trễ | Vừa xác nhận, mở trang điểm chưa thấy điểm mới |
-| Tin có thể lặp, lạc, sai thứ tự | [Chương 35, mục 5](35-su-kien-va-dung-tre.md#5-ba-điều-có-thể-sai-với-một-tin-nhắn) |
+| Tin có thể lặp, lạc, sai thứ tự | [Chương 36, mục 5](36-su-kien-va-dung-tre.md#5-ba-điều-có-thể-sai-với-một-tin-nhắn) |
 
 Fowler còn nhắc một bẫy: dùng sự kiện để ra lệnh trá hình. "Đã xác nhận" mà bạn **bắt buộc** phải có ai đó làm ngay thì nó là
 một lời gọi, nên viết thành lời gọi.
@@ -521,7 +521,7 @@ Hai model có thể dùng chung database như hình, hoặc mỗi bên một kho
 ### Với cửa hàng này
 
 Repo đọc danh sách đơn và báo cáo bằng đường riêng, không dựng aggregate. Dữ liệu trả về theo đường đó là **Read Model** đã
-học ở [chương 36](36-ranh-gioi-ben-ngoai.md#2-read-model). Nhiều người gọi mức này là CQRS nhẹ. Định nghĩa của Fowler nói về hai
+học ở [chương 37](37-ranh-gioi-ben-ngoai.md#2-read-model). Nhiều người gọi mức này là CQRS nhẹ. Định nghĩa của Fowler nói về hai
 model tách bạch, mức đó repo chưa tới: xem một đơn vẫn đi qua `Order`. Nếu tách hẳn:
 
 <!-- minh hoạ -->
@@ -701,7 +701,7 @@ Một câu để nhớ, là nhận định của người viết: **mỗi cái t
 4. Saga khác transaction ở đâu khi một bước hỏng?
 5. Domain Event khác Event Sourcing ở đâu?
 
-Đáp án: [phụ lục đáp án, chương 37](phu-luc-dap-an.md#chương-37).
+Đáp án: [phụ lục đáp án, chương 38](phu-luc-dap-an.md#chương-38).
 
 ## Đọc thêm
 
@@ -714,4 +714,4 @@ Một câu để nhớ, là nhận định của người viết: **mỗi cái t
   [What do you mean by "Event-Driven"?](https://martinfowler.com/articles/201701-event-driven.html)
 - Chris Richardson: [Saga](https://microservices.io/patterns/data/saga.html),
   [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html).
-- [Chương 38](38-chon-kien-truc.md): chọn kiến trúc nào.
+- [Chương 39](39-chon-kien-truc.md): chọn kiến trúc nào.

@@ -1,8 +1,8 @@
-# B38. Chương 34 Domain Service, Policy, Specification
+# B38. Chương 35 Domain Service, Policy, Specification
 
-- **Kết quả:** `docs/34-domain-service-policy-specification.md` (D17, D25).
+- **Kết quả:** `docs/35-domain-service-policy-specification.md` (D17, D25).
 - **Cần xong trước:** B37.
-- **Đọc trước:** ebook.md chương 34; `DiscountService`, `Promotion`, `OrderSpecification`, `MinimumSubtotal`,
+- **Đọc trước:** ebook.md chương 35; `DiscountService`, `Promotion`, `OrderSpecification`, `MinimumSubtotal`,
   `MinimumQuantity`, `Order.applyDiscount`; `DiscountServiceTest`, `PromotionApiTest`.
 - **Nguồn:** Evans, DDD Reference (Services, Specification).
 

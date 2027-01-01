@@ -67,7 +67,7 @@ flowchart LR
 |-------------|------------|
 | **Validation** (mục 6) | Kiểm *dữ liệu gửi vào* có đúng dạng không. Invariant nói về *trạng thái của model* |
 | Điều kiện chỉ xét lúc làm | "Không thêm hàng ngừng bán" đúng lúc thêm. Ngừng bán sau đó thì dòng cũ vẫn hợp lệ |
-| Chính sách thay đổi theo đợt | Invariant nói trạng thái nào là **sai**. Chính sách như "đơn trên một triệu được giảm giá" chọn **tính bao nhiêu** giữa các trạng thái đều đúng; chương 34 |
+| Chính sách thay đổi theo đợt | Invariant nói trạng thái nào là **sai**. Chính sách như "đơn trên một triệu được giảm giá" chọn **tính bao nhiêu** giữa các trạng thái đều đúng; chương 35 |
 
 ### Trước và sau
 

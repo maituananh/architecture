@@ -1,4 +1,4 @@
-# Chương 33: DDD có đáng không
+# Chương 34: DDD có đáng không
 
 ## Mục tiêu
 
@@ -9,7 +9,7 @@
 - nhận ra bốn kiểu làm DDD nửa vời;
 - kể được những dấu hiệu cụ thể cho thấy DDD không đáng công.
 
-Chương 26, 28, 30 đã so từng cặp. Chương này gom lại một chỗ rồi mới kết luận. Một điều nói trước: những cái được hay gọi chung
+Chương 27, 29, 31 đã so từng cặp. Chương này gom lại một chỗ rồi mới kết luận. Một điều nói trước: những cái được hay gọi chung
 là "nhờ DDD" thật ra đến từ ba nguồn khác nhau.
 
 ```mermaid
@@ -71,8 +71,8 @@ onion/with-ddd: 91 file, lõi 903 dòng, 0 chỗ đặt trạng thái
 | Ba kiến trúc, có DDD | `Order` | Chỉ một `Order` |
 
 Hai bản `clean/without-ddd` và `onion/without-ddd` cố ý lệch bản gốc: model của chúng không có hành vi, để quy tắc nằm ở use
-case. Đừng đọc bảng này thành "Clean và Onion bảo để quy tắc ở use case" ([chương 26](26-clean-co-va-khong-ddd.md),
-[chương 30](30-onion-co-va-khong-ddd.md)).
+case. Đừng đọc bảng này thành "Clean và Onion bảo để quy tắc ở use case" ([chương 27](27-clean-co-va-khong-ddd.md),
+[chương 31](31-onion-co-va-khong-ddd.md)).
 
 Dòng cuối trông thế này, không fake, không Spring:
 
@@ -138,7 +138,7 @@ Hai thay đổi nghiệp vụ, mỗi cái làm thật trên sáu bản, mỗi l�
   `AddOrderLineInteractor` và `RemoveOrderLineInteractor`; bản có DDD chỉ có một `ensureEditable()` trong `Order`.
 
 Đây là số file của hai thay đổi, trên một bài toán nhỏ, do một người làm. Đừng dùng chúng để đo công sức
-([chương 32](32-so-sanh-ba-kien-truc.md#4-hai-thử-nghiệm-bằng-số)).
+([chương 33](33-so-sanh-ba-kien-truc.md#4-hai-thử-nghiệm-bằng-số)).
 
 ### Đi tắt thì sao
 
@@ -155,7 +155,7 @@ thì vẫn kiểm từng giá trị).
 Và DDD không giữ được **thứ tự các bước**. Xoá `order.ensureCanBeConfirmed()` ở use case thì `Order` vẫn còn đủ mọi quy tắc,
 mà đơn đã xác nhận bị thu tiền lần nữa. `Order` chặn được việc đổi trạng thái, không chặn được việc gọi cổng thanh toán trước
 khi hỏi nó. Chuyện này đúng ở cả ba bản có DDD, và chỉ test use case đếm số lần thu mới bắt được
-([chương 30](30-onion-co-va-khong-ddd.md#7-cố-tình-quên-một-luật)).
+([chương 31](31-onion-co-va-khong-ddd.md#7-cố-tình-quên-một-luật)).
 
 ## 4. Tách ba nguồn lợi ích
 
@@ -163,9 +163,9 @@ Cái được:
 
 | Được | Nguồn | Bằng chứng |
 |------|-------|------------|
-| Đổi cách lưu không đụng lõi | Kiến trúc | [Chương 32](32-so-sanh-ba-kien-truc.md#4-hai-thử-nghiệm-bằng-số) |
-| Test use case không cần database | Kiến trúc | 35 test use case của `clean/without-ddd` chạy khoảng 0,2 giây ([chương 25](25-clean.md)) |
-| Phụ thuộc sai chiều bị máy chặn | Kiến trúc | Chương 25, 27, 29 |
+| Đổi cách lưu không đụng lõi | Kiến trúc | [Chương 33](33-so-sanh-ba-kien-truc.md#4-hai-thử-nghiệm-bằng-số) |
+| Test use case không cần database | Kiến trúc | 35 test use case của `clean/without-ddd` chạy khoảng 0,2 giây ([chương 26](26-clean.md)) |
+| Phụ thuộc sai chiều bị máy chặn | Kiến trúc | Chương 26, 28, 30 |
 | Use case không còn đặt trạng thái | Model dày | 5 chỗ còn 0 |
 | Giá trị sai không tạo ra được | Model dày, value object | `new Quantity(0)` ném lỗi |
 | Test quy tắc chỉ cần một object | Model dày | Mục 1 |
@@ -214,7 +214,7 @@ orderLineRepository.save(new OrderLine(orderNumber, sku, quantity));
 Dòng được lưu mà không ai hỏi đơn: đơn đã xác nhận vẫn thêm được, cột tổng tiền mà danh sách đơn đọc không được cập nhật. Chữa: dòng chỉ đi qua gốc là
 `Order`, và chỉ gốc có repository ([chương 19](19-aggregate.md)).
 
-**Mọi thứ thành sự kiện.** **Sự kiện** là một object báo "việc X vừa xảy ra" để chỗ khác phản ứng; chương 35 dạy kỹ.
+**Mọi thứ thành sự kiện.** **Sự kiện** là một object báo "việc X vừa xảy ra" để chỗ khác phản ứng; chương 36 dạy kỹ.
 
 <!-- minh hoạ -->
 ```java
@@ -279,10 +279,10 @@ Bảng này là kinh nghiệm, rút từ một bài toán nhỏ. Nó không ph�
 4. Model dày không giữ được điều gì?
 5. Hai dấu hiệu cho thấy DDD không đáng công là gì?
 
-Đáp án: [phụ lục đáp án, chương 33](phu-luc-dap-an.md#chương-33).
+Đáp án: [phụ lục đáp án, chương 34](phu-luc-dap-an.md#chương-34).
 
 ## Đọc thêm
 
 - Martin Fowler, [AnemicDomainModel](https://martinfowler.com/bliki/AnemicDomainModel.html), 2003: vì sao model chỉ có
   getter, setter là chịu chi phí mà không được lợi.
-- [Chương 34](34-domain-service-policy-specification.md): quy tắc không thuộc riêng object nào.
+- [Chương 35](35-domain-service-policy-specification.md): quy tắc không thuộc riêng object nào.

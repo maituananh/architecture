@@ -4,7 +4,7 @@ Chương N-Layer kết thúc với một ứng dụng chạy được và bốn 
 chỗ đau đó ra sao, bạn cần một ít từ vựng. Phần này dạy các từ đó, **mỗi từ một mục, từ nào cũng bắt đầu bằng một chuyện
 hỏng**.
 
-Đây là **bản ngắn** của các chương 4 đến 30: đọc để có hình dung trước, hoặc để ôn lại sau.
+Đây là **bản ngắn** của các chương 4 đến 31: đọc để có hình dung trước, hoặc để ôn lại sau.
 
 ## Hai câu hỏi, đừng trộn vào nhau
 

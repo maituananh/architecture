@@ -1,4 +1,4 @@
-# Chương 32: So sánh ba kiến trúc
+# Chương 33: So sánh ba kiến trúc
 
 ## Mục tiêu
 
@@ -9,7 +9,7 @@
 - dẫn được số đo khi nói kiến trúc này hơn kiến trúc kia, kể cả khi `n-layer` thắng.
 
 Chương này so bốn bản không DDD: [n-layer/](../n-layer/), [clean/without-ddd/](../clean/without-ddd/),
-[hexagonal/without-ddd/](../hexagonal/without-ddd/), [onion/without-ddd/](../onion/without-ddd/). DDD để chương 33.
+[hexagonal/without-ddd/](../hexagonal/without-ddd/), [onion/without-ddd/](../onion/without-ddd/). DDD để chương 34.
 
 ```mermaid
 flowchart LR
@@ -135,7 +135,7 @@ sequenceDiagram
 Bốn hình gần như một. Bảy bước, cùng tên như ở [chương 3](03-n-layer.md), không do kiến trúc quyết mà do bài toán. Cái khác
 nhìn thấy được trên hình: ba hình sau, giữa use case và database có một cái tên do **lõi** đặt. Mũi tên "qua presenter" của
 Clean vẽ kỹ ra thì interactor gọi presenter, rồi controller mới hỏi presenter
-([chương 25](25-clean.md#7-đi-theo-một-request-xác-nhận-đơn)).
+([chương 26](26-clean.md#7-đi-theo-một-request-xác-nhận-đơn)).
 
 ## 3. Giống và khác thật sự
 
@@ -280,7 +280,7 @@ Vì sao ra số đó:
 
 ### Thêm luật và thêm chức năng
 
-Hai thử nghiệm nữa làm trên ba kiến trúc; `n-layer` không được thử. Chương 33 đặt chúng cạnh bản có DDD.
+Hai thử nghiệm nữa làm trên ba kiến trúc; `n-layer` không được thử. Chương 34 đặt chúng cạnh bản có DDD.
 
 | Bản | Thêm luật "đơn không quá 100.000.000đ": file sửa, thêm | Thêm "nhiều dòng một lần": file sửa, thêm |
 |-----|--------------------------------------------------------|-------------------------------------------|
@@ -309,14 +309,14 @@ onion/without-ddd: 79 file, 1571 dòng code
 
 | Bản | Thắng ở đâu | Thua ở đâu |
 |-----|-------------|------------|
-| `n-layer` | 39 file, ít code. Thêm một trường: 6 file kể cả test, ba bản kia 15 ([chương 31](31-viec-hang-ngay.md#2-thêm-một-trường-phải-mở-những-đâu)). Đổi JPA đụng ít file hơn | Đổi JPA phải sửa 9 file lõi và đỏ 34 test. Test quy tắc phải giả repository của Spring Data hoặc bật database |
+| `n-layer` | 39 file, ít code. Thêm một trường: 6 file kể cả test, ba bản kia 15 ([chương 32](32-viec-hang-ngay.md#2-thêm-một-trường-phải-mở-những-đâu)). Đổi JPA đụng ít file hơn | Đổi JPA phải sửa 9 file lõi và đỏ 34 test. Test quy tắc phải giả repository của Spring Data hoặc bật database |
 | Clean | Lõi không đổi khi đổi JPA. Test use case bằng fake, không cần Spring. Controller đi tắt bị luật chặn | Nhiều file nhất. Presenter không khớp cách Spring MVC trả kết quả |
 | Hexagonal | Lõi và test như Clean, bớt năm class. Mỗi adapter một module nên adapter không gọi nhau được | Controller đi tắt được tới database mà build vẫn xanh |
 | Onion | Ít file nhất trong ba (79). Thêm "nhiều dòng một lần" đụng ít file nhất | Ít file là nhờ gom, nên class gom to. Vòng `domain-service` gần rỗng |
 
 Nói thẳng: ở bài toán cỡ này, **`n-layer` ít code hơn** (994 dòng so với 1571 đến 1799) và thêm một trường rẻ hơn. Ba kiến trúc
 thắng ở hai việc: đổi cách lưu mà lõi không đổi, và thử quy tắc bằng fake đơn giản, 35 test chạy dưới nửa giây
-([chương 25](25-clean.md#10-ưu-điểm)). `n-layer` cũng thử được bằng Mockito, nhưng object giả phải bắt chước Hibernate
+([chương 26](26-clean.md#10-ưu-điểm)). `n-layer` cũng thử được bằng Mockito, nhưng object giả phải bắt chước Hibernate
 ([chương 7](07-kiem-thu.md)). Dự án không cần hai việc đó thì không có số đo nào ở đây ủng hộ việc trả thêm.
 
 Còn chọn **giữa** ba kiến trúc: số đo gần như không phân thắng bại. Chỗ chênh đáng kể là Onion ở "nhiều dòng một lần" và ở số
@@ -332,7 +332,7 @@ Các thử nghiệm đều do một người làm, bản sau chép bản trướ
 | Tranh cãi tên gọi như tranh cãi kiến trúc | Đổi tên cả dự án mà không được gì | Hỏi: ai được gọi ai, cái gì canh |
 | "Kiến trúc này dễ bảo trì hơn" mà không nói việc gì | Không kiểm được, không ai cãi lại được | Nêu một thay đổi cụ thể rồi đếm |
 | Chỉ đếm file lõi phải sửa | Giấu mất tổng công | Đếm cả hai |
-| Nghĩ đổi kiến trúc thì quy tắc hết rải rác | Chuyển thư mục, `getStatus()` vẫn đầy use case | Đó là chuyện của model, chương 33 |
+| Nghĩ đổi kiến trúc thì quy tắc hết rải rác | Chuyển thư mục, `getStatus()` vẫn đầy use case | Đó là chuyện của model, chương 34 |
 
 ## Bài tập
 
@@ -350,9 +350,9 @@ Các thử nghiệm đều do một người làm, bản sau chép bản trướ
 4. Thêm kênh dòng lệnh có phải chỗ N-Layer thua không?
 5. Trong 13 class use case của Clean và Hexagonal, class nào khác thật, vì sao?
 
-Đáp án: [phụ lục đáp án, chương 32](phu-luc-dap-an.md#chương-32).
+Đáp án: [phụ lục đáp án, chương 33](phu-luc-dap-an.md#chương-33).
 
 ## Đọc thêm
 
 - [Chương 8](08-tu-vung-ba-kien-truc.md): nguồn gốc của từng cái tên.
-- [Chương 33](33-ddd-co-dang-khong.md): thêm DDD vào ba kiến trúc có đáng không.
+- [Chương 34](34-ddd-co-dang-khong.md): thêm DDD vào ba kiến trúc có đáng không.

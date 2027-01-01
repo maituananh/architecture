@@ -177,7 +177,7 @@ là quy tắc nằm *trong* `StockItem` hay nằm ở một service bên ngoài.
 |-----|------------|
 | Tốn thời gian của người nghiệp vụ, không chỉ của bạn | Thủ kho phải rời việc của họ để nói chuyện với bạn, nhiều lần |
 | Code lõi dài hơn | Hai module lõi của bản Clean: 935 dòng code khi không có DDD, 1.010 dòng khi có (không tính dòng trống, chú thích, `import`), thêm khoảng 8% |
-| Phải học nhiều | Mười sáu chương của cuốn sách này, từ đây tới chương 24 |
+| Phải học nhiều | Mười bảy chương của cuốn sách này, từ đây tới chương 25 |
 | Dễ làm quá tay | Biến trang nhập tên và giá sản phẩm thành một model cầu kỳ thì chỉ thêm việc |
 
 ### Khi nào dùng, khi nào thừa
@@ -294,7 +294,7 @@ DDD chia làm hai nửa, thường gọi là chiến lược và chiến thuật
 | Câu hỏi | Bài toán gồm những vùng nào, vùng nào đáng công, từ nào nghĩa là gì ở đâu? | Trong một vùng, viết class thế nào để quy tắc không bị phá? |
 | Đồ nghề | Subdomain, ngôn ngữ chung, Bounded Context, Context Map | Value Object, Entity, Aggregate, Repository |
 | Làm ở đâu | Phần lớn là ngồi nói chuyện, vẽ lên bảng | Phần lớn là viết code |
-| Trong sách | Phần III, chương 9 tới 14 | Phần IV, chương 15 tới 24 |
+| Trong sách | Phần III, chương 9 tới 14 | Phần IV, chương 15 tới 25 |
 
 (Chưa cần biết các từ ở hàng "đồ nghề". Mỗi từ có chỗ riêng ở các chương sau.)
 

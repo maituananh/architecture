@@ -49,7 +49,7 @@ rỗng.
 **Trả lời B26.5:** presenter của web ở `clean` không dùng lại được (package-private, trả body JSON, ném lỗi HTTP). Phải viết
 `ConfirmOrderConsolePresenter`, khoảng 25 dòng.
 
-**Điều chương 36 (so sánh) phải nói kèm:**
+**Điều chương 37 (so sánh) phải nói kèm:**
 
 - Cả bốn bản đều không phải sửa lõi, **kể cả `n-layer`**. Thêm kênh vào không phải chỗ N-Layer thua.
 - Chuyện `-3` là do chỗ đặt câu kiểm: `n-layer` để trên DTO của web, ba bản kia viết trong use case. `n-layer` viết câu đó

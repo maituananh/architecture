@@ -14,7 +14,7 @@ import java.util.List;
  *   <li>Vì sao cần: "không chồng giờ" là luật giữa nhiều lịch hẹn, nên phải có một object nhìn thấy
  *       tất cả chúng. Một lịch hẹn đứng riêng không tự kiểm được.
  *   <li>Không có bản without-ddd: đây là bài tập độc lập của sách.
- *   <li>Đọc thêm: chương 24.
+ *   <li>Đọc thêm: chương 25.
  * </ul>
  */
 public final class DoctorSchedule {

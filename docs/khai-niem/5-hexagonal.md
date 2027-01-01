@@ -213,7 +213,7 @@ làm DDD.
 **Được**
 
 - Ít khái niệm nhất: trong, ngoài, port, adapter
-- Đổi database, thêm kênh vào mà không sửa lõi (riêng thêm kênh vào thì N-Layer cũng làm được, [chương 27](../27-hexagonal.md#10-ưu-điểm))
+- Đổi database, thêm kênh vào mà không sửa lõi (riêng thêm kênh vào thì N-Layer cũng làm được, [chương 28](../28-hexagonal.md#10-ưu-điểm))
 - Adapter tách riêng nên máy chặn được chúng gọi nhau
 
 **Mất**

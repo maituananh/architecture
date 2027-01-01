@@ -11,7 +11,7 @@
 
 - [x] **B10.1 Lõi và hạ tầng, use case, cửa vào, cửa ra:** mỗi vai trò một hình nhỏ, một class thật.
 - [x] **B10.2 Adapter, gateway, repository, presenter:** ai phiên dịch cái gì. Presenter giải thích kỹ ở đây để
-  chương 25 chỉ cần nhắc lại.
+  chương 26 chỉ cần nhắc lại.
 - [x] **B10.3 DTO và chuyển đổi dữ liệu:** trả thẳng entity ra JSON thì lộ gì, hỏng gì (minh hoạ). Đếm số lần dữ
   liệu đổi hình trong một request.
 - [x] **B10.4 Ba chữ "Entity", ba chữ "Service":** mỗi nghĩa một class thật.

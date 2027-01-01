@@ -1,6 +1,6 @@
 # Phụ lục: Bài giải phòng khám
 
-Đây là một lời giải cho [chương 24](24-thuc-hanh-phong-kham.md), không phải lời giải duy nhất. Số trong ngoặc là lượt lời
+Đây là một lời giải cho [chương 25](25-thuc-hanh-phong-kham.md), không phải lời giải duy nhất. Số trong ngoặc là lượt lời
 trong cuộc nói chuyện.
 
 ## 1. Bảng từ
@@ -225,4 +225,4 @@ Chịu hai cái mất đó chỉ để giữ một luật lễ tân nói sửa s
 
 Cách rẻ: lúc đặt, hỏi database xem người này đã có hẹn giờ đó chưa rồi **cảnh báo** lễ tân, không chặn. Hai lượt đặt chạy đua
 vẫn lọt, và chiều rà một lượt như họ đang làm (28). Nếu muốn tự động, một Domain Event "đã đặt hẹn" có thể kích việc rà
-(chương 35).
+(chương 36).

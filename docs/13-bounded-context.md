@@ -347,7 +347,7 @@ So với vùng điểm thưởng ở bản Hexagonal thì thấy ngay khác bi�
 |----------|-----------------|-------------------------|
 | 4. Tin đi một chiều? | Không, phải chờ trả lời | Có. "Đơn đã xác nhận", điểm thưởng nghe rồi tự cộng |
 | 6. Luật cần cả hai ngay lập tức? | Có | Không. Điểm tới trễ vài giây cũng được |
-| Nên tách xa tới đâu | Hai vùng, chung một transaction | Hai vùng, hai transaction. Sau này tách thành hai chương trình cũng dễ hơn, nhưng phải lo chuyện tin báo bị mất (chương 35) |
+| Nên tách xa tới đâu | Hai vùng, chung một transaction | Hai vùng, hai transaction. Sau này tách thành hai chương trình cũng dễ hơn, nhưng phải lo chuyện tin báo bị mất (chương 36) |
 
 Mẹo: khi các dấu hiệu cãi nhau, hãy tin dấu hiệu 1 để quyết *có hai model hay không*, và tin dấu hiệu 6 để quyết *hai model
 đó nằm xa nhau tới đâu*.

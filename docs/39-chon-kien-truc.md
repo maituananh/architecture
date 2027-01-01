@@ -1,4 +1,4 @@
-# Chương 38: Chọn kiến trúc nào
+# Chương 39: Chọn kiến trúc nào
 
 ## Mục tiêu
 
@@ -14,8 +14,8 @@
 | Lý do nào không nên tin? | 3 |
 | Có bảng nào để tra nhanh không? | 4 |
 
-Chương này không có code mới. Nó gom lại các chương trước. Số đo lấy từ chương 25, 32 và 33; bảy kiến trúc của
-[chương 37](37-cac-kien-truc-khac.md) chưa được đo. Cây quyết định và năm dự án ở mục 2 là **nhận định của người viết**, bạn
+Chương này không có code mới. Nó gom lại các chương trước. Số đo lấy từ chương 26, 33 và 34; bảy kiến trúc của
+[chương 38](38-cac-kien-truc-khac.md) chưa được đo. Cây quyết định và năm dự án ở mục 2 là **nhận định của người viết**, bạn
 nên cãi lại nếu dự án của bạn nói khác.
 
 ## 1. Cây quyết định
@@ -70,7 +70,7 @@ Dấu hiệu "phải nhớ gọi" trông như thế này. Trong bản `n-layer`,
 ```
 
 Hiện `addLine` và `removeLine` gọi nó, tức mới hai chỗ. Method thứ ba sửa dòng mà quên gọi thì không có gì báo. Chương 3 lấy
-mốc ba method để nghĩ tới cách khác; [chương 33](33-ddd-co-dang-khong.md#6-khi-nào-không-đáng) nói quy tắc chưa tới hai use
+mốc ba method để nghĩ tới cách khác; [chương 34](34-ddd-co-dang-khong.md#6-khi-nào-không-đáng) nói quy tắc chưa tới hai use
 case phải nhớ thì không cần model dày. Hai mốc đó không mâu thuẫn: hai chỗ gọi là đã qua mốc "chưa cần" mà chưa tới mốc "nên
 làm". Chưa gấp, nhưng đừng đợi tới chỗ thứ tư.
 
@@ -78,13 +78,13 @@ làm". Chưa gấp, nhưng đừng đợi tới chỗ thứ tư.
 
 "Đau" nghĩa là: muốn thử một quy tắc phải bật database; đổi cổng thanh toán phải sửa service; đổi cách lưu phải sửa cả code
 nghiệp vụ. Riêng chuyện thêm một kênh gọi vào thì chưa hẳn là đau: trong thử nghiệm thêm dòng lệnh, cả `n-layer` cũng không
-phải sửa file lõi nào ([chương 32](32-so-sanh-ba-kien-truc.md#thêm-kênh-dòng-lệnh)).
+phải sửa file lõi nào ([chương 33](33-so-sanh-ba-kien-truc.md#thêm-kênh-dòng-lệnh)).
 
 Chỉ **một** hệ thống ngoài làm khó thì chưa cần chọn kiến trúc: đặt một interface cho riêng nó, ngay trong N-Layer
-([chương 27](27-hexagonal.md#12-khi-nào-dùng-khi-nào-không)).
+([chương 28](28-hexagonal.md#12-khi-nào-dùng-khi-nào-không)).
 
 Đau ở nhiều chỗ thì chọn một trong ba. Chúng giống nhau ở điểm chính: trong thử nghiệm đổi JPA sang JDBC
-([chương 32](32-so-sanh-ba-kien-truc.md#4-hai-thử-nghiệm-bằng-số)), cả ba đều không phải sửa file nào của lõi.
+([chương 33](33-so-sanh-ba-kien-truc.md#4-hai-thử-nghiệm-bằng-số)), cả ba đều không phải sửa file nào của lõi.
 
 | Bạn muốn | Chọn |
 |----------|------|
@@ -98,7 +98,7 @@ Không đau vì công nghệ thì giữ cách chia lớp, và vẫn đi tiếp c
 
 ### Câu 3: có cần DDD không?
 
-Có, khi thấy một trong các dấu hiệu ([chương 33, mục 6](33-ddd-co-dang-khong.md#6-khi-nào-không-đáng)):
+Có, khi thấy một trong các dấu hiệu ([chương 34, mục 6](34-ddd-co-dang-khong.md#6-khi-nào-không-đáng)):
 
 - cùng một quy tắc phải nhớ ở nhiều chỗ;
 - một thứ có vòng đời nhiều trạng thái, chuyển sai là mất tiền;
@@ -150,7 +150,7 @@ cho thanh toán và model giữ luật. Phần viết bài vẫn N-Layer.
 Hồ sơ nhân viên, phòng ban, đơn xin nghỉ có người duyệt. Phần lớn là nhập, sửa, xem. **N-Layer.**
 
 **Đổi thì kết quả đổi:** thêm tính lương, phép tích luỹ theo thâm niên, nhiều chính sách chồng nhau. Lúc đó phần lương và phép
-đáng có model giữ luật, có thể kèm Specification ([chương 34](34-domain-service-policy-specification.md)).
+đáng có model giữ luật, có thể kèm Specification ([chương 35](35-domain-service-policy-specification.md)).
 
 ### Bán hàng
 
@@ -167,19 +167,19 @@ cuối, nên **N-Layer** là đủ. Câu 3 thì không đổi: đơn vẫn có v
 Chuyển tiền, số dư, hạn mức, đối soát với nhiều ngân hàng khác. Quy tắc phải thử được mà không bật database. Sai một luật là
 mất tiền, nhiều việc xảy ra cùng lúc trên một tài khoản, và phải giải trình được. Chữ "giao dịch" ở bộ phận thẻ và bộ phận đối
 soát hiểu khác nhau. **Một trong ba**, kèm **DDD** đủ bốn món. Riêng sổ cái, tức bảng ghi từng khoản vào, ra, đáng cân nhắc
-Event Sourcing ([chương 37](37-cac-kien-truc-khac.md#8-event-sourcing)).
+Event Sourcing ([chương 38](38-cac-kien-truc-khac.md#8-event-sourcing)).
 
 **Đổi thì kết quả đổi:** ứng dụng chỉ cho khách xem sao kê, dữ liệu lấy từ hệ thống chính của ngân hàng. Không luật nào để giữ
 khi chỉ đọc. N-Layer là đủ, thêm một lớp dịch cho dữ liệu lấy về
-([chương 36](36-ranh-gioi-ben-ngoai.md#1-lớp-chống-nhiễm-đọc-từng-dòng)); màn hình nào cần ghép nhiều con số thì thêm Read
-Model ([cùng chương](36-ranh-gioi-ben-ngoai.md#2-read-model)).
+([chương 37](37-ranh-gioi-ben-ngoai.md#1-lớp-chống-nhiễm-đọc-từng-dòng)); màn hình nào cần ghép nhiều con số thì thêm Read
+Model ([cùng chương](37-ranh-gioi-ben-ngoai.md#2-read-model)).
 
 ### Hệ thống tích hợp
 
 Nhận đơn từ nhiều sàn, đẩy sang nhiều hãng giao hàng, mỗi nơi một định dạng. Khó ở chỗ nối, không ở luật. **Hexagonal**, mỗi hệ
-thống ngoài một adapter có lớp chống nhiễm ([chương 36](36-ranh-gioi-ben-ngoai.md#1-lớp-chống-nhiễm-đọc-từng-dòng)). **Không
+thống ngoài một adapter có lớp chống nhiễm ([chương 37](37-ranh-gioi-ben-ngoai.md#1-lớp-chống-nhiễm-đọc-từng-dòng)). **Không
 DDD**: quy tắc ít. Một đơn gửi đến hai lần thì chặn bằng khoá chống trùng; tin gửi đi không được mất thì dùng Outbox
-([chương 35](35-su-kien-va-dung-tre.md)). Cả hai đều không cần aggregate.
+([chương 36](36-su-kien-va-dung-tre.md)). Cả hai đều không cần aggregate.
 
 **Đổi thì kết quả đổi:** chỉ một sàn, mỗi đêm chép một file sang kế toán. Một chương trình chạy theo lịch, viết thẳng, là đủ.
 
@@ -188,11 +188,11 @@ DDD**: quy tắc ít. Một đơn gửi đến hai lần thì chặn bằng kho�
 | Lý do nghe được | Vì sao chưa đủ | Câu nên hỏi thay |
 |-----------------|----------------|------------------|
 | "Công ty lớn dùng nó" | Họ giải chuyện hỏng của họ, với số người của họ | Chúng ta đang hỏng chuyện gì? |
-| "Sau này biết đâu đổi database" | Kiến trúc đỡ thật: đổi JPA sang JDBC, `n-layer` phải sửa 9 file lõi và đỏ 34 test, Clean không sửa file lõi nào. Nhưng Clean đụng tổng cộng 24 file (16 là file xoá), nhiều hơn 19 của `n-layer`, và bạn trả giá từ ngày đầu cho một việc có thể không đến ([chương 32](32-so-sanh-ba-kien-truc.md#đổi-jpa-sang-spring-jdbc)) | Đã có gì khiến bạn tin sẽ đổi? |
+| "Sau này biết đâu đổi database" | Kiến trúc đỡ thật: đổi JPA sang JDBC, `n-layer` phải sửa 9 file lõi và đỏ 34 test, Clean không sửa file lõi nào. Nhưng Clean đụng tổng cộng 24 file (16 là file xoá), nhiều hơn 19 của `n-layer`, và bạn trả giá từ ngày đầu cho một việc có thể không đến ([chương 33](33-so-sanh-ba-kien-truc.md#đổi-jpa-sang-spring-jdbc)) | Đã có gì khiến bạn tin sẽ đổi? |
 | "Cho code sạch" | "Sạch" không phải một chuyện hỏng, nên không biết khi nào đã đủ | Việc nào đang khó làm, khó thử? |
 | "Cho đồng bộ cả dự án" | Phần đơn giản thêm file mà không thêm quy tắc nào được giữ | Phần này có quy tắc gì? |
 | "Tách microservices cho khỏi rối" | Rối trong một ứng dụng, tách ra thành rối qua mạng | Vẽ được ranh giới trong một ứng dụng chưa? |
-| "DDD để thêm tính năng nhanh hơn" | Thêm một luật thì số file không giảm. Thêm chức năng dùng lại luật cũ thì có đỡ vài file, nhưng chỉ ở Clean và Hexagonal, không ở Onion ([chương 33](33-ddd-co-dang-khong.md#3-mười-hai-lượt-thử)) | Quy tắc nào đang bị quên? |
+| "DDD để thêm tính năng nhanh hơn" | Thêm một luật thì số file không giảm. Thêm chức năng dùng lại luật cũ thì có đỡ vài file, nhưng chỉ ở Clean và Hexagonal, không ở Onion ([chương 34](34-ddd-co-dang-khong.md#3-mười-hai-lượt-thử)) | Quy tắc nào đang bị quên? |
 | "Để ghi vào hồ sơ xin việc" | Người trả giá là người bảo trì sau bạn | Ai sẽ đọc code này? |
 
 <!-- sang trang -->
@@ -281,10 +281,10 @@ DDD**: quy tắc ít. Một đơn gửi đến hai lần thì chặn bằng kho�
 4. Vì sao dự án tích hợp dùng Hexagonal mà không DDD?
 5. "Công ty lớn dùng nó" thiếu điều gì để thành một lý do?
 
-Đáp án: [phụ lục đáp án, chương 38](phu-luc-dap-an.md#chương-38).
+Đáp án: [phụ lục đáp án, chương 39](phu-luc-dap-an.md#chương-39).
 
 ## Đọc thêm
 
-- [Chương 33](33-ddd-co-dang-khong.md): DDD được gì, mất gì, khi nào không đáng, kèm số đo.
-- [Chương 37](37-cac-kien-truc-khac.md): bảy kiến trúc còn lại trong bảng ở mục 4.
-- [Chương 39](39-bat-dau-va-cai-tao.md): bắt đầu một dự án mới, hoặc cải tạo dự án cũ.
+- [Chương 34](34-ddd-co-dang-khong.md): DDD được gì, mất gì, khi nào không đáng, kèm số đo.
+- [Chương 38](38-cac-kien-truc-khac.md): bảy kiến trúc còn lại trong bảng ở mục 4.
+- [Chương 40](40-bat-dau-va-cai-tao.md): bắt đầu một dự án mới, hoặc cải tạo dự án cũ.

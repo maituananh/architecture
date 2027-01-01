@@ -24,7 +24,7 @@
 
 | Việc kiểm | Kết quả |
 |-----------|---------|
-| B46.1: `beginner-reader` đọc đủ 10 phần, trả lời câu tự kiểm tra trước khi xem đáp án | Hơn 190 câu, không câu nào trái đáp án. Chương 24 câu 4 không trả lời được và chương 23 câu 1 chỉ trả lời được một phần, đã sửa chương. Khoảng 118 chỗ vấp đã xử lý |
+| B46.1: `beginner-reader` đọc đủ 10 phần, trả lời câu tự kiểm tra trước khi xem đáp án | Hơn 190 câu, không câu nào trái đáp án. Chương 25 câu 4 không trả lời được và chương 23 câu 1 chỉ trả lời được một phần, đã sửa chương. Khoảng 118 chỗ vấp đã xử lý |
 | B46.2: đếm lại số dòng, số file, số test mà sách nêu | Đã sửa các số lệch; "78 contract test" ở chương 16, 17 thật ra là 67 contract test và 11 test khác |
 | B46.2: script tìm thuật ngữ ở phụ lục B bị dùng trước chương giải thích | Không phải sửa: chỗ dùng sớm nằm ở bảng giới thiệu của chương 4, ở câu dẫn tới chương sau, hoặc là từ thường |
 | B46.2: cách xưng hô | Người dẫn chuyện dùng "ta", "bạn"; "tôi", "chúng tôi" chỉ ở lời thoại và câu trích |

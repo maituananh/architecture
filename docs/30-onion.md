@@ -1,4 +1,4 @@
-# Chương 29: Onion Architecture
+# Chương 30: Onion Architecture
 
 ## Mục tiêu
 
@@ -9,7 +9,7 @@
 - thấy được vì sao một vòng trong repo này gần như rỗng.
 
 Đây là kiến trúc thứ ba. Bản đọc là [onion/without-ddd/](../onion/without-ddd/): cùng cửa hàng, cùng API, cùng 67 contract
-test, 12 mục như [chương 3](03-n-layer.md), [chương 25](25-clean.md) và [chương 27](27-hexagonal.md).
+test, 12 mục như [chương 3](03-n-layer.md), [chương 26](26-clean.md) và [chương 28](28-hexagonal.md).
 
 ## 1. Vì sao nó ra đời
 
@@ -59,7 +59,7 @@ Một điểm khác với chia lớp: ở Onion, vòng ngoài được gọi **t
 
 Chữ *Domain Service* ở đây là tên **một vòng**.
 [Domain Service của DDD](khai-niem/3-ddd-chien-thuat.md#t11-domain-service-luật-không-thuộc-riêng-ai) là một loại object giữ
-quy tắc không thuộc về riêng object nào, học kỹ ở chương 34. Hai thứ cùng tên, khác nghĩa.
+quy tắc không thuộc về riêng object nào, học kỹ ở chương 35. Hai thứ cùng tên, khác nghĩa.
 
 **Interface nào vào vòng 2, interface nào vào vòng 3?** Quy tắc: vòng nào cần và hiểu được nó thì vòng đó viết.
 
@@ -203,7 +203,7 @@ case**:
 
 Gom là lựa chọn của repo để hai bản khác nhau cho dễ so. Onion không bắt gom, Hexagonal không bắt tách.
 
-So với [Clean](25-clean.md): cả hai đều chia **bên trong** lõi thành vòng. Onion không có output boundary và presenter: use
+So với [Clean](26-clean.md): cả hai đều chia **bên trong** lõi thành vòng. Onion không có output boundary và presenter: use
 case trả kết quả, như Hexagonal.
 
 ## 6. Thư viện
@@ -241,7 +241,7 @@ sequenceDiagram
     C-->>A: HTTP 200
 ```
 
-Lại đúng hình của [chương 27](27-hexagonal.md#7-đi-theo-một-request-xác-nhận-đơn). Ba kiến trúc không đổi các bước.
+Lại đúng hình của [chương 28](28-hexagonal.md#7-đi-theo-một-request-xác-nhận-đơn). Ba kiến trúc không đổi các bước.
 
 ## 8. Đọc code từng bước
 
@@ -276,7 +276,7 @@ return switch (orders.confirm(command)) {
 ```
 
 Ở đây `orders` là `OrderApplicationService`. Ngoài tên đó, đoạn này trùng từng chữ với
-[controller của Hexagonal](27-hexagonal.md#8-đọc-code-từng-bước).
+[controller của Hexagonal](28-hexagonal.md#8-đọc-code-từng-bước).
 
 ### Use case
 
@@ -297,7 +297,7 @@ stock.reserve(order);
 ```
 
 Quy tắc vẫn nằm trong use case, `Order` chỉ chứa dữ liệu. **Chỗ này bản đọc cố ý lệch bản gốc:** Palermo đặt model ở tâm kèm
-hành vi của nó. Repo giữ cách viết cũ để chỉ đổi kiến trúc; chương 30 mới đưa quy tắc vào model.
+hành vi của nó. Repo giữ cách viết cũ để chỉ đổi kiến trúc; chương 31 mới đưa quy tắc vào model.
 
 ### Repository và class JPA
 
@@ -390,7 +390,7 @@ ArchitectureRulesTest > web_does_not_call_repositories FAILED
 ```
 
 Code biên dịch được, đúng như Onion cho phép. Chỉ luật thêm của repo chặn. Bản Hexagonal không có luật này, nên cũng việc đó
-[đi qua êm](27-hexagonal.md#11-nhược-điểm).
+[đi qua êm](28-hexagonal.md#11-nhược-điểm).
 
 ### Thử 3: bỏ lệnh lưu đơn
 
@@ -486,11 +486,11 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 4. Toàn bộ 16 file chênh với Hexagonal đến từ đâu?
 5. Bản đọc lệch bài gốc ở điểm nào?
 
-Đáp án: [phụ lục đáp án, chương 29](phu-luc-dap-an.md#chương-29).
+Đáp án: [phụ lục đáp án, chương 30](phu-luc-dap-an.md#chương-30).
 
 ## Đọc thêm
 
 - Jeffrey Palermo, [The Onion Architecture, phần 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/), 2008,
   cùng [phần 3](https://jeffreypalermo.com/2008/08/the-onion-architecture-part-3/) về bốn nguyên tắc.
 - [Bản ngắn về Onion](khai-niem/6-onion.md).
-- [Chương 30](30-onion-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.
+- [Chương 31](31-onion-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.

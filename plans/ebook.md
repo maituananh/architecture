@@ -2,7 +2,7 @@
 
 > Duyệt lần đầu ngày 29/12/2026; ngày 30/12/2026 duyệt thứ tự mới: khái niệm trước, kiến trúc
 > sau. File này nói **sách có gì**. Việc phải làm và tiến độ ở
-> [bảng theo dõi](ebook/README.md), chia thành 46 phase nhỏ B01-B46.
+> [bảng theo dõi](ebook/README.md), chia thành 47 phase nhỏ B01-B47.
 
 **Cuốn sách để làm gì:** người biết Java, Spring Boot cơ bản và N-Layer đọc xong thì giải thích được
 Clean, Hexagonal, Onion khác nhau thế nào, DDD thay đổi gì, mỗi cách được gì mất gì, và tự chọn được cho dự án
@@ -79,7 +79,7 @@ Tình huống có mã D1 đến D28 thì ở mục 5 thêm bảng **các phươn
 
 ### 3.2 Khuôn của một chương kiến trúc
 
-Bốn chương 3 (N-Layer), 25 (Clean), 27 (Hexagonal), 29 (Onion) theo **đúng một khuôn**, để lật qua lật lại mà so:
+Bốn chương 3 (N-Layer), 26 (Clean), 28 (Hexagonal), 30 (Onion) theo **đúng một khuôn**, để lật qua lật lại mà so:
 
 | Mục | Trả lời câu hỏi |
 |-----|-----------------|
@@ -96,7 +96,7 @@ Bốn chương 3 (N-Layer), 25 (Clean), 27 (Hexagonal), 29 (Onion) theo **đúng
 | 11. **Nhược điểm** | Mỗi ý kèm bằng chứng |
 | 12. **Khi nào dùng, khi nào không** | Dấu hiệu cụ thể của dự án |
 
-**Sơ đồ mẫu ở mục 7** (chốt ở B05, bản gốc trong `docs/03-n-layer.md`). Chương 25, 27, 29 chép lại rồi chỉ đổi tên người tham gia:
+**Sơ đồ mẫu ở mục 7** (chốt ở B05, bản gốc trong `docs/03-n-layer.md`). Chương 26, 28, 30 chép lại rồi chỉ đổi tên người tham gia:
 
 - Bảy bước, giữ nguyên tên: 1. Khoá đơn; 2. Tra key; 3. Kiểm tra đơn; 4. Giữ hàng; 5. Thu tiền; 6. Đổi trạng thái; 7. Lưu đơn và key.
 - Khung xám (`rect`) là một transaction. Ô vàng (`Note over`) là chỗ quy tắc của đơn được kiểm tra. Ở bản có DDD, ô vàng chuyển từ
@@ -106,7 +106,7 @@ Bốn chương 3 (N-Layer), 25 (Clean), 27 (Hexagonal), 29 (Onion) theo **đúng
 
 ### 3.3 Khuôn của một chương "có DDD, không DDD"
 
-Chương 26, 28, 30 theo cùng chín mục:
+Chương 27, 29, 31 theo cùng chín mục:
 
 | Mục | Nội dung |
 |-----|----------|
@@ -211,7 +211,7 @@ chưa chắc.
 
 ## 5. Mục lục chi tiết
 
-39 chương, 10 phần. Nhãn: **[có]** đã viết, chỉ bổ sung · **[mới]** chưa có · **[tách]** lấy từ chương đã có rồi viết thêm.
+40 chương, 10 phần. Nhãn: **[có]** đã viết, chỉ bổ sung · **[mới]** chưa có · **[tách]** lấy từ chương đã có rồi viết thêm.
 
 ### Phần I. Khởi động
 
@@ -223,7 +223,7 @@ phần sau.*
 - Cài JDK, Docker; chạy ứng dụng; chạy test; lỗi hay gặp khi cài.
 - Bảy bản được kiểm tra bằng cùng 67 test gọi qua HTTP như thế nào.
 - **Một trang vẽ trước đích đến:** các khái niệm ở phần II, III, IV sẽ ghép lại thành gì ở phần V, VI, VII.
-- Hai lộ trình: đọc từ đầu; đọc nhanh 14 chương (1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 25, 26, 32, 38).
+- Hai lộ trình: đọc từ đầu; đọc nhanh 15 chương (1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 24, 26, 27, 33, 39).
 
 #### Chương 2. Bài toán đơn hàng và tồn kho [tách từ chương N-Layer]
 - Câu chuyện cửa hàng: ai dùng, làm gì, một ngày bán hàng diễn ra thế nào.
@@ -308,7 +308,7 @@ Cầu nối sang phần V. Người đọc học *vai trò* trước, rồi mớ
 6. **DTO và chuyển đổi dữ liệu:** vì sao không trả thẳng entity ra JSON; cái giá của việc chép qua chép lại.
 7. **Ba chữ "Entity", ba chữ "Service":** đặt cạnh nhau, vì sau này gặp cả ba.
 8. **Dòng thời gian:** Hexagonal 2005, Onion 2008, Clean 2012. Mỗi cái thêm gì so với cái trước.
-9. **Bảng một vai trò, nhiều tên:** N-Layer, Clean, Hexagonal, Onion. Bảng này dùng lại ở chương 25 tới 32.
+9. **Bảng một vai trò, nhiều tên:** N-Layer, Clean, Hexagonal, Onion. Bảng này dùng lại ở chương 26 tới 33.
 
 ### Phần III. DDD chiến lược: hiểu và chia bài toán
 
@@ -419,7 +419,7 @@ Chương thực hành. Trả lời câu người mới hay kẹt nhất: *model 
 3. **Đọc `InventoryApi`:** một interface thể hiện cùng lúc ba kiểu quan hệ.
 4. **D23:** `Money`, `Sku`, `Quantity` chép hai bản hay dùng chung. Vì sao Shared Kernel phải nhỏ, và nó biến thành module
    `common` hổ lốn như thế nào.
-5. **Theo hay dịch:** Conformist và Anticorruption Layer trước cùng một cổng thanh toán. Phần code đầy đủ ở chương 36.
+5. **Theo hay dịch:** Conformist và Anticorruption Layer trước cùng một cổng thanh toán. Phần code đầy đủ ở chương 37.
 6. **Gọi thẳng hay báo tin:** khi nào dùng interface, khi nào dùng sự kiện.
 7. **Vẽ bản đồ của cửa hàng**, từng mũi tên một.
 8. Lỗi hay gặp: vẽ mũi tên theo chiều gọi hàm thay vì chiều ảnh hưởng; một bản đồ cho mọi mục đích.
@@ -515,7 +515,7 @@ Phần khó nhất của DDD chiến thuật, nên có hẳn một chương th�
    lượt giữ hàng. Chấm từng phương án.
 6. **D20, aggregate phình to:** `Order` ôm khách hàng, giao hàng, thanh toán. Trước, sau, và cách tách (minh hoạ).
 7. **Dấu hiệu ranh giới sai:** hay báo xung đột; đọc chậm; một transaction phải sửa nhiều aggregate; luật phải viết ở service.
-8. **Khi nào được phá lệ**, và repo đang phá lệ ở đâu (chương 35 bàn tiếp).
+8. **Khi nào được phá lệ**, và repo đang phá lệ ở đâu (chương 36 bàn tiếp).
 9. Mẫu **Aggregate Design Canvas** để tự điền.
 
 #### Chương 21. Nhiều người cùng lúc [mới, D13, D24]
@@ -531,7 +531,7 @@ Phần khó nhất của DDD chiến thuật, nên có hẳn một chương th�
 1. **Ý tưởng:** một bộ sưu tập các aggregate; lấy ra, cất vào cả khối.
 2. **Repository, DAO, Spring Data repository**: ba thứ hay bị coi là một.
 3. Mỗi root một repository. Vì sao không có `OrderLineRepository`.
-4. Interface thuộc về ai: model hay hạ tầng. Mỗi kiến trúc đặt nó ở vòng nào thì để chương 26, 28, 30.
+4. Interface thuộc về ai: model hay hạ tầng. Mỗi kiến trúc đặt nó ở vòng nào thì để chương 27, 29, 31.
 5. **Model không biết mình được lưu thế nào:** `Order`, `OrderJpaEntity`, `OrderMapper`. Cái giá phải trả, và chỗ repo thoả hiệp
    (`version` nằm trong `Order`).
 6. Đọc danh sách thì đừng đi qua repository.
@@ -545,7 +545,18 @@ Phần khó nhất của DDD chiến thuật, nên có hẳn một chương th�
 5. **D15:** phần sản phẩm vẫn là CRUD. Đem DDD vào đây thì tốn gì, được gì.
 6. **Bảng tổng kết 14 quy tắc:** không DDD nằm ở đâu, có DDD nằm ở đâu.
 
-#### Chương 24. Thực hành: tự làm một bài toán mới [mới]
+#### Chương 24. Từ một yêu cầu tới bản thiết kế, từng bước [mới]
+Tiệm cho thuê xe máy. Sách làm mẫu từ một tin nhắn của chủ tiệm tới code có test. Chương này không theo khuôn khái niệm.
+1. Domain, subdomain, bounded context: ba câu hỏi để biết một việc là cái nào.
+2. Nhận yêu cầu: tách câu, dán nhãn, hỏi lại.
+3. Kể lại bằng sự kiện, gom việc thành subdomain, xếp loại, mỗi bước một hình.
+4. Ma trận từ và người; quyết định ranh giới từng cặp; vẽ context map.
+5. Luật, aggregate, use case; đi thử hai tình huống trên bản đồ trước khi viết code.
+6. Code và test thật của lịch một loại xe, thử phá.
+7. Một yêu cầu nhỏ rơi vào hệ thống đang chạy: năm câu hỏi để tìm nhà cho nó.
+8. Bảng tóm tắt, mẫu trống, thấy gì thì quay lại bước nào.
+
+#### Chương 25. Thực hành: tự làm một bài toán mới [mới]
 Đặt lịch phòng khám. Bạn làm từ đầu đến cuối, mỗi bước có gợi ý và bài giải mẫu ở phụ lục C.
 1. Đọc cuộc nói chuyện với lễ tân và bác sĩ.
 2. Lập bảng từ, tìm từ có hai nghĩa ("lịch", "ca", "bệnh nhân").
@@ -560,7 +571,7 @@ Phần khó nhất của DDD chiến thuật, nên có hẳn một chương th�
 *Phần V, VI, VII cùng một cách đi: chương thứ nhất học kiến trúc khi **chưa** dùng DDD, để thấy riêng kiến trúc đem lại gì; chương thứ hai thêm DDD
 vào **đúng kiến trúc đó** và đặt hai bản cạnh nhau. Khuôn ở mục 3.2 và 3.3.*
 
-#### Chương 25. Clean, chưa dùng DDD [mới]
+#### Chương 26. Clean, chưa dùng DDD [mới]
 - Nguồn gốc: Robert C. Martin, bài viết 2012 và sách 2017. Ra đời sau cùng, tổng hợp từ các kiến trúc trước; sách học nó đầu tiên vì nó gọi tên từng
   vai trò rõ nhất.
 - Bốn vòng: Entities, Use Cases, Interface Adapters, Frameworks & Drivers.
@@ -571,7 +582,7 @@ vào **đúng kiến trúc đó** và đặt hai bản cạnh nhau. Khuôn ở m
   `ConfirmOrderPresenter`.
 - Presenter: đọc một use case trả thẳng kết quả trước, rồi mới đọc use case có presenter. Khi nào đáng công, khi nào chỉ là hình thức.
 - Thử phá: dùng chung một presenter cho mọi request, khách hỏi đơn A lại nhận đơn B.
-- Lưu ý: Entities của Martin chứa quy tắc nghiệp vụ. Bản này cố ý chưa làm vậy, chương 26 mới làm.
+- Lưu ý: Entities của Martin chứa quy tắc nghiệp vụ. Bản này cố ý chưa làm vậy, chương 27 mới làm.
 
 | Ưu điểm | Nhược điểm |
 |---------|------------|
@@ -580,7 +591,7 @@ vào **đúng kiến trúc đó** và đặt hai bản cạnh nhau. Khuôn ở m
 | Một use case có thể hiển thị theo nhiều cách | Nhiều tầng dữ liệu vào, ra phải chuyển đổi |
 | Lõi test được không cần Spring, database | Dễ làm theo hình thức, thêm lớp mà không thêm lợi ích |
 
-#### Chương 26. Clean: có DDD thì thế nào, không có thì sao [mới]
+#### Chương 27. Clean: có DDD thì thế nào, không có thì sao [mới]
 Theo khuôn chín mục (3.3), có một bản xem thử ở đó. Điểm riêng của chương này:
 - **Bài học riêng:** luật chuyển từ Interactor về Entities, đúng với ý của Martin hơn bản không DDD.
 - Thêm dòng vào đơn: năm việc Interactor phải tự làm, bản có DDD còn ba lời gọi.
@@ -590,7 +601,7 @@ Theo khuôn chín mục (3.3), có một bản xem thử ở đó. Điểm riên
 
 ### Phần VI. Hexagonal
 
-#### Chương 27. Hexagonal, chưa dùng DDD [mới]
+#### Chương 28. Hexagonal, chưa dùng DDD [mới]
 - Nguồn gốc: Alistair Cockburn, 2005, bảy năm trước Clean. Câu hỏi riêng của nó: bên trong và bên ngoài, thay vì trên và dưới.
 - **Port** là ổ cắm, **adapter** là phích cắm. Phía gọi vào (driving) và phía được gọi (driven).
 - Sáu module: `domain`, `application`, `adapter-in-web`, `adapter-out-persistence`, `adapter-out-payment`,
@@ -608,7 +619,7 @@ Theo khuôn chín mục (3.3), có một bản xem thử ở đó. Điểm riên
 | Phụ thuộc sai chiều thì không compile được | Nhiều interface chỉ có đúng một class hiện thực |
 | | Không hướng dẫn cách tổ chức bên trong lõi |
 
-#### Chương 28. Hexagonal: có DDD thì thế nào, không có thì sao [mới]
+#### Chương 29. Hexagonal: có DDD thì thế nào, không có thì sao [mới]
 Theo khuôn chín mục (3.3). Điểm riêng của chương này:
 - **Bài học riêng:** Hexagonal không nói bên trong lõi chia thế nào. DDD trả lời đúng câu đó: chia theo vùng nghiệp vụ trước, mỗi vùng có model
   và port của mình.
@@ -619,7 +630,7 @@ Theo khuôn chín mục (3.3). Điểm riêng của chương này:
 
 ### Phần VII. Onion
 
-#### Chương 29. Onion, chưa dùng DDD [mới]
+#### Chương 30. Onion, chưa dùng DDD [mới]
 - Nguồn gốc: Jeffrey Palermo, 2008. Các vòng tròn, mọi phụ thuộc hướng vào tâm.
 - Bốn vòng: Domain Model, Domain Services, Application Services, và vòng ngoài (web, infrastructure).
 - Sáu module: `domain-model`, `domain-service`, `application-service`, `infrastructure`, `web`, `bootstrap`.
@@ -628,7 +639,7 @@ Theo khuôn chín mục (3.3). Điểm riêng của chương này:
 - Khác Clean và Hexagonal ở đâu: nói rõ bên trong lõi có những vòng nào như Clean, nhưng không có presenter; use case gom theo nhóm thay vì mỗi
   việc một class.
 - Nói thẳng: vòng `domain-service` ở bản này gần như rỗng, và vì sao.
-- Lưu ý: Onion gốc đặt nghiệp vụ trong Domain Model. Bản này cố ý chưa làm vậy, chương 30 mới làm.
+- Lưu ý: Onion gốc đặt nghiệp vụ trong Domain Model. Bản này cố ý chưa làm vậy, chương 31 mới làm.
 
 | Ưu điểm | Nhược điểm |
 |---------|------------|
@@ -637,7 +648,7 @@ Theo khuôn chín mục (3.3). Điểm riêng của chương này:
 | Hợp tự nhiên với DDD vì tâm là model nghiệp vụ | Web và infrastructure cùng ở vòng ngoài, không tách module thì dễ gọi tắt nhau |
 | Lõi test được không cần Spring, database | Tên "Domain Service" trùng với DDD nhưng nghĩa khác |
 
-#### Chương 30. Onion: có DDD thì thế nào, không có thì sao [mới]
+#### Chương 31. Onion: có DDD thì thế nào, không có thì sao [mới]
 Theo khuôn chín mục (3.3). Điểm riêng của chương này:
 - **Bài học riêng:** tâm có hành vi, đúng như Onion gốc của Palermo.
 - Vòng `domain-service` sau khi thêm DDD **vẫn** chỉ có interface repository và bộ cấp mã đơn. Vì sao, và khi nào nó mới có nội dung.
@@ -649,7 +660,7 @@ Theo khuôn chín mục (3.3). Điểm riêng của chương này:
 
 ### Phần VIII. Đặt tất cả cạnh nhau
 
-#### Chương 31. Những việc ngày nào cũng làm [mới]
+#### Chương 32. Những việc ngày nào cũng làm [mới]
 CRUD, đọc danh sách, báo lỗi, khoá: những việc sách kiến trúc thường bỏ qua. Mỗi việc một bảng ba cột: ở Clean, Hexagonal, Onion nó nằm ở đâu.
 - Thêm, sửa, tìm kiếm, xoá mềm, nhập kho hàng loạt trong kiến trúc mới.
 - Đọc danh sách đi **đường tắt** (`OrderSummaryQuery`, ở Clean là `OrderSummaryGateway`), không tải cả đơn. Vì sao được phép.
@@ -658,7 +669,7 @@ CRUD, đọc danh sách, báo lỗi, khoá: những việc sách kiến trúc th
 - Ba loại lỗi: sai định dạng, phạm quy tắc, hệ thống hỏng. Đổi sang HTTP ở đúng một nơi.
 - Khoá và Idempotency-Key nằm ở đâu khi lõi không biết JPA.
 
-#### Chương 32. So sánh ba kiến trúc [mới, cần chạy thử nghiệm]
+#### Chương 33. So sánh ba kiến trúc [mới, cần chạy thử nghiệm]
 - Bảng tra: cùng một vai trò, bốn kiến trúc gọi tên thế nào.
 - Bốn sơ đồ xác nhận đơn đặt cạnh nhau.
 - Phần **giống nhau** (nhiều hơn người ta tưởng) và phần **khác thật sự**.
@@ -666,8 +677,8 @@ CRUD, đọc danh sách, báo lỗi, khoá: những việc sách kiến trúc th
   có phải động vào lõi không.
 - Kết luận kèm số liệu, kể cả khi N-Layer thắng.
 
-#### Chương 33. DDD có đáng không [mới, cần chạy thử nghiệm]
-- **Bảng lớn bảy bản:** N-Layer, và ba kiến trúc × có, không DDD. Gom kết quả của chương 26, 28, 30 lại một chỗ.
+#### Chương 34. DDD có đáng không [mới, cần chạy thử nghiệm]
+- **Bảng lớn bảy bản:** N-Layer, và ba kiến trúc × có, không DDD. Gom kết quả của chương 27, 29, 31 lại một chỗ.
 - Hai thử nghiệm trên ba cặp: thêm quy tắc "tổng đơn tối đa 100 triệu"; thêm chức năng "thêm nhiều dòng một lúc". Đếm số file
   sửa và số chỗ phải nhớ quy tắc.
 - Tách ba nguồn lợi ích hay bị gộp: đến từ kiến trúc, từ model giàu hành vi, hay từ phần riêng của DDD.
@@ -687,14 +698,14 @@ CRUD, đọc danh sách, báo lỗi, khoá: những việc sách kiến trúc th
 *Ba nhóm khái niệm chỉ cần khi nghiệp vụ phức tạp hơn, nên học sau cùng. Code nằm ở `hexagonal/with-ddd`. Mỗi chương chỉ ra chỗ tương ứng ở Clean
 và Onion.*
 
-#### Chương 34. Quy tắc không thuộc riêng ai [mới, D17, D25]
+#### Chương 35. Quy tắc không thuộc riêng ai [mới, D17, D25]
 1. **D17:** khuyến mãi cần đơn và danh sách chương trình. **Domain Service** (`DiscountService`): khi nào cần, khi nào là cái cớ
    để model lại thiếu máu.
 2. **Policy** (`Promotion`): quy tắc thay được.
 3. **D25:** "từ 500.000đ và mua từ 3 món". **Specification**, ghép điều kiện bằng `and`. Khi nào một câu `if` là đủ.
 4. Ai giữ luật "giảm giá không vượt tiền hàng": vẫn là `Order`.
 
-#### Chương 35. Sự kiện và đúng trễ [mới, D16, D26, D27, D28]
+#### Chương 36. Sự kiện và đúng trễ [mới, D16, D26, D27, D28]
 1. **D16:** gửi email sau khi xác nhận đơn. **Domain Event**: tên ở thì quá khứ, vì sao xử lý sau khi đã lưu.
 2. Sự kiện khác lệnh, khác log, khác thông báo của framework.
 3. **D26:** nội bộ và công khai. Domain Event khác **Integration Event**.
@@ -703,7 +714,7 @@ và Onion.*
 5. **D28:** điểm thưởng cộng sau. **Eventual Consistency** bằng code thật: tin đến hai lần, tin đến sai thứ tự.
 6. Lỗ hổng còn lại: ứng dụng chết giữa chừng thì mất sự kiện. Outbox giải quyết thế nào.
 
-#### Chương 36. Ranh giới với bên ngoài, và khi hệ thống lớn lên [mới, D18, D19, D21]
+#### Chương 37. Ranh giới với bên ngoài, và khi hệ thống lớn lên [mới, D18, D19, D21]
 1. **D18:** cổng thanh toán cũ, mã trả về `00`, `51`, `91`. **Anticorruption Layer**, đọc trọn `LegacyPaymentTranslator`.
 2. **D19:** báo cáo cần dữ liệu từ hai vùng. **Read Model**.
 3. **D21:** khi nào tách một context từ package thành module riêng, rồi thành ứng dụng riêng. Dấu hiệu đã đến lúc và dấu hiệu
@@ -711,7 +722,7 @@ và Onion.*
 
 ### Phần X. Các kiến trúc khác, và áp dụng vào dự án của bạn
 
-#### Chương 37. Bản đồ các kiến trúc khác [mới]
+#### Chương 38. Bản đồ các kiến trúc khác [mới]
 Giới thiệu, không có code trong repo. Mục đích: gặp tên nào cũng biết nó giải quyết gì và có liên quan gì tới bốn kiến trúc đã học.
 
 Mở đầu bằng một điều hay bị nhầm: các tên này không cùng loại. Có cái nói về **tổ chức code trong một ứng dụng**, có
@@ -731,13 +742,13 @@ dùng chung được với nhau.
 Mỗi kiến trúc viết theo: vấn đề, sơ đồ, ví dụ với chính cửa hàng này, ưu, nhược, dấu hiệu cần đến, quan hệ với
 Clean, Hexagonal, Onion và DDD. Kèm giải thích ngắn Saga và Outbox, vì hay đi cùng Microservices và Event-Driven.
 
-#### Chương 38. Chọn kiến trúc nào [mới]
+#### Chương 39. Chọn kiến trúc nào [mới]
 - Bảng ưu nhược điểm tổng hợp của mọi kiến trúc trong sách, một trang, để in ra dán tường.
 - Cây quyết định: N-Layer đủ chưa → chọn kiến trúc nào → có cần DDD không → cần đến mức nào.
 - Năm dự án giả định (blog, quản lý nhân sự, bán hàng, ngân hàng, hệ thống tích hợp), chọn gì và vì sao.
 - Những lý do **sai** khi chọn kiến trúc.
 
-#### Chương 39. Bắt đầu, hoặc cải tạo dự án cũ [mới]
+#### Chương 40. Bắt đầu, hoặc cải tạo dự án cũ [mới]
 - Template dự án Hexagonal chạy được, chép ra là dùng.
 - Checklist ngày đầu tiên, checklist khi review code.
 - Đi từ N-Layer có sẵn sang kiến trúc mới từng bước, bước nào cũng chạy được.
@@ -763,42 +774,44 @@ Chia thành 11 chặng, 46 phase nhỏ. Bảng theo dõi, quy trình viết mộ
 | 2 Khởi động | B04-B05 | 1-3 | |
 | 3 Khái niệm nền | B06-B10 | 4-8 | ADR 004, 005 |
 | 4 DDD chiến lược | B11-B15 | 9-14 | ADR 008, 010 |
-| 5 DDD chiến thuật | B16-B24 | 15-24 | ADR 007, 009; code bài phòng khám |
+| 5 DDD chiến thuật | B16-B24 | 15-23, 25 | ADR 007, 009; code bài phòng khám |
 | 6 Thử nghiệm | B25-B28 | | 20 nhánh, lấy số liệu cho chặng 7 và 8 |
-| 7 Ba kiến trúc | B29-B34 | 25-30 | |
-| 8 So sánh | B35-B37 | 31-33 | |
-| 9 Nghiệp vụ lớn hơn | B38-B40 | 34-36 | ADR 011 |
-| 10 Kiến trúc khác, áp dụng | B41-B44 | 37-39 | Template dự án |
+| 7 Ba kiến trúc | B29-B34 | 26-31 | |
+| 8 So sánh | B35-B37 | 32-34 | |
+| 9 Nghiệp vụ lớn hơn | B38-B40 | 35-37 | ADR 011 |
+| 10 Kiến trúc khác, áp dụng | B41-B44 | 38-40 | Template dự án |
 | 11 Hoàn thiện | B45-B46 | cả sách | Phụ lục, đối chiếu nguồn, đọc thử |
+| 12 Bổ sung theo góp ý | B47 | 24 | Code bài tiệm cho thuê xe máy |
 
 ## 7. Đã quyết định
 
 Người dùng duyệt ngày 30/12/2026:
 
-1. **Khái niệm trước, kiến trúc sau.** 39 chương thay cho 36 chương của ngày 29/12.
+1. **Khái niệm trước, kiến trúc sau.** 39 chương thay cho 36 chương của ngày 29/12. Từ ngày 01/01/2027 là 40 chương: thêm chương 24,
+   theo góp ý của người dùng, chỉ cách đi từ một yêu cầu tới bản thiết kế.
 2. **Thứ tự kiến trúc: Clean → Hexagonal → Onion.** Mỗi kiến trúc hai chương liền nhau: chưa dùng DDD, rồi so sánh có và không.
 3. **N-Layer đứng trước các khái niệm,** vì phải thấy chỗ đau mới hiểu vì sao có khái niệm.
-4. **Domain Service, sự kiện, Anticorruption Layer nằm sau kiến trúc** (chương 34-36): chỉ cần khi nghiệp vụ lớn hơn, code chỉ có ở
+4. **Domain Service, sự kiện, Anticorruption Layer nằm sau kiến trúc** (chương 35-37): chỉ cần khi nghiệp vụ lớn hơn, code chỉ có ở
    `hexagonal/with-ddd`, và phần so sánh không dùng tới.
 
 Vẫn giữ từ ngày 29/12/2026:
 
-5. **Có chương giới thiệu các kiến trúc khác** (chương 37), không có code trong repo.
+5. **Có chương giới thiệu các kiến trúc khác** (chương 38), không có code trong repo.
 6. **Dạy invariant (D9, D22) trước aggregate (D8),** vì invariant là lý do aggregate tồn tại.
-7. **Bài phòng khám ở chương 24 là code mới:** module Java thuần `exercises/clinic`, không Spring, không database, tách khỏi bảy project.
+7. **Bài phòng khám ở chương 25 là code mới:** module Java thuần `exercises/clinic`, không Spring, không database, tách khỏi bảy project.
 
 ### Cái giá của thứ tự này, và cách bù
 
 | Cái giá | Cách bù |
 |---------|---------|
 | Ngược dòng lịch sử: Hexagonal 2005, Onion 2008, Clean 2012 | Dòng thời gian ở chương 8, nói rõ Clean tổng hợp từ hai cái trước |
-| Clean nhiều file nhất và có Presenter khó hiểu, mà lại gặp đầu tiên | Presenter đã giải thích ở chương 8; chương 25 đọc use case không có presenter trước, có presenter sau |
-| Hexagonal dễ bị coi là "Clean bớt đi" | Chương 27 mở bằng câu hỏi riêng của nó: bên trong và bên ngoài, ổ cắm và phích cắm |
+| Clean nhiều file nhất và có Presenter khó hiểu, mà lại gặp đầu tiên | Presenter đã giải thích ở chương 8; chương 26 đọc use case không có presenter trước, có presenter sau |
+| Hexagonal dễ bị coi là "Clean bớt đi" | Chương 28 mở bằng câu hỏi riêng của nó: bên trong và bên ngoài, ổ cắm và phích cắm |
 
-**Cái giá lớn nhất:** đọc 24 chương mới tới kiến trúc đầu tiên. Ba cách bù:
+**Cái giá lớn nhất:** đọc 25 chương mới tới kiến trúc đầu tiên. Ba cách bù:
 - chương 1 có một trang vẽ trước đích đến, để biết các khái niệm sẽ ghép lại thành gì;
 - chương khái niệm nào cũng có code chạy được và bài tập, không có chương nào chỉ là lý thuyết;
-- lộ trình đọc nhanh 14 chương cho người sốt ruột: 1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 25, 26, 32, 38.
+- lộ trình đọc nhanh 15 chương cho người sốt ruột: 1, 2, 3, 5, 8, 9, 13, 15, 18, 19, 24, 26, 27, 33, 39.
 
 ### Cách khác đã cân nhắc
 
@@ -813,7 +826,7 @@ Vẫn giữ từ ngày 29/12/2026:
 | Nguồn | Dùng ở |
 |-------|--------|
 | Eric Evans, [DDD Reference](https://domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) (2015, CC BY 4.0) | Định nghĩa và danh mục khái niệm, chương 9-23 |
-| Vaughn Vernon, Effective Aggregate Design [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf), [2](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf), [3](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_3.pdf) (2011, CC BY-ND) | Chương 18-21, 35 |
+| Vaughn Vernon, Effective Aggregate Design [phần 1](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf), [2](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf), [3](https://dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_3.pdf) (2011, CC BY-ND) | Chương 18-21, 36 |
 | Martin Fowler: [BoundedContext](https://martinfowler.com/bliki/BoundedContext.html), [UbiquitousLanguage](https://martinfowler.com/bliki/UbiquitousLanguage.html), [AnemicDomainModel](https://martinfowler.com/bliki/AnemicDomainModel.html) (đã đọc ngày 31/12/2026, cùng TellDontAsk), [ValueObject](https://martinfowler.com/bliki/ValueObject.html), [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html) | Chương 12, 13, 15, 16, 19 |
 | Verraes và Wirfs-Brock, [Splitting a Domain Across Multiple Bounded Contexts](https://verraes.net/2021/06/split-domain-across-bounded-contexts/) | Chương 13 (đã đọc ngày 31/12/2026) |
 | DDD Crew: [Bounded Context Canvas](https://github.com/ddd-crew/bounded-context-canvas), [Context Mapping](https://github.com/ddd-crew/context-mapping), [Starter Modelling Process](https://github.com/ddd-crew/ddd-starter-modelling-process) | Chương 11, 13, 14 |
@@ -821,17 +834,17 @@ Vẫn giữ từ ngày 29/12/2026:
 | Hofer, Schwentner, [Domain Storytelling Quick Start](https://domainstorytelling.org/quick-start-guide) và [trích đoạn sách](https://www.informit.com/articles/article.aspx?p=3129449&seqNum=2); Matt Wynne, [Introducing Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/) (2015) | Chương 11 (đã đọc ngày 31/12/2026) |
 | Vladimir Khorikov: [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/), [Email uniqueness](https://enterprisecraftsmanship.com/posts/email-uniqueness-as-aggregate-invariant/), [Purity vs completeness](https://enterprisecraftsmanship.com/posts/domain-model-purity-completeness/) | Chương 18 |
 | Microsoft, [Validations in the domain model layer](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/domain-model-layer-validations) | Chương 18, đối chiếu với Khorikov |
-| Kamil Grzybek, [Modular Monolith: A Primer](https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer) (2019); Jimmy Bogard, [Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/) (2018) | Chương 37 (đã đọc ngày 31/12/2026) |
-| Lewis và Fowler, [Microservices](https://martinfowler.com/articles/microservices.html); Fowler: [Microservice Premium](https://martinfowler.com/bliki/MicroservicePremium.html), [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html), [CQRS](https://martinfowler.com/bliki/CQRS.html), [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html), [Event-Driven](https://martinfowler.com/articles/201701-event-driven.html) | Chương 37 (đã đọc ngày 31/12/2026) |
-| Chris Richardson: [Saga](https://microservices.io/patterns/data/saga.html), [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) | Chương 37 (đã đọc ngày 31/12/2026) |
-| Fowler, [Plugin](https://martinfowler.com/eaaCatalog/plugin.html); Java, [ServiceLoader](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html); Eclipse, [Platform Architecture](https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/guide/arch.htm) | Chương 37, phần Microkernel (đã đọc ngày 31/12/2026) |
+| Kamil Grzybek, [Modular Monolith: A Primer](https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer) (2019); Jimmy Bogard, [Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/) (2018) | Chương 38 (đã đọc ngày 31/12/2026) |
+| Lewis và Fowler, [Microservices](https://martinfowler.com/articles/microservices.html); Fowler: [Microservice Premium](https://martinfowler.com/bliki/MicroservicePremium.html), [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html), [CQRS](https://martinfowler.com/bliki/CQRS.html), [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html), [Event-Driven](https://martinfowler.com/articles/201701-event-driven.html) | Chương 38 (đã đọc ngày 31/12/2026) |
+| Chris Richardson: [Saga](https://microservices.io/patterns/data/saga.html), [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) | Chương 38 (đã đọc ngày 31/12/2026) |
+| Fowler, [Plugin](https://martinfowler.com/eaaCatalog/plugin.html); Java, [ServiceLoader](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html); Eclipse, [Platform Architecture](https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/guide/arch.htm) | Chương 38, phần Microkernel (đã đọc ngày 31/12/2026) |
 
 Chưa đọc được: *Learning Domain-Driven Design* của Khononov, và hai cuốn sách đầy đủ
-của Evans và Vernon; *Working Effectively with Legacy Code* của Feathers (chương 39 chỉ mượn tên gọi characterization test).
+của Evans và Vernon; *Working Effectively with Legacy Code* của Feathers (chương 40 chỉ mượn tên gọi characterization test).
 Cũng chưa đọc được chương Microkernel trong *Software Architecture Patterns* của Mark Richards (trang
 của O'Reilly từ chối máy đọc).
 
-Ngày 01/01/2027 mở lại mọi trang mà chương 4-37 dẫn tới, sửa chỗ nói quá và chỗ ghi nguồn sai. Danh sách đầy đủ đã chuyển
+Ngày 01/01/2027 mở lại mọi trang mà chương 4-38 dẫn tới, sửa chỗ nói quá và chỗ ghi nguồn sai. Danh sách đầy đủ đã chuyển
 ra [phụ lục nguồn](../docs/phu-luc-nguon.md) của sách.
 
 Khi viết: diễn đạt lại bằng lời của sách này và ghi nguồn. Bài của Vernon không cho phép phát hành bản sửa đổi, nên không chép hình

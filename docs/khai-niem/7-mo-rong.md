@@ -304,7 +304,7 @@ Bạn đã gặp hai luật khác ở S7 và T18.
 ## M13. Modular Monolith: một ứng dụng, nhiều vùng
 
 **Là gì.** Một ứng dụng triển khai chung, bên trong chia thành các vùng có ranh giới thật. Repo này làm một phần: package theo vùng, có
-luật canh ([chương 37](../37-cac-kien-truc-khac.md#2-modular-monolith)).
+luật canh ([chương 38](../38-cac-kien-truc-khac.md#2-modular-monolith)).
 
 | | Monolith rối | Modular monolith | Microservices |
 |--|--------------|------------------|---------------|
@@ -341,4 +341,4 @@ Từ một dự án N-Layer, có thể đi theo thứ tự này. Sau mỗi bư�
 6. Chỉ tách thành module khi ranh giới đã đứng yên (N4).
 
 Dừng ở bước nào cũng được. Bước 2 thường đem lại nhiều nhất so với công bỏ ra. Đây là nhận định của người viết, không phải số
-liệu đo được. [Chương 39](../39-bat-dau-va-cai-tao.md) làm thật một đường khác, đi từ đúng chỗ đang đau.
+liệu đo được. [Chương 40](../40-bat-dau-va-cai-tao.md) làm thật một đường khác, đi từ đúng chỗ đang đau.

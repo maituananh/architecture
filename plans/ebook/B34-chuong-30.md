@@ -1,8 +1,8 @@
-# B34. Chương 30 Onion: có DDD thì thế nào, không có thì sao
+# B34. Chương 31 Onion: có DDD thì thế nào, không có thì sao
 
-- **Kết quả:** `docs/30-onion-co-va-khong-ddd.md` theo khuôn chín mục.
+- **Kết quả:** `docs/31-onion-co-va-khong-ddd.md` theo khuôn chín mục.
 - **Cần xong trước:** B33.
-- **Đọc trước:** ebook.md mục 3.3 và chương 30; chương 26, 28; `onion/without-ddd/`, `onion/with-ddd/`;
+- **Đọc trước:** ebook.md mục 3.3 và chương 31; chương 27, 29; `onion/without-ddd/`, `onion/with-ddd/`;
   `package-info.java` của vòng `domain-service`; `book/data/experiments.csv`; phần "Ghi lại" cuối
   `plans/phase-07-onion-with-ddd.md`.
 
@@ -10,7 +10,7 @@
 
 - [x] **B34.1 Mục 1-2:** hai cây thư mục cạnh nhau; chạy `diff -r` để cho thấy `domain-model` giống `entities` của
   Clean từng dòng.
-- [x] **B34.2 Mục 3-5:** ba cặp code và test, chỉ giải thích chỗ khác với chương 26, 28.
+- [x] **B34.2 Mục 3-5:** ba cặp code và test, chỉ giải thích chỗ khác với chương 27, 29.
 - [x] **B34.3 Vòng `domain-service`:** thêm DDD rồi vẫn chỉ có interface. Domain Service của Onion và của DDD đặt
   cạnh nhau.
 - [x] **B34.4 Mục 6-8:** số liệu B27, B28 của cặp Onion. `DefaultOrderApplicationService` ngắn đi nhưng cả module

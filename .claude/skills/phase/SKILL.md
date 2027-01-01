@@ -6,7 +6,7 @@ argument-hint: "[mã phase, ví dụ B06; bỏ trống để làm tiếp]"
 
 Phase được yêu cầu: $ARGUMENTS (trống thì lấy phase đang dở trong `PROGRESS.md`).
 
-Phase viết sách có mã `B01` đến `B46`: file ở `plans/ebook/Bxx-*.md`, trạng thái ở bảng trong
+Phase viết sách có mã `B01` đến `B47`: file ở `plans/ebook/Bxx-*.md`, trạng thái ở bảng trong
 `plans/ebook/README.md`. Phase viết chương thì ở bước 4 làm theo "Quy trình viết một chương" trong file
 README đó thay cho viết test và code. Người dùng yêu cầu cả một chặng thì làm liền các phase của chặng,
 báo cáo một lần ở cuối.

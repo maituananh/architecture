@@ -139,7 +139,7 @@ Muốn vẽ đúng thì phải biết luật nào cần đúng ngay.
 Chương 19 đã kể bốn lời khuyên của Vernon. Lời đầu, "gom theo invariant thật", đòi bạn phân biệt được hai loại luật:
 
 - **Đúng ngay:** transaction kết thúc thì luật đã đúng. Ví dụ: tổng tiền khớp các dòng.
-- **Đúng trễ** (nhất quán cuối cùng; chương 4 kể tên, chương 35 học kỹ): được phép lệch một lúc rồi đuổi kịp. Ví dụ: điểm thưởng tới sau đơn vài giây.
+- **Đúng trễ** (nhất quán cuối cùng; chương 4 kể tên, chương 36 học kỹ): được phép lệch một lúc rồi đuổi kịp. Ví dụ: điểm thưởng tới sau đơn vài giây.
 
 Vernon đưa một câu hỏi để phân xử, và ghi công nó cho một lần bàn với Eric Evans. Diễn đạt lại: **làm cho dữ liệu khớp nhau
 là việc của ai?** Nếu là việc của chính người đang thao tác thì cho đúng ngay. Nếu là việc của người khác, hay của hệ thống,
@@ -458,7 +458,7 @@ khuyên của ông. Ba lý do đầu trong bảng là để phá đúng lời n�
 **Repo đang phá lệ ở đâu:** xác nhận, huỷ và xuất giao đơn sửa `Order` và `k` `StockItem` trong một transaction. Với xác nhận,
 câu hỏi ở mục 2 cũng nghiêng về đúng ngay: người bấm cần biết có giữ được hàng không. Với huỷ đơn đã xác nhận và xuất giao thì
 lý lẽ đó yếu hơn, chủ yếu còn lý do kỹ thuật: repo cố ý không dùng hàng đợi tin, cho bài toán đơn giản. Cái giá là hai context
-chung một database (ADR 008). Bản làm đúng lời khuyên trông ra sao là chuyện của chương 35.
+chung một database (ADR 008). Bản làm đúng lời khuyên trông ra sao là chuyện của chương 36.
 
 ## 7. Aggregate Design Canvas
 
@@ -477,7 +477,7 @@ là chín ô đó, điền cho `Order` của repo, viết bằng lời của sá
 | 8. Tần suất | *Giả định:* mỗi đơn vài lệnh trong đời; hiếm khi hai người sửa cùng lúc |
 | 9. Độ lớn | *Giả định:* thường dưới 10 dòng. Repo không chặn số mặt hàng khác nhau |
 
-"Sự kiện" là một thông báo rằng một việc đã xảy ra; chương 35 dạy kỹ. Ô 8 và 9 của repo là phỏng đoán, vì chưa có số liệu
+"Sự kiện" là một thông báo rằng một việc đã xảy ra; chương 36 dạy kỹ. Ô 8 và 9 của repo là phỏng đoán, vì chưa có số liệu
 thật. Mẫu gốc đo độ lớn bằng số sự kiện của mỗi object; ở đây sách đo bằng số dòng dữ liệu.
 
 Mẫu trống để bạn chép:

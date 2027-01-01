@@ -581,7 +581,7 @@ Lý do đầy đủ ở [ADR 004](adr/004-transaction.md).
 ### Bỏ transaction của một use case thì ai kêu?
 
 Trong `ConfirmOrderInteractor`, thay `transaction.call(() -> confirmInTransaction(input))` bằng
-`confirmInTransaction(input)`. Quanh đó còn vài kiểu lạ như `Consumer` và `OutputBoundary`, cứ để yên, chương 25 mới nói tới.
+`confirmInTransaction(input)`. Quanh đó còn vài kiểu lạ như `Consumer` và `OutputBoundary`, cứ để yên, chương 26 mới nói tới.
 Biên dịch xanh. Hãy đoán: bao nhiêu test nghiệp vụ sẽ fail?
 
 ```bash
