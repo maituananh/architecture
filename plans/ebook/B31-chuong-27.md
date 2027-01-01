@@ -2,7 +2,7 @@
 
 - **Kết quả:** `docs/27-hexagonal.md` đủ khuôn 12 mục.
 - **Cần xong trước:** B30.
-- **Đọc trước:** ebook.md mục 3.2 và chương 27; `hexagonal/without-ddd/`; `docs/khai-niem/2-hexagonal.md`.
+- **Đọc trước:** ebook.md mục 3.2 và chương 27; `hexagonal/without-ddd/`; `docs/khai-niem/5-hexagonal.md`.
 - **Nguồn:** Alistair Cockburn, bài "Hexagonal Architecture" (2005).
 
 ## Việc

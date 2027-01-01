@@ -1493,7 +1493,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
 2. `ordering_uses_inventory_only_through_its_api` đỏ. Code vẫn biên dịch được vì hai vùng chung module.
 
 3. Nó cần cả đơn và danh sách chương trình, không thuộc riêng object nào, nên chỗ của nó là vòng Domain Services, tức
-   `domain-service` ([khái niệm O3](khai-niem/3-onion.md#o3-domain-services-vòng-dễ-hiểu-nhầm-nhất)). Đặt ở `domain-model`
+   `domain-service` ([khái niệm O3](khai-niem/6-onion.md#o3-domain-services-vòng-dễ-hiểu-nhầm-nhất)). Đặt ở `domain-model`
    vẫn biên dịch được vì nó chỉ dùng class của tâm, và bản Hexagonal, vốn không chia vòng trong lõi, đặt nó cạnh model. Nếu nó
    tự đọc repository thì không đặt ở `domain-model` được nữa, vì interface repository nằm ở vòng 2 và tâm không được nhắc tên
    vòng ngoài.

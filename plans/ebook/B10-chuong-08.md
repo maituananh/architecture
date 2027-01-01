@@ -3,7 +3,7 @@
 - **Kết quả:** `docs/08-tu-vung-ba-kien-truc.md`: vai trò học trước, tên riêng của từng kiến trúc học sau.
 - **Cần xong trước:** B09.
 - **Đọc trước:** ebook.md mục 4 và chương 8; `PLAN.md` mục 7 (bảng vai trò và tên);
-  `docs/khai-niem/2-hexagonal.md`, `3-onion.md`, `4-clean.md`, bảng "Cùng tên, khác nghĩa" trong
+  `docs/khai-niem/5-hexagonal.md`, `6-onion.md`, `4-clean.md`, bảng "Cùng tên, khác nghĩa" trong
   `docs/khai-niem/README.md`.
 - **Nguồn:** Cockburn (2005), Palermo (2008), Martin (2012). Đọc cả ba bài trước khi viết dòng thời gian.
 

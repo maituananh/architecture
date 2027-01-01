@@ -9,7 +9,7 @@ import com.example.shop.ordering.application.view.OrderView;
  *   <li>Là gì: một interface của lõi, nói rõ bên ngoài được yêu cầu lõi làm việc gì.
  *   <li>Vì sao cần: web, dòng lệnh hay test đều gọi vào cùng một cửa, và không ai thấy bên trong.
  *   <li>N-Layer xử lý ở đâu: không có; controller gọi thẳng class {@code OrderService}.
- *   <li>Đọc thêm: docs/khai-niem/2-hexagonal.md.
+ *   <li>Đọc thêm: docs/khai-niem/5-hexagonal.md.
  * </ul>
  */
 public interface ConfirmOrderUseCase {

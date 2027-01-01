@@ -153,8 +153,8 @@ Lạc ở giữa sách thì quay lại hình này, xem mình đang đứng ở �
 | X. Áp dụng vào dự án của bạn | 37-39 | Còn những kiến trúc nào khác, chọn cái nào, bắt đầu từ đâu? |
 
 Muốn đọc lại nhanh một phần, có bản ngắn: [cách đọc](khai-niem/README.md), [nền tảng](khai-niem/1-nen-tang.md),
-[DDD chiến lược](khai-niem/5-ddd-chien-luoc.md), [DDD chiến thuật](khai-niem/6-ddd-chien-thuat.md),
-[Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/2-hexagonal.md), [Onion](khai-niem/3-onion.md),
+[DDD chiến lược](khai-niem/2-ddd-chien-luoc.md), [DDD chiến thuật](khai-niem/3-ddd-chien-thuat.md),
+[Clean](khai-niem/4-clean.md), [Hexagonal](khai-niem/5-hexagonal.md), [Onion](khai-niem/6-onion.md),
 [mở rộng](khai-niem/7-mo-rong.md).
 
 Cuối sách có phần để tra cứu:

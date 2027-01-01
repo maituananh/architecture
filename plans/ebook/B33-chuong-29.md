@@ -2,7 +2,7 @@
 
 - **Kết quả:** `docs/29-onion.md` đủ khuôn 12 mục.
 - **Cần xong trước:** B32.
-- **Đọc trước:** ebook.md mục 3.2 và chương 29; `onion/without-ddd/`; `docs/khai-niem/3-onion.md`; phần "Ghi lại"
+- **Đọc trước:** ebook.md mục 3.2 và chương 29; `onion/without-ddd/`; `docs/khai-niem/6-onion.md`; phần "Ghi lại"
   cuối `plans/phase-03-onion-without-ddd.md`.
 - **Nguồn:** Jeffrey Palermo, loạt bài "The Onion Architecture" (2008).
 

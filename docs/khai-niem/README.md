@@ -46,11 +46,11 @@ flowchart TD
 | Phần | Đọc xong bạn trả lời được |
 |------|---------------------------|
 | [Nền tảng](1-nen-tang.md) | Vì sao đổi cổng thanh toán lại phải sửa code đơn hàng, và chữa thế nào |
-| [DDD chiến lược](5-ddd-chien-luoc.md) | Vì sao "sản phẩm" của người bán và của thủ kho là hai class |
-| [DDD chiến thuật](6-ddd-chien-thuat.md) | Viết `Order` thế nào để không ai phá được luật của nó |
+| [DDD chiến lược](2-ddd-chien-luoc.md) | Vì sao "sản phẩm" của người bán và của thủ kho là hai class |
+| [DDD chiến thuật](3-ddd-chien-thuat.md) | Viết `Order` thế nào để không ai phá được luật của nó |
 | [Clean](4-clean.md) | Một request đi qua những vai nào, vai nào ở module nào |
-| [Hexagonal](2-hexagonal.md) | Vì sao đổi cổng thanh toán chỉ là đổi một dòng cấu hình |
-| [Onion](3-onion.md) | Bên trong lõi chia mấy vòng, và ba kiến trúc khác nhau ở đâu |
+| [Hexagonal](5-hexagonal.md) | Vì sao đổi cổng thanh toán chỉ là đổi một dòng cấu hình |
+| [Onion](6-onion.md) | Bên trong lõi chia mấy vòng, và ba kiến trúc khác nhau ở đâu |
 | [Mở rộng](7-mo-rong.md) | Khi nào mới cần CQRS, sự kiện, Saga |
 
 ## Mỗi mục được kể thế nào

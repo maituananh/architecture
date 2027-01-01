@@ -58,7 +58,7 @@ Một điểm khác với chia lớp: ở Onion, vòng ngoài được gọi **t
 | Application Core | Ba vòng trong gộp lại: biên dịch và chạy được không cần hạ tầng | Ba module đầu |
 
 Chữ *Domain Service* ở đây là tên **một vòng**.
-[Domain Service của DDD](khai-niem/6-ddd-chien-thuat.md#t11-domain-service-luật-không-thuộc-riêng-ai) là một loại object giữ
+[Domain Service của DDD](khai-niem/3-ddd-chien-thuat.md#t11-domain-service-luật-không-thuộc-riêng-ai) là một loại object giữ
 quy tắc không thuộc về riêng object nào, học kỹ ở chương 34. Hai thứ cùng tên, khác nghĩa.
 
 **Interface nào vào vòng 2, interface nào vào vòng 3?** Quy tắc: vòng nào cần và hiểu được nó thì vòng đó viết.
@@ -488,5 +488,5 @@ Bài nào sửa code thì làm xong chạy `git restore onion`.
 
 - Jeffrey Palermo, [The Onion Architecture, phần 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/), 2008,
   cùng [phần 3](https://jeffreypalermo.com/2008/08/the-onion-architecture-part-3/) về bốn nguyên tắc.
-- [Bản ngắn về Onion](khai-niem/3-onion.md).
+- [Bản ngắn về Onion](khai-niem/6-onion.md).
 - [Chương 30](30-onion-co-va-khong-ddd.md): cùng kiến trúc này, lõi viết theo DDD.

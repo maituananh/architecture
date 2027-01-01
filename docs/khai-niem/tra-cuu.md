@@ -23,51 +23,51 @@ Dùng khi bạn đã đọc phần khái niệm và muốn tìm lại một từ
 | [N10](1-nen-tang.md#n10-transaction-script-kiểu-viết-nghiệp-vụ-quen-thuộc-nhất) | Transaction Script | Có code |
 | [N11](1-nen-tang.md#n11-test-double-thử-nghiệp-vụ-mà-không-cần-đồ-thật) | Test double: Dummy, Stub, Fake, Spy, Mock | Có code |
 
-### [DDD chiến lược: chia bài toán](5-ddd-chien-luoc.md)
+### [DDD chiến lược: chia bài toán](2-ddd-chien-luoc.md)
 
 | Mã | Từ khoá | Có gì để xem |
 |----|---------|--------------|
-| [S1](5-ddd-chien-luoc.md#s1-domain-và-domain-expert-nói-chuyện-với-ai) | Domain, Domain Expert | Có code |
-| [S2](5-ddd-chien-luoc.md#s2-subdomain-phần-nào-đáng-làm-kỹ) | Core, Supporting, Generic Subdomain | Có code |
-| [S3](5-ddd-chien-luoc.md#s3-bài-toán-và-lời-giải-là-hai-thứ) | Problem Space, Solution Space | Minh hoạ |
-| [S4](5-ddd-chien-luoc.md#s4-ubiquitous-language-gọi-mọi-thứ-là-gì) | Ubiquitous Language | Có code |
-| [S5](5-ddd-chien-luoc.md#s5-model-giữ-điều-cần-bỏ-điều-thừa) | Model, Model-Driven Design, Knowledge Crunching | Có code |
-| [S6](5-ddd-chien-luoc.md#s6-bounded-context-khi-một-từ-có-hai-nghĩa) | Bounded Context | Có code |
-| [S7](5-ddd-chien-luoc.md#s7-context-map-các-vùng-nói-chuyện-thế-nào) | Context Map, Upstream, Downstream | Có code |
-| [S8](5-ddd-chien-luoc.md#s8-các-kiểu-quan-hệ-trên-bản-đồ) | Partnership, Customer/Supplier, Conformist, Separate Ways, Big Ball of Mud | Một phần |
-| [S9](5-ddd-chien-luoc.md#s9-shared-kernel-mẩu-dùng-chung) | Shared Kernel | Có code |
-| [S10](5-ddd-chien-luoc.md#s10-anticorruption-layer-lớp-dịch-cho-hệ-thống-ngoài) | Anticorruption Layer | Có code |
-| [S11](5-ddd-chien-luoc.md#s11-open-host-service-và-published-language-cửa-chung) | Open Host Service, Published Language | Có code |
-| [S12](5-ddd-chien-luoc.md#s12-event-storming-làm-sao-tìm-ra-tất-cả-những-điều-trên) | Event Storming, Domain Storytelling | Minh hoạ |
-| [S13](5-ddd-chien-luoc.md#s13-distillation-giữ-cho-phần-cốt-lõi-luôn-gọn) | Distillation, Domain Vision Statement, Large-Scale Structure | Một phần |
-| [S14](5-ddd-chien-luoc.md#s14-module-ranh-giới-nằm-ở-đâu-trong-thư-mục) | Module | Có code |
-| [S15](5-ddd-chien-luoc.md#s15-ddd-lite-khi-chỉ-lấy-một-nửa) | DDD-lite | Minh hoạ |
+| [S1](2-ddd-chien-luoc.md#s1-domain-và-domain-expert-nói-chuyện-với-ai) | Domain, Domain Expert | Có code |
+| [S2](2-ddd-chien-luoc.md#s2-subdomain-phần-nào-đáng-làm-kỹ) | Core, Supporting, Generic Subdomain | Có code |
+| [S3](2-ddd-chien-luoc.md#s3-bài-toán-và-lời-giải-là-hai-thứ) | Problem Space, Solution Space | Minh hoạ |
+| [S4](2-ddd-chien-luoc.md#s4-ubiquitous-language-gọi-mọi-thứ-là-gì) | Ubiquitous Language | Có code |
+| [S5](2-ddd-chien-luoc.md#s5-model-giữ-điều-cần-bỏ-điều-thừa) | Model, Model-Driven Design, Knowledge Crunching | Có code |
+| [S6](2-ddd-chien-luoc.md#s6-bounded-context-khi-một-từ-có-hai-nghĩa) | Bounded Context | Có code |
+| [S7](2-ddd-chien-luoc.md#s7-context-map-các-vùng-nói-chuyện-thế-nào) | Context Map, Upstream, Downstream | Có code |
+| [S8](2-ddd-chien-luoc.md#s8-các-kiểu-quan-hệ-trên-bản-đồ) | Partnership, Customer/Supplier, Conformist, Separate Ways, Big Ball of Mud | Một phần |
+| [S9](2-ddd-chien-luoc.md#s9-shared-kernel-mẩu-dùng-chung) | Shared Kernel | Có code |
+| [S10](2-ddd-chien-luoc.md#s10-anticorruption-layer-lớp-dịch-cho-hệ-thống-ngoài) | Anticorruption Layer | Có code |
+| [S11](2-ddd-chien-luoc.md#s11-open-host-service-và-published-language-cửa-chung) | Open Host Service, Published Language | Có code |
+| [S12](2-ddd-chien-luoc.md#s12-event-storming-làm-sao-tìm-ra-tất-cả-những-điều-trên) | Event Storming, Domain Storytelling | Minh hoạ |
+| [S13](2-ddd-chien-luoc.md#s13-distillation-giữ-cho-phần-cốt-lõi-luôn-gọn) | Distillation, Domain Vision Statement, Large-Scale Structure | Một phần |
+| [S14](2-ddd-chien-luoc.md#s14-module-ranh-giới-nằm-ở-đâu-trong-thư-mục) | Module | Có code |
+| [S15](2-ddd-chien-luoc.md#s15-ddd-lite-khi-chỉ-lấy-một-nửa) | DDD-lite | Minh hoạ |
 
-### [DDD chiến thuật: viết model](6-ddd-chien-thuat.md)
+### [DDD chiến thuật: viết model](3-ddd-chien-thuat.md)
 
 | Mã | Từ khoá | Có gì để xem |
 |----|---------|--------------|
-| [T1](6-ddd-chien-thuat.md#t1-anemic-và-rich-domain-model-luật-nằm-ở-đâu) | Anemic, Rich Domain Model | Có code |
-| [T2](6-ddd-chien-thuat.md#t2-value-object-giá-trị-đã-tạo-được-thì-hợp-lệ) | Value Object | Có code |
-| [T3](6-ddd-chien-thuat.md#t3-primitive-obsession-khi-mọi-thứ-đều-là-long-và-string) | Primitive Obsession | Có code |
-| [T4](6-ddd-chien-thuat.md#t4-hàm-không-tác-dụng-phụ-tính-mà-không-làm-đổi-ai) | Side-Effect-Free Function, Closure of Operations | Có code |
-| [T5](6-ddd-chien-thuat.md#t5-entity-cái-gì-làm-nên-một-đơn-hàng) | Entity, Identity, Typed ID | Có code |
-| [T6](6-ddd-chien-thuat.md#t6-invariant-điều-luôn-phải-đúng) | Invariant, Always-valid | Có code |
-| [T7](6-ddd-chien-thuat.md#t7-validation-khác-invariant) | Validation khác Invariant | Có code |
-| [T8](6-ddd-chien-thuat.md#t8-aggregate-những-thứ-phải-đúng-cùng-nhau) | Aggregate, Aggregate Root | Có code |
-| [T9](6-ddd-chien-thuat.md#t9-vẽ-ranh-giới-aggregate-bốn-lời-khuyên) | Quy tắc thiết kế aggregate, tham chiếu bằng ID, God Aggregate | Có code |
-| [T10](6-ddd-chien-thuat.md#t10-factory-sinh-ra-đã-đúng) | Factory, Reconstitution | Có code |
-| [T11](6-ddd-chien-thuat.md#t11-domain-service-luật-không-thuộc-riêng-ai) | Domain Service | Có code |
-| [T12](6-ddd-chien-thuat.md#t12-policy-và-specification-luật-thay-được-điều-kiện-ghép-được) | Policy, Strategy, Specification | Có code |
-| [T13](6-ddd-chien-thuat.md#t13-repository-như-thể-mọi-đơn-nằm-trong-bộ-nhớ) | Repository, so với DAO | Có code |
-| [T14](6-ddd-chien-thuat.md#t14-persistence-ignorance-model-không-biết-mình-được-lưu-ở-đâu) | Persistence Ignorance | Có code |
-| [T15](6-ddd-chien-thuat.md#t15-application-service-người-điều-phối) | Application Service | Có code |
-| [T16](6-ddd-chien-thuat.md#t16-trạng-thái-cũng-là-một-phần-của-model) | State machine trong model | Có code |
-| [T17](6-ddd-chien-thuat.md#t17-domain-event-báo-rằng-một-việc-đã-xảy-ra) | Domain Event, so với Command | Có code |
-| [T18](6-ddd-chien-thuat.md#t18-tên-nói-lên-ý-định-và-bảo-chứ-đừng-hỏi) | Intention-Revealing Interface, Tell Don't Ask | Có code |
-| [T19](6-ddd-chien-thuat.md#t19-supple-design-những-thói-quen-nhỏ) | Assertions, Conceptual Contours, Standalone Class | Có code |
-| [T20](6-ddd-chien-thuat.md#t20-khi-hai-người-cùng-sửa-ranh-giới-nhất-quán-và-khoá) | Consistency Boundary, optimistic và pessimistic locking | Có code |
-| [T21](6-ddd-chien-thuat.md#t21-khi-nào-không-cần-những-thứ-này) | Khi nào không cần DDD | Có code |
+| [T1](3-ddd-chien-thuat.md#t1-anemic-và-rich-domain-model-luật-nằm-ở-đâu) | Anemic, Rich Domain Model | Có code |
+| [T2](3-ddd-chien-thuat.md#t2-value-object-giá-trị-đã-tạo-được-thì-hợp-lệ) | Value Object | Có code |
+| [T3](3-ddd-chien-thuat.md#t3-primitive-obsession-khi-mọi-thứ-đều-là-long-và-string) | Primitive Obsession | Có code |
+| [T4](3-ddd-chien-thuat.md#t4-hàm-không-tác-dụng-phụ-tính-mà-không-làm-đổi-ai) | Side-Effect-Free Function, Closure of Operations | Có code |
+| [T5](3-ddd-chien-thuat.md#t5-entity-cái-gì-làm-nên-một-đơn-hàng) | Entity, Identity, Typed ID | Có code |
+| [T6](3-ddd-chien-thuat.md#t6-invariant-điều-luôn-phải-đúng) | Invariant, Always-valid | Có code |
+| [T7](3-ddd-chien-thuat.md#t7-validation-khác-invariant) | Validation khác Invariant | Có code |
+| [T8](3-ddd-chien-thuat.md#t8-aggregate-những-thứ-phải-đúng-cùng-nhau) | Aggregate, Aggregate Root | Có code |
+| [T9](3-ddd-chien-thuat.md#t9-vẽ-ranh-giới-aggregate-bốn-lời-khuyên) | Quy tắc thiết kế aggregate, tham chiếu bằng ID, God Aggregate | Có code |
+| [T10](3-ddd-chien-thuat.md#t10-factory-sinh-ra-đã-đúng) | Factory, Reconstitution | Có code |
+| [T11](3-ddd-chien-thuat.md#t11-domain-service-luật-không-thuộc-riêng-ai) | Domain Service | Có code |
+| [T12](3-ddd-chien-thuat.md#t12-policy-và-specification-luật-thay-được-điều-kiện-ghép-được) | Policy, Strategy, Specification | Có code |
+| [T13](3-ddd-chien-thuat.md#t13-repository-như-thể-mọi-đơn-nằm-trong-bộ-nhớ) | Repository, so với DAO | Có code |
+| [T14](3-ddd-chien-thuat.md#t14-persistence-ignorance-model-không-biết-mình-được-lưu-ở-đâu) | Persistence Ignorance | Có code |
+| [T15](3-ddd-chien-thuat.md#t15-application-service-người-điều-phối) | Application Service | Có code |
+| [T16](3-ddd-chien-thuat.md#t16-trạng-thái-cũng-là-một-phần-của-model) | State machine trong model | Có code |
+| [T17](3-ddd-chien-thuat.md#t17-domain-event-báo-rằng-một-việc-đã-xảy-ra) | Domain Event, so với Command | Có code |
+| [T18](3-ddd-chien-thuat.md#t18-tên-nói-lên-ý-định-và-bảo-chứ-đừng-hỏi) | Intention-Revealing Interface, Tell Don't Ask | Có code |
+| [T19](3-ddd-chien-thuat.md#t19-supple-design-những-thói-quen-nhỏ) | Assertions, Conceptual Contours, Standalone Class | Có code |
+| [T20](3-ddd-chien-thuat.md#t20-khi-hai-người-cùng-sửa-ranh-giới-nhất-quán-và-khoá) | Consistency Boundary, optimistic và pessimistic locking | Có code |
+| [T21](3-ddd-chien-thuat.md#t21-khi-nào-không-cần-những-thứ-này) | Khi nào không cần DDD | Có code |
 
 ### [Clean Architecture: mỗi việc của người dùng một class](4-clean.md)
 
@@ -91,32 +91,32 @@ Dùng khi bạn đã đọc phần khái niệm và muốn tìm lại một từ
 | [C16](4-clean.md#c16-clean-không-có-ddd-và-có-ddd-khác-nhau-ở-đâu) | Clean không DDD và có DDD | Có code |
 | [C17](4-clean.md#c17-clean-được-gì-mất-gì) | Ưu, nhược điểm của Clean | Nhận định |
 
-### [Hexagonal: chỉ có trong và ngoài](2-hexagonal.md)
+### [Hexagonal: chỉ có trong và ngoài](5-hexagonal.md)
 
 | Mã | Từ khoá | Có gì để xem |
 |----|---------|--------------|
-| [H1](2-hexagonal.md#h1-lõi-trong-và-ngoài) | Lõi (application core), trong và ngoài | Có code |
-| [H2](2-hexagonal.md#h2-port-ổ-cắm-mang-tên-mục-đích) | Port | Có code |
-| [H3](2-hexagonal.md#h3-hai-phía-ai-gọi-ai) | Port vào, port ra; driving, driven; primary, secondary; inbound, outbound | Có code |
-| [H4](2-hexagonal.md#h4-adapter-đầu-chuyển-phích-cắm) | Adapter vào, adapter ra | Có code |
-| [H5](2-hexagonal.md#h5-đối-xứng-database-cũng-chỉ-là-khách) | Symmetry | Có code |
-| [H6](2-hexagonal.md#h6-command-query-result-gói-hàng-qua-cổng) | Command, Query, Result | Có code |
-| [H7](2-hexagonal.md#h7-hexagonal-không-có-ddd-và-có-ddd) | Hexagonal không DDD và có DDD | Có code |
-| [H8](2-hexagonal.md#h8-hexagonal-được-gì-mất-gì) | Ưu, nhược điểm của Hexagonal | Nhận định |
+| [H1](5-hexagonal.md#h1-lõi-trong-và-ngoài) | Lõi (application core), trong và ngoài | Có code |
+| [H2](5-hexagonal.md#h2-port-ổ-cắm-mang-tên-mục-đích) | Port | Có code |
+| [H3](5-hexagonal.md#h3-hai-phía-ai-gọi-ai) | Port vào, port ra; driving, driven; primary, secondary; inbound, outbound | Có code |
+| [H4](5-hexagonal.md#h4-adapter-đầu-chuyển-phích-cắm) | Adapter vào, adapter ra | Có code |
+| [H5](5-hexagonal.md#h5-đối-xứng-database-cũng-chỉ-là-khách) | Symmetry | Có code |
+| [H6](5-hexagonal.md#h6-command-query-result-gói-hàng-qua-cổng) | Command, Query, Result | Có code |
+| [H7](5-hexagonal.md#h7-hexagonal-không-có-ddd-và-có-ddd) | Hexagonal không DDD và có DDD | Có code |
+| [H8](5-hexagonal.md#h8-hexagonal-được-gì-mất-gì) | Ưu, nhược điểm của Hexagonal | Nhận định |
 
-### [Onion: bên trong xếp thành vòng](3-onion.md)
+### [Onion: bên trong xếp thành vòng](6-onion.md)
 
 | Mã | Từ khoá | Có gì để xem |
 |----|---------|--------------|
-| [O1](3-onion.md#o1-vòng-và-chiều-phụ-thuộc) | Vòng (ring), chiều phụ thuộc | Có code |
-| [O2](3-onion.md#o2-domain-model-tâm-của-củ-hành) | Domain Model | Có code |
-| [O3](3-onion.md#o3-domain-services-vòng-dễ-hiểu-nhầm-nhất) | Domain Services (vòng) | Có code |
-| [O4](3-onion.md#o4-application-services-vòng-điều-phối) | Application Services | Có code |
-| [O5](3-onion.md#o5-vòng-ngoài-cùng-mọi-thứ-hay-đổi) | Infrastructure, UI, Tests | Có code |
-| [O6](3-onion.md#o6-interface-đặt-ở-vòng-nào) | Interface thuộc vòng nào | Có code |
-| [O7](3-onion.md#o7-onion-không-có-ddd-và-có-ddd) | Onion không DDD và có DDD | Có code |
-| [O8](3-onion.md#o8-onion-được-gì-mất-gì) | Ưu, nhược điểm của Onion | Nhận định |
-| [O9](3-onion.md#o9-ba-kiến-trúc-đặt-cạnh-nhau) | So sánh ba kiến trúc | Có code |
+| [O1](6-onion.md#o1-vòng-và-chiều-phụ-thuộc) | Vòng (ring), chiều phụ thuộc | Có code |
+| [O2](6-onion.md#o2-domain-model-tâm-của-củ-hành) | Domain Model | Có code |
+| [O3](6-onion.md#o3-domain-services-vòng-dễ-hiểu-nhầm-nhất) | Domain Services (vòng) | Có code |
+| [O4](6-onion.md#o4-application-services-vòng-điều-phối) | Application Services | Có code |
+| [O5](6-onion.md#o5-vòng-ngoài-cùng-mọi-thứ-hay-đổi) | Infrastructure, UI, Tests | Có code |
+| [O6](6-onion.md#o6-interface-đặt-ở-vòng-nào) | Interface thuộc vòng nào | Có code |
+| [O7](6-onion.md#o7-onion-không-có-ddd-và-có-ddd) | Onion không DDD và có DDD | Có code |
+| [O8](6-onion.md#o8-onion-được-gì-mất-gì) | Ưu, nhược điểm của Onion | Nhận định |
+| [O9](6-onion.md#o9-ba-kiến-trúc-đặt-cạnh-nhau) | So sánh ba kiến trúc | Có code |
 
 ### [Mở rộng: khi cửa hàng lớn lên](7-mo-rong.md)
 

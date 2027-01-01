@@ -2,7 +2,7 @@
 
 - **Kết quả:** `docs/09-ddd-la-gi.md`, `docs/10-domain-va-subdomain.md` (D2).
 - **Cần xong trước:** B10.
-- **Đọc trước:** ebook.md chương 9, 10; `docs/khai-niem/5-ddd-chien-luoc.md`; `package-info.java` gốc của
+- **Đọc trước:** ebook.md chương 9, 10; `docs/khai-niem/2-ddd-chien-luoc.md`; `package-info.java` gốc của
   `clean/with-ddd/entities`.
 - **Nguồn:** Evans, DDD Reference (định nghĩa, Distillation).
 
