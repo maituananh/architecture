@@ -13,7 +13,7 @@ import com.example.shop.entity.Product;
 import com.example.shop.error.BusinessException;
 import com.example.shop.error.ErrorCode;
 import com.example.shop.payment.ChargeResult;
-import com.example.shop.payment.FakePaymentClient;
+import com.example.shop.payment.PaymentGateway;
 import com.example.shop.repository.OrderJpaRepository;
 import com.example.shop.repository.PaymentAttemptJpaRepository;
 import com.example.shop.repository.ProductJpaRepository;
@@ -46,14 +46,14 @@ public class OrderService {
     private final ProductJpaRepository products;
     private final PaymentAttemptJpaRepository paymentAttempts;
     private final InventoryService inventoryService;
-    private final FakePaymentClient paymentClient;
+    private final PaymentGateway paymentClient;
 
     public OrderService(
             OrderJpaRepository orders,
             ProductJpaRepository products,
             PaymentAttemptJpaRepository paymentAttempts,
             InventoryService inventoryService,
-            FakePaymentClient paymentClient) {
+            PaymentGateway paymentClient) {
         this.orders = orders;
         this.products = products;
         this.paymentAttempts = paymentAttempts;

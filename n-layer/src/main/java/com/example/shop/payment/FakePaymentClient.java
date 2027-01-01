@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  * không thu tiền lần hai. Chỉ nhớ trong bộ nhớ, khởi động lại là mất.
  */
 @Component
-public class FakePaymentClient {
+public class FakePaymentClient implements PaymentGateway {
 
     private static final Logger log = LoggerFactory.getLogger(FakePaymentClient.class);
 
@@ -31,6 +31,7 @@ public class FakePaymentClient {
 
     private final Map<String, ChargeResult> resultsByKey = new ConcurrentHashMap<>();
 
+    @Override
     public ChargeResult charge(String idempotencyKey, long amount, String paymentToken) {
         if (paymentToken.equals("tok_error")) {
             throw new PaymentUnavailableException("Cổng thanh toán không trả lời.");
@@ -38,6 +39,7 @@ public class FakePaymentClient {
         return resultsByKey.computeIfAbsent(idempotencyKey, key -> decide(amount, paymentToken));
     }
 
+    @Override
     public void refund(String paymentReference, long amount) {
         if (paymentReference.startsWith(NOT_REFUNDABLE_PREFIX)) {
             throw new PaymentUnavailableException("Cổng thanh toán không hoàn được tiền.");

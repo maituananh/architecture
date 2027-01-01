@@ -43,4 +43,14 @@ class LayerRulesTest {
                             "org.springframework.web..",
                             "jakarta.servlet..")
                     .because("quy tắc nghiệp vụ không nên đổi khi cách gọi vào ứng dụng đổi");
+
+    @ArchTest
+    static final ArchRule services_do_not_use_the_fake_gateway =
+            noClasses()
+                    .that()
+                    .resideInAPackage("..service..")
+                    .should()
+                    .dependOnClassesThat()
+                    .haveSimpleName("FakePaymentClient")
+                    .because("service chỉ cần biết cổng thanh toán làm được gì, không cần biết cổng nào");
 }
