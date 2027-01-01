@@ -167,7 +167,7 @@ Không phải dự án nào cũng cần mọi dòng. Bỏ dòng nào thì nên n
 | Viết ra phần nào của ứng dụng khó, và những câu "chỉ được... khi..." | [Chương 38](38-chon-kien-truc.md) |
 | Chia phần cốt lõi với phần phụ; phần phụ viết đơn giản | [Chương 10](10-domain-va-subdomain.md#2-subdomain-và-ba-loại-của-nó) |
 | Lập bảng từ cùng người làm nghiệp vụ, đặt tên code theo đó | [Chương 12](12-ubiquitous-language.md) |
-| Chọn chiều phụ thuộc, viết luật kiến trúc ngay commit đầu, rồi cố tình phạm một lần | [Chương 5](05-dao-chieu-phu-thuoc.md#6-ba-người-gác-cửa), [chương 7](07-kiem-thu.md#5-test-kiến-trúc) |
+| Chọn chiều phụ thuộc, viết luật kiến trúc ngay commit đầu, rồi cố tình phạm một lần | [Chương 5](05-dao-chieu-phu-thuoc.md#6-ba-người-gác-cửa), [chương 7](07-kiem-thu.md#6-test-kiến-trúc) |
 | Một use case đi đủ từ web tới database, có test không cần database và test qua HTTP | [Chương 7](07-kiem-thu.md#4-ba-loại-test) |
 | Chọn một chỗ lắp ráp và một cách đặt transaction | [Chương 6](06-lap-rap-va-transaction.md) |
 | Quyết định lỗi nghiệp vụ đi ra ngoài dưới dạng nào | [ADR 003](adr/003-dinh-dang-loi.md) |
@@ -186,7 +186,7 @@ Không phải dự án nào cũng cần mọi dòng. Bỏ dòng nào thì nên n
 | Hai người làm cùng lúc thì sao, có test không? | [Chương 21](21-nhieu-nguoi-cung-luc.md) |
 | Gọi lại lần hai thì sao: thu hai lần, gửi hai thư? | [Chương 35](35-su-kien-va-dung-tre.md#5-ba-điều-có-thể-sai-với-một-tin-nhắn) |
 | Việc ra bên ngoài (thu tiền, gửi thư) có test **đếm số lần** không? | Mục 3 dưới đây |
-| Xoá một câu kiểm thì có test nào đỏ không? | [Chương 7](07-kiem-thu.md#6-lỗi-nào-test-nào-bắt) |
+| Xoá một câu kiểm thì có test nào đỏ không? | [Chương 7](07-kiem-thu.md#7-lỗi-nào-test-nào-bắt) |
 | Tên trong code có nằm trong bảng từ không? | [Chương 12](12-ubiquitous-language.md#4-bảy-dấu-hiệu-ngôn-ngữ-đang-hỏng) |
 
 ## 3. Cải tạo dự án cũ: N-Layer, từng bước

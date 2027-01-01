@@ -225,6 +225,32 @@ Bạn đọc được đoạn này mà không cần biết hàng được giữ 
 Use case nằm trong lõi. Nó cần có người gọi, và nó cần gọi người khác.
 
 ## 3. Cửa vào và cửa ra
+<!-- khái niệm: Cửa vào và cửa ra -->
+
+### Chuyện hỏng
+
+Cửa hàng muốn nhận đơn từ một công cụ dòng lệnh, cho nhân viên bán tại quầy. Nghiệp vụ tạo đơn đã có sẵn trong `n-layer`,
+tưởng chỉ việc gọi. Nhưng method đó nhận đúng cái object của web:
+
+<!-- trích: n-layer/src/main/java/com/example/shop/service/OrderService.java -->
+```java
+    public OrderResponse create(CreateOrderRequest request) {
+```
+
+`CreateOrderRequest` là khuôn của JSON gửi lên, có sẵn chú thích kiểm tra kiểu web như `@Email`. Công cụ dòng lệnh không có
+JSON nào, mà vẫn phải dựng object đó. Còn chú thích thì không chạy, vì chỉ lớp web mới chạy chúng.
+
+Phía bên kia cũng vậy. Service cầm thẳng class gọi cổng thanh toán, nên đổi cổng là mở file nghiệp vụ ra sửa.
+
+Cả hai phía đều có chỗ để đi vào và đi ra, nhưng không ai viết ra chỗ đó **theo lời của nghiệp vụ**.
+
+### Vì sao nó ra đời
+
+Alistair Cockburn, năm 2005, muốn ứng dụng được người dùng, chương trình khác hay test tự động gọi như nhau, và chạy thử
+được khi chưa có database. Cách làm là để ứng dụng nói chuyện với mọi thứ bên ngoài qua những cái cổng do nó định ra. Chương
+27 kể kỹ. Chương 5 đã cho bạn nửa phía ra của ý này, dưới tên đảo chiều phụ thuộc.
+
+### Nó là gì
 
 Lõi nói chuyện với bên ngoài theo hai chiều, nên có hai loại cửa. Mỗi cửa là một interface:
 
@@ -251,7 +277,19 @@ chỉ một thứ: interface ở mép của lõi.
 
 Hàng "có bắt buộc không" là hàng đáng nhớ nhất. Ta xem từng cửa.
 
-### Cửa ra: ba bản gần như một
+### Đừng nhầm với
+
+| Dễ nhầm với | Khác ở chỗ |
+|-------------|------------|
+| Một địa chỉ HTTP | Địa chỉ HTTP là cách web đi tới cửa. Cửa là interface mà lõi viết, không biết HTTP là gì |
+| Interface bất kỳ | Chỉ interface nằm ở mép lõi mới là cửa. Interface giữa hai class cùng trong lõi thì không |
+| Cổng mạng như 8080 | Cùng chữ *port*, không liên quan |
+
+### Trước và sau
+
+Trước là `n-layer` ở trên: cửa vào mang hình của web, cửa ra là một class cụ thể. Sau là ba bản `without-ddd`.
+
+#### Cửa ra: ba bản gần như một
 
 Đây là cửa ra để lấy và lưu đơn, ở bản Clean:
 
@@ -281,7 +319,7 @@ Cửa ra **bắt buộc**, vì lý do đã học ở chương 5. Use case cần 
 không được nhắc tên thì phải có interface. (Nhớ lại phần "thừa khi" ở chương 5: ứng dụng nhỏ không cần lõi đứng riêng thì
 cũng không cần cửa ra.)
 
-### Cửa vào: cùng vai, ba dáng
+#### Cửa vào: cùng vai, ba dáng
 
 Cũng là việc xác nhận đơn, nhưng ở phía vào thì ba bản khác nhau thật:
 
@@ -320,7 +358,7 @@ public interface OrderApplicationService {
 Khác nhau như vậy là do cách viết trong repo này, phần lớn không phải luật của kiến trúc. Bản Hexagonal gom chín việc vào một
 interface thì vẫn là Hexagonal. Hàng thứ hai có câu chuyện riêng, ở mục 6.
 
-### Vì sao cửa vào không bắt buộc?
+#### Vì sao cửa vào không bắt buộc?
 
 Controller là hạ tầng, use case là lõi. Hạ tầng nhắc tên lõi thì mũi tên đã đi đúng chiều rồi. Controller gọi thẳng class
 `ConfirmOrderInteractor` cũng không phạm luật nào của chương 5.
@@ -333,6 +371,31 @@ Vậy thêm cửa vào để làm gì?
   qua interface, thêm một lần bấm.
 
 Dự án nhỏ bỏ cửa vào đi thì mất rất ít. Bỏ cửa ra thì mất cả lõi.
+
+### Được gì, mất gì
+
+| Được | Ví dụ |
+|------|-------|
+| Lõi chạy thử được một mình | 35 test nghiệp vụ của `clean/without-ddd` chạy không cần database (chương 7) |
+| Một cửa ra cắm được nhiều thứ | `hexagonal/with-ddd` có hai cổng thanh toán sau cùng một `PaymentPort` |
+
+| Mất | Ví dụ |
+|-----|-------|
+| Thêm interface, phần lớn chỉ có một bản dùng thật | `OrderGateway` chỉ có một bản chạy thật là bản JPA |
+| Đọc code phải đi qua interface mới tới chỗ làm thật | Từ controller tới use case là thêm một lần bấm |
+| Dữ liệu phải chép sang kiểu của lõi | Request của web và gói dữ liệu vào là hai class (mục 5) |
+
+Cửa không tự kiểm dữ liệu. Ba bản `without-ddd` có cửa vào riêng, mà email sai vẫn chỉ bị chặn ở lớp web. Muốn lõi tự chặn
+thì phải đặt câu kiểm trong lõi, là chuyện của phần IV.
+
+### Khi nào dùng, khi nào thừa
+
+**Cửa ra:** dùng khi muốn lõi không nhắc tên công nghệ, hoặc khi test cần đứng vào chỗ của nó.
+
+**Cửa vào:** dùng khi có nhiều bên gọi cùng một việc, hoặc cần kẹp thêm một lớp bọc quanh việc đó.
+
+**Thừa khi** ứng dụng nhỏ, một bên gọi, một database, không có ý định để lõi đứng riêng. Lúc đó controller gọi service và
+service gọi repository là đủ.
 
 Lõi đã nói bằng lời của mình: `save(order)`, `charge(...)`. Nhưng PostgreSQL không hiểu `save(order)`, còn cổng thanh toán
 thì trả lời bằng thứ tiếng riêng của họ.

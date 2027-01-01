@@ -19,8 +19,9 @@ Chương này trả lời câu đó. Cách làm vẫn như trước: cố tình 
 | Không dùng đồ thật thì đưa cái gì vào? | Test double | 2 |
 | Đồ giả khác đồ thật thì sao? | Giữ cho đồ giả nói thật | 3 |
 | Cần những loại test nào? | Ba loại test | 4 |
-| Ai canh chuyện "class nào được gọi class nào"? | Test kiến trúc | 5 |
-| Gặp một lỗi thì chọn loại nào? | Bảng tổng hợp | 6 |
+| Viết lại hết bên trong thì lấy gì chứng minh vẫn đúng? | Contract test | 5 |
+| Ai canh chuyện "class nào được gọi class nào"? | Test kiến trúc | 6 |
+| Gặp một lỗi thì chọn loại nào? | Bảng tổng hợp | 7 |
 
 ## 1. Vì sao test khó?
 
@@ -362,34 +363,6 @@ thanh toán: nó vẫn là `FakePaymentGateway`, vì cửa hàng của ta không
 Có thể bạn quen hai từ khác. *Unit test* thường chỉ loại thứ nhất. *Integration test* thường chỉ hai loại sau, vì chúng ghép
 code với một hệ thống thật.
 
-### Vì sao một bộ contract test dùng được cho bảy bản?
-
-Vì nó không biết gì về code bên trong. Cả bộ là một class trừu tượng, chừa đúng một chỗ trống: ứng dụng đang chạy ở địa chỉ nào?
-
-<!-- trích: contract-tests/src/main/java/com/example/shop/contract/ShopApiContract.java -->
-```java
-public abstract class ShopApiContract {
-
-    protected abstract URI baseUri();
-```
-
-Mỗi bản viết một class con để bật ứng dụng của mình lên, rồi điền địa chỉ vào chỗ trống. 67 test đi kèm theo:
-
-<!-- trích: clean/without-ddd/bootstrap/src/test/java/com/example/shop/CleanApiTest.java -->
-```java
-class CleanApiTest extends ShopApiContract {
-    // ...
-    @Override
-    protected URI baseUri() {
-        String port = application.getEnvironment().getProperty("local.server.port");
-        return URI.create("http://localhost:" + port);
-    }
-}
-```
-
-Nhờ vậy bạn sửa gì bên trong cũng được, xoá hết viết lại cũng được, mà không phải sửa test. Các phương án khác và lý do
-không chọn ghi ở [ADR 002](adr/002-contract-test-qua-http.md).
-
 ### Mỗi loại bắt được gì
 
 | Loại test | Bắt được |
@@ -474,9 +447,124 @@ contract test, nhiều hơn cả test nghiệp vụ. Lý do là chúng gánh th�
 bản giống nhau. Dự án bình thường nên để phần lớn quy tắc cho test nghiệp vụ, và giữ một số ít contract test cho những đường
 quan trọng nhất, cộng với các tình huống hai người bấm cùng lúc.
 
-Ba loại test trên cùng hỏi một câu: *kết quả có đúng không?* Còn một câu mà không loại nào hỏi.
+Trong ba loại, loại cuối mới nhất với đa số người đọc, và cả cuốn sách dựa vào nó. Nên nó có mục riêng.
 
-## 5. Test kiến trúc
+## 5. Contract test: giữ lời hứa với người gọi
+<!-- khái niệm: Contract test -->
+
+### Chuyện hỏng
+
+Bạn viết lại cửa hàng theo Clean. Bản cũ có test gọi thẳng `OrderService`. Bản mới không còn class đó, nên test cũ không biên
+dịch được nữa.
+
+Vậy lấy gì chứng minh bản mới làm đúng như bản cũ? Bạn có thể viết test mới cho bản mới. Nhưng khi đó một người viết cả code
+lẫn test: hiểu sai một quy tắc thì hai bên sai giống nhau, và test vẫn xanh.
+
+### Vì sao nó ra đời
+
+Cần một bộ test không đổi khi bên trong đổi. Thứ duy nhất không đổi khi viết lại là **lời hứa với người gọi**: gửi yêu cầu
+này thì nhận câu trả lời kia. Test nào chỉ bám vào lời hứa đó thì sống qua mọi lần viết lại.
+
+### Nó là gì
+
+Trong sách này, **contract test** là test kiểm tra lời hứa của API, qua đúng cửa mà người gọi dùng là HTTP, không biết gì về
+code bên trong. Giống khách nếm món: khách chỉ biết món có đúng như thực đơn không, không cần vào bếp.
+
+Vì không biết gì bên trong, cả bộ là một class trừu tượng, chừa đúng một chỗ trống: ứng dụng đang chạy ở địa chỉ nào?
+
+<!-- trích: contract-tests/src/main/java/com/example/shop/contract/ShopApiContract.java -->
+```java
+public abstract class ShopApiContract {
+
+    protected abstract URI baseUri();
+```
+
+Mỗi bản viết một class con để bật ứng dụng của mình lên, rồi điền địa chỉ vào chỗ trống. 67 test đi kèm theo:
+
+<!-- trích: clean/without-ddd/bootstrap/src/test/java/com/example/shop/CleanApiTest.java -->
+```java
+class CleanApiTest extends ShopApiContract {
+    // ...
+    @Override
+    protected URI baseUri() {
+        String port = application.getEnvironment().getProperty("local.server.port");
+        return URI.create("http://localhost:" + port);
+    }
+}
+```
+
+Các phương án khác và lý do không chọn ghi ở [ADR 002](adr/002-contract-test-qua-http.md).
+
+### Đừng nhầm với
+
+| Dễ nhầm với | Khác ở chỗ |
+|-------------|------------|
+| Test công nghệ | Gọi thẳng một class, ví dụ gateway. Đổi tên class là phải sửa test |
+| "Contract test" theo Martin Fowler | Cùng tên, khác việc: kiểm xem đồ giả của một dịch vụ bên ngoài có trả giống dịch vụ thật không |
+| Consumer-driven contracts | Bên *gọi* viết ra điều mình cần, bên cung cấp chạy bộ đó để khỏi làm hỏng. Bộ test của repo do bên cung cấp viết |
+
+Gặp chữ "contract test" ở nơi khác thì hỏi lại người viết họ kiểm cái gì so với cái gì.
+
+### Trước và sau
+
+Trước, test hỏi chuyện "thẻ bị từ chối" bằng tên class bên trong:
+
+<!-- minh hoạ -->
+```java
+@Test
+void remembersDeclinedPayment() {
+    orderService.confirm(orderNumber, "key-1", "tok_declined");
+
+    Order order = orders.findById(orderNumber).orElseThrow();
+    assertThat(order.getStatus()).isEqualTo(OrderStatus.PAYMENT_FAILED);
+}
+```
+
+Nó nhắc tên `OrderService`, `OrderJpaRepository` (ở đây là `orders`) và entity `Order`. Bản Clean không có class nào đúng như vậy.
+
+Sau, cùng việc đó, hỏi qua HTTP. Đây là contract test mã C5:
+
+<!-- trích: contract-tests/src/main/java/com/example/shop/contract/OrderConfirmationContract.java -->
+```java
+    void remembersDeclinedPayment() {
+        String shirt = given.productInStock(SHIRT_PRICE, 10);
+        String orderNumber = given.draftOrderWith(shirt, 2);
+
+        shop.confirm(orderNumber, newKey(), "tok_declined").expectProblem(402, "PAYMENT_DECLINED");
+
+        assertOrderStatus(orderNumber, "PAYMENT_FAILED");
+        assertStock(shirt, 10, 0);
+    }
+```
+
+Không có tên class nào của ứng dụng. Nhờ vậy bạn sửa gì bên trong cũng được, xoá hết viết lại cũng được, mà không phải sửa
+test này. Nó chạy được trên cả bảy bản.
+
+### Được gì, mất gì
+
+| Được | Ví dụ |
+|------|-------|
+| Đổi bên trong mà không sửa test | Bảy bản chạy cùng 67 test |
+| Bắt được lỗi lắp ráp, lỗi HTTP, lỗi hai người chen nhau | Thử phá 3 ở mục 4: chỉ loại này fail, ở X2, X3, X5 |
+
+| Mất | Ví dụ |
+|-----|-------|
+| Không chỉ ra class nào sai | Quên transaction thì 27 test fail, không test nào nói lỗi ở đâu |
+| Không thấy điều API không cho xem | Thử phá 1: thu có một nửa tiền mà 67 test xanh |
+| Chỉ giữ đúng những gì có câu kiểm | Của địa chỉ giao hàng chỉ `city` được kiểm, số điện thoại trả về sai dạng thì không ai thấy |
+| Chậm hơn, cần Docker | Khoảng 14 giây, so với 2 đến 3 giây của test nghiệp vụ |
+
+### Khi nào dùng, khi nào thừa
+
+**Dùng khi** sắp viết lại hoặc dọn lớn phần bên trong, khi hai bản phải làm giống nhau, hoặc khi người khác gọi API của bạn
+và bạn không được phép làm họ hỏng.
+
+**Thừa khi** ứng dụng nhỏ, một bản, và bạn đã có test đi qua web cho những đường chính. Lúc đó đừng viết bộ thứ hai kiểm
+cùng một thứ.
+
+Ba loại test ở mục 4 cùng hỏi một câu: *kết quả có đúng không?* Còn một câu mà không loại nào hỏi.
+
+## 6. Test kiến trúc
 <!-- khái niệm: Test kiến trúc -->
 
 ### Chuyện hỏng
@@ -602,7 +690,7 @@ còn những luật module không nói được, như "controller không gọi g
 **Thừa khi** ranh giới module đã chặn rồi. Viết thêm luật cho điều mà compiler đã cấm thì chỉ tốn chỗ. Và đừng biến mọi sở
 thích thành luật: luật nào mà không ai nói được lý do thì sẽ bị xoá ở lần đầu nó làm phiền người khác.
 
-## 6. Lỗi nào, test nào bắt?
+## 7. Lỗi nào, test nào bắt?
 
 Gom lại các lỗi đã cố tình gây ra cho `clean/without-ddd`, từ chương 5 tới giờ, thêm một lỗi so sánh ở hàng đầu. Mỗi số là
 số test fail:

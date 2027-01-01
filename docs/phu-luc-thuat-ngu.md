@@ -109,6 +109,7 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | cửa của một vùng | context API | Interface duy nhất mà vùng khác được gọi, như `InventoryApi` | 13 |
 | danh mục | catalog | Phần lo cửa hàng đang bán gì, tên gì, giá bao nhiêu | 13 |
 | bảng mô tả vùng | bounded context canvas | Một trang ghi mục đích, từ vựng, quy tắc, ai nhờ và nhờ ai của một vùng | 13 |
+| gói theo nghiệp vụ | Module | Package đặt tên theo một mảng nghiệp vụ, khác module Gradle | 13 |
 | context map, bản đồ các vùng | context map | Bản đồ các vùng, ghi rõ bên nào đổi thì bên nào chạy theo, và hai bên sống với nhau kiểu gì | 14 |
 | đầu nguồn | upstream | Bên mà khi nó đổi thì bên kia bị ảnh hưởng | 14 |
 | cuối nguồn | downstream | Bên phải chạy theo khi đầu nguồn đổi | 14 |
@@ -127,6 +128,9 @@ Các từ của chính cửa hàng (đơn nháp, giữ hàng, xuất giao...) v�
 | bảo, đừng hỏi | Tell, Don't Ask | Bảo object làm việc, không lấy dữ liệu ra rồi quyết thay nó | 15 |
 | đối tượng giá trị | Value Object | Object được nhận ra bằng giá trị, không bao giờ đổi, đã tạo được thì hợp lệ | 16 |
 | dùng chung nhầm | aliasing | Hai nơi cùng giữ một object, một nơi sửa thì nơi kia đổi theo | 16 |
+| nghiện kiểu cơ bản | Primitive Obsession | Dùng `long`, `String` cho mọi khái niệm | 16 |
+| hàm không tác dụng phụ | Side-Effect-Free Function | Method chỉ trả kết quả, không đổi gì | 16 |
+| khép kín trong một kiểu | Closure of Operations | Phép tính nhận và trả cùng một kiểu, như `Money` cộng `Money` | 16 |
 | định danh | identity | Thứ cho biết đây là cái nào, giữ nguyên dù nội dung đổi | 17 |
 | thực thể | Entity | Object được nhận ra bằng định danh. Sách giữ chữ Entity | 17 |
 | nơi khai sinh object | Factory | Method hay class tạo ra object hợp lệ trong một lần gọi | 17 |

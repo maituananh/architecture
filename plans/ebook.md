@@ -155,14 +155,15 @@ nói thẳng như vậy.
 
 ## 4. Bảng khái niệm: vì sao có, được gì, mất gì
 
-Khung của phần II, III, IV. Khi viết, mỗi dòng thành một mục đủ tám phần ở 3.1. Ý nào không tìm được bằng chứng trong repo thì bỏ, hoặc ghi rõ là
+Khung của phần II, III, IV. Khi viết, mỗi dòng thành một mục đủ tám phần ở 3.1, đánh dấu bằng đúng tên ở cột đầu;
+`--check` báo dòng nào chưa có mục. Ý nào không tìm được bằng chứng trong repo thì bỏ, hoặc ghi rõ là
 chưa chắc.
 
 ### Phần II. Khái niệm nền
 
 | Khái niệm | Vì sao có | Được | Mất, hoặc khi nào thừa | Chương |
 |-----------|-----------|------|------------------------|--------|
-| Độ dính, độ gắn kết | Sửa một chỗ kéo theo sửa mười chỗ | Biết trước sửa thì lan tới đâu | Tách quá nhỏ thì đọc một việc phải mở nhiều file | 4 |
+| Độ dính và độ gắn kết | Sửa một chỗ kéo theo sửa mười chỗ | Biết trước sửa thì lan tới đâu | Tách quá nhỏ thì đọc một việc phải mở nhiều file | 4 |
 | Đóng gói | Ai cũng sửa được dữ liệu thì không ai chịu trách nhiệm | Đổi bên trong mà bên ngoài không biết | Thêm method cho những thứ chỉ cần đọc | 4 |
 | Interface | Người dùng không nên biết cách làm bên trong | Thay được bản hiện thực, test được bằng fake | Thừa khi chỉ có một bản và không nằm ở ranh giới | 4 |
 | Dependency Inversion | Nghiệp vụ đang phụ thuộc database, trong khi database mới hay đổi | Đổi hạ tầng không sửa nghiệp vụ | Thêm interface và chỗ chuyển đổi dữ liệu | 5 |
@@ -171,22 +172,22 @@ chưa chắc.
 | Dependency Rule | Cần một luật chung thay vì cãi nhau từng class | Máy kiểm tra được | Lõi muốn dùng thư viện nào cũng phải cân nhắc | 5 |
 | SOLID | Gom kinh nghiệm viết class dễ sửa | Có từ chung để review code | Áp dụng máy móc thì sinh hàng loạt class nhỏ | 5 |
 | Composition Root | Lõi không có Spring thì phải có nơi lắp object | Nhìn một chỗ biết hệ thống lắp thế nào | File cấu hình dài dần, quên khai báo thì không khởi động | 6 |
-| Transaction, rollback | Hỏng giữa chừng thì dữ liệu dở dang | Hoặc xong hết, hoặc như chưa làm | Không trả lại được tiền đã thu; giữ khoá lâu thì người khác chờ | 6 |
+| Transaction và rollback | Hỏng giữa chừng thì dữ liệu dở dang | Hoặc xong hết, hoặc như chưa làm | Không trả lại được tiền đã thu; giữ khoá lâu thì người khác chờ | 6 |
 | Test double | Test không thể gọi cổng thanh toán thật | Nhanh, dựng được tình huống hiếm | Fake sai thì test xanh mà chạy thật vẫn hỏng | 7 |
 | Contract test | Bảy bản phải chứng minh làm cùng một việc | Đổi bên trong thoải mái, bên ngoài vẫn được giữ | Chậm, cần Docker, không chỉ ra lỗi ở class nào | 7 |
 | Use case | Đọc code phải thấy hệ thống làm được gì | Mỗi việc có một chỗ rõ ràng | Thao tác chỉ một dòng cũng thành một class | 8 |
-| Cửa vào, cửa ra (port, boundary) | Lõi cần nói chuyện với bên ngoài mà không biết bên ngoài là ai | Thêm kênh, đổi hạ tầng bằng cách cắm thêm | Nhiều interface chỉ có một bản hiện thực | 8 |
-| Adapter, gateway | Ngôn ngữ bên ngoài khác ngôn ngữ nghiệp vụ | Thay đổi bên ngoài dừng ở đây | Thêm một lớp chuyển đổi | 8 |
+| Cửa vào và cửa ra | Lõi cần nói chuyện với bên ngoài mà không biết bên ngoài là ai | Thêm kênh, đổi hạ tầng bằng cách cắm thêm | Nhiều interface chỉ có một bản hiện thực | 8 |
+| Adapter | Ngôn ngữ bên ngoài khác ngôn ngữ nghiệp vụ | Thay đổi bên ngoài dừng ở đây | Thêm một lớp chuyển đổi | 8 |
 | Presenter | Một kết quả cần hiện theo nhiều cách | Use case không biết JSON hay màn hình | Với REST API trả JSON thì thường là hình thức | 8 |
-| DTO, chuyển đổi dữ liệu | Trả thẳng dữ liệu bên trong ra thì đổi cột là hỏng API | Trong và ngoài đổi độc lập | Chép qua chép lại, dễ sót trường | 8 |
+| DTO | Trả thẳng dữ liệu bên trong ra thì đổi cột là hỏng API | Trong và ngoài đổi độc lập | Chép qua chép lại, dễ sót trường | 8 |
 
 ### Phần III. DDD chiến lược
 
 | Khái niệm | Vì sao có | Được | Mất, hoặc khi nào thừa | Chương |
 |-----------|-----------|------|------------------------|--------|
-| DDD nói chung | Code đúng yêu cầu mà người bán vẫn bảo "không phải thế" | Phần mềm bám theo cách nghĩ của người làm nghiệp vụ | Học lâu, cần người nghiệp vụ tham gia thật; thừa với ứng dụng chỉ nhập và xem | 9 |
-| Subdomain (core, supporting, generic) | Không đủ sức làm kỹ mọi thứ | Dồn sức vào chỗ tạo khác biệt | Phân loại sai thì dồn sức nhầm chỗ | 10 |
-| Event Storming, Example Mapping | Yêu cầu trên giấy thiếu chỗ khó | Lộ ra chỗ chưa ai nghĩ tới trước khi viết code | Tốn thời gian của nhiều người; thừa khi việc đã rõ | 11 |
+| DDD | Code đúng yêu cầu mà người bán vẫn bảo "không phải thế" | Phần mềm bám theo cách nghĩ của người làm nghiệp vụ | Học lâu, cần người nghiệp vụ tham gia thật; thừa với ứng dụng chỉ nhập và xem | 9 |
+| Subdomain | Không đủ sức làm kỹ mọi thứ | Dồn sức vào chỗ tạo khác biệt | Phân loại sai thì dồn sức nhầm chỗ | 10 |
+| Event Storming | Yêu cầu trên giấy thiếu chỗ khó | Lộ ra chỗ chưa ai nghĩ tới trước khi viết code | Tốn thời gian của nhiều người; thừa khi việc đã rõ | 11 |
 | Ubiquitous Language | Mỗi người dịch một kiểu, "giữ hàng" thành "trừ hàng" | Đọc code là nghe thấy nghiệp vụ | Phải giữ gìn thường xuyên, đổi từ thì phải đổi code | 12 |
 | Bounded Context | Một class `Product` phải phục vụ bán hàng, kho và kế toán | Mỗi vùng một model gọn, đổi không ảnh hưởng nhau | Dữ liệu chép hai nơi, phải dịch ở ranh giới, mất khoá ngoại giữa hai vùng | 13 |
 | Context Map | Các vùng phụ thuộc nhau mà không ai nhìn thấy | Biết ai đổi thì ai phải chạy theo | Không cập nhật thì thành bản vẽ sai | 14 |
@@ -196,14 +197,15 @@ chưa chắc.
 
 | Khái niệm | Vì sao có | Được | Mất, hoặc khi nào thừa | Chương |
 |-----------|-----------|------|------------------------|--------|
-| Model biết giữ luật | Luật nằm rải trong service, ai cũng `setStatus` được | Luật nằm cạnh dữ liệu của nó | Không hợp với CRUD; cần chuyển đổi khi lưu | 15 |
+| Anemic và Rich Domain Model | Luật nằm rải trong service, ai cũng `setStatus` được | Luật nằm cạnh dữ liệu của nó | Không hợp với CRUD; cần chuyển đổi khi lưu | 15 |
 | Value Object | `long` là tiền hay số lượng? Mỗi nơi kiểm tra một kiểu | Tạo được là hợp lệ, không truyền nhầm được | Thêm class, thêm chỗ đổi sang kiểu của database | 16 |
 | Entity | Hai đơn giống hệt nhau vẫn là hai đơn | So sánh đúng, theo dõi được cả vòng đời | Phải quyết định mã do ai cấp, lúc nào | 17 |
-| Factory (`createDraft`, `restore`) | Đơn mới và đơn đọc từ database cần cách tạo khác nhau | Không có đơn nào sinh ra dở dang | Hai đường tạo phải giữ khớp nhau | 17 |
+| Factory | Đơn mới và đơn đọc từ database cần cách tạo khác nhau | Không có đơn nào sinh ra dở dang | Hai đường tạo phải giữ khớp nhau | 17 |
 | Invariant | Chức năng mới quên luật cũ | Không đường nào lách được | Phải tìm đúng ai giữ; luật cần nhìn nhiều bản ghi thì không giữ được ở đây | 18 |
 | Aggregate | Luật cần cả đơn lẫn các dòng, sửa thẳng dòng thì không ai kiểm tra | Một cửa vào, cả nhóm luôn đúng cùng nhau | Phải đọc và lưu cả khối | 19 |
 | Ranh giới aggregate | Gom to thì mọi người chờ nhau, tách nhỏ thì luật hở | Biết chọn dựa trên luật thật | Vẽ sai thì sửa đắt | 20 |
-| Khoá lạc quan, bi quan | Luật đúng trong bộ nhớ vẫn hỏng khi hai người chen nhau | Không bán lố | Người dùng phải thử lại hoặc phải chờ; có thể deadlock | 21 |
+| Khoá lạc quan ở aggregate root | Hai người sửa cùng một đơn, người lưu sau ghi đè người trước | Không mất thay đổi, không ai phải chờ | Người lưu sau phải làm lại | 21 |
+| Khoá bi quan ở aggregate root | Luật đúng trong bộ nhớ vẫn hỏng khi hai người chen nhau | Không bán lố | Người sau phải chờ; có thể deadlock | 21 |
 | Repository | Model không nên biết SQL | Đổi cách lưu, test bằng fake | Hai bộ class và mapper; đọc danh sách qua đây thì chậm | 22 |
 | Application Service | Transaction, gọi cổng thanh toán, chống bấm hai lần không phải việc của đơn hàng | Nghiệp vụ và điều phối tách nhau | Với CRUD thì chỉ là lớp gọi chuyển tiếp | 23 |
 

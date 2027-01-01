@@ -23,6 +23,7 @@ def prepare(book: Book, work: Path) -> list[Path]:
     """Trả về các bản nháp theo đúng thứ tự trong sách. Mỗi phần có thêm một file chỉ chứa tên phần."""
     sources = []
     problems = []
+    numbered = {}
     answers = book.root / ANSWERS
     answers_text = answers.read_text() if answers.is_file() else ""
     for number, part in enumerate(book.parts, start=1):
@@ -31,6 +32,8 @@ def prepare(book: Book, work: Path) -> list[Path]:
             # Giữ nguyên cây thư mục của repo, để link tương đối giữa các chương vẫn đúng.
             name = chapter.relative_to(book.root)
             original = chapter.read_text()
+            if structure.is_numbered_chapter(name):
+                numbered[name] = original
             bad_structure = structure.check(name, original, answers_text) if structure.is_numbered_chapter(name) else []
             bad_code = snippets.check(name, original, book.root)
             text, bad_links = links.resolve(name, original, book)
@@ -39,9 +42,18 @@ def prepare(book: Book, work: Path) -> list[Path]:
             problems += mistakes
             if not mistakes:
                 sources.append(write(work / name, shift_headings(code.tidy(text, book))))
+    problems += coverage(book, numbered)
     if problems:
         raise ContentError(problems)
     return sources
+
+
+def coverage(book: Book, chapters: dict[Path, str]) -> list[Problem]:
+    """So cả sách với kế hoạch. Sách không có kế hoạch, như các sách dựng thử trong test, thì không có gì để so."""
+    wanted = [book.root / path for path in (structure.PLAN_FILE, structure.BOOK_PLAN, structure.CONCEPT_MAP)]
+    if not all(path.is_file() for path in wanted):
+        return []
+    return structure.check_coverage(*(path.read_text() for path in wanted), chapters)
 
 
 def shift_headings(text: str, by: int = 1) -> str:

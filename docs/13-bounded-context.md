@@ -530,6 +530,10 @@ là một package, có mặt ở mỗi vòng:
 Đọc theo hàng là *vòng*, của chương 7 và 8. Đọc theo cột là *vùng*, của chương này. Hai cách chia cắt ngang nhau, không cách
 nào thay cách nào.
 
+Package đặt theo nghiệp vụ như `ordering`, `inventory` được Evans gọi là **Module**: tên package cũng là một phần của model,
+đọc danh sách là thấy cửa hàng có những mảng nào. `n-layer` chia theo loại class (`controller`, `service`, `entity`), đọc tên
+package chỉ thấy công nghệ. Chữ *Module* này khác module Gradle ở cột đầu của bảng trên.
+
 Ai canh đường ranh? Có ba người gác, và họ gác được những thứ khác nhau:
 
 | Người gác | Chặn được | Không chặn được |

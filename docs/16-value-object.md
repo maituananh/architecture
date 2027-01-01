@@ -47,6 +47,8 @@ mới lộ:
 Lần này có test nên bắt được. Với tiền và số lượng cũng vậy: `unitPrice + quantity` là một phép cộng hợp lệ của Java, dù
 "200.000 đồng cộng 2 cái áo" không có nghĩa gì.
 
+Thói quen dùng `long`, `String` cho mọi thứ như vậy có tên là **Primitive Obsession** (nghiện kiểu cơ bản).
+
 ### Vì sao nó ra đời
 
 Kiểu có sẵn của Java chỉ biết *hình dạng* của dữ liệu: đây là số nguyên, đây là chuỗi. Nó không biết *ý nghĩa*: đây là tiền,
@@ -294,6 +296,10 @@ Ba điều đáng nhìn:
 - **Trả về object mới.** Đó là vế "không bao giờ đổi" ở mục 2.
 - **Chỉ cho phép phép tính có nghĩa.** Có "tiền cộng tiền", "tiền nhân số lượng". Không có "tiền nhân tiền".
 - **Tràn số thì ném lỗi.** `addExact`, `multiplyExact` không âm thầm quay về số âm.
+
+Hai ý đầu có tên trong DDD. Method chỉ trả kết quả mà không đổi gì, như `add`, là **Side-Effect-Free Function** (hàm không
+tác dụng phụ): gọi mấy lần cũng được. Còn `Money` cộng `Money` lại ra `Money` là **Closure of Operations** (phép toán khép
+kín trong một kiểu): cộng nối tiếp được mà không phải đổi kiểu giữa chừng.
 
 Luật nào thuộc kiểu, luật nào không? `Quantity` chỉ nói "từ 1 trở lên". Giới hạn 10.000 (R4) không nằm trong nó, vì đó là
 luật của *dòng đơn*; một phiếu nhập kho được phép lớn hơn. Kiểu giá trị chỉ giữ luật đúng ở **mọi** nơi nó xuất hiện.

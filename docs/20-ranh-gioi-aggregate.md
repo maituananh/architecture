@@ -11,7 +11,7 @@
 
 | Câu hỏi | Mục |
 |---------|-----|
-| Ranh giới to quá thì hỏng thế nào? | 1 |
+| Ranh giới là gì, vẽ to quá thì hỏng thế nào? | 1 |
 | Luật nào phải đúng ngay? | 2 |
 | Vẽ theo trình tự nào? | 3 |
 | Tồn kho của cửa hàng chia ra sao? | 4 |
@@ -30,7 +30,10 @@ flowchart LR
     class N,C k
 ```
 
-## 1. Câu chuyện: một Product ôm mọi thứ
+## 1. Ranh giới aggregate: một Product ôm mọi thứ
+<!-- khái niệm: Ranh giới aggregate -->
+
+### Chuyện hỏng
 
 Vaughn Vernon mở loạt bài *Effective Aggregate Design* bằng một nhóm làm phần mềm quản lý dự án. Đọc câu "sản phẩm *có* nhiều hạng
 mục, nhiều bản phát hành, nhiều đợt làm việc", nhóm gom tất cả vào một aggregate `Product`. Kể lại bằng chuyện cửa hàng thì
@@ -57,6 +60,77 @@ vụ. Không có luật nào nói giá và số tồn phải đổi cùng nhau.
 
 Còn một hậu quả nữa: áo bán lâu năm có hàng nghìn đánh giá, và mỗi lần nạp `Product` để đổi giá có nguy cơ kéo cả đống đó
 lên theo.
+
+### Vì sao nó ra đời
+
+Chương 19 đã nói aggregate là gì: một nhóm object luôn đúng cùng nhau, chỉ có một cửa vào. Chương đó chưa trả lời câu khó hơn:
+nhóm tới đâu thì dừng? Object nào cũng nối với object khác, đơn nối sản phẩm, sản phẩm nối tồn kho. Đi theo dây nối thì cả
+cửa hàng là một nhóm.
+
+### Nó là gì
+
+**Ranh giới aggregate** là đường chia object nào ở trong một aggregate, object nào ở ngoài. Ở trong thì được nạp và lưu cùng
+nhau, luật đúng ngay khi transaction xong, và chung một khoá hay một số phiên bản. Ở ngoài thì chỉ được giữ bằng mã, và được
+đổi riêng.
+
+Giống hồ sơ kẹp chung một kẹp: giấy trong kẹp đi cùng nhau, ai lấy là lấy cả kẹp. Giấy ở kẹp khác thì chỉ được ghi số hồ sơ.
+
+### Đừng nhầm với
+
+| Dễ nhầm với | Khác ở chỗ |
+|-------------|------------|
+| Bounded Context | Chia theo nghĩa của từ, to hơn nhiều. Một context chứa nhiều aggregate |
+| Khoá ngoại giữa hai bảng | Hai bảng nối nhau không có nghĩa là thuộc một aggregate |
+| Package, module | Là cách xếp file. Hai aggregate nằm chung package được |
+
+### Trước và sau
+
+Trước là `Product` ở trên, một số phiên bản cho mọi thứ. Sau là mỗi luật thật một nhóm:
+
+<!-- minh hoạ -->
+```java
+public class Product {                      // đổi giá chỉ đụng nhóm này
+    private Money price;
+    private long version;
+}
+
+public class StockItem {                    // nhập hàng, giữ hàng chỉ đụng nhóm này
+    private final Sku sku;                  // giữ mã, không giữ Product
+    private long onHand;
+    private long reserved;
+    private long version;
+}
+
+public class Review {
+    private final Sku sku;
+    // ...
+}
+```
+
+Người phụ trách giá và thủ kho giờ sửa hai số phiên bản khác nhau, không ai bị từ chối vì người kia. Các bản `with-ddd` của
+repo cũng để `Product` và `StockItem` riêng. Mục 5 làm lại đúng việc này trên `Order`.
+
+### Được gì, mất gì
+
+Đây là cái được và mất của việc **chia nhỏ**.
+
+| Được | Ví dụ |
+|------|-------|
+| Hai việc không liên quan không làm nhau lỗi | Đổi giá không còn làm hỏng việc nhập hàng |
+| Nạp ít dữ liệu | Đổi giá không kéo theo đánh giá của khách |
+
+| Mất | Ví dụ |
+|-----|-------|
+| Luật trải trên hai nhóm phải giữ ở chỗ khác | R10, giữ đủ cho cả đơn, phải nhờ một transaction bọc nhiều `StockItem` |
+| Một màn hình phải đọc nhiều nhóm | Trang sản phẩm đọc giá, tồn và đánh giá ba lần |
+
+### Khi nào dùng, khi nào thừa
+
+**Phải nghĩ** mỗi khi đã làm aggregate mà có nhiều người cùng sửa, hoặc dữ liệu bên trong lớn dần.
+
+**Thừa khi** phần đó không có luật nào phải giữ, chỉ thêm, xem, sửa, xoá. Không cần aggregate thì không có ranh giới để vẽ.
+
+Muốn vẽ đúng thì phải biết luật nào cần đúng ngay.
 
 ## 2. Phải đúng ngay, hay được đúng trễ
 
