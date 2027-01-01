@@ -1256,6 +1256,80 @@ Hãy tự làm trước khi xem. Câu hỏi "vì sao" có thể có nhiều các
 4. Khoá trên đơn và tồn kho, và một kết nối database.
 5. Gần như không có luật nào cần nhiều dữ liệu khớp với nhau; thêm lớp chỉ tốn công.
 
+## Chương 24
+
+**Bài tập**
+
+1. Bước 1, dán nhãn:
+
+   | Câu | Nhãn | Ghi chú |
+   |-----|------|---------|
+   | Cân ký, ghi phiếu, hẹn ngày lấy | Việc | Hỏi lại: "phiếu" là của một khách, hay của một túi đồ? |
+   | Đồ lụa giặt riêng | Luật | |
+   | Thợ tự chia máy, chia mẻ | Việc | |
+   | Giặt xong nhắn khách | Việc | |
+   | Trả nhầm đồ, tháng nào cũng đền | **Nỗi đau** | Hỏi đầu tiên |
+   | App có AI | Lời giải | Để khỏi bị chuyện gì? |
+
+   Bước 4, gom lại:
+
+   | Subdomain | Ai lo | Từ | Đổi khi nào |
+   |-----------|-------|----|-------------|
+   | Nhận và trả đồ | Người ở quầy | phiếu, ký, ngày hẹn | Đổi cách nhận khách *(đoán)* |
+   | Giặt | Thợ giặt | mẻ, máy, loại vải | Mua máy mới, nhận loại vải mới *(đoán)* |
+   | Báo tin | Dịch vụ nhắn tin | tin nhắn | Họ đổi *(đoán)* |
+
+   Ba câu hỏi đầu tiên: "Kể lần gần nhất trả nhầm: nhầm lúc chia mẻ, lúc gấp, hay lúc đưa?", "Cho xem tờ phiếu, và tờ giấy thợ giặt
+   đang dùng?", "Có AI thì khỏi bị chuyện gì?". Câu thứ hai hay để lộ từ đổi nghĩa: quầy nói "đồ" là *một phiếu của một khách*, thợ
+   nói "đồ" là *một mẻ trộn của nhiều khách*. Nhầm đồ thường nằm ở chỗ chuyển từ nghĩa này sang nghĩa kia. Chưa ai nhắc chuyện
+   thu tiền, nên ghi thành câu hỏi, không tự thêm.
+
+2. (a) Subdomain, loại generic: quán phở nào cũng chấm công như nhau. (b) Domain: đó là cả nghề của công ty. (c) Bounded
+   context: một vùng trong code, do người viết repo vẽ ra. (d) Subdomain, loại core theo chương 10. (e) Công cụ: một màn hình, nơi
+   nhiều subdomain cùng xuất hiện.
+
+3. Tìm nhà cho bốn yêu cầu:
+
+   | Yêu cầu | Nói về | Kết luận |
+   |---------|--------|----------|
+   | (a) Còn dưới 5 cái thì báo | Số trên kệ, thủ kho quyết, dữ liệu ở `StockItem` | Vùng kho (`inventory`). Gửi tin thì nhờ phần báo tin |
+   | (b) Đơn từ 2 triệu phải gọi trước khi xuất giao | Đơn, người bán quyết, dữ liệu ở `Order` | Vùng bán hàng (`ordering`). Đừng gọi nó là "xác nhận": vùng này đã có *xác nhận đơn*. Hỏi thêm: gọi không được thì sao? |
+   | (c) Đổi cỡ sau khi nhận hàng | Một đơn đã `DELIVERED`, *và* hai mặt hàng trong kho | Cắt đôi, và coi chừng: từ "đổi trả" chưa vùng nào có, áo trả về có bán lại được không cũng chưa ai nói. Mẩu "đổi trả" có thể là vùng mới. Hỏi trước |
+   | (d) Hoá đơn thêm logo | Cách bày ra | Không vùng nào đổi |
+
+4. Chủ tiệm mới *muốn* bán, chưa bán. Đó là một lời xin, nên từ chối được khi có ngày đã hứa hết xe. Trường `fleetSize` phải bỏ chữ `final`:
+
+   <!-- minh hoạ -->
+   ```java
+   public void retireOne() {
+       for (RentalPeriod period : holds.values()) {
+           for (LocalDate day : period.days()) {
+               if (freeOn(day) <= 0) {
+                   throw new FullyBookedException(type, day);
+               }
+           }
+       }
+       fleetSize--;
+   }
+   ```
+
+   Hai test đủ dùng: có ngày đã hứa hết thì bị từ chối và số xe giữ nguyên; ngày nào cũng còn dư thì số xe giảm một. Tác giả đã chạy
+   thử đoạn này với hai test đó. Đoạn này coi chiếc bán đi là chiếc đang chạy được; bán chiếc đang nằm
+   xưởng thì phải gỡ luôn nó khỏi danh sách nằm xưởng. Còn nếu xe *đã bị mất trộm* thì đó là việc đã xảy ra: cần một method khác, luôn
+   nhận, rồi để `shortDays()` báo ngày thiếu, như `recordWorkshopStay`.
+
+   Vùng Đơn thuê có quyền nói "không", nên đường nối này **gọi thẳng**. Để khỏi sinh ra một mũi tên ngược chiều, cho use case bắt đầu ở
+   vùng Đơn thuê, như lúc giao xe: giảm số xe trên lịch trước, được rồi mới gọi Đội xe gạch tên một chiếc.
+
+**Tự kiểm tra**
+
+1. Ba chữ đó không cùng một hàng: subdomain thuộc bài toán, bounded context thuộc lời giải. Nên hỏi hai câu: "nó nói về subdomain
+   nào?" và "nó được làm trong vùng nào?".
+2. Là subdomain ở nơi chỉ cần bảo dưỡng để làm việc khác, như tiệm cho thuê. Là domain ở nơi sống bằng chính việc đó, như ga-ra.
+3. "Cọc" và "thế chân" là hai chữ của cùng một người, chỉ cần hai tên. "Xe" là một chữ mà hai người hiểu hai nghĩa.
+4. Cắt câu thành từng mẩu, mỗi mẩu chỉ dùng từ của một vùng. Xem mẩu nào đã có, cần đường nối nào, rồi đi thử trên bản đồ.
+5. `hold` là một lời xin, hết chỗ thì nói hết. `recordWorkshopStay` ghi một việc đã xảy ra; từ chối thì chiếc xe vẫn hỏng.
+
 ## Chương 25
 
 Bảy bước của chương có bài giải riêng ở [phụ lục bài giải phòng khám](phu-luc-phong-kham.md).
