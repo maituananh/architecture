@@ -428,7 +428,7 @@ Nửa năm sau không ai nhớ 51 nghĩa là gì, mà số 51 thì đã nằm r�
 
 ### Vì sao nó ra đời
 
-Cuốn *Design Patterns* (1994) đã có một mẫu tên Adapter: hai class không khớp nhau thì đặt một class ở giữa để đổi lời gọi.
+Cuốn *Design Patterns* (1995) đã có một mẫu tên Adapter: hai class không khớp nhau thì đặt một class ở giữa để đổi lời gọi.
 Năm 2005, Alistair Cockburn đem ý đó ra dùng cho cả ứng dụng. Mỗi thiết bị bên ngoài có một adapter, đổi lời của ứng dụng
 thành tín hiệu mà thiết bị đó hiểu, và ngược lại. Ông còn nói rõ: người dùng, trang web, test tự động cũng chỉ là "bên
 ngoài", nên chúng cũng cần adapter.

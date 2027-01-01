@@ -566,7 +566,7 @@ aggregate.
 
 Database lưu **trạng thái hiện tại**: đơn có một dòng, đã xác nhận. Khách đã từng bỏ quần jean ra khỏi giỏ hay chưa thì không ai
 biết. **Event Sourcing** lưu **mọi thay đổi** thành một chuỗi sự kiện, và trạng thái hiện tại được tính ra từ chuỗi đó. Bài của
-Fowler [năm 2005](https://martinfowler.com/eaaDev/EventSourcing.html) là bản nháp ông ghi rõ sẽ không cập nhật nữa.
+Fowler [năm 2005](https://martinfowler.com/eaaDev/EventSourcing.html) là bản nháp, chính ông ghi rằng chưa có thời gian sửa tiếp.
 
 ### Hình
 
@@ -646,8 +646,9 @@ Theo bài của Fowler, trừ dòng đầu của bảng "Mất" là nhận đị
 - Lịch sử là một phần của nghiệp vụ: phải giải trình từng thay đổi, như sổ kế toán.
 - **Thừa khi** chỉ cần biết ai sửa lúc nào. Một bảng nhật ký bên cạnh là đủ.
 
-Fowler cũng nói thêm vào sau rất khó, nên nếu thấy nhiều khả năng sẽ cần thì làm sớm. Đó là chỗ phải cân: làm sớm thì trả giá
-ngay, mà có thể không bao giờ dùng tới.
+Fowler có một lưu ý: vài kỹ thuật dựng trên Event Sourcing, như sửa một sự kiện cũ rồi tính lại mọi thứ sau nó, rất khó gắn
+vào một hệ thống không làm Event Sourcing từ đầu. Nếu thấy nhiều khả năng sẽ cần chính những thứ đó thì nên làm sớm. Đó là chỗ
+phải cân: làm sớm thì trả giá ngay, mà có thể không bao giờ dùng tới.
 
 ### So với những gì đã học
 
