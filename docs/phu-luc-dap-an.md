@@ -1499,7 +1499,7 @@ Bảy bước của chương có bài giải riêng ở [phụ lục bài giải
    vòng ngoài.
 
 4. Clean: module là `entities` và `use-cases`. Theo dòng code, `use-cases` ngắn đi, từ 659 còn 595. Đếm mọi dòng thì nó dài ra
-   một chút, từ 1252 lên 1261.
+   một chút, từ 1263 lên 1272.
 
 **Tự kiểm tra**
 
