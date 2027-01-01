@@ -577,3 +577,4 @@ Làm xong bài 1, 2, 4 thì `git restore n-layer` và xoá file test bạn thêm
 - Cùng chỗ này ở ba bản `with-ddd`: `Order` ([Clean](../clean/with-ddd/entities/src/main/java/com/example/shop/ordering/domain/Order.java), [Hexagonal](../hexagonal/with-ddd/domain/src/main/java/com/example/shop/ordering/domain/Order.java), [Onion](../onion/with-ddd/domain-model/src/main/java/com/example/shop/ordering/domain/Order.java)).
 - Martin Fowler, [AnemicDomainModel](https://martinfowler.com/bliki/AnemicDomainModel.html), 2003.
 - Martin Fowler, [TellDontAsk](https://martinfowler.com/bliki/TellDontAsk.html), 2013.
+- Eric Evans, [DDD Reference](https://www.domainlanguage.com/ddd/reference/), 2015, mục Intention-Revealing Interfaces.

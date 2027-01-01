@@ -449,8 +449,8 @@ database và `JpaProductRepository` giữ; email đúng dạng, giá ít nhất 
 | Nhóm | Muốn kiến trúc nói sẵn trong lõi có những tầng nào | Muốn tự chia trong lõi |
 | Số vòng | Mỗi vòng có thứ để đặt | Vòng nào cũng chỉ chuyển tiếp |
 
-Đây là kinh nghiệm, không phải số đo. Palermo cũng nói số vòng không cố định, nên một vòng không có gì để đặt thì gộp lại
-được.
+Đây là kinh nghiệm, không phải số đo. Palermo viết rằng số vòng trong lõi khác nhau tuỳ ứng dụng. Sách này suy thêm:
+một vòng không có gì để đặt thì gộp lại được.
 
 ## Lỗi hay gặp
 

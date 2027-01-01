@@ -131,4 +131,5 @@ chapters = [
     "docs/adr/009-ranh-gioi-aggregate.md",
     "docs/adr/010-shared-kernel.md",
     "docs/adr/011-domain-event-sau-commit.md",
+    "docs/phu-luc-nguon.md",
 ]

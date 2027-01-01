@@ -831,6 +831,9 @@ của Evans và Vernon; *Working Effectively with Legacy Code* của Feathers (c
 Cũng chưa đọc được chương Microkernel trong *Software Architecture Patterns* của Mark Richards (trang
 của O'Reilly từ chối máy đọc).
 
+Ngày 01/01/2027 mở lại mọi trang mà chương 4-37 dẫn tới, sửa chỗ nói quá và chỗ ghi nguồn sai. Danh sách đầy đủ đã chuyển
+ra [phụ lục nguồn](../docs/phu-luc-nguon.md) của sách.
+
 Khi viết: diễn đạt lại bằng lời của sách này và ghi nguồn. Bài của Vernon không cho phép phát hành bản sửa đổi, nên không chép hình
 và không dịch nguyên đoạn.
 
