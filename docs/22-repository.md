@@ -68,6 +68,8 @@ mọi method khác của `JpaRepository`.
 
 **Sau,** lõi tự viết interface chỉ gồm thứ nó cần. Bản Onion gọi nó đúng tên:
 
+Module chứa nó tên là `domain-service`. Đó là tên một vòng của Onion (chương 29), không phải Domain Service ở chương 23.
+
 <!-- trích: onion/with-ddd/domain-service/src/main/java/com/example/shop/ordering/domainservice/OrderRepository.java -->
 ```java
 public interface OrderRepository {
@@ -131,8 +133,9 @@ Mọi cửa dữ liệu của `clean/with-ddd`:
 | `OrderNumberGenerator` | Không | Cấp mã đơn |
 | `PaymentGateway` | Không | Dịch vụ ở hệ thống khác, không phải nơi cất object |
 
-Chú thích trong `Product.java` ghi "không làm aggregate", còn chương 19 gọi nó là aggregate một object. Hai câu nói cùng
-một ý: có repository riêng, nhưng không đầu tư mô hình cho nó (chương 23 bàn).
+Chú thích trong `Product.java` ghi "không làm aggregate", còn chương 19 gọi nó là aggregate một object. Hai chỗ dùng chữ
+theo hai nghĩa. Theo định nghĩa, một object đứng một mình và có repository riêng *là* một aggregate. Còn "làm aggregate" theo
+cách nói trong chú thích là đầu tư luật và cửa cho nó, việc mà repo không làm với sản phẩm (chương 23 bàn).
 
 Không có `OrderLineRepository`. Có nó thì ai đó sẽ lưu thẳng một dòng mà không qua `Order` (chương 19). Cũng không có method
 xoá đơn: cửa hàng không xoá đơn, huỷ là một trạng thái.

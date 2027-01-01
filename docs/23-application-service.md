@@ -58,7 +58,7 @@ gọi phổ biến.
 | Dễ nhầm với | Khác ở chỗ |
 |-------------|------------|
 | Use case (chương 8) | Use case là **việc** người dùng muốn làm. Application Service là **class** làm việc đó. Bên Clean class ấy tên là Interactor |
-| Domain Service (chương 34) | Domain Service **giữ luật** cần nhiều object. Application Service không giữ luật |
+| Domain Service (chương 34) | Object **giữ một luật** cần nhiều object mà không thuộc riêng object nào, như tính giảm giá từ đơn và các chương trình. Application Service không giữ luật. `InventoryService` chỉ tìm các mặt hàng rồi bảo từng cái tự giữ, nên vẫn là người kể bước |
 | `PaymentService` của bản Onion | Là cửa ra hệ thống ngoài, đúng vai `PaymentGateway` |
 | `@Service` của Spring | Chỉ bảo Spring tạo object, không nói gì về vai |
 
@@ -185,7 +185,8 @@ use case đi cùng một cửa; đổi lại là một method không làm gì th
 
 Repo chọn **một** transaction cho cả xác nhận đơn: khoá đơn, giữ hàng, gọi cổng thanh toán, cất. Cách này đơn giản: cổng lỗi
 thì rollback, database không còn gì dang dở (chương 6). Tiền thì chưa chắc: cổng thu xong mà không kịp trả lời, hay ứng dụng
-chết trước khi commit, thì tiền đã thu mà đơn vẫn nháp.
+chết trước khi commit, thì tiền đã thu mà đơn vẫn nháp. Khi đó khách gửi lại với cùng key thì cổng trả lại giao dịch cũ và
+đơn được xác nhận; không gửi lại thì phải đối soát (chương 3).
 
 Cái giá nằm ở thời gian chờ cổng. Chương 6 đã đo một mặt: cổng chậm 2 giây thì đơn thứ hai cùng mua áo mất 4 giây. Còn một
 mặt nữa. Mỗi transaction đang mở giữ một **kết nối database**, và ứng dụng chỉ có một số kết nối có hạn (HikariCP, bộ quản
@@ -199,9 +200,6 @@ kết nối mà Spring Boot dùng, mặc định 10). Tác giả cho cổng ch�
 
 Đủ 10 đơn đang chờ thì hết kết nối, và cả việc chỉ đọc cũng phải xếp hàng. Số đo phụ thuộc máy; cái đáng nhớ là bước nhảy
 ở con số 10.
-
-Trong trường hợp đó, khách gửi lại với cùng key thì cổng trả lại giao dịch cũ và đơn được xác nhận; không gửi lại thì phải
-đối soát (chương 3).
 
 ### Cách dùng hai transaction
 
@@ -332,7 +330,7 @@ Nhìn cột phải theo nhóm:
 | Ai giữ | Quy tắc |
 |--------|---------|
 | Model | R1 đến R9 |
-| Phải điều phối nhiều thứ, nên có phần ở service | R10, R11, R12, R14 |
+| Phải điều phối nhiều thứ, nên có phần ở một class service | R10 (ở `InventoryService`), R11, R12, R14 |
 | Database | R13 |
 
 "Đưa luật vào model" không có nghĩa là **mọi** luật. Luật nào cần gọi hệ thống ngoài, cần nhiều aggregate, hay cần so với mọi

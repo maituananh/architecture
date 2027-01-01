@@ -258,7 +258,7 @@ Xoá dòng `@Lock` của `findAllForUpdate`, chạy lệnh đó năm lần:
 |-----------|-------------------|
 | Khoá lạc quan cho tồn kho | Món được nhiều người giành thì người đến sau liên tục phải làm lại |
 | Một câu `update` kèm điều kiện còn đủ hàng | Gọn và nhanh, nhưng R9 chuyển xuống SQL, model không còn giữ |
-| Để một ràng buộc `check` chặn | Bán lố thì bị chặn, nhưng hai lần giữ vẫn có thể ghi đè nhau mà số vẫn hợp lệ |
+| Để một ràng buộc `check` chặn | Nó chỉ chặn việc ghi một con số vượt tồn. Hai đơn ghi đè nhau thì con số cuối vẫn hợp lệ, mà hàng đã bán lố |
 
 Repo chọn khoá dòng rồi mới đọc.
 
@@ -309,8 +309,8 @@ Ngược lại, đang ghi dở món mới thì request xác nhận phải chờ 
 Khoá lạc quan vẫn còn đó và vẫn phát hiện ra. Nhưng lúc phát hiện thì tiền đã đi hai lần, còn khách được báo "thử lại". Nhóm
 test đua đỏ ở `X2`, `X3`, `X5`, cả năm lần chạy.
 
-(400.000đ là tiền của đơn hai áo trong test.) Cũng vì vậy, khoá lạc quan cộng "tự thử lại" không cứu được: lần trước có thể đã
-thu tiền rồi, nên muốn thử lại thì phải giữ nguyên Idempotency-Key.
+(400.000đ là tiền của đơn hai áo trong test.) Cũng vì vậy, khoá lạc quan cộng "tự thử lại" không cứu được: request thua đã thu
+tiền bằng key của nó rồi mới biết mình thua. Tự làm lại thì nó chỉ thấy đơn đã được xác nhận, còn tiền không tự quay về.
 
 ## 5. Bẫy thứ nhất: chỉ các dòng đổi
 

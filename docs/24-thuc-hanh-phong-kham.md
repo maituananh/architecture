@@ -102,7 +102,8 @@ sẽ cần dữ liệu của vùng nào? Cuộc nói chuyện không nói rõ c�
 
 ## 4. Liệt kê và phân loại luật
 
-Gom mọi câu **nghe như luật**, ghi số lượt. Với mỗi câu, hỏi hai câu của chương 18:
+Gom mọi câu **nghe như luật**, ghi số lượt. Với mỗi câu, hỏi hai câu. Câu đầu là của chương 18; câu sau để lọc ra những điều
+chỉ xét lúc làm, như R5 và R6 ở chương 18:
 
 - "Nếu điều này sai trong năm phút rồi mới sửa, có sao không?"
 - "Sau này điều kiện đổi, cái đã làm rồi có thành sai không?" Không thì nó chỉ là điều kiện lúc làm.
@@ -112,6 +113,8 @@ Gom mọi câu **nghe như luật**, ghi số lượt. Với mỗi câu, hỏi h
 |-----|------|---------------------------------------------------------------------------------------------|
 |     |      |                                                                                             |
 ```
+
+"Ghi chú cho luật khác" là câu không tự là luật, mà chỉ nói rõ nghĩa của một luật khác, ví dụ thế nào thì tính là "chồng".
 
 **Gợi ý:** có ít nhất hai câu không phải luật của phần mềm, và một luật mà người nghiệp vụ chịu được việc sai vài giờ.
 
@@ -191,7 +194,7 @@ Làm tiếp trên lời giải của bạn.
 1. Dấu hiệu nào cho biết nên tách hai vùng?
 2. Câu hỏi nào tách luật phải giữ ngay khỏi luật sửa sau được?
 3. Vì sao aggregate của bài giải không phải là một lịch hẹn?
-4. Luật nào trong bài `DoctorSchedule` không giữ được?
+4. `DoctorSchedule` của bài giải là lịch một ngày của một bác sĩ. Luật nào một object như vậy không tự giữ được?
 5. Test dựng hai bản của một lịch dạy điều gì?
 
 Đáp án: [phụ lục đáp án, chương 24](phu-luc-dap-an.md#chương-24).

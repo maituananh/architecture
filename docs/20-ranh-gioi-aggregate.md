@@ -53,7 +53,8 @@ public class Product {                      // aggregate root
 ```
 
 Người phụ trách giá và thủ kho cùng mở áo thun, đang ở phiên bản 1. Người phụ trách giá đổi giá rồi lưu: phiên bản thành 2. Thủ kho nhập thêm 50 cái
-rồi lưu: bị từ chối, vì bản trên tay đã cũ. Đổi giá và nhập hàng chẳng liên quan gì nhau.
+rồi lưu: bị từ chối, vì bản trên tay đã cũ. Đổi giá và nhập hàng chẳng liên quan gì nhau. (Chuyện này giả định màn hình gửi kèm
+số phiên bản đã đọc; API của repo thì chưa nhận nó, chương 21 nói chỗ đó.)
 
 Vernon gọi nguyên nhân là **invariant giả**: ràng buộc do lập trình viên tự đặt ra khi vẽ object, không phải luật của nghiệp
 vụ. Không có luật nào nói giá và số tồn phải đổi cùng nhau.
@@ -420,7 +421,7 @@ public class Shipment {
 
 | Cách khác | Vì sao không chọn |
 |-----------|-------------------|
-| Giữ một `Order` ôm tất cả, chỉ nới khoá | Nạp vẫn nặng, và luật nào đụng dữ liệu nào vẫn không rõ |
+| Giữ một `Order` ôm tất cả, chỉ đổi cách khoá, ví dụ mỗi phần một số phiên bản | Nạp vẫn nặng, và luật nào đụng dữ liệu nào vẫn không rõ |
 | Mỗi bảng một aggregate | Tổng tiền và luật "đã xác nhận thì không sửa dòng" không còn ai giữ |
 
 Cách làm ở đây là tách theo luật: dữ liệu nào cùng phải đúng ngay thì ở chung.
@@ -445,11 +446,11 @@ Cách làm ở đây là tách theo luật: dữ liệu nào cùng phải đúng
 ### Phá lệ
 
 Lời khuyên "một transaction sửa một aggregate" là mặc định, không phải điều cấm. Vernon nêu bốn lý do để làm khác các lời
-khuyên; ba lý do đầu là cho lời này:
+khuyên của ông. Ba lý do đầu trong bảng là để phá đúng lời này; lý do cuối phá một lời khuyên khác:
 
 | Lý do (diễn đạt lại) | Ví dụ |
 |----------------------|-------|
-| Tiện cho màn hình | Tạo một lượt nhiều object mới, mỗi cái tự giữ luật của mình |
+| Tiện cho người dùng màn hình | Nhập một lượt nhiều object mới rồi bấm lưu một lần; mỗi cái tự giữ luật của mình |
 | Thiếu cơ chế kỹ thuật để làm đúng trễ | Không có hàng đợi tin, không có tác vụ nền |
 | Chính sách bắt dùng một transaction toàn cục | Một transaction chung cho nhiều hệ thống |
 | Hiệu năng đọc | Lý do này để phá lời khuyên *khác*: giữ thẳng object thay vì giữ mã |
