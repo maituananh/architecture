@@ -8,6 +8,7 @@ import com.example.shop.ordering.api.OrderCancelledNotice;
 import com.example.shop.ordering.api.OrderConfirmedNotice;
 import com.example.shop.ordering.application.port.in.ConfirmOrderUseCase.ConfirmOrderResult;
 import com.example.shop.ordering.application.port.out.PaymentUnavailableException;
+import com.example.shop.ordering.domain.InvalidOrderStateException;
 import com.example.shop.ordering.domain.OrderStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -87,6 +88,19 @@ class OrderUseCaseTest {
 
         assertThat(again).isInstanceOf(ConfirmOrderResult.Confirmed.class);
         assertThat(shop.payment.chargedAmounts).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("R3: Đơn đã xác nhận thì không bị thu tiền lần nữa")
+    void neverChargesAConfirmedOrderAgain() {
+        String orderNumber = shop.draftOrderWith("AO", 2);
+        shop.confirm(orderNumber, "key-1");
+
+        assertThatThrownBy(() -> shop.confirm(orderNumber, "key-2"))
+                .isInstanceOf(InvalidOrderStateException.class);
+
+        // Mã lỗi và database đúng vẫn chưa đủ: rollback không lấy lại được tiền đã thu.
+        assertThat(shop.payment.chargedAmounts).containsExactly(400_000L);
     }
 
     @Test
