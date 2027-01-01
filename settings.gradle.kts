@@ -61,5 +61,6 @@ include("clean:with-ddd:use-cases")
 include("clean:with-ddd:interface-adapters")
 include("clean:with-ddd:bootstrap")
 
-// Bài tập của sách (chương 24), tách khỏi bảy project.
+// Bài mẫu và bài tập của sách (chương 24, 25), tách khỏi bảy project.
+include("exercises:bike-rental")
 include("exercises:clinic")
