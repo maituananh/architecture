@@ -24,8 +24,8 @@ Người dùng đã chốt tên sách, tên tác giả, và repo công khai. Cod
 Ngày 01/01/2027 người dùng yêu cầu push: `main`, các tag và các nhánh `exp/*` lên GitHub.
 
 **Mới xong, chờ duyệt:** B47 (01/01/2027), theo góp ý của người dùng: chương 24 chỉ từng bước đi từ một yêu cầu tới bản thiết kế, kèm
-module `exercises/bike-rental`. Các chương từ 24 trở đi lùi một số, sách thành 40 chương. Phần này chưa push, và tag `book-1.0` vẫn là bản
-39 chương.
+module `exercises/bike-rental`. Các chương từ 24 trở đi lùi một số, sách thành 40 chương. Đã push lên `main` ngày 02/01/2027
+theo yêu cầu của người dùng. Tag `book-1.0` vẫn là bản 39 chương.
 
 **Cuốn thứ hai, sách bài tập DDD 30 bài, lời giải để sau cùng:** kế hoạch xong ngày 02/01/2027, chưa viết bài nào. Người dùng sẽ bắt đầu ở
 phiên khác bằng `/phase W01`. Đọc [bảng theo dõi](plans/bai-tap-ddd/README.md) trước, rồi [kế hoạch](plans/bai-tap-ddd.md). Làm W01 và W02 rồi
