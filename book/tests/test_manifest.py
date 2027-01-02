@@ -67,6 +67,36 @@ chapters = ["docs/mot.md"]
 
         self.assertEqual(("Book Name", "Second Line"), (book.cover_title, book.cover_subtitle))
 
+    def test_defaults_describe_the_first_book(self):
+        book = self.load(HEADER + """
+[[part]]
+title = "Phần I"
+chapters = ["docs/mot.md"]
+""")
+
+        self.assertEqual(("kien-truc", "kien-truc", "cover.typ"), (book.output, book.kind, book.cover))
+
+    def test_another_book_has_its_own_file_name_kind_and_cover(self):
+        book = self.load(HEADER + """
+output = "bai-tap-ddd"
+kind = "bai-tap"
+cover = "cover-bai-tap.typ"
+[[part]]
+title = "Phần I"
+chapters = ["docs/mot.md"]
+""")
+
+        self.assertEqual(("bai-tap-ddd", "bai-tap", "cover-bai-tap.typ"), (book.output, book.kind, book.cover))
+
+    def test_unknown_kind_is_rejected(self):
+        with self.assertRaisesRegex(ManifestError, "kind.*tho.*bai-tap"):
+            self.load(HEADER + """
+kind = "tho"
+[[part]]
+title = "Phần I"
+chapters = ["docs/mot.md"]
+""")
+
     def test_missing_file_is_reported_by_name(self):
         with self.assertRaisesRegex(ManifestError, "docs/khong-co.md"):
             self.load(HEADER + """

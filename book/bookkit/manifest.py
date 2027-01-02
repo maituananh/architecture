@@ -1,8 +1,10 @@
-"""Đọc book.toml: tên sách, các phần, thứ tự chương."""
+"""Đọc book.toml hay bai-tap.toml: tên sách, các phần, thứ tự chương."""
 
 import tomllib
 from pathlib import Path
 from typing import NamedTuple
+
+KINDS = ("kien-truc", "bai-tap")
 
 
 class Part(NamedTuple):
@@ -20,6 +22,10 @@ class Book(NamedTuple):
     parts: tuple[Part, ...]
     cover_title: str = ""     # bìa viết khác thứ tiếng của sách thì ghi riêng ở đây
     cover_subtitle: str = ""
+    # Giá trị mặc định là của cuốn đầu, nên book.toml không phải ghi ba khoá này.
+    output: str = "kien-truc"     # tên file ra
+    kind: str = "kien-truc"       # một trong KINDS: dùng bộ kiểm khuôn nào
+    cover: str = "cover.typ"      # file trong book/theme/
 
     @property
     def full_title(self) -> str:
@@ -50,23 +56,26 @@ def load(toml: Path) -> Book:
             for part in data["part"]
         )
         book = Book(data["title"], data["subtitle"], data["author"], data["lang"], data.get("repo_url"), root, parts,
-                    data.get("cover_title", ""), data.get("cover_subtitle", ""))
+                    data.get("cover_title", ""), data.get("cover_subtitle", ""),
+                    **{key: data[key] for key in ("output", "kind", "cover") if key in data})
     except KeyError as error:
         raise ManifestError(f"{toml} thiếu khoá {error}.") from error
 
-    check_chapters(book)
+    if book.kind not in KINDS:
+        raise ManifestError(f"{toml} ghi kind = {book.kind}, chỉ nhận: {', '.join(KINDS)}.")
+    check_chapters(book, toml.name)
     return book
 
 
-def check_chapters(book: Book) -> None:
+def check_chapters(book: Book, toml: str) -> None:
     seen = set()
     for part in book.parts:
         for chapter in part.chapters:
             name = chapter.relative_to(book.root)
             if not chapter.is_file():
-                raise ManifestError(f"book.toml nhắc tới {name} nhưng không có file này.")
+                raise ManifestError(f"{toml} nhắc tới {name} nhưng không có file này.")
             if chapter in seen:
-                raise ManifestError(f"book.toml ghi {name} hai lần.")
+                raise ManifestError(f"{toml} ghi {name} hai lần.")
             seen.add(chapter)
 
 

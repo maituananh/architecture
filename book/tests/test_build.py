@@ -90,6 +90,51 @@ chapters = ["docs/mot.md"]
         self.assertIn("docs/02-hai.md", err)
         self.assertNotIn("ghi-chu", err)
 
+    def add_second_book(self):
+        (self.root / "bai-tap/mo-dau").mkdir(parents=True)
+        (self.root / "bai-tap/mo-dau/1-dung-sach.md").write_text("# Dùng sách thế nào\n")
+        self.toml.with_name("bai-tap.toml").write_text("""
+title = "Sách bài tập"
+subtitle = ""
+author = ""
+lang = "vi"
+output = "bai-tap-ddd"
+kind = "bai-tap"
+
+[[part]]
+title = "Mở đầu"
+chapters = ["bai-tap/mo-dau/1-dung-sach.md"]
+""")
+
+    def test_second_book_has_its_own_output(self):
+        self.add_second_book()
+
+        code, out, _ = self.run_build("--book", "bai-tap", "html")
+
+        self.assertEqual(0, code)
+        self.assertEqual([str(self.out / "bai-tap-ddd.html")], out.splitlines())
+        self.assertTrue((self.out / "bai-tap-ddd.html").is_file())
+        self.assertFalse((self.out / "kien-truc.html").exists())
+        self.assertTrue((self.out / "work-bai-tap").is_dir())
+        self.assertFalse((self.out / "work").exists(), "không đè lên bản nháp của cuốn đầu")
+
+    def test_warning_about_a_missing_file_names_the_right_list(self):
+        self.add_second_book()
+        (self.root / "bai-tap/mo-dau/2-tu-phai-biet.md").write_text("# Những từ phải biết\n")
+        (self.root / "docs/02-hai.md").write_text("# Chương của cuốn kia\n")
+
+        code, _, err = self.run_build("--book", "bai-tap", "--check")
+
+        self.assertEqual(0, code)
+        self.assertIn("bai-tap/mo-dau/2-tu-phai-biet.md chưa có trong bai-tap.toml", err)
+        self.assertNotIn("docs/02-hai.md", err)
+
+    def test_unknown_book(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.run_build("--book", "khong-co")
+
+        self.assertEqual(2, caught.exception.code)
+
     def test_tool_error_exits_with_2(self):
         with mock.patch.object(tools, "ensure", side_effect=ToolError("không có mạng")):
             code, _, err = self.run_build("html")

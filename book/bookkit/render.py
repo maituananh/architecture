@@ -9,7 +9,6 @@ from bookkit.manifest import Book
 
 FORMATS = ("pdf", "epub", "html")
 THEME = Path(__file__).resolve().parents[1] / "theme"
-COVER = THEME / "cover.typ"
 
 
 class RenderError(Exception):
@@ -23,7 +22,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path:
     # máy dựng sách sẽ lọt vào sách.
     work = sources[0].parent
     out.mkdir(parents=True, exist_ok=True)
-    target = out.resolve() / f"kien-truc.{fmt}"
+    target = out.resolve() / f"{book.output}.{fmt}"
     command = [
         tools.ensure("pandoc"),
         *[source.relative_to(work) for source in sources],
@@ -57,7 +56,7 @@ def format_options(book: Book, fmt: str, work: Path) -> list[str]:
                 "--pdf-engine-opt=--root=/",      # Pandoc để hình ở thư mục tạm, ngoài thư mục nháp
                 *[f"--pdf-engine-opt={option}" for option in cover_inputs(book)],
                 f"--template={THEME / 'book.typ'}",
-                f"--variable=cover-file={COVER}",
+                f"--variable=cover-file={THEME / book.cover}",
             ]
         case "epub":
             return ["--split-level=2",            # mỗi chương một trang
@@ -73,7 +72,7 @@ def format_options(book: Book, fmt: str, work: Path) -> list[str]:
 def cover_image(book: Book, work: Path) -> Path:
     """Vẽ bìa thành ảnh cho EPUB, cùng một khuôn với trang bìa của PDF."""
     image = work / "cover.png"
-    source = f'#import "{COVER}": cover\n#cover(sys.inputs.cover-title, sys.inputs.cover-subtitle, sys.inputs.author)\n'
+    source = f'#import "{THEME / book.cover}": cover\n#cover(sys.inputs.cover-title, sys.inputs.cover-subtitle, sys.inputs.author)\n'
     result = subprocess.run([tools.ensure("typst"), "compile", "--root=/", "--ppi=150", *cover_inputs(book), "-", image],
                             input=source, capture_output=True, text=True)
     if result.returncode != 0:

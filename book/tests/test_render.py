@@ -66,6 +66,23 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("Sách thử", cover)
         self.assertIn("Sách thử: Tên phụ", info, "tên file vẫn là tiếng của sách")
 
+    def test_each_book_has_its_own_file_name_and_cover(self):
+        cover = self.root / "cover-thu.typ"
+        cover.write_text("#let cover(title, subtitle, author) = page([Bìa của cuốn thứ hai])\n")
+
+        for fmt in ("pdf", "epub"):
+            with self.subTest(fmt):
+                path = self.render(fmt, output="cuon-hai", cover=str(cover))
+                self.assertEqual(self.out / f"cuon-hai.{fmt}", path)
+                self.assertTrue(path.is_file())
+        if shutil.which("pdftotext"):
+            text = subprocess.run(["pdftotext", "-layout", self.out / "cuon-hai.pdf", "-"], capture_output=True, text=True).stdout
+            self.assertIn("Bìa của cuốn thứ hai", text.split("\f")[0])
+
+    def test_missing_cover_is_reported(self):
+        with self.assertRaisesRegex(RenderError, "cover-khong-co.typ"):
+            self.render("epub", cover="cover-khong-co.typ")
+
     def test_every_format_knows_its_title_and_author(self):
         html = self.render("html").read_text()
         self.assertIn("<title>Sách thử: Tên phụ</title>", html)
