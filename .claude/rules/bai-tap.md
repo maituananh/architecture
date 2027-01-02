@@ -29,4 +29,7 @@ Kế hoạch từng bài ở `plans/bai-tap-ddd.md`. Quy trình làm một bài,
 - Ngay trên mỗi khối `java` có `<!-- trích: exercises/ddd-workbook/... -->`, hoặc `<!-- minh hoạ -->` nếu code không có trong
   repo. Chỗ lược bớt ghi `// ...`.
 - Kết quả để trong khối `text`, ngay sau khối `bash`, chép nguyên văn từ lần chạy thật. Kết quả thử phá cũng vậy.
-- Hình nào cũng có `accTitle`, mũi tên nào cũng có chữ. Dựng xong thì mở trang PDF ra xem từng hình.
+- Hình nào cũng có `accTitle`. Mũi tên trong hình bounded context phải có chữ; hình khác thì chú thích nói mũi tên nghĩa là gì.
+  Dựng xong thì mở trang PDF ra xem từng hình.
+- Ô phải điền trong phiếu thì ghi một dải `…`, để trống thì cột co lại. Bảng đã có cột chữ dài thì đừng thêm cột trống, dặn người đọc
+  kẻ thêm.

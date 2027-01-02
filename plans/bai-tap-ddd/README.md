@@ -20,7 +20,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
 | [W01](W01-bo-dung-sach.md) | Bộ dựng sách dựng được cuốn thứ hai; bìa; kiểm khuôn đề và lời giải. Cuốn cũ dựng ra y như trước | 🔵 |
-| [W02](W02-bai-01.md) | Bài 1 Ví điện tử trọn vẹn: đề, lời giải, hình, code. **Dừng cho người dùng chốt khuôn** | ⬜ |
+| [W02](W02-bai-01.md) | Bài 1 Ví điện tử trọn vẹn: đề, lời giải, hình, code. **Dừng cho người dùng chốt khuôn** | 🔵 |
 | [W03](W03-mo-dau.md) | Bốn chương mở đầu, ví dụ tủ gửi đồ; phiếu trống | ⬜ |
 
 ## Chặng 1. Một luật, một người giữ
@@ -91,7 +91,7 @@ File phase là bản thiết kế nghĩ trước khi có code. Lúc viết code 
 
 - Làm được đề mà không phải đoán: dữ kiện nào lời giải dùng cũng có trong đề.
 - Lời giải đủ bốn phần: phân tích yêu cầu, bounded context, bảng gọi tên, code. Dòng nào trong bảng gọi tên cũng có chữ "vì sao".
-- Hình nào cũng xem được ở cỡ trang sách, mũi tên nào cũng có chữ.
+- Hình nào cũng xem được ở cỡ trang sách. Mũi tên trong hình bounded context có chữ; hình khác thì chú thích nói mũi tên nghĩa là gì.
 - Kết quả in trong sách là của lần chạy thật. Luật nào cũng có một test đỏ khi bỏ luật đó.
 - Cái được và cái mất để riêng, không chung dòng, không chung bảng.
 - `./gradlew :exercises:ddd-workbook:check`, `python3 book/build.py --book bai-tap --check` và `python3 book/build.py --check` đều qua.
@@ -137,7 +137,10 @@ File phase là bản thiết kế nghĩ trước khi có code. Lúc viết code 
   style D fill:#ffffff,stroke:#9aa5b1
   ```
 
-  Dòng `style` cho khung nền trắng, để chỗ trống của chữ bị ẩn không lộ ra.
+  Dòng `style` cho khung nền trắng, để chỗ trống của chữ bị ẩn không lộ ra. Khung phải có màu thì đừng ghi chữ trên mũi tên bị ẩn.
+- **Hình aggregate vẽ ba nét** như bài 1: (1) ô vàng ghi các luật, mũi tên xuống dữ liệu luật phải nhìn, khung ẩn bằng `style A fill:none,stroke:none,color:transparent`;
+  (2) hiện khung và thứ nằm ngoài; (3) ô vàng đổi thành root. Khung đặt `direction TB`, root ở trên, dữ liệu ở dưới.
+- Ô cùng hàng mà ra sai thứ tự thì đổi thứ tự khai báo mũi tên, rồi dựng lại xem.
 
 ## Tên file và package
 
