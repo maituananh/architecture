@@ -22,11 +22,11 @@ repo_url = "https://github.com/maituananh/architecture"
 [[part]]
 title = "Đề chặng 1. Một luật, một người giữ"
 chapters = [
-    "bai-tap/de/99-thu.md",
+    "bai-tap/de/01-vi-dien-tu.md",
 ]
 
 [[part]]
 title = "Lời giải chặng 1. Một luật, một người giữ"
 chapters = [
-    "bai-tap/giai/99-thu.md",
+    "bai-tap/giai/01-vi-dien-tu.md",
 ]
