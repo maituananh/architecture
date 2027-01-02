@@ -1,9 +1,9 @@
-"""Từ file gốc trong docs/ tạo bản nháp để đưa cho Pandoc. File gốc không bị sửa."""
+"""Từ file gốc trong docs/ hay bai-tap/ tạo bản nháp để đưa cho Pandoc. File gốc không bị sửa."""
 
 import re
 from pathlib import Path
 
-from bookkit import code, links, mermaid, snippets, structure
+from bookkit import code, links, mermaid, snippets, structure, workbook
 from bookkit.lines import with_code_flag
 from bookkit.manifest import Book
 from bookkit.problems import Problem
@@ -34,7 +34,7 @@ def prepare(book: Book, work: Path) -> list[Path]:
             original = chapter.read_text()
             if structure.is_numbered_chapter(name):
                 numbered[name] = original
-            bad_structure = structure.check(name, original, answers_text) if structure.is_numbered_chapter(name) else []
+            bad_structure = check_pattern(book, name, original, answers_text)
             bad_code = snippets.check(name, original, book.root)
             text, bad_links = links.resolve(name, original, book)
             text, bad_diagrams = mermaid.replace(name, text, work / "img")
@@ -42,10 +42,18 @@ def prepare(book: Book, work: Path) -> list[Path]:
             problems += mistakes
             if not mistakes:
                 sources.append(write(work / name, shift_headings(code.tidy(text, book))))
-    problems += coverage(book, numbered)
+    if book.kind == "kien-truc":
+        problems += coverage(book, numbered)
     if problems:
         raise ContentError(problems)
     return sources
+
+
+def check_pattern(book: Book, name: Path, text: str, answers: str) -> list[Problem]:
+    """Mỗi cuốn một khuôn. File không phải chương, đề hay lời giải thì không theo khuôn nào."""
+    if book.kind == "bai-tap":
+        return workbook.check(name, text, book.root)
+    return structure.check(name, text, answers) if structure.is_numbered_chapter(name) else []
 
 
 def coverage(book: Book, chapters: dict[Path, str]) -> list[Problem]:
