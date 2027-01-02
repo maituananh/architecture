@@ -64,3 +64,5 @@ include("clean:with-ddd:bootstrap")
 // Bài mẫu và bài tập của sách (chương 24, 25), tách khỏi bảy project.
 include("exercises:bike-rental")
 include("exercises:clinic")
+// Code mô phỏng của cuốn thứ hai, sách bài tập DDD: một module, mỗi bài một package.
+include("exercises:ddd-workbook")
