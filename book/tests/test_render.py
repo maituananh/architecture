@@ -79,6 +79,19 @@ class RenderTest(unittest.TestCase):
             text = subprocess.run(["pdftotext", "-layout", self.out / "cuon-hai.pdf", "-"], capture_output=True, text=True).stdout
             self.assertIn("Bìa của cuốn thứ hai", text.split("\f")[0])
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_contents_may_stop_at_the_chapters(self):
+        """Sách bài tập có 60 chương cùng khuôn: mục lục ghi cả "Mục tiêu" của từng chương thì dài mà không thêm gì."""
+        for depth, shown in ((3, True), (2, False)):
+            with self.subTest(depth):
+                text = subprocess.run(["pdftotext", "-layout", self.render("pdf", toc_depth=depth), "-"],
+                                      capture_output=True, text=True).stdout
+                contents = text.split("\f")[1]
+                self.assertIn("Đảo chiều phụ thuộc", contents)
+                self.assertEqual(shown, "Mục tiêu" in contents)
+                nav = " ".join(self.render("html", toc_depth=depth).read_text().split("</nav>")[0].split())
+                self.assertEqual(shown, "Mục tiêu</a>" in nav)
+
     def test_missing_cover_is_reported(self):
         with self.assertRaisesRegex(RenderError, "cover-khong-co.typ"):
             self.render("epub", cover="cover-khong-co.typ")
@@ -153,6 +166,16 @@ class RenderTest(unittest.TestCase):
             if not any("File nhắc tới" in page and all(f"tepso{i}x" in page for i in range(1, 12)) for page in pages):
                 split.append(lines)
         self.assertEqual([], split, "danh sách file bị cắt đôi khi đứng sau chừng này đoạn văn")
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "cần pdftotext")
+    def test_file_list_of_an_exercise_is_not_split_either(self):
+        files = "## File nhắc tới trong bài {.unlisted .unnumbered}\n\n" + "".join(f"- tepso{i}x\n" for i in range(1, 12))
+
+        for lines in (22, 26):            # để Typst tự cắt thì danh sách đứt đôi ở hai chỗ này
+            with self.subTest(lines=lines):
+                path = self.render("pdf", "Một đoạn văn.\n\n" * lines + files)
+                pages = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True).stdout.split("\f")
+                self.assertTrue(any("File nhắc tới" in page and "tepso11x" in page for page in pages))
 
     def test_long_name_in_a_table_may_break_before_a_capital_letter(self):
         chapter = "Gọi `OrderService`.\n\n| Vai | Tên |\n|---|---|\n| Cửa | `ConfirmOrderUseCase` ở `a/B.java` |\n"

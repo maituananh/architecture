@@ -29,6 +29,7 @@ def render(book: Book, sources: list[Path], fmt: str, out: Path) -> Path:
         "--from=gfm+attributes+implicit_figures",
         "--file-scope",       # hai chương cùng có mục "Mục tiêu" thì mã của hai mục vẫn khác nhau
         "--toc",
+        f"--toc-depth={book.toc_depth}",
         f"--lua-filter={THEME / 'book.lua'}",
         f"--syntax-definition={THEME / 'javadoc.xml'}",
         *metadata(book),

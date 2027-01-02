@@ -74,19 +74,20 @@ title = "Phần I"
 chapters = ["docs/mot.md"]
 """)
 
-        self.assertEqual(("kien-truc", "kien-truc", "cover.typ"), (book.output, book.kind, book.cover))
+        self.assertEqual(("kien-truc", "kien-truc", "cover.typ", 3), (book.output, book.kind, book.cover, book.toc_depth))
 
-    def test_another_book_has_its_own_file_name_kind_and_cover(self):
+    def test_another_book_has_its_own_file_name_kind_cover_and_contents(self):
         book = self.load(HEADER + """
 output = "bai-tap-ddd"
 kind = "bai-tap"
 cover = "cover-bai-tap.typ"
+toc_depth = 2
 [[part]]
 title = "Phần I"
 chapters = ["docs/mot.md"]
 """)
 
-        self.assertEqual(("bai-tap-ddd", "bai-tap", "cover-bai-tap.typ"), (book.output, book.kind, book.cover))
+        self.assertEqual(("bai-tap-ddd", "bai-tap", "cover-bai-tap.typ", 2), (book.output, book.kind, book.cover, book.toc_depth))
 
     def test_unknown_kind_is_rejected(self):
         with self.assertRaisesRegex(ManifestError, "kind.*tho.*bai-tap"):

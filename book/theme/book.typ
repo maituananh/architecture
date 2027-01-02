@@ -109,6 +109,6 @@ $highlighting-definitions$
 $endif$
 #cover(sys.inputs.cover-title, sys.inputs.cover-subtitle, sys.inputs.author)
 
-#outline(title: "$toc-title$", depth: 3)
+#outline(title: "$toc-title$", depth: $toc-depth$)
 
 $body$

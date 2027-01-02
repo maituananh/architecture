@@ -84,6 +84,13 @@ class ResolveTest(unittest.TestCase):
                          "## File nhắc tới trong chương {.unlisted .unnumbered}\n\n"
                          "- `n-layer/src/Order.java`\n- `n-layer/`\n", text)
 
+    def test_workbook_calls_it_an_exercise_not_a_chapter(self):
+        book = Book("Sách", "", "", "vi", None, self.root, (), kind="bai-tap")
+
+        text, _ = resolve(ONE, "[Order](../n-layer/src/Order.java)\n", book)
+
+        self.assertIn("## File nhắc tới trong bài {.unlisted .unnumbered}\n", text)
+
     def test_code_file_is_a_link_when_the_repo_is_public(self):
         text, _ = self.resolve("[Order](../n-layer/src/Order.java) [n](../n-layer/)\n", repo_url="https://vi.du/repo")
 

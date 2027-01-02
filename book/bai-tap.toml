@@ -1,0 +1,32 @@
+title = "Bài tập Domain-Driven Design"
+subtitle = "30 bài, từ lời khách hàng tới code"
+author = "Mai Tuấn Anh"
+lang = "vi"
+
+# Chỉ trang bìa viết tiếng Anh. Ruột sách, đầu trang và tên file trong máy đọc vẫn dùng ba dòng trên.
+cover_title = "Domain-Driven Design Workbook"
+cover_subtitle = "30 Exercises, from Customer Words to Code"
+
+# Bốn khoá này book.toml không có, vì giá trị mặc định là của cuốn đó.
+output = "bai-tap-ddd"
+kind = "bai-tap"
+cover = "cover-bai-tap.typ"
+toc_depth = 2                 # bài nào cũng có các mục trùng tên, ghi hết vào mục lục thì dài mà không thêm gì
+
+# Repo công khai, nên link tới code trong sách bấm được.
+repo_url = "https://github.com/maituananh/architecture"
+
+# Đường dẫn tính từ thư mục gốc của repo. Thứ tự ở đây là thứ tự trong sách: mở đầu, đề của cả năm chặng, lời giải của
+# cả năm chặng, phụ lục. Phần nào chưa có bài thì chưa ghi.
+
+[[part]]
+title = "Đề chặng 1. Một luật, một người giữ"
+chapters = [
+    "bai-tap/de/99-thu.md",
+]
+
+[[part]]
+title = "Lời giải chặng 1. Một luật, một người giữ"
+chapters = [
+    "bai-tap/giai/99-thu.md",
+]

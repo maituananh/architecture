@@ -22,10 +22,11 @@ class Book(NamedTuple):
     parts: tuple[Part, ...]
     cover_title: str = ""     # bìa viết khác thứ tiếng của sách thì ghi riêng ở đây
     cover_subtitle: str = ""
-    # Giá trị mặc định là của cuốn đầu, nên book.toml không phải ghi ba khoá này.
+    # Giá trị mặc định là của cuốn đầu, nên book.toml không phải ghi bốn khoá này.
     output: str = "kien-truc"     # tên file ra
     kind: str = "kien-truc"       # một trong KINDS: dùng bộ kiểm khuôn nào
     cover: str = "cover.typ"      # file trong book/theme/
+    toc_depth: int = 3            # mục lục sâu mấy cấp: 1 là phần, 2 là chương, 3 là mục trong chương
 
     @property
     def full_title(self) -> str:
@@ -57,7 +58,7 @@ def load(toml: Path) -> Book:
         )
         book = Book(data["title"], data["subtitle"], data["author"], data["lang"], data.get("repo_url"), root, parts,
                     data.get("cover_title", ""), data.get("cover_subtitle", ""),
-                    **{key: data[key] for key in ("output", "kind", "cover") if key in data})
+                    **{key: data[key] for key in ("output", "kind", "cover", "toc_depth") if key in data})
     except KeyError as error:
         raise ManifestError(f"{toml} thiếu khoá {error}.") from error
 

@@ -45,23 +45,23 @@ def unlisted(book: Book) -> list[Path]                         # file trong bai-
 
 ## Việc
 
-- [ ] **W01.1 Hai cuốn, một lệnh.** Trước khi sửa: dựng cuốn cũ, lưu `pdftotext` của PDF và file HTML ra thư mục tạm để so. Test trước, trong
+- [x] **W01.1 Hai cuốn, một lệnh.** Trước khi sửa: dựng cuốn cũ, lưu `pdftotext` của PDF và file HTML ra thư mục tạm để so. Test trước, trong
   `test_manifest.py`, `test_build.py`, `test_render.py`:
   - `test_defaults_describe_the_first_book`: `book.toml` không có ba khoá mới thì `output`, `kind`, `cover` ra giá trị mặc định;
   - `test_second_book_has_its_own_output`: `--book bai-tap html` tạo `bai-tap-ddd.html`, không tạo `kien-truc.html`, nháp nằm ở `work-bai-tap`;
   - `test_unknown_book`: `--book khong-co` thoát mã 2.
-- [ ] **W01.2 Kiểm khuôn cuốn mới.** `book/bookkit/workbook.py` và `book/tests/test_workbook.py`. Mỗi ô ở bảng khuôn trên là một test: bản mẫu đủ
+- [x] **W01.2 Kiểm khuôn cuốn mới.** `book/bookkit/workbook.py` và `book/tests/test_workbook.py`. Mỗi ô ở bảng khuôn trên là một test: bản mẫu đủ
   thì không lỗi, bỏ đúng một thứ thì ra đúng một lỗi, có số dòng. `prepare()` chọn bộ kiểm theo `book.kind`; `coverage()` chỉ chạy khi
   `kind == "kien-truc"`.
-- [ ] **W01.3 `book/bai-tap.toml`.** Các phần theo thứ tự: Mở đầu; Đề bài chặng 1 tới 5; Lời giải chặng 1 tới 5; Phụ lục. Phần nào chưa có chương
+- [x] **W01.3 `book/bai-tap.toml`.** Các phần theo thứ tự: Mở đầu; Đề bài chặng 1 tới 5; Lời giải chặng 1 tới 5; Phụ lục. Phần nào chưa có chương
   thì chưa ghi vào. Tên sách, bìa, tác giả, `repo_url` theo mục 8 của kế hoạch. Khoá mới: `output = "bai-tap-ddd"`, `kind = "bai-tap"`,
   `cover = "cover-bai-tap.typ"`.
-- [ ] **W01.4 Bìa.** `book/theme/cover-bai-tap.typ`, chữ tiếng Anh, cùng khổ, màu và font với `cover.typ`. Hình: lưới 30 ô đánh số 1 tới 30, năm hàng
+- [x] **W01.4 Bìa.** `book/theme/cover-bai-tap.typ`, chữ tiếng Anh, cùng khổ, màu và font với `cover.typ`. Hình: lưới 30 ô đánh số 1 tới 30, năm hàng
   là năm chặng, màu đậm dần theo chặng. Mở cả PDF lẫn EPUB xem bìa.
-- [ ] **W01.5 Quy tắc viết.** Tạo `.claude/rules/bai-tap.md` với `paths: ["bai-tap/**/*.md", "exercises/ddd-workbook/**"]`. Nội dung: các khuôn ở trên;
+- [x] **W01.5 Quy tắc viết.** Tạo `.claude/rules/bai-tap.md` với `paths: ["bai-tap/**/*.md", "exercises/ddd-workbook/**"]`. Nội dung: các khuôn ở trên;
   người đọc không bắt buộc đã đọc cuốn trước; được và mất không chung dòng, không chung bảng; code trích có dòng `<!-- trích: ... -->`; kết quả là của
   lần chạy thật; quy ước code và quy ước vẽ thì dẫn sang `plans/bai-tap-ddd/README.md`, không chép lại.
-- [ ] **W01.6 Chốt.** Thêm lệnh mới vào mục "Lệnh" của `CLAUDE.md`, thêm `bai-tap/` vào mục "Thư mục". Cập nhật bảng ở README, `PROGRESS.md`.
+- [x] **W01.6 Chốt.** Thêm lệnh mới vào mục "Lệnh" của `CLAUDE.md`, thêm `bai-tap/` vào mục "Thư mục". Cập nhật bảng ở README, `PROGRESS.md`.
 
 ## Xong khi
 
@@ -77,3 +77,14 @@ def unlisted(book: Book) -> list[Path]                         # file trong bai-
   phải ghi rõ "chương 20 cuốn Kiến trúc phần mềm", đừng chỉ viết "xem ở đây".
 - Hình được vẽ bằng Chrome, mỗi hình vài giây, có nhớ đệm theo nội dung. Lần dựng đầu chậm, các lần sau nhanh.
 - Shell là zsh: glob không khớp file nào thì cả lệnh bị bỏ. Để glob trong dấu nháy.
+
+## Đã làm, và chỗ khác với bản thiết kế (02/01/2027)
+
+- 169 test qua: 137 test cũ còn nguyên, 32 test mới. Cuốn cũ dựng lại: chữ trong PDF và file HTML giống hệt bản lưu trước khi sửa; EPUB chỉ
+  khác mã sách và giờ dựng, hai thứ lần nào cũng đổi.
+- Thêm khoá `toc_depth`, ngoài ba khoá đã định. Mục lục ba cấp liệt kê "Khách nói", "Bạn hỏi thêm"... cho từng bài, nhân 60 chương thì dài
+  bảy tám trang mà không thêm gì. Cuốn bài tập dùng hai cấp: phần và bài.
+- Mục cuối bài ghi "File nhắc tới trong bài", cuốn cũ vẫn ghi "trong chương".
+- Bảng hỏi đáp phải đánh số liền nhau từ 1, vì lời giải chỉ về đề bằng số lượt.
+- `kind` lạ thì báo lỗi, khỏi kiểm nhầm khuôn.
+- Tên phần là "Đề chặng 1. ..." và "Lời giải chặng 1. ...": ghi "Đề bài. Chặng 1: ..." thì rớt một chữ xuống dòng.

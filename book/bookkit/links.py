@@ -70,7 +70,8 @@ def mentioned(files: list[Path], book: Book) -> str:
     names = [f"`{file}/`" if (book.root / file).is_dir() else f"`{file}`" for file in files]
     if book.repo_url:
         names = [f"[{name}]({book.web_address(file)})" for name, file in zip(names, files)]
-    return ("\n\n## File nhắc tới trong chương {.unlisted .unnumbered}\n\n"
+    where = "bài" if book.kind == "bai-tap" else "chương"
+    return (f"\n\n## File nhắc tới trong {where} {{.unlisted .unnumbered}}\n\n"
             + "".join(f"- {name}\n" for name in names))
 
 

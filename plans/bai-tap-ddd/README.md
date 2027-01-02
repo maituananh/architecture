@@ -19,7 +19,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · 🔵 xong, chờ duyệt · 
 
 | Phase | Việc | Trạng thái |
 |-------|------|------------|
-| [W01](W01-bo-dung-sach.md) | Bộ dựng sách dựng được cuốn thứ hai; bìa; kiểm khuôn đề và lời giải. Cuốn cũ dựng ra y như trước | ⬜ |
+| [W01](W01-bo-dung-sach.md) | Bộ dựng sách dựng được cuốn thứ hai; bìa; kiểm khuôn đề và lời giải. Cuốn cũ dựng ra y như trước | 🔵 |
 | [W02](W02-bai-01.md) | Bài 1 Ví điện tử trọn vẹn: đề, lời giải, hình, code. **Dừng cho người dùng chốt khuôn** | ⬜ |
 | [W03](W03-mo-dau.md) | Bốn chương mở đầu, ví dụ tủ gửi đồ; phiếu trống | ⬜ |
 

@@ -35,15 +35,16 @@ Người đọc biết Java, Spring Boot cơ bản và N-Layer, chưa biết ph�
 - Chạy một project: `./gradlew :hexagonal:without-ddd:bootstrap:bootRun`
 - Một nhóm contract test: `./gradlew :n-layer:test --tests '*OrderConfirmation*'`
 - Kiểm tra cả repo: `./gradlew check`
-- Dựng sách: `python3 book/build.py [pdf|epub|html]`, kết quả ở `book/build/`
-- Kiểm tra bản thảo (khuôn chương, link, code trích, sơ đồ): `python3 book/build.py --check`
+- Dựng sách: `python3 book/build.py [pdf|epub|html]`, kết quả ở `book/build/`. Cuốn bài tập: thêm `--book bai-tap`
+- Kiểm tra bản thảo (khuôn chương, link, code trích, sơ đồ): `python3 book/build.py --check`, và `python3 book/build.py --book bai-tap --check`
 - Test của script dựng sách: `python3 -m unittest discover -s book/tests -t book`
 
 ## Thư mục
 - `n-layer/`, `hexagonal/`, `onion/`, `clean/`: code, tạo dần theo phase.
 - `contract-tests/`: test API dùng chung, gọi qua HTTP.
 - `docs/`: các chương sách, `adr/`, `concept-map.md`.
+- `bai-tap/`: cuốn thứ hai, sách bài tập DDD: `mo-dau/`, `de/`, `giai/`, `phu-luc/`.
 - `exercises/`: bài mẫu và bài giải của bài tập trong sách, Java thuần, không thuộc bảy project.
-- `book/`: script dựng sách, thứ tự chương ở `book/book.toml`.
+- `book/`: script dựng sách, thứ tự chương ở `book/book.toml` và `book/bai-tap.toml`.
 - `.claude/rules/`: quy tắc theo loại file, tự nạp khi mở file tương ứng.
 - `.claude/skills/`: `/phase`, `/check-phase`, `/ddd-case`.

@@ -141,10 +141,10 @@ local function RawBlock(block)
   end
 end
 
--- Mục "File nhắc tới trong chương" do script thêm vào cuối chương. Để Typst tự cắt thì có trang chỉ còn một dòng.
+-- Mục "File nhắc tới trong chương" (sách bài tập ghi "trong bài") do script thêm vào cuối chương. Để Typst tự cắt thì có trang chỉ còn một dòng.
 local function is_short_file_list(title, list)
   return title and title.t == 'Header' and list and list.t == 'BulletList' and #list.content <= SHORT_LIST
-    and pandoc.utils.stringify(title) == 'File nhắc tới trong chương'
+    and pandoc.utils.stringify(title):match('^File nhắc tới trong ')
 end
 
 -- Chạy sau ba hàm trên, vì khối code lúc này đã có dòng ghi nguồn đứng trước.
